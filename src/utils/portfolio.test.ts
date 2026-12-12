@@ -1,0 +1,942 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {
+  buildComposedFormDrafts,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  filterEssays,
+  filterWorks,
+  formatCoordinates,
+  formatCounter,
+  getCvFilename,
+  getNextTimelineIndex,
+  isOpenableDocumentUrl,
+  isValidCvUrl,
+  isValidExternalUrl,
+  resolveCvTemplate,
+  resolveLanguage,
+  resolveTemplateLanguageByCountry,
+  stripPhoneSpaces,
+  validateContactForm,
+  validateEmail,
+  type CvTemplateId,
+  type SupportedLanguage
+} from './portfolio';
+import {
+  TOTAL_WORLD_COUNTRIES,
+  filterCountryOptions,
+  getCountryDisplayName,
+  getCountryOptions
+} from '../data/countries';
+import { area, clipRect, rng, shatter, strike } from './glassShatter';
+import { ensureWritableFetch } from './browserCompat';
+import {
+  AUTHOR_PROFILE,
+  CERTIFICATES,
+  EDUCATION_MILESTONES,
+  GALLERY_ARTWORKS,
+  JOURNAL_ESSAYS,
+  PORTFOLIO_WORKS,
+  PROJECT_DEVELOPMENTS,
+  RESEARCH_PUBLICATIONS
+} from '../data/portfolioData';
+import { LANGUAGE_OPTIONS, TRANSLATIONS } from '../data/translations';
+import {
+  CV_TEMPLATE_IDS,
+  buildCvDocument,
+  getCvSectionOrder
+} from '../data/cvBuilder';
+import { generateCvPdf } from './cvPdf';
+import { PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '../styles/editorialAssets';
+import {
+  COMMENT_MAX_LENGTH,
+  applyReactionDelta,
+  computeGuestbookStats,
+  getAuthorInitials,
+  insertEmojiAtCursor,
+  normalizeCommentRecord,
+  partitionCommentThreads,
+  sanitizeAvatarUrl,
+  upsertCommentSorted,
+  validateAvatarFile,
+  validateCommentInput
+} from './comments';
+import { COMMENTS_TRANSLATIONS } from '../data/commentsTranslations';
+
+const ALL_LANGUAGES: SupportedLanguage[] = ['en', 'id', 'zh-CN', 'ja', 'ko', 'ru'];
+
+test('validateEmail accepts valid emails and rejects malformed ones', () => {
+  assert.equal(validateEmail('zaindaffa2005@gmail.com'), true);
+  assert.equal(validateEmail('  reader@press.co.uk  '), true);
+  assert.equal(validateEmail('invalid-email'), false);
+  assert.equal(validateEmail('missing@domain'), false);
+  assert.equal(validateEmail(''), false);
+});
+
+test('validateContactForm requires name/message, makes reply email optional, and validates non-empty email', () => {
+  const emptyErrors = validateContactForm({
+    name: '',
+    email: '',
+    topic: 'Engineering Opportunity',
+    message: ''
+  });
+  assert.ok(emptyErrors.name);
+  assert.equal(emptyErrors.email, undefined);
+  assert.ok(emptyErrors.message);
+
+  const malformedEmailErrors = validateContactForm({
+    name: 'Alex Rivera',
+    email: 'not-an-email',
+    topic: 'Engineering Opportunity',
+    message: 'We would love to collaborate on a manufacturing and piping project.'
+  });
+  assert.equal(malformedEmailErrors.name, undefined);
+  assert.ok(malformedEmailErrors.email);
+  assert.equal(malformedEmailErrors.message, undefined);
+
+  const okBlankEmail = validateContactForm({
+    name: 'Alex Rivera',
+    email: '',
+    topic: 'Engineering Opportunity',
+    message: 'We would love to collaborate on a manufacturing and piping project.'
+  });
+  assert.deepEqual(okBlankEmail, {});
+
+  const okWithEmail = validateContactForm({
+    name: 'Alex Rivera',
+    email: 'alex@company.com',
+    topic: 'Engineering Opportunity',
+    message: 'We would love to collaborate on a manufacturing and piping project.'
+  });
+  assert.deepEqual(okWithEmail, {});
+});
+
+test('filterWorks returns all or category-matched works', () => {
+  assert.equal(filterWorks(PORTFOLIO_WORKS, 'All').length, 4);
+  assert.equal(filterWorks(PORTFOLIO_WORKS, 'Publications').length, 2);
+  assert.equal(filterWorks(PORTFOLIO_WORKS, 'Monographs').length, 1);
+  assert.equal(filterWorks(PORTFOLIO_WORKS, 'Essays').length, 1);
+});
+
+test('filterEssays filters by topic and search query accurately', () => {
+  assert.equal(filterEssays(JOURNAL_ESSAYS, 'All', '').length, JOURNAL_ESSAYS.length);
+  assert.equal(filterEssays(JOURNAL_ESSAYS, 'Work', '').length, 2);
+  assert.equal(filterEssays(JOURNAL_ESSAYS, 'Attention', '').length, 1);
+  assert.equal(filterEssays(JOURNAL_ESSAYS, 'All', 'thermal').length, 1);
+  assert.equal(filterEssays(JOURNAL_ESSAYS, 'Work', 'thermal').length, 0);
+});
+
+test('formatCounter zero-pads indices cleanly', () => {
+  assert.equal(formatCounter(0, 4), '01 / 04');
+  assert.equal(formatCounter(3, 12), '04 / 12');
+});
+
+test('getNextTimelineIndex wraps forward and backward seamlessly', () => {
+  assert.equal(EDUCATION_MILESTONES.length, 5);
+  assert.equal(getNextTimelineIndex(0, 5), 1);
+  assert.equal(getNextTimelineIndex(4, 5), 0);
+  assert.equal(getNextTimelineIndex(0, 5, -1), 4);
+  assert.equal(getNextTimelineIndex(2, 0), 0);
+});
+
+test('glassShatter rng and polygon clipping tile pane deterministically', () => {
+  const r1 = rng(42);
+  const r2 = rng(42);
+  assert.equal(r1(), r2());
+  assert.equal(r1(), r2());
+
+  const clipped = clipRect(
+    [
+      [-1, -1],
+      [4, -1],
+      [4, 4],
+      [-1, 4]
+    ],
+    2.7,
+    3.5
+  );
+  assert.ok(Math.abs(area(clipped) - 2.7 * 3.5) < 1e-6);
+
+  const shards = shatter(2.7, 3.5, 1.35, 1.75, 7);
+  assert.ok(shards.length > 40);
+  const totalArea = shards.reduce((acc, poly) => acc + area(poly), 0);
+  assert.ok(Math.abs(totalArea - 2.7 * 3.5) < 1e-3);
+});
+
+test('glassShatter strike phases progress cleanly from crack to done', () => {
+  assert.deepEqual(strike(-0.1), { crack: 0, burst: 0, reform: 0, done: false });
+  assert.equal(strike(0.32).crack, 1);
+  assert.equal(strike(0.32).burst, 0);
+  assert.ok(strike(1.2).burst > 0 && strike(1.2).burst < 1);
+  assert.ok(strike(2.2).reform > 0 && strike(2.2).reform < 1);
+  assert.equal(strike(2.55).done, true);
+});
+
+test('language options, templates, urls, and filenames follow exact specifications', () => {
+  assert.equal(resolveLanguage(undefined), 'en');
+  assert.equal(resolveLanguage('fr'), 'en');
+  assert.equal(resolveLanguage('id'), 'id');
+  assert.equal(resolveLanguage('KO'), 'ko');
+  assert.equal(resolveLanguage('ja'), 'ja');
+  assert.equal(resolveLanguage('zh'), 'zh-CN');
+  assert.equal(resolveLanguage('zh-CN'), 'zh-CN');
+  assert.equal(resolveLanguage('ru'), 'ru');
+  assert.equal(resolveLanguage('RUS'), 'ru');
+
+  assert.equal(resolveCvTemplate(undefined), 'calpoly');
+  assert.equal(resolveCvTemplate('unknown'), 'calpoly');
+  assert.equal(resolveCvTemplate('harvard'), 'harvard');
+  assert.equal(resolveCvTemplate('Columbia'), 'columbia');
+  assert.equal(resolveCvTemplate('CALPOLY'), 'calpoly');
+  assert.equal(resolveCvTemplate('editorial'), 'editorial');
+
+  assert.deepEqual(CV_TEMPLATE_IDS, ['harvard', 'columbia', 'calpoly', 'editorial']);
+
+  assert.deepEqual(
+    LANGUAGE_OPTIONS.map((o) => ({ code: o.code, short: o.short, nativeName: o.nativeName })),
+    [
+      { code: 'en', short: 'ENG', nativeName: 'English' },
+      { code: 'id', short: 'IDN', nativeName: 'Bahasa Indonesia' },
+      { code: 'zh-CN', short: 'CHN', nativeName: '简体中文' },
+      { code: 'ja', short: 'JPN', nativeName: '日本語' },
+      { code: 'ko', short: 'KOR', nativeName: '한국어' },
+      { code: 'ru', short: 'RUS', nativeName: 'Русский' }
+    ]
+  );
+
+  assert.equal(getCvFilename('en'), 'Ananda_Nur_Daffa_Zain_CV_CalPoly_EN.pdf');
+  assert.equal(getCvFilename('en', 'harvard'), 'Ananda_Nur_Daffa_Zain_CV_Harvard_EN.pdf');
+  assert.equal(getCvFilename('id', 'columbia'), 'Ananda_Nur_Daffa_Zain_CV_Columbia_ID.pdf');
+  assert.equal(getCvFilename('zh-CN', 'calpoly'), 'Ananda_Nur_Daffa_Zain_CV_CalPoly_ZH-CN.pdf');
+  assert.equal(getCvFilename('ja', 'harvard'), 'Ananda_Nur_Daffa_Zain_CV_Harvard_JA.pdf');
+  assert.equal(getCvFilename('ko', 'columbia'), 'Ananda_Nur_Daffa_Zain_CV_Columbia_KO.pdf');
+  assert.equal(getCvFilename('ru', 'calpoly'), 'Ananda_Nur_Daffa_Zain_CV_CalPoly_RU.pdf');
+  assert.equal(getCvFilename('en', 'editorial'), 'Ananda_Nur_Daffa_Zain_CV_EditorialATS_EN.pdf');
+
+  assert.equal(AUTHOR_PROFILE.email, 'zaindaffa2005@gmail.com');
+  assert.equal(buildWhatsAppUrl('+62 813 1313 206'), 'https://wa.me/628131313206');
+  assert.equal(
+    formatCoordinates(-7.542766441585907, 108.91948746975689),
+    '7.54277° S, 108.91949° E'
+  );
+  assert.equal(isValidExternalUrl(''), false);
+  assert.equal(isValidCvUrl('https://e-jurnal.pnl.ac.id/polimesin/article/viewFile/7558/5776'), true);
+});
+
+test('CV section orders and SINTA 2 vs SINTA 3 accreditations match exact requirements', () => {
+  assert.deepEqual(getCvSectionOrder('harvard'), [
+    'summary',
+    'education',
+    'experience',
+    'publications',
+    'technicalSkills',
+    'certsAndLanguages'
+  ]);
+  assert.deepEqual(getCvSectionOrder('columbia'), [
+    'summary',
+    'experience',
+    'education',
+    'technicalSkills',
+    'publications',
+    'certsAndLanguages'
+  ]);
+  assert.deepEqual(getCvSectionOrder('calpoly'), [
+    'summary',
+    'education',
+    'technicalSkills',
+    'engineeringExperience',
+    'publications',
+    'certsAndLanguages'
+  ]);
+  assert.deepEqual(getCvSectionOrder('editorial'), [
+    'summary',
+    'education',
+    'technicalSkills',
+    'engineeringExperience',
+    'publications',
+    'certsAndLanguages'
+  ]);
+
+  const polimesin = RESEARCH_PUBLICATIONS.find((p) => p.id === 'pub-polimesin-2026');
+  const jrm = RESEARCH_PUBLICATIONS.find((p) => p.id === 'pub-jrm-2025');
+  assert.ok(polimesin?.accreditationNote?.includes('SINTA 2'));
+  assert.ok(jrm?.accreditationNote?.includes('SINTA 3'));
+
+  const workPolimesin = PORTFOLIO_WORKS.find((w) => w.id === 'polimesin-cnc-2026');
+  const workJrm = PORTFOLIO_WORKS.find((w) => w.id === 'jrm-pca-kmeans-2025');
+  const workPertamina = PORTFOLIO_WORKS.find((w) => w.id === 'pertamina-rla-wtp');
+  const workUmyLab = PORTFOLIO_WORKS.find((w) => w.id === 'umy-lab-assistant');
+
+  assert.ok(workPolimesin?.publisher.includes('SINTA 2'));
+  assert.ok(workJrm?.publisher.includes('SINTA 3'));
+  assert.equal(workPolimesin?.pages, undefined);
+  assert.equal(workJrm?.pages, undefined);
+  assert.ok(workPertamina);
+  assert.equal(workPertamina?.pages, undefined);
+  assert.equal(workPertamina?.year, undefined);
+  assert.ok(workUmyLab);
+  assert.equal(workUmyLab?.pages, undefined);
+  assert.equal(workUmyLab?.year, undefined);
+});
+
+test('all 6 languages expose complete bio, 4 skill groups, 5 education links, 6 certificates, 4 works, 6 gallery plates, 5 essays, and 4 CV templates', () => {
+  assert.equal(CERTIFICATES.length, 6);
+  assert.equal(RESEARCH_PUBLICATIONS.length, 2);
+
+  for (const lang of ALL_LANGUAGES) {
+    const t = TRANSLATIONS[lang];
+    assert.ok(t.about.bio.includes('Ananda Nur Daffa Zain'));
+    assert.equal(t.about.skillGroups.length, 4);
+    assert.equal(t.education.primaryEntries.length, 2);
+    assert.equal(t.education.earlierEntries.length, 3);
+    assert.equal(Object.keys(t.certificates.items).length, 6);
+    assert.equal(Object.keys(t.cv.templates).length, 4);
+    assert.equal(t.gallery.plates.length, 6);
+    assert.equal(Object.keys(t.journal.essays).length, JOURNAL_ESSAYS.length);
+
+    const pBook = t.books.items['pertamina-rla-wtp'];
+    const uBook = t.books.items['umy-lab-assistant'];
+    assert.ok(pBook);
+    assert.ok(pBook.coverLines.join(' ').includes('RLA WTP 1 & 2'));
+    assert.ok(pBook.extendedExcerpt.join(' ').includes('RLA'));
+    assert.equal(pBook.takeaways.length, 3);
+    assert.ok(uBook);
+    assert.ok(uBook.extendedExcerpt.join(' ').includes('TS'));
+    assert.ok(uBook.extendedExcerpt.join(' ').includes('YS'));
+    assert.equal(uBook.takeaways.length, 3);
+    assert.ok(!t.books.readExcerpt.toLowerCase().includes('abstract'));
+    assert.ok(!t.hero.description.includes('\u2014') && !t.hero.description.includes('\u2013'));
+    assert.ok(!t.about.bio.includes('\u2014') && !t.about.bio.includes('\u2013'));
+    assert.ok(!t.cv.summaryText.includes('\u2014') && !t.cv.summaryText.includes('\u2013'));
+    assert.ok(t.cv.summaryText.includes('Chang Gung University'), `Missing Chang Gung University in ${lang}`);
+    assert.ok(t.cv.summaryText.includes('Water Treatment Plant'), `Missing Water Treatment Plant in ${lang}`);
+    assert.ok(t.cv.summaryText.includes('RLA'), `Missing RLA in ${lang}`);
+    assert.ok(t.education.chronicleHeading.length > 0, `Missing chronicleHeading in ${lang}`);
+    assert.ok(t.education.viewSchoolDetail.length > 0, `Missing viewSchoolDetail in ${lang}`);
+    assert.ok(!t.cv.languagesValue.includes('\u2014') && !t.cv.languagesValue.includes('\u2013'));
+  }
+
+  for (const milestone of EDUCATION_MILESTONES) {
+    assert.ok(
+      milestone.logoUrl.startsWith('https://res.cloudinary.com/df0razmlr/'),
+      `Expected Cloudinary logo URL for ${milestone.id}`
+    );
+    assert.ok(milestone.badgeCode.length > 0, `Missing badgeCode for ${milestone.id}`);
+  }
+
+  assert.deepEqual(
+    GALLERY_ARTWORKS.map((item) => item.src),
+    [
+      'https://res.cloudinary.com/df0razmlr/image/upload/v1771712564/PP_WEB_ianvph.jpg',
+      'https://res.cloudinary.com/df0razmlr/image/upload/v1765529074/9cc8fb8d-03c1-4764-9b07-781023b94597_czkw89.jpg',
+      'https://res.cloudinary.com/df0razmlr/image/upload/v1796932655/GAMBAR_1_spnwve.jpg',
+      'https://res.cloudinary.com/df0razmlr/image/upload/v1796932655/GAMBAR_2_ss4wd0.jpg',
+      'https://res.cloudinary.com/df0razmlr/image/upload/v1765529283/27bf9efc-e244-4b6f-9d65-886595ac3ff1_imkret.jpg',
+      'https://res.cloudinary.com/df0razmlr/image/upload/v1765529073/116ab595-68f1-4f49-a073-a09924e731ae_zjdg9f.jpg'
+    ]
+  );
+  for (const lang of ALL_LANGUAGES) {
+    const gal = TRANSLATIONS[lang].gallery;
+    assert.equal(gal.plates.length, 6);
+    assert.ok(gal.inspectButton.length > 0, `Missing inspectButton in ${lang}`);
+    assert.ok(gal.locationLabel.length > 0, `Missing locationLabel in ${lang}`);
+    assert.ok(gal.categoryLabel.length > 0, `Missing categoryLabel in ${lang}`);
+    for (const plate of gal.plates) {
+      assert.ok(plate.title.length > 0);
+      assert.ok(plate.meta.length > 0);
+      assert.ok(plate.description.length > 0);
+      assert.ok(!plate.title.includes('\u2014') && !plate.meta.includes('\u2014'));
+    }
+  }
+});
+
+test('all 24 CV template and language combinations generate valid selectable-text multi-page A4 PDFs with simplified header', async () => {
+  const fontsDir = path.resolve(process.cwd(), 'public/fonts');
+  const loadFromDisk = async (fileName: string) => {
+    const buf = await fs.readFile(path.join(fontsDir, fileName));
+    return new Uint8Array(buf);
+  };
+
+  const { PDFDocument } = await import('pdf-lib');
+
+  for (const template of CV_TEMPLATE_IDS as CvTemplateId[]) {
+    for (const lang of ALL_LANGUAGES) {
+      const cvDoc = buildCvDocument(lang, template, 'http://localhost:3000');
+      assert.equal(cvDoc.fullName, 'Ananda Nur Daffa Zain');
+      assert.equal(cvDoc.template, template);
+      assert.ok(cvDoc.address.includes('Cilacap, Jawa Tengah 53258'));
+      assert.equal(cvDoc.email, 'zaindaffa2005@gmail.com');
+      assert.equal(cvDoc.phone, '+62 813 1313 206');
+      assert.equal('headerLinks' in cvDoc, false);
+      assert.equal(cvDoc.education.length, 2);
+      assert.equal(cvDoc.experience.length, 2);
+      assert.equal(cvDoc.publications.length, 2);
+      assert.equal(cvDoc.skillCategories.length, 4);
+      assert.equal(cvDoc.certifications.length, 5);
+      assert.ok(cvDoc.publications[0].accreditationNote?.includes('SINTA 2'));
+      assert.ok(cvDoc.publications[1].accreditationNote?.includes('SINTA 3'));
+
+      const pdfBytes = await generateCvPdf(cvDoc, loadFromDisk);
+      assert.ok(
+        pdfBytes.byteLength > 2000,
+        `PDF too small for ${template}/${lang}: ${pdfBytes.byteLength}`
+      );
+
+      const header = Buffer.from(pdfBytes.slice(0, 8)).toString('latin1');
+      assert.ok(
+        header.startsWith('%PDF-1.'),
+        `Invalid PDF header for ${template}/${lang}: ${header}`
+      );
+
+      const parsedPdf = await PDFDocument.load(pdfBytes);
+      assert.ok(parsedPdf.getPageCount() >= 1, `Expected >=1 page for ${template}/${lang}`);
+      assert.ok(parsedPdf.getPageCount() <= 3, `Expected <=3 pages for ${template}/${lang}`);
+
+      const firstPage = parsedPdf.getPage(0);
+      assert.ok(Math.abs(firstPage.getWidth() - 595.28) < 1, 'Expected A4 width');
+      assert.ok(Math.abs(firstPage.getHeight() - 841.89) < 1, 'Expected A4 height');
+
+      const objectStrings = parsedPdf.context
+        .enumerateIndirectObjects()
+        .map(([, obj]) => obj.toString());
+      assert.ok(
+        objectStrings.some((s) => s.includes('/ToUnicode')),
+        `Missing /ToUnicode stream for selectable text in ${template}/${lang}`
+      );
+      assert.ok(
+        objectStrings.some((s) => s.includes('/Subtype /Link') && s.includes('e-jurnal.pnl.ac.id')),
+        `Missing Polimesin URI link annotation in ${template}/${lang}`
+      );
+      assert.ok(
+        objectStrings.some((s) => s.includes('/Subtype /Link') && s.includes('doi.org/10.32497')),
+        `Missing JRM DOI link annotation in ${template}/${lang}`
+      );
+    }
+  }
+});
+
+test('direct contact URL builders, phone normalization, Cilacap address, and 5-language contact templates work accurately', () => {
+  assert.equal(stripPhoneSpaces('+62 813 1313 206'), '+628131313206');
+  assert.equal(AUTHOR_PROFILE.instagramUrl, 'https://www.instagram.com/daffazain_28/');
+
+  assert.deepEqual(AUTHOR_PROFILE.addressLines, [
+    'Jalan Kedung Borang RT03/RW03',
+    'Dusun Sidamulya, Desa Binangun',
+    'Kecamatan Bantarsari, Kabupaten Cilacap',
+    'Jawa Tengah 53258'
+  ]);
+  assert.equal(
+    AUTHOR_PROFILE.coordinates.mapsUrl,
+    'https://www.google.com/maps/search/?api=1&query=Jalan%20Kedung%20Borang%20RT03%2FRW03%2C%20Dusun%20Sidamulya%2C%20Desa%20Binangun%2C%20Kecamatan%20Bantarsari%2C%20Kabupaten%20Cilacap%2C%20Jawa%20Tengah%2053258'
+  );
+
+  const mailto = buildMailtoUrl(
+    AUTHOR_PROFILE.email,
+    TRANSLATIONS.id.contact.directEmailSubject,
+    TRANSLATIONS.id.contact.directEmailBody
+  );
+  assert.ok(mailto.startsWith('mailto:zaindaffa2005@gmail.com?'));
+  assert.ok(mailto.includes('subject=Pertanyaan%20melalui%20portofolio'));
+  assert.ok(mailto.includes('Halo%20Daffa%20Zain%2C%0A%0ASaya%20%5BNama%5D.'));
+
+  const waUrl = buildWhatsAppUrl(AUTHOR_PROFILE.phone, TRANSLATIONS.id.contact.directWhatsappBody);
+  assert.ok(waUrl.startsWith('https://wa.me/628131313206?text='));
+  assert.ok(waUrl.includes('Halo%20Daffa%20Zain'));
+
+  // Verbatim visitor message preserved without reply email
+  const verbatimMsg = 'Saya ingin berdiskusi soal perpipaan kilang & SolidWorks.';
+  const draftWithoutEmail = buildComposedFormDrafts(
+    {
+      name: 'Rafi Pratama',
+      email: '   ',
+      topic: TRANSLATIONS.id.contact.topics[1],
+      message: verbatimMsg
+    },
+    TRANSLATIONS.id.contact.templates
+  );
+  assert.equal(draftWithoutEmail.subject, TRANSLATIONS.id.contact.topics[1]);
+  assert.ok(draftWithoutEmail.emailBody.includes(verbatimMsg));
+  assert.ok(draftWithoutEmail.emailBody.startsWith('Halo Daffa Zain,\n\nPerkenalkan, saya Rafi Pratama.'));
+  assert.ok(!draftWithoutEmail.emailBody.includes('Email balasan:'));
+  assert.ok(draftWithoutEmail.whatsappBody.includes(verbatimMsg));
+
+  // Reply email included cleanly when provided
+  const draftWithEmail = buildComposedFormDrafts(
+    {
+      name: 'Rafi Pratama',
+      email: 'rafi@example.com',
+      topic: TRANSLATIONS.en.contact.topics[0],
+      message: verbatimMsg
+    },
+    TRANSLATIONS.en.contact.templates
+  );
+  assert.ok(draftWithEmail.emailBody.includes('Reply email: rafi@example.com'));
+  assert.ok(draftWithEmail.emailBody.includes(verbatimMsg));
+
+  for (const lang of ALL_LANGUAGES) {
+    const tr = TRANSLATIONS[lang];
+    assert.ok(tr.map.baseBadge.length > 0, `Missing baseBadge in ${lang}`);
+    assert.ok(tr.map.addressHeading.length > 0, `Missing addressHeading in ${lang}`);
+    assert.ok(tr.map.streetValue.length > 0, `Missing streetValue in ${lang}`);
+    assert.ok(tr.map.villageValue.length > 0, `Missing villageValue in ${lang}`);
+    assert.ok(tr.map.districtValue.length > 0, `Missing districtValue in ${lang}`);
+    assert.ok(tr.map.provinceValue.length > 0, `Missing provinceValue in ${lang}`);
+    assert.equal('timezoneValue' in tr.map, false);
+    assert.equal('campusValue' in tr.map, false);
+    assert.ok(tr.map.copyAddress.length > 0, `Missing copyAddress in ${lang}`);
+    assert.ok(tr.map.openGoogleMaps.length > 0, `Missing openGoogleMaps in ${lang}`);
+    assert.ok(tr.contact.directEmailSubject.length > 0, `Missing directEmailSubject in ${lang}`);
+    assert.ok(tr.contact.directEmailBody.length > 0, `Missing directEmailBody in ${lang}`);
+    assert.ok(tr.contact.directWhatsappBody.length > 0, `Missing directWhatsappBody in ${lang}`);
+    assert.ok(tr.contact.emailCopied.length > 0, `Missing emailCopied in ${lang}`);
+    assert.ok(tr.contact.phoneCopied.length > 0, `Missing phoneCopied in ${lang}`);
+    assert.equal(Object.keys(tr.contact.socialLabels).length, 5);
+    assert.ok(tr.contact.templates.emailGreeting.length > 0);
+    assert.ok(tr.contact.countryLabel.length > 0);
+    assert.ok(tr.contact.templateAutoIdBadge.length > 0);
+    assert.ok(tr.contact.templateAutoEnBadge.length > 0);
+  }
+});
+
+test('world countries dataset and country-based deterministic template routing work cleanly', () => {
+  assert.equal(TOTAL_WORLD_COUNTRIES, 198);
+  const enCountries = getCountryOptions('en');
+  const idCountries = getCountryOptions('id');
+  assert.equal(enCountries.length, 198);
+  assert.equal(idCountries.length, 198);
+  assert.equal(getCountryDisplayName('ID', 'en'), 'Indonesia');
+  assert.equal(getCountryDisplayName('JP', 'id'), 'Jepang');
+
+  assert.ok(filterCountryOptions(enCountries, 'indonesia').some((c) => c.code === 'ID'));
+  assert.ok(filterCountryOptions(enCountries, 'japan').some((c) => c.code === 'JP'));
+  assert.equal(filterCountryOptions(enCountries, 'zz-nonexistent').length, 0);
+
+  // Strict ID -> Indonesian, any non-ID -> English
+  assert.equal(resolveTemplateLanguageByCountry('ID'), 'id');
+  assert.equal(resolveTemplateLanguageByCountry('id'), 'id');
+  assert.equal(resolveTemplateLanguageByCountry('US'), 'en');
+  assert.equal(resolveTemplateLanguageByCountry('JP'), 'en');
+  assert.equal(resolveTemplateLanguageByCountry('TW'), 'en');
+  assert.equal(resolveTemplateLanguageByCountry('SG'), 'en');
+  assert.equal(resolveTemplateLanguageByCountry(''), 'en');
+
+  // validateContactForm requireCountry check
+  const missingCountryErr = validateContactForm(
+    {
+      name: 'Sinta',
+      email: '',
+      countryCode: '',
+      topic: 'Engineering Opportunity',
+      message: 'SAYA MAU KOLAB GIMANA?'
+    },
+    { requireCountry: true }
+  );
+  assert.ok(missingCountryErr.countryCode);
+
+  const validWithCountry = validateContactForm(
+    {
+      name: 'Sinta',
+      email: '',
+      countryCode: 'JP',
+      topic: 'Engineering Opportunity',
+      message: 'SAYA MAU KOLAB GIMANA?'
+    },
+    { requireCountry: true }
+  );
+  assert.deepEqual(validWithCountry, {});
+});
+
+test('ensureWritableFetch makes getter-only configurable fetch descriptors assignable without throwing', () => {
+  const originalFn = () => 'native-fetch';
+  const mockWin: Record<string, unknown> = {};
+  Object.defineProperty(mockWin, 'fetch', {
+    configurable: true,
+    enumerable: true,
+    get: () => originalFn
+  });
+
+  assert.throws(() => {
+    mockWin.fetch = () => 'patched';
+  }, /only a getter/);
+
+  ensureWritableFetch(mockWin);
+  assert.equal(mockWin.fetch, originalFn);
+
+  const patchedFn = () => 'patched-fetch';
+  mockWin.fetch = patchedFn;
+  assert.equal(mockWin.fetch, patchedFn);
+
+  // Also test getter-only inherited from prototype
+  const mockProto: Record<string, unknown> = {};
+  Object.defineProperty(mockProto, 'fetch', {
+    configurable: true,
+    enumerable: true,
+    get: () => originalFn
+  });
+  const childWin = Object.create(mockProto) as Record<string, unknown>;
+  ensureWritableFetch(childWin, mockProto);
+  childWin.fetch = patchedFn;
+  assert.equal(childWin.fetch, patchedFn);
+});
+
+test('hero portrait uses Cloudinary transparent PNG with natural dimensions and localized alt across all 6 languages', () => {
+  assert.equal(
+    PORTRAIT_SRC,
+    'https://res.cloudinary.com/df0razmlr/image/upload/v1796963388/FOTO_DAFFA_ZAIN_PP_en2kxc.png'
+  );
+  assert.deepEqual(PORTRAIT_DIMENSIONS, { width: 2560, height: 3196 });
+  assert.equal(TRANSLATIONS.id.hero.portraitAlt, 'Potret Ananda Nur Daffa Zain');
+  for (const lang of ALL_LANGUAGES) {
+    const alt = TRANSLATIONS[lang].hero.portraitAlt;
+    assert.ok(alt.includes('Ananda Nur Daffa Zain'), `Expected full name in portraitAlt for ${lang}`);
+  }
+});
+
+test('all 6 languages include Berkshire Field Journal category and reader UI translations', () => {
+  for (const lang of ALL_LANGUAGES) {
+    const journal = TRANSLATIONS[lang].journal;
+    assert.equal(journal.topics.Berkshire, 'Berkshire');
+    assert.ok(journal.berkshireUi.showAllLetters.length > 0);
+    assert.ok(journal.berkshireUi.originalSourceBtn.length > 0);
+    assert.ok(journal.berkshireUi.downloadPdfBtn.length > 0);
+    assert.ok(journal.berkshireUi.previousLetterBtn.length > 0);
+    assert.ok(journal.berkshireUi.nextLetterBtn.length > 0);
+    assert.ok(journal.berkshireUi.permissionBadgeDigest.length > 0);
+  }
+});
+
+test('Berkshire catalog contains exactly 48 unique validated letters from 2024 to 1977', async () => {
+  const { BERKSHIRE_LETTERS } = await import('../data/berkshireLetters.ts');
+  const {
+    calculateReadingTimeMinutes,
+    filterBerkshireLetters,
+    formatReadingTimeLabel,
+    parseBerkshireIndexLinks,
+    sanitizeStructuredBlocks,
+    validateBerkshireCatalog
+  } = await import('./berkshire.ts');
+  const { ARCHIVE_STATIC_DOCUMENTS, ESSAY_ARCHIVE_CATEGORY } = await import(
+    '../data/readingArchive.ts'
+  );
+
+  const report = validateBerkshireCatalog(BERKSHIRE_LETTERS);
+  assert.equal(report.valid, true, `Catalog errors: ${report.errors.join('; ')}`);
+  assert.equal(BERKSHIRE_LETTERS.length, 48);
+  assert.equal(BERKSHIRE_LETTERS[0].fiscalYear, 2024);
+  assert.equal(BERKSHIRE_LETTERS[0].entryNumber, 'BH-48');
+  assert.equal(BERKSHIRE_LETTERS[0].sourceUrl, 'https://www.berkshirehathaway.com/letters/2024ltr.pdf');
+  assert.equal(BERKSHIRE_LETTERS[47].fiscalYear, 1977);
+  assert.equal(BERKSHIRE_LETTERS[47].entryNumber, 'BH-01');
+  assert.equal(BERKSHIRE_LETTERS[47].sourceUrl, 'https://www.berkshirehathaway.com/letters/1977.html');
+
+  // Verify official-source-only catalog records contain valid metadata and zero copied prose
+  for (const entry of BERKSHIRE_LETTERS) {
+    assert.equal(entry.permissionStatus, 'official-source-only');
+    assert.equal(entry.en.blocks.length, 0);
+    assert.equal(entry.idLocale.blocks.length, 0);
+    assert.ok(/^https:\/\/www\.berkshirehathaway\.com\//i.test(entry.sourceUrl));
+    assert.equal(entry.wordCount, 0);
+    assert.equal(entry.readTimeMinutes, 0);
+  }
+  assert.equal(calculateReadingTimeMinutes(2200), 10);
+
+  // Decade and query filters
+  assert.equal(filterBerkshireLetters(BERKSHIRE_LETTERS, '', 'en', 'all').length, 48);
+  assert.equal(filterBerkshireLetters(BERKSHIRE_LETTERS, '', 'en', '2020s').length, 5);
+  assert.equal(filterBerkshireLetters(BERKSHIRE_LETTERS, '', 'en', '2010s').length, 10);
+  assert.equal(filterBerkshireLetters(BERKSHIRE_LETTERS, '', 'en', '2000s').length, 10);
+  assert.equal(filterBerkshireLetters(BERKSHIRE_LETTERS, '', 'en', '1990s').length, 10);
+  assert.equal(filterBerkshireLetters(BERKSHIRE_LETTERS, '', 'en', '1970s-80s').length, 13);
+  assert.ok(filterBerkshireLetters(BERKSHIRE_LETTERS, '1987', 'en', 'all').some((l) => l.fiscalYear === 1987));
+  assert.equal(filterBerkshireLetters(BERKSHIRE_LETTERS, 'pemegang saham', 'id', 'all').length, 48);
+
+  // Reading & Notes Archive category coverage (journal, documents, essays, notes)
+  assert.ok(ARCHIVE_STATIC_DOCUMENTS.some((d) => d.category === 'journal'));
+  assert.ok(ARCHIVE_STATIC_DOCUMENTS.some((d) => d.category === 'documents'));
+  const essayCount = JOURNAL_ESSAYS.filter(
+    (e) => ESSAY_ARCHIVE_CATEGORY[e.id] === 'essays'
+  ).length;
+  const noteCount = JOURNAL_ESSAYS.filter(
+    (e) => ESSAY_ARCHIVE_CATEGORY[e.id] === 'notes'
+  ).length;
+  assert.ok(essayCount > 0, 'Expected at least one essay in Archive essays category');
+  assert.ok(noteCount > 0, 'Expected at least one note in Archive notes category');
+  assert.equal(essayCount + noteCount, JOURNAL_ESSAYS.length);
+
+  // Reading time labels for all 6 languages
+  for (const lang of ALL_LANGUAGES) {
+    assert.ok(formatReadingTimeLabel(25, lang).includes('25'));
+  }
+
+  // Official index parser handles relative HTML and PDF hrefs properly
+  const sampleHtml = `
+    <a href="2024ltr.pdf">2024</a>
+    <a href="2000.html">2000</a>
+    <a href="1977.html">1977</a>
+    <a href="https://ingramspark.example">Book 2024</a>
+  `;
+  const parsed = parseBerkshireIndexLinks(sampleHtml);
+  assert.equal(parsed.length, 3);
+  assert.equal(parsed[0].fiscalYear, 2024);
+  assert.equal(parsed[0].indexUrl, 'https://www.berkshirehathaway.com/letters/2024ltr.pdf');
+  assert.equal(parsed[1].documentFormat, 'html+pdf');
+  assert.equal(parsed[2].documentFormat, 'html');
+
+  // Structured block sanitization strips HTML & script injections across all 9 block types
+  const dirtyBlocks = sanitizeStructuredBlocks([
+    { type: 'heading', text: '<b>Heading</b><script>alert(1)</script>' },
+    { type: 'subheading', text: 'Subheading <i>Clean</i>' },
+    { type: 'paragraph', text: 'Body javascript:alert(1) text' },
+    { type: 'quotation', text: '<blockquote>Note</blockquote>', citation: '<a>Citation</a>' },
+    { type: 'table', caption: 'Cap', headers: ['Col 1', 'Col 2'], rows: [['A', '10%']] },
+    { type: 'ordered-list', items: ['One', '   '] },
+    { type: 'unordered-list', items: ['Bullet <script>x</script>1'] },
+    { type: 'footnote', marker: '[1]', text: 'Verified note' },
+    { type: 'signature', lines: ['Warren E. Buffett'] }
+  ]);
+  assert.equal(dirtyBlocks.length, 9);
+  assert.equal((dirtyBlocks[0] as { text: string }).text, 'Heading');
+  assert.ok(!(dirtyBlocks[2] as { text: string }).text.includes('javascript:'));
+});
+
+test('portfolio section ordering 01-08, Mech Lab removal, and Section 03 grouping are consistent across all 6 languages', () => {
+  assert.ok(Array.isArray(PROJECT_DEVELOPMENTS));
+  assert.equal(TRANSLATIONS.en.nav.home, 'Home');
+  assert.equal(TRANSLATIONS.en.nav.about, 'Bio & Skills');
+  assert.equal(TRANSLATIONS.en.nav.education, 'Education');
+  assert.equal(TRANSLATIONS.en.nav.works, 'Publications & Experience');
+  assert.equal(TRANSLATIONS.en.nav.certificates, 'Certificates');
+  assert.equal(TRANSLATIONS.en.nav.gallery, 'Gallery');
+  assert.equal(TRANSLATIONS.en.nav.journal, 'Reading & Notes Archive');
+  assert.equal(TRANSLATIONS.en.nav.location, 'Location');
+  assert.equal(TRANSLATIONS.en.nav.contact, 'Contact');
+
+  for (const lang of ALL_LANGUAGES) {
+    const tr = TRANSLATIONS[lang];
+    assert.equal('engineering' in tr.nav, false, `Unexpected nav.engineering in ${lang}`);
+    assert.equal('mechanical' in tr, false, `Unexpected mechanical section in ${lang}`);
+    assert.ok(tr.about.eyebrow.startsWith('01 ·'), `Expected 01 eyebrow in ${lang}`);
+    assert.ok(tr.education.eyebrow.startsWith('02 ·'), `Expected 02 eyebrow in ${lang}`);
+    assert.ok(tr.books.eyebrow.startsWith('03 ·'), `Expected 03 eyebrow in ${lang}`);
+    assert.ok(tr.certificates.eyebrow.startsWith('04 ·'), `Expected 04 eyebrow in ${lang}`);
+    assert.ok(tr.gallery.eyebrow.startsWith('05 ·'), `Expected 05 eyebrow in ${lang}`);
+    assert.ok(tr.journal.eyebrow.startsWith('06 ·'), `Expected 06 eyebrow in ${lang}`);
+    assert.ok(tr.map.eyebrow.startsWith('07 ·'), `Expected 07 eyebrow in ${lang}`);
+    assert.ok(tr.contact.eyebrow.startsWith('08 ·'), `Expected 08 eyebrow in ${lang}`);
+
+    assert.ok(tr.books.groups.publicationsTitle.length > 0);
+    assert.ok(tr.books.groups.experienceTitle.length > 0);
+    assert.ok(tr.books.groups.projectsTitle.length > 0);
+    assert.ok(!/^\d{2}\s*[·.-]/.test(tr.books.groups.publicationsTitle));
+    assert.ok(!/^\d{2}\s*[·.-]/.test(tr.books.groups.experienceTitle));
+    assert.ok(!/^\d{2}\s*[·.-]/.test(tr.books.groups.projectsTitle));
+    assert.ok(tr.books.groups.projectsSlotTitleLabel.length > 0);
+    assert.ok(tr.books.groups.projectsSlotDescLabel.length > 0);
+    assert.ok(tr.books.groups.projectsSlotLinkLabel.length > 0);
+    assert.ok(tr.certificates.openOriginalBtn.length > 0);
+    assert.ok(tr.certificates.openDocumentShort.length > 0);
+    assert.ok(tr.certificates.zoomResetLabel.length > 0);
+    assert.ok(tr.certificates.keyboardHint.length > 0);
+  }
+});
+
+test('all 6 live certificates reference existing preview & document assets and valid openable URLs', async () => {
+  assert.equal(isOpenableDocumentUrl('/assets/aistudio/TOEFL_ITP_3205ed78.png'), true);
+  assert.equal(isOpenableDocumentUrl('https://mechengineering.netlify.app/'), true);
+  assert.equal(isOpenableDocumentUrl(''), false);
+  assert.equal(isOpenableDocumentUrl('javascript:alert(1)'), false);
+
+  assert.equal(CERTIFICATES.length, 6);
+  const publicDir = path.resolve(process.cwd(), 'public');
+  for (const cert of CERTIFICATES) {
+    assert.equal(isOpenableDocumentUrl(cert.previewSrc), true, `Invalid previewSrc for ${cert.id}`);
+    assert.equal(isOpenableDocumentUrl(cert.url), true, `Invalid url for ${cert.id}`);
+    const previewFile = path.join(publicDir, cert.previewSrc.replace(/^\/+/, ''));
+    const docFile = path.join(publicDir, cert.url.replace(/^\/+/, ''));
+    await fs.access(previewFile);
+    await fs.access(docFile);
+  }
+});
+
+test('Section 03 Project Development exposes exactly 4 verified apps with localized descriptions across all 6 languages', () => {
+  assert.deepEqual(
+    PROJECT_DEVELOPMENTS.map((p) => ({ title: p.title, url: p.url })),
+    [
+      { title: 'MECH AI Engineer', url: 'https://mechengineering.netlify.app/' },
+      { title: 'ZENN Markets', url: 'https://zennmarkets.live/' },
+      { title: 'RamaPlus by Zain', url: 'https://ramaplusbyzain.lovable.app/' },
+      { title: 'MyClass Engineering', url: 'https://myclassengineering.lovable.app/' }
+    ]
+  );
+
+  assert.equal(TRANSLATIONS.en.books.groups.viewProjectLink, 'View Project');
+  assert.equal(TRANSLATIONS.id.books.groups.viewProjectLink, 'Lihat Proyek');
+
+  for (const lang of ALL_LANGUAGES) {
+    const groups = TRANSLATIONS[lang].books.groups;
+    assert.ok(groups.viewProjectLink.length > 0, `Missing viewProjectLink in ${lang}`);
+    for (const project of PROJECT_DEVELOPMENTS) {
+      const desc = groups.projects[project.id]?.description;
+      assert.ok(desc && desc.length > 20, `Missing localized description for ${project.id} in ${lang}`);
+      assert.equal(isValidExternalUrl(project.url), true);
+    }
+  }
+});
+
+test('visitor comments utilities validate inputs, compute initials, insert emojis at cursor, and deduplicate Realtime updates', () => {
+  assert.equal(getAuthorInitials('Ananda Daffa Zain'), 'AZ');
+  assert.equal(getAuthorInitials('Sarah'), 'SA');
+  assert.equal(getAuthorInitials('  '), '?');
+  assert.equal(getAuthorInitials('佐藤 健'), '佐健');
+
+  assert.deepEqual(validateCommentInput('   ', '   '), {
+    authorName: 'required',
+    message: 'required'
+  });
+  assert.deepEqual(validateCommentInput('Budi', 'Baris 1\nBaris 2 😊'), {});
+  assert.deepEqual(
+    validateCommentInput('Budi', 'x'.repeat(COMMENT_MAX_LENGTH + 1)),
+    { message: 'too_long' }
+  );
+
+  assert.equal(validateAvatarFile({ type: 'image/png', size: 120000 }), 'ok');
+  assert.equal(validateAvatarFile({ type: 'application/pdf', size: 1200 }), 'invalid_type');
+  assert.equal(validateAvatarFile({ type: 'image/jpeg', size: 3 * 1024 * 1024 }), 'too_large');
+
+  const midInsert = insertEmojiAtCursor('Halo dunia!', ' 🚀', 4, 4);
+  assert.equal(midInsert.value, 'Halo 🚀 dunia!');
+  assert.equal(midInsert.caretPos, 4 + ' 🚀'.length);
+  assert.equal(midInsert.truncated, false);
+
+  const replaceInsert = insertEmojiAtCursor('Halo [pilih]!', '✨', 5, 12);
+  assert.equal(replaceInsert.value, 'Halo ✨!');
+  assert.equal(replaceInsert.caretPos, 6);
+
+  assert.equal(sanitizeAvatarUrl('https://proj.supabase.co/storage/v1/object/public/comment-avatars/a.png')?.startsWith('https://'), true);
+  assert.equal(sanitizeAvatarUrl('javascript:alert(1)'), null);
+
+  const c1 = normalizeCommentRecord({
+    id: 'c-1',
+    author_name: 'Rina',
+    message: 'Bagus sekali!',
+    avatar_url: null,
+    reactions: { like: 1, love: 0, party: 0 },
+    created_at: '2026-12-10T10:00:00.000Z'
+  });
+  const c2 = normalizeCommentRecord({
+    id: 'c-2',
+    author_name: 'Dodi',
+    message: 'Keren!\nDetailnya rapi.',
+    avatar_url: 'https://example.com/a.png',
+    reactions: { like: 0, love: 2, party: 1 },
+    created_at: '2026-12-11T10:00:00.000Z'
+  });
+
+  // Inserting duplicate Realtime record for c2 must appear once and stay sorted newest-first
+  let feed = upsertCommentSorted([], c1);
+  feed = upsertCommentSorted(feed, c2);
+  feed = upsertCommentSorted(feed, { ...c2, reactions: { like: 1, love: 2, party: 1 } });
+  assert.equal(feed.length, 2);
+  assert.equal(feed[0].id, 'c-2');
+  assert.equal(feed[0].parentId, null);
+  assert.equal(feed[0].reactions.like, 1);
+  assert.equal(feed[0].message, 'Keren!\nDetailnya rapi.');
+
+  // Self-referencing parent_id is safely neutralized
+  const selfRef = normalizeCommentRecord({
+    id: 'self-1',
+    parent_id: 'self-1',
+    reply_to_author: 'Nobody',
+    author_name: 'Sari',
+    message: 'Check',
+    avatar_url: null,
+    created_at: '2026-12-11T11:00:00.000Z'
+  });
+  assert.equal(selfRef.parentId, null);
+
+  // Threaded chat grouping: newest root first, replies oldest-first inside each thread
+  const r1 = normalizeCommentRecord({
+    id: 'r-1',
+    parent_id: 'c-2',
+    reply_to_author: 'Dodi',
+    author_name: 'Ananda',
+    message: 'Terima kasih banyak!',
+    avatar_url: null,
+    reactions: { like: 2, love: 1, party: 0 },
+    created_at: '2026-12-11T10:05:00.000Z'
+  });
+  const r2 = normalizeCommentRecord({
+    id: 'r-2',
+    parent_id: 'r-1',
+    reply_to_author: 'Ananda',
+    author_name: 'Dodi',
+    message: 'Sama-sama, sukses terus!',
+    avatar_url: null,
+    reactions: { like: 0, love: 0, party: 1 },
+    created_at: '2026-12-11T10:12:00.000Z'
+  });
+
+  const threads = partitionCommentThreads([r2, c1, r1, feed[0]]);
+  assert.equal(threads.length, 2);
+  assert.equal(threads[0].root.id, 'c-2');
+  assert.equal(threads[0].replies.map((r) => r.id).join(','), 'r-1,r-2');
+  assert.equal(threads[0].replies[0].replyToAuthor, 'Dodi');
+  assert.equal(threads[0].replies[1].replyToAuthor, 'Ananda');
+  assert.equal(threads[1].root.id, 'c-1');
+  assert.equal(threads[1].replies.length, 0);
+
+  const stats = computeGuestbookStats([c1, feed[0], r1, r2]);
+  assert.equal(stats.totalComments, 2);
+  assert.equal(stats.totalReplies, 2);
+  assert.equal(stats.totalEntries, 4);
+  assert.deepEqual(stats.reactions, { like: 4, love: 3, party: 2, total: 9 });
+  assert.equal(stats.reactionShares.like, 44);
+  assert.equal(stats.reactionShares.love, 33);
+  assert.equal(stats.reactionShares.party, 22);
+
+  assert.deepEqual(applyReactionDelta({ like: 2, love: 1, party: 0 }, 'like', 1), {
+    like: 3,
+    love: 1,
+    party: 0
+  });
+  assert.deepEqual(applyReactionDelta({ like: 0, love: 1, party: 0 }, 'like', -1), {
+    like: 0,
+    love: 1,
+    party: 0
+  });
+});
+
+test('comments section localized strings cover all 6 languages with exact Indonesian placeholders and reply copy', () => {
+  assert.equal(COMMENTS_TRANSLATIONS.id.formTitle, 'Tulis Komentar');
+  assert.equal(COMMENTS_TRANSLATIONS.id.namePlaceholder, 'Masukkan nama kamu');
+  assert.equal(
+    COMMENTS_TRANSLATIONS.id.commentPlaceholder,
+    'Tulis kesan atau masukanmu tentang portfolio ini…'
+  );
+  assert.equal(COMMENTS_TRANSLATIONS.id.choosePhotoBtn, 'Pilih Foto');
+  assert.equal(COMMENTS_TRANSLATIONS.id.submitBtn, 'Kirim Komentar');
+  assert.equal(COMMENTS_TRANSLATIONS.id.replyBtnLabel, 'Balas');
+  assert.equal(COMMENTS_TRANSLATIONS.id.sendReplyBtn, 'Kirim Balasan');
+
+  for (const lang of ALL_LANGUAGES) {
+    const pack = COMMENTS_TRANSLATIONS[lang];
+    assert.ok(pack.formTitle.length > 0);
+    assert.ok(pack.namePlaceholder.length > 0);
+    assert.ok(pack.commentPlaceholder.length > 0);
+    assert.ok(pack.choosePhotoBtn.length > 0);
+    assert.ok(pack.replacePhotoBtn.length > 0);
+    assert.ok(pack.removePhotoBtn.length > 0);
+    assert.ok(pack.submitBtn.length > 0);
+    assert.ok(pack.replyBtnLabel.length > 0);
+    assert.ok(pack.cancelReplyLabel.length > 0);
+    assert.ok(pack.replyingToLabel.length > 0);
+    assert.ok(pack.replyPlaceholder.length > 0);
+    assert.ok(pack.sendReplyBtn.length > 0);
+    assert.ok(pack.statsHeading.length > 0);
+    assert.ok(pack.reactions.like.length > 0);
+    assert.ok(pack.reactions.love.length > 0);
+    assert.ok(pack.reactions.party.length > 0);
+  }
+});

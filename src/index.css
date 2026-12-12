@@ -1,0 +1,310 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@font-face {
+  font-family: 'CV Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/LiberationSerif-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'CV Serif';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/LiberationSerif-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'CV Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/LiberationSerif-Italic.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'CV Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/NotoSans-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'CV Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/NotoSans-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/NotoSansSC.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Noto Sans JP';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/NotoSansJP.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Noto Sans KR';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/NotoSansKR.ttf') format('truetype');
+}
+
+@theme inline {
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-ink);
+  --color-card: var(--bg-surface);
+  --color-card-foreground: var(--text-ink);
+  --color-muted: var(--bg-muted);
+  --color-muted-foreground: var(--text-muted);
+  --color-border: var(--border-line);
+  --color-primary: var(--text-ink);
+  --color-primary-foreground: var(--bg-page);
+  --color-accent: var(--accent);
+  --color-accent-foreground: #ffffff;
+}
+
+:root {
+  /* Light mode — warm architectural alabaster with crisp obsidian typography */
+  --bg-page: #f6f4ef;
+  --bg-surface: #fdfcfa;
+  --bg-muted: #eeeae1;
+  --bg-elevated: #ffffff;
+  --text-ink: #141210;
+  --text-muted: #56504a;
+  --border-line: rgba(20, 18, 16, 0.12);
+  --border-strong: rgba(20, 18, 16, 0.28);
+  --accent: #ff4829;
+  --accent-soft: rgba(255, 72, 41, 0.11);
+  --rx-active-ink: #c93318;
+  --footer-paper: #f6f4ef;
+  --footer-ink: #141210;
+
+  /* Floating iOS glass navbar surface tokens (light) */
+  --nav-glass-bg: rgba(252, 250, 246, 0.78);
+  --nav-glass-border: rgba(20, 18, 16, 0.12);
+  --nav-glass-highlight: rgba(255, 255, 255, 0.92);
+  --nav-glass-shadow:
+    0 18px 42px -20px rgba(20, 18, 16, 0.22),
+    0 4px 14px -6px rgba(20, 18, 16, 0.08);
+  --book-paper: #fbf8f1;
+  --book-paper-edge: #e9e1d2;
+  --book-paper-ink: #1f1b18;
+
+  /* Shared centered page rail tokens reused identically by navbar and sections */
+  --ea-max-w: 1400px;
+  --ea-gutter: clamp(20px, 3.4vw, 52px);
+  --ea-content-w: min(var(--ea-max-w), calc(100% - 2 * var(--ea-gutter)));
+  --ea-nav-offset: 88px;
+
+  --color-ea-page: var(--bg-page);
+  --color-ea-accent: var(--accent);
+  --color-ea-ink: var(--text-ink);
+  --color-ea-muted: var(--text-muted);
+  --color-ea-paper: var(--bg-muted);
+  --color-ea-surface: var(--bg-surface);
+  --color-ea-border: var(--border-line);
+
+  --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-ea-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-ea-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+}
+
+[data-theme="dark"],
+.dark {
+  /* Dark mode — refined satin obsidian-charcoal layering with comfortable alabaster contrast */
+  color-scheme: dark;
+  --bg-page: #111215;
+  --bg-surface: #181a1f;
+  --bg-muted: #21242b;
+  --bg-elevated: #242730;
+  --text-ink: #f3f1ed;
+  --text-muted: #b6b3ac;
+  --border-line: rgba(243, 241, 237, 0.13);
+  --border-strong: rgba(243, 241, 237, 0.30);
+  --accent: #ff5c3d;
+  --accent-soft: rgba(255, 92, 61, 0.16);
+  --rx-active-ink: #ff7e66;
+  --footer-paper: #16181d;
+  --footer-ink: #f3f1ed;
+
+  /* Floating iOS glass navbar surface tokens (dark) */
+  --nav-glass-bg: rgba(24, 26, 32, 0.76);
+  --nav-glass-border: rgba(255, 255, 255, 0.16);
+  --nav-glass-highlight: rgba(255, 255, 255, 0.22);
+  --nav-glass-shadow:
+    0 22px 48px -18px rgba(0, 0, 0, 0.72),
+    0 6px 18px -6px rgba(0, 0, 0, 0.44);
+  --book-paper: #e9e3d7;
+  --book-paper-edge: #cfc6b5;
+  --book-paper-ink: #1d1a17;
+
+  --color-ea-page: var(--bg-page);
+  --color-ea-accent: var(--accent);
+  --color-ea-ink: var(--text-ink);
+  --color-ea-muted: var(--text-muted);
+  --color-ea-paper: var(--bg-muted);
+  --color-ea-surface: var(--bg-surface);
+  --color-ea-border: var(--border-line);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--ea-nav-offset);
+  overflow-x: clip;
+  background-color: var(--bg-page);
+  color: var(--text-ink);
+}
+
+section[id],
+[id='project-development'] {
+  scroll-margin-top: var(--ea-nav-offset);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-ink);
+  font-family: var(--font-ea-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 480ms cubic-bezier(0.22, 1, 0.36, 1), color 420ms ease;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--text-ink);
+}
+
+/* Smooth modern circular Day / Night ViewTransition expanding from the clicked toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: ea-theme-ripple 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ea-theme-ripple {
+  from {
+    clip-path: circle(0px at var(--theme-x, 90%) var(--theme-y, 36px));
+  }
+  to {
+    clip-path: circle(155vmax at var(--theme-x, 90%) var(--theme-y, 36px));
+  }
+}
+
+.font-ea-display {
+  font-family: var(--font-ea-display);
+}
+
+.font-ea-sans {
+  font-family: var(--font-ea-sans);
+}
+
+.font-ea-mono {
+  font-family: var(--font-ea-mono);
+}
+
+.font-cv-serif {
+  font-family: 'CV Serif', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', Georgia, serif;
+}
+
+.font-cv-sans {
+  font-family: 'CV Sans', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+}
+
+/* Unified centered layout rails from navbar and hero through footer */
+.ea-section-wrap {
+  width: var(--ea-content-w);
+  margin-inline: auto;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --ea-nav-offset: 74px;
+  }
+}
+
+@media print {
+  .cv-print-hide {
+    display: none !important;
+  }
+}
+
+@keyframes ea-orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ea-flow-dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes ea-scan-x {
+  0%,
+  100% {
+    transform: translateX(-16px);
+  }
+  50% {
+    transform: translateX(16px);
+  }
+}
+
+.ea-anim-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ea-orbit-slow 24s linear infinite;
+}
+
+.ea-anim-orbit-rev {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ea-orbit-slow 16s linear infinite reverse;
+}
+
+.ea-anim-flow {
+  animation: ea-flow-dash 2.2s linear infinite;
+}
+
+.ea-anim-scan {
+  animation: ea-scan-x 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ea-anim-orbit,
+  .ea-anim-orbit-rev,
+  .ea-anim-flow,
+  .ea-anim-scan {
+    animation: none;
+  }
+}
