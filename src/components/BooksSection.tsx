@@ -243,7 +243,7 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
           <div
             role="group"
             aria-label="Filter publications, experience, and project development by group"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-2"
           >
             {FILTER_OPTIONS.map((item) => {
               const active = category === item;
@@ -254,10 +254,10 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
                   data-testid={`works-filter-${item.toLowerCase()}`}
                   aria-pressed={active}
                   onClick={() => setCategory(item)}
-                  className={`rounded-full px-4 py-2 text-[11.5px] font-semibold tracking-[0.11em] uppercase transition-colors ${
+                  className={`rounded-full border px-3.5 py-1.5 text-[10.5px] font-semibold tracking-[0.1em] uppercase transition-colors sm:px-4 sm:py-2 sm:text-[11.5px] sm:tracking-[0.11em] ${
                     active
-                      ? 'bg-[var(--text-ink)] text-[var(--bg-page)]'
-                      : 'text-[var(--text-muted)] hover:bg-[var(--text-ink)]/8 hover:text-[var(--text-ink)]'
+                      ? 'border-[var(--text-ink)] bg-[var(--text-ink)] text-[var(--bg-page)]'
+                      : 'border-[var(--border-line)] bg-[var(--bg-surface)]/85 text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-ink)]'
                   }`}
                 >
                   {t.books.categories[item]}
@@ -333,8 +333,8 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
                           </button>
                         )}
 
-                        <div className="font-ea-mono mt-5 flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] uppercase">
-                          <span className="inline-flex items-center gap-2 font-semibold text-[var(--accent)]">
+                        <div className="font-ea-mono mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] tracking-[0.12em] uppercase">
+                          <span className="inline-flex items-center gap-2 font-semibold whitespace-nowrap text-[var(--accent)]">
                             <FolderCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{t.books.groups.projectsTitle}</span>
                           </span>

@@ -751,13 +751,13 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
   return (
     <m.div
       aria-hidden
-      className='ea-splash bg-ea-ink fixed top-0 left-0 z-50 flex h-svh w-full flex-col'
+      className='ea-splash bg-ea-ink fixed top-0 left-0 z-[85] flex h-svh w-full flex-col'
       style={{ maskImage, WebkitMaskImage: maskImage }}
       onPointerDown={open}
     >
-      <div className='ea-wrap flex h-19 shrink-0 items-center'>
+      <div className='ea-wrap flex min-h-19 shrink-0 items-center py-3'>
         <m.p
-          className='text-ea-page/70 flex gap-[0.6em] text-[11px] font-medium tracking-[0.2em] uppercase'
+          className='text-ea-page/70 flex flex-wrap gap-x-[0.6em] gap-y-1 text-[10.5px] leading-snug font-medium tracking-[0.18em] uppercase sm:text-[11px] sm:tracking-[0.2em]'
           initial={{ opacity: 0 }}
           animate={tracing ? { opacity: 1 } : undefined}
           transition={{ delay: 0.2, duration: 0.8 }}
@@ -2279,6 +2279,35 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 }
 
+@media (max-width: 440px) {
+  .ea-nav[data-scrolled='true'] {
+    padding-inline: 10px 6px;
+  }
+
+  .ea-nav-logo {
+    font-size: 20px;
+  }
+
+  .ea-nav-cta {
+    gap: 6px !important;
+  }
+
+  .ea-nav-cta .ea-cta,
+  .ea-nav-cta .ea-menu-btn {
+    --ea-cta-mark: 26px;
+    height: 34px;
+    gap: 6px;
+    padding-inline: 10px 3px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .ea-nav-cta .ea-cta::before,
+  .ea-nav-cta .ea-menu-btn::before {
+    right: calc(3px + var(--ea-cta-mark) / 2);
+  }
+}
+
 /* Rolling labels: the visible copy slides up and out as its twin slides up into place */
 .ea-roll {
   position: relative;
@@ -2726,6 +2755,12 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   max-width: 260px;
   font-size: 15px;
   line-height: 1.55;
+}
+
+@media (max-width: 639px) {
+  .ea-intro-description {
+    max-width: 100%;
+  }
 }
 
 .ea-book {

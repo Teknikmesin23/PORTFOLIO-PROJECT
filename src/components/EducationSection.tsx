@@ -243,7 +243,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
             </span>
           </div>
 
-          <div className="relative pl-8 sm:pl-11">
+          <div className="relative pl-7 sm:pl-11">
             {/* Background guide line + scroll-linked animated vermilion progress track */}
             <div
               aria-hidden="true"
@@ -297,7 +297,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                     {/* Precision aligned circular node */}
                     <span
                       aria-hidden="true"
-                      className={`absolute top-1/2 -left-8 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 transition-all duration-300 sm:-left-11 ${
+                      className={`absolute top-1/2 -left-7 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 transition-all duration-300 sm:-left-11 ${
                         isSelected
                           ? "scale-110 border-[var(--accent)] bg-[var(--accent)] shadow-[0_0_0_5px_rgba(255,72,41,0.16)]"
                           : "border-[var(--border-strong)] bg-[var(--bg-surface)]"
@@ -315,7 +315,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                         isSelected
                           ? "border-[var(--accent)]/65 bg-[var(--bg-surface)] shadow-[0_16px_36px_-22px_rgba(255,72,41,0.22)]"
                           : "border-[var(--border-strong)]/55 bg-[var(--bg-surface)] shadow-[0_10px_28px_-20px_rgba(23,20,18,0.12)] hover:border-[var(--border-strong)]"
-                      } p-5 sm:p-6`}
+                      } p-4 sm:p-6`}
                     >
                       {/* Crisp vertical left accent bar when selected or hovered */}
                       <span
@@ -394,7 +394,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                             type="button"
                             data-testid={`edu-detail-btn-${milestone.id}`}
                             onClick={() => handleOpenDetails(milestone)}
-                            className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                            className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2 text-center text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
                           >
                             <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{t.education.viewSchoolDetail}</span>
@@ -404,10 +404,10 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                             href={milestone.locationUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-ea-mono inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium whitespace-nowrap text-[var(--text-ink)]/85 underline decoration-[var(--accent)] underline-offset-4 transition-colors hover:text-[var(--accent)]"
+                            className="font-ea-mono inline-flex min-w-0 items-center gap-1.5 text-[11px] leading-snug font-medium text-[var(--text-ink)]/85 underline decoration-[var(--accent)] underline-offset-4 transition-colors hover:text-[var(--accent)]"
                           >
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                            <span>{locationLabel}</span>
+                            <span className="truncate">{locationLabel}</span>
                             <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                           </a>
                         </div>

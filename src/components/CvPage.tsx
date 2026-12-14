@@ -347,18 +347,18 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors duration-300">
       {/* Top Action Bar */}
       <header className="cv-print-hide sticky top-0 z-40 border-b border-[var(--border-line)] bg-[var(--bg-page)]/88 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-3.5">
           <button
             type="button"
             data-testid="cv-back-button"
             onClick={onBackToPortfolio}
-            className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[10.5px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 sm:text-[11px] sm:tracking-[0.12em]"
+            className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 sm:text-[11px] sm:tracking-[0.12em]"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[var(--accent)]" />
             {t.cv.backToPortfolio}
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Compact 2x3 frosted language popover */}
             <div ref={langPopoverRef} className="relative">
               <button
@@ -369,7 +369,7 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
                 aria-expanded={langMenuOpen}
                 title={activeLanguageOption.nativeName}
                 onClick={() => setLangMenuOpen((prev) => !prev)}
-                className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[11px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)]"
+                className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] sm:px-3"
               >
                 <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                 <FlagIcon code={language} />
@@ -442,7 +442,7 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
               data-testid="cv-download-pdf-button"
               disabled={downloading}
               onClick={handleDownload}
-              className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-3.5 text-[10.5px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white disabled:cursor-wait disabled:opacity-60 sm:gap-2 sm:px-4.5 sm:text-[11px] sm:tracking-[0.12em]"
+              className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white disabled:cursor-wait disabled:opacity-60 sm:gap-2 sm:px-4.5 sm:text-[11px] sm:tracking-[0.12em]"
             >
               <Download className="h-3.5 w-3.5" />
               {downloading ? t.cv.generatingPdf : t.cv.downloadPdf}
@@ -528,12 +528,12 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
       )}
 
       {/* A4 Single-Column Sheet Preview (synchronized with exported PDF) */}
-      <main className="mx-auto max-w-[850px] px-4 py-8 sm:px-6 sm:py-11">
+      <main className="mx-auto max-w-[850px] px-3.5 py-6 sm:px-6 sm:py-11">
         <article
           data-testid="cv-sheet"
           data-template={cvDoc.template}
           data-language={cvDoc.language}
-          className={`mx-auto max-w-[794px] rounded-[2px] border border-black/15 bg-white px-6 py-8 text-[#141414] shadow-[0_28px_72px_-24px_rgba(0,0,0,0.48)] sm:px-[60px] sm:py-[54px] ${
+          className={`mx-auto max-w-[794px] overflow-x-hidden rounded-[2px] border border-black/15 bg-white px-4 py-6 text-[#141414] shadow-[0_28px_72px_-24px_rgba(0,0,0,0.48)] sm:px-[60px] sm:py-[54px] ${
             isHarvard ? 'font-cv-serif' : 'font-cv-sans'
           } ${isEditorial ? 'border-t-[5px] border-t-[#e23d20] text-[#171412]' : ''}`}
         >
@@ -546,13 +546,13 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
                 : isColumbia
                   ? 'border-b-[1.5px] border-[#1c1c1c] text-left'
                   : isEditorial
-                    ? '-mx-6 -mt-8 mb-1 border-b border-[#ddd6cb] bg-[#fbf9f5] px-6 pt-7 pb-4 text-left sm:-mx-[60px] sm:-mt-[54px] sm:px-[60px] sm:pt-[44px]'
+                    ? '-mx-4 -mt-6 mb-1 border-b border-[#ddd6cb] bg-[#fbf9f5] px-4 pt-6 pb-4 text-left sm:-mx-[60px] sm:-mt-[54px] sm:px-[60px] sm:pt-[44px]'
                     : 'border-b-2 border-[#141414] text-left'
             }`}
           >
             {isEditorial && (
               <span
-                className="absolute bottom-[-1px] left-6 h-[2.5px] w-20 bg-[#e23d20] sm:left-[60px]"
+                className="absolute bottom-[-1px] left-4 h-[2.5px] w-20 bg-[#e23d20] sm:left-[60px]"
                 aria-hidden="true"
               />
             )}

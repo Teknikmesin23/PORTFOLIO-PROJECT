@@ -248,7 +248,7 @@ const CSS =
   ".hgg-root[data-theme='light'] .hgg-count{background:rgba(20,18,16,.06);border:1px solid rgba(20,18,16,.1);color:rgba(22,20,18,.88)}" +
   ".hgg-count-dot{width:6px;height:6px;border-radius:99px;background:#ff5436}" +
   ".hgg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
-  "@media (max-width:640px){.hgg-count{display:none}.hgg-copy{padding:14px 16px;border-radius:14px}}" +
+  "@media (max-width:640px){.hgg-root{height:clamp(430px,62svh,520px)!important;min-height:430px!important}.hgg-dock-wrap{padding:18px var(--g) 14px}.hgg-count{display:none}.hgg-copy{padding:14px 16px;border-radius:14px}}" +
   "@media (prefers-reduced-motion:reduce){.hgg-canvas{cursor:default}}";
 
 export default function HangingGlassGallery({

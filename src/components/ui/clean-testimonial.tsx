@@ -154,6 +154,14 @@ function formatCommentTimestamp(
   }
 }
 
+function formatCleanCommentMessage(raw: string): string {
+  const cleaned = raw
+    .replace(/[ \t]*\[\[sticker:[^\]]+\]\][ \t]*/gi, " ")
+    .replace(/ +(\r?\n)/g, "$1")
+    .trim();
+  return cleaned || raw.trim();
+}
+
 export function CleanTestimonial({
   threads,
   activeId,
@@ -305,7 +313,7 @@ export function CleanTestimonial({
     >
       {/* Top Selector Bar: Clickable stacked avatars + Pinned pill + 01 / 0N counter + Admin Menu */}
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-0">
           {avatarStripThreads.map((thread, idx) => {
             const isSelected = idx === resolvedIndex;
             const authorLabel = thread.root.isDeleted
@@ -318,7 +326,7 @@ export function CleanTestimonial({
                 aria-label={`${authorLabel} (${idx + 1}/${threads.length})`}
                 onClick={() => selectIndex(idx)}
                 className={`relative h-10 w-10 rounded-full p-0.5 transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  idx > 0 ? "-ml-2" : ""
+                  idx > 0 ? "sm:-ml-1.5" : ""
                 } ${
                   isSelected
                     ? "z-10 scale-105 ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg-surface)]"
@@ -474,7 +482,7 @@ export function CleanTestimonial({
                 </span>
               </span>
             ) : (
-              currentRoot.message
+              formatCleanCommentMessage(currentRoot.message)
             )}
           </motion.blockquote>
         </AnimatePresence>
@@ -801,7 +809,7 @@ export function CleanTestimonial({
                   </div>
 
                   <div className="mt-2 pl-[42px] text-[14px] leading-[1.58] text-[var(--text-ink)] whitespace-pre-wrap break-words">
-                    {reply.message}
+                    {formatCleanCommentMessage(reply.message)}
                   </div>
 
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 pl-[42px]">

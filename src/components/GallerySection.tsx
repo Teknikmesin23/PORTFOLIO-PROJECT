@@ -112,7 +112,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
                 type="button"
                 aria-label={t.gallery.previousButton}
                 onClick={() => focusPlate(safeIndex - 1)}
-                className="grid h-8.5 w-8.5 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-all duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"
+                className="grid h-10 w-10 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-all duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] sm:h-8.5 sm:w-8.5"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -120,7 +120,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
                 type="button"
                 aria-label={t.gallery.nextButton}
                 onClick={() => focusPlate(safeIndex + 1)}
-                className="grid h-8.5 w-8.5 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-all duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"
+                className="grid h-10 w-10 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-all duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] sm:h-8.5 sm:w-8.5"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -129,7 +129,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
                 type="button"
                 data-testid="gallery-inspect-active"
                 onClick={() => onSelectPlate(safeIndex)}
-                className="inline-flex h-8.5 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-[10.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-all duration-200 hover:bg-[var(--accent)] hover:text-white"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-[10.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-all duration-200 hover:bg-[var(--accent)] hover:text-white sm:h-8.5"
               >
                 <Expand className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t.gallery.inspectButton}</span>

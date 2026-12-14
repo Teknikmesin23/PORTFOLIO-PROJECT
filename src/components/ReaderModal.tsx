@@ -347,13 +347,13 @@ export default function ReaderModal({
 
               {/* Dynamic Previous / Next Year Navigation */}
               {onNavigateBerkshire && (
-                <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--border-line)] bg-[var(--bg-surface)] px-5 py-3 sm:px-7">
+                <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3 sm:gap-3 sm:px-7">
                   <button
                     type="button"
                     data-testid="berkshire-prev-letter"
                     disabled={!olderLetter}
                     onClick={() => olderLetter && onNavigateBerkshire(olderLetter)}
-                    className="font-ea-mono inline-flex h-8.5 items-center gap-2 rounded-full border border-[var(--border-strong)] px-3.5 text-[10.5px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35"
+                    className="font-ea-mono inline-flex h-8.5 items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.1em]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                     <span>
@@ -371,7 +371,7 @@ export default function ReaderModal({
                     data-testid="berkshire-next-letter"
                     disabled={!newerLetter}
                     onClick={() => newerLetter && onNavigateBerkshire(newerLetter)}
-                    className="font-ea-mono inline-flex h-8.5 items-center gap-2 rounded-full border border-[var(--border-strong)] px-3.5 text-[10.5px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35"
+                    className="font-ea-mono inline-flex h-8.5 items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.1em]"
                   >
                     <span>
                       {archive.berkshireNext}
@@ -419,9 +419,9 @@ export default function ReaderModal({
               className="flex min-h-0 flex-1 flex-col overflow-hidden"
             >
               {/* Live Project Inspector Toolbar */}
-              <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-6">
-                <div className="min-w-0 flex-1">
-                  <p className="font-ea-mono text-[10px] font-semibold tracking-[0.18em] text-[var(--accent)] uppercase">
+              <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2.5 border-b border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3.5">
+                <div className="min-w-0 sm:order-1 sm:flex-1">
+                  <p className="font-ea-mono truncate text-[10px] font-semibold tracking-[0.18em] text-[var(--accent)] uppercase">
                     {archive.projectModal.modalKicker}
                     {project.year ? ` · ${project.year}` : ''}
                   </p>
@@ -433,7 +433,17 @@ export default function ReaderModal({
                   </h2>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="project-modal-close"
+                  onClick={onClose}
+                  aria-label={t.nav.close}
+                  className="grid h-9 w-9 shrink-0 place-items-center justify-self-end rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white sm:order-3"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+
+                <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 sm:order-2 sm:col-span-1 sm:shrink-0 sm:justify-end">
                   {/* Responsive Viewport Switcher */}
                   <div
                     role="group"
@@ -472,21 +482,11 @@ export default function ReaderModal({
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="project-modal-open-live"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-3.5 text-[10.5px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.1em]"
                   >
                     <span>{archive.projectModal.openNewTab}</span>
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </a>
-
-                  <button
-                    type="button"
-                    data-testid="project-modal-close"
-                    onClick={onClose}
-                    aria-label={t.nav.close}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
                 </div>
               </header>
 
@@ -717,8 +717,8 @@ export default function ReaderModal({
               className="flex min-h-0 flex-1 flex-col overflow-hidden"
             >
               {/* Top Document Viewer Toolbar */}
-              <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-6">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
+              <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2.5 border-b border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3.5">
+                <div className="flex min-w-0 items-center gap-2.5 sm:order-1 sm:flex-1 sm:gap-3">
                   <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-muted)] text-[var(--accent)]">
                     {cert.category === 'accreditation' ? (
                       <FileCheck2 className="h-4 w-4" aria-hidden="true" />
@@ -740,7 +740,17 @@ export default function ReaderModal({
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="certificate-modal-close"
+                  onClick={onClose}
+                  aria-label={t.nav.close}
+                  className="grid h-9 w-9 shrink-0 place-items-center justify-self-end rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white sm:order-3"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+
+                <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 sm:order-2 sm:col-span-1 sm:shrink-0 sm:justify-end">
                   {/* Zoom Toolbar */}
                   <div
                     role="group"
@@ -760,7 +770,7 @@ export default function ReaderModal({
                     >
                       <ZoomOut className="h-3.5 w-3.5" />
                     </button>
-                    <span className="font-ea-mono min-w-[46px] text-center text-[11px] font-semibold text-[var(--text-ink)] tabular-nums">
+                    <span className="font-ea-mono min-w-[40px] text-center text-[11px] font-semibold text-[var(--text-ink)] tabular-nums sm:min-w-[46px]">
                       {certZoom}%
                     </span>
                     <button
@@ -797,22 +807,12 @@ export default function ReaderModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid="certificate-modal-open-original"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-3.5 text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white sm:px-3.5 sm:text-[11px] sm:tracking-[0.1em]"
                     >
                       <span>{t.certificates.openOriginalBtn}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </a>
                   )}
-
-                  <button
-                    type="button"
-                    data-testid="certificate-modal-close"
-                    onClick={onClose}
-                    aria-label={t.nav.close}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
                 </div>
               </header>
 

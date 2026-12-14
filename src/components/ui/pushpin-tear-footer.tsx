@@ -508,14 +508,25 @@ const CSS =
   ".tpf-stats-btn:hover,.tpf-stats-btn[aria-expanded='true']{border-color:var(--accent,#ff4829);background:color-mix(in srgb,var(--accent,#ff4829) 12%,transparent);color:var(--accent,#ff4829)}" +
   ".tpf-stats-btn:focus-visible{outline:2px solid var(--accent,#ff4829);outline-offset:2px}" +
   // phone column — matched to global --ea-gutter so left & right rails stay flush with all page sections
+  "@media (max-width: 639px){.tpf{height:clamp(770px,96svh,860px)!important;min-height:770px!important}}" +
   "@container (max-width: 620px){" +
-  ".tpf-top{padding:0 var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-flank,.tpf-mail span{display:none}" +
-  ".tpf-news{top:15.5%}.tpf-pill{width:min(80cqw,320px)}" +
-  ".tpf-status{top:27.2%;max-width:88cqw;font-size:clamp(11px,3cqw,13px);white-space:normal;text-align:center;justify-content:center}.tpf-badge{top:31.2%}" +
-  ".tpf-col{top:34.2%}.tpf-col.l{left:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col.r{right:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col li:nth-child(n+3){display:none}" +
-  ".tpf-big{font-size:max(22px,4.1cqmin)}" +
-  ".tpf-side{top:85.5%}.tpf-side.l{left:14%!important}.tpf-side.r{left:86%!important}" +
-  ".tpf-foot{padding:0 var(--ea-gutter,clamp(20px,3.4vw,52px));bottom:3.5%}.tpf-credit{bottom:2.4em}" +
+  ".tpf-top{top:6.5%;padding:0 var(--ea-gutter,clamp(20px,3.4vw,52px));gap:8px;font-size:13.5px}" +
+  ".tpf-row{gap:.28em}.tpf-row-gap{display:none}.tpf-ib{width:1.65em;height:1.65em;margin:-.15em}" +
+  ".tpf-logo{position:static;left:auto;top:auto;transform:none;font-size:clamp(11.5px,3.5cqw,14px);line-height:1;flex-shrink:1;min-width:0;text-align:center}" +
+  ".tpf-mail{font-size:13px;padding:.25em}.tpf-flank,.tpf-mail span{display:none}" +
+  ".tpf-news{top:12.2%;gap:8px;font-size:12.5px}.tpf-pill{width:min(84cqw,310px);height:42px}.tpf-pill input,.tpf-sent{font-size:13.5px}" +
+  ".tpf-status{top:26.2%;display:block;width:min(88cqw,330px);font-size:clamp(11.5px,3.2cqw,13px);line-height:1.4;white-space:normal;text-align:center}" +
+  ".tpf-live{display:inline-block;vertical-align:middle;margin-right:.45em;width:.5em;height:.5em}" +
+  ".tpf-badge{top:31.4%}" +
+  ".tpf-col{top:34%;gap:4px;font-size:clamp(11.5px,3.25cqw,12.5px)}.tpf-col ul{gap:3px}.tpf-col.l{left:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col.r{right:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col li:nth-child(n+3){display:none}" +
+  ".tpf-big{font-size:clamp(20px,5.2cqw,26px);margin-top:3px}" +
+  ".tpf-pin{top:63.5%}" +
+  ".tpf-brand{top:66.2%;gap:.22em}.tpf-eye{font-size:clamp(12.5px,3.4cqw,15px)}.tpf-word{font-size:clamp(26px,7.8cqw,40px)}" +
+  ".tpf-side{top:78%;display:flex;align-items:center;gap:6px;font-size:12px}.tpf-side.l{left:26%!important}.tpf-side.r{left:74%!important}" +
+  ".tpf-foot{padding:0 var(--ea-gutter,clamp(20px,3.4vw,52px));bottom:18px;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px}" +
+  ".tpf-foot-right{order:1;justify-content:center;gap:8px 12px}" +
+  ".tpf-credit{position:static;left:auto;bottom:auto;transform:none;order:2;font-size:9.5px;opacity:.68}" +
+  ".tpf-copy-owner{order:3;font-size:11px}" +
   "}" +
   "@keyframes tpf-hit{0%{transform:translateY(0)}30%{transform:translateY(2px)}60%{transform:translateY(-.5px)}100%{transform:translateY(0)}}" +
   "@keyframes tpf-drop{0%{transform:translateY(-62cqh) rotate(-28deg) scale(1.5);opacity:0}25%{opacity:1}80%{transform:translateY(0) rotate(3deg) scale(1)}90%{transform:scale(1.04,.95)}100%{transform:none;opacity:1}}" +
@@ -1085,7 +1096,7 @@ export default function PushpinTearFooter({
           <button type="button" className="tpf-ib tpf-up" onClick={toTop} aria-label={labels?.backToTop ?? "Back to top"} title={labels?.backToTop ?? "Back to top"}>
             <Icon name="chevL" />
           </button>
-          <span style={{ width: ".6em" }} />
+          <span className="tpf-row-gap" style={{ width: ".6em" }} />
           {socials.map((l, i) => (
             <A key={i} href={l.href} className="tpf-ib" label={l.label}>
               <Icon name={l.icon} />
@@ -1226,7 +1237,7 @@ export default function PushpinTearFooter({
 
       <div className="tpf-z tpf-foot tpf-ink">
         <span
-          className="tpf-p"
+          className="tpf-copy-owner tpf-p"
           style={{ ...H(3), ...adminHoldStyle }}
           data-testid="footer-copyright-owner"
           {...adminHoldHandlers}

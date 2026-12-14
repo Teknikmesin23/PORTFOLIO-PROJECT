@@ -198,12 +198,12 @@ export default function VisitorStatsPanel({
       <div className="ea-section-wrap">
         <div className="overflow-hidden rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[0_18px_40px_-24px_rgba(0,0,0,0.22)]">
           {/* Header bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)] bg-[var(--bg-muted)]/75 px-4 py-3 sm:px-6">
-            <div>
+          <div className="flex items-start justify-between gap-3 border-b border-[var(--border-line)] bg-[var(--bg-muted)]/75 px-4 py-3 sm:items-center sm:px-6">
+            <div className="min-w-0 flex-1">
               <h3 className="font-ea-display text-base font-bold tracking-[-0.02em] text-[var(--text-ink)] uppercase sm:text-lg">
                 {copy.statsPanelTitle}
               </h3>
-              <p className="font-ea-mono mt-0.5 text-[10.5px] tracking-[0.04em] text-[var(--text-muted)]">
+              <p className="font-ea-mono mt-0.5 text-[10.5px] leading-snug tracking-[0.04em] text-[var(--text-muted)]">
                 {copy.statsPanelSubtitle}
               </p>
             </div>
@@ -213,7 +213,7 @@ export default function VisitorStatsPanel({
               data-testid="footer-stats-close"
               onClick={onClose}
               aria-label={copy.statsCloseLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
