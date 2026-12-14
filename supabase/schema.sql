@@ -64,6 +64,18 @@ create index if not exists comments_parent_id_idx
 create index if not exists comments_pinned_idx
   on public.comments (is_pinned desc, pinned_at desc nulls last, created_at desc);
 
+-- Safely heal any previously pinned Developer Project comment created before is_admin/avatar backfill
+update public.comments
+   set is_admin = true,
+       avatar_url = coalesce(
+         nullif(btrim(avatar_url), ''),
+         'https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png'
+       )
+ where is_deleted = false
+   and is_pinned = true
+   and author_name = 'Developer Project'
+   and (is_admin = false or avatar_url is null);
+
 -- 2. Private Ownership & Verified Admin Allowlist Tables (Never Exposed Directly to Clients)
 create table if not exists public.comment_ownership (
   comment_id uuid primary key references public.comments(id) on delete cascade,

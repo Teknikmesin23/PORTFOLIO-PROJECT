@@ -40,6 +40,7 @@ import Reactions, {
 import { usePreferences } from '@/src/context/PreferencesContext';
 import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import {
+  ADMIN_AVATAR_URL,
   ADMIN_DISPLAY_NAME,
   COMMENT_MAX_LENGTH,
   REACTION_KEYS,
@@ -402,7 +403,8 @@ export default function CommentsSection({
         message,
         parentId: null,
         profileId,
-        avatarUrl: isAdminVerified ? null : visitorAvatarUrl,
+        avatarUrl: isAdminVerified ? ADMIN_AVATAR_URL : visitorAvatarUrl,
+        isAdminMode: isAdminVerified,
       });
 
       updateClockOffsetFromServer(result.serverNow);
@@ -458,7 +460,8 @@ export default function CommentsSection({
         message: replyMessage,
         parentId: targetComment.id,
         profileId,
-        avatarUrl: isAdminVerified ? null : visitorAvatarUrl,
+        avatarUrl: isAdminVerified ? ADMIN_AVATAR_URL : visitorAvatarUrl,
+        isAdminMode: isAdminVerified,
       });
 
       updateClockOffsetFromServer(result.serverNow);

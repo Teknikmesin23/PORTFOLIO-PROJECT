@@ -85,7 +85,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Hidden desktop admin trigger: hold Ctrl and press A -> N -> D -> Z within 3 seconds
+  // Hidden desktop admin trigger: hold Shift and press D -> Z within 3 seconds
   useEffect(() => {
     if (showCvPage) return;
     let state: AdminShortcutState = { ...INITIAL_ADMIN_SHORTCUT_STATE };
@@ -100,6 +100,7 @@ export default function App() {
 
       const result = advanceAdminShortcut(state, {
         key: event.key,
+        shiftKey: event.shiftKey,
         ctrlKey: event.ctrlKey,
         altKey: event.altKey,
         metaKey: event.metaKey,
@@ -116,7 +117,7 @@ export default function App() {
     };
 
     const onKeyUp = (event: KeyboardEvent) => {
-      if (event.key === 'Control' || !event.ctrlKey) {
+      if (event.key === 'Shift' || !event.shiftKey) {
         reset();
       }
     };

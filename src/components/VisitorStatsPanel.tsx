@@ -247,46 +247,49 @@ export default function VisitorStatsPanel({
                 <span>{loadError}</span>
               </div>
             ) : stats ? (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* Primary Live Counters */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-                  <div className="rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-ea-mono text-[10.5px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
+              <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-stretch">
+                {/* Primary Live Counters — equal-width 2-col on mobile/tablet, equal-height stacked column on desktop */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-4 lg:flex lg:flex-col">
+                  <div className="flex h-full flex-col justify-between rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4 sm:p-5 lg:flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-ea-mono text-[10px] font-semibold leading-[1.35] tracking-[0.12em] text-[var(--text-muted)] uppercase sm:text-[10.5px] sm:tracking-[0.14em]">
                         {copy.statsActiveVisitorsLabel}
                       </span>
-                      <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                      <span
+                        className="mt-1 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500"
+                        aria-hidden="true"
+                      />
                     </div>
                     <p
                       data-testid="stats-active-count"
-                      className="font-ea-display mt-2 text-3xl font-black tracking-tight text-[var(--text-ink)] tabular-nums"
+                      className="font-ea-display mt-3 text-2xl font-black tracking-tight text-[var(--text-ink)] tabular-nums sm:text-3xl"
                     >
                       {stats.activeCount.toLocaleString()}
                     </p>
                   </div>
 
-                  <div className="rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-ea-mono text-[10.5px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
+                  <div className="flex h-full flex-col justify-between rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4 sm:p-5 lg:flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-ea-mono text-[10px] font-semibold leading-[1.35] tracking-[0.12em] text-[var(--text-muted)] uppercase sm:text-[10.5px] sm:tracking-[0.14em]">
                         {copy.statsTotalVisitsLabel}
                       </span>
-                      <Users className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                      <Users className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     </div>
                     <p
                       data-testid="stats-total-visits"
-                      className="font-ea-display mt-2 text-3xl font-black tracking-tight text-[var(--text-ink)] tabular-nums"
+                      className="font-ea-display mt-3 text-2xl font-black tracking-tight text-[var(--text-ink)] tabular-nums sm:text-3xl"
                     >
                       {stats.totalVisits.toLocaleString()}
                     </p>
                   </div>
                 </div>
 
-                {/* 84-Day (12-Week) GitHub-style Daily Activity Grid */}
-                <div className="rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4 lg:col-span-7">
+                {/* 84-Day (12-Week) Full-Width Daily Activity Matrix */}
+                <div className="flex flex-col justify-between rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4 sm:p-5 lg:col-span-8">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Activity className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                      <span className="font-ea-mono text-[10.5px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
+                      <Activity className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                      <span className="font-ea-mono text-[10px] font-semibold tracking-[0.12em] text-[var(--text-muted)] uppercase sm:text-[10.5px] sm:tracking-[0.14em]">
                         {copy.statsActivityLabel}
                       </span>
                     </div>
@@ -297,17 +300,17 @@ export default function VisitorStatsPanel({
 
                   <div
                     data-testid="stats-heatmap-grid"
-                    className="mt-4 overflow-x-auto pb-1"
+                    className="mt-4 w-full"
                   >
-                    <div className="inline-grid grid-flow-col gap-1.5">
+                    <div className="grid w-full grid-cols-12 gap-1.5 sm:gap-2">
                       {heatmapWeeks.map((week, wIdx) => (
-                        <div key={`wk-${wIdx}`} className="grid grid-rows-7 gap-1.5">
+                        <div key={`wk-${wIdx}`} className="grid grid-rows-7 gap-1.5 sm:gap-2">
                           {week.map((cell) => (
                             <span
                               key={cell.date}
                               title={`${cell.date}: ${cell.count}`}
                               aria-label={`${cell.date}: ${cell.count}`}
-                              className={`h-3.5 w-3.5 rounded-[3px] transition-colors ${HEATMAP_LEVEL_CLASSES[cell.level]}`}
+                              className={`block w-full aspect-square sm:aspect-auto sm:h-6 rounded-[3px] sm:rounded-[4px] transition-colors ${HEATMAP_LEVEL_CLASSES[cell.level]}`}
                             />
                           ))}
                         </div>
@@ -315,7 +318,7 @@ export default function VisitorStatsPanel({
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-line)]/80 pt-3">
+                  <div className="mt-4 flex flex-col gap-2.5 border-t border-[var(--border-line)]/80 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="flex items-center gap-1.5 font-ea-mono text-[10px] text-[var(--text-muted)]">
                       <span>{copy.statsLessLabel}</span>
                       {([0, 1, 2, 3, 4] as const).map((lvl) => (
@@ -330,7 +333,7 @@ export default function VisitorStatsPanel({
 
                     {/* Aggregate Locations (rendered strictly from real DB aggregate rows if any) */}
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                      <Globe2 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      <Globe2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                       {stats.locations.length > 0 ? (
                         stats.locations.slice(0, 4).map((loc) => (
                           <span

@@ -79,7 +79,7 @@ export function getSupabaseClient(): SupabaseClient | null {
     cachedClient = createClient(url, anonKey, {
       auth: {
         persistSession: false,
-        autoRefreshToken: false,
+        autoRefreshToken: true,
         detectSessionInUrl: false,
       },
       realtime: {
@@ -275,10 +275,18 @@ export async function submitVisitorComment(params: {
   parentId?: string | null;
   profileId: string;
   avatarUrl?: string | null;
+  isAdminMode?: boolean;
 }): Promise<SubmitCommentResult> {
   const client = getSupabaseClient();
   if (!client) {
     throw new Error('Supabase is not configured');
+  }
+
+  if (params.isAdminMode) {
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData.session?.access_token) {
+      throw new Error('Admin session expired');
+    }
   }
 
   const resolvedAvatar = params.avatarUrl
@@ -314,6 +322,10 @@ export async function submitVisitorComment(params: {
 
     if (!payload.comment) {
       throw new Error('Invalid server response');
+    }
+
+    if (params.isAdminMode && payload.comment.is_admin !== true) {
+      throw new Error('Admin verification required on database RPC');
     }
 
     return {

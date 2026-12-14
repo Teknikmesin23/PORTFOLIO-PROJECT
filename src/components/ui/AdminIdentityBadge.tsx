@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BadgeCheck } from 'lucide-react';
 import {
   ADMIN_AVATAR_URL,
@@ -12,6 +13,8 @@ export function AdminAvatar({
   sizeClass?: string;
   alt?: string;
 }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
     <span
       data-testid="admin-verified-avatar"
@@ -19,12 +22,22 @@ export function AdminAvatar({
     >
       <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--bg-surface)] p-[1.5px]">
         <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full ring-1 ring-[#f59e0b]/45 bg-[#faf8f4]">
-          <img
-            src={ADMIN_AVATAR_URL}
-            alt={alt}
-            loading="lazy"
-            className="h-full w-full object-cover object-center"
-          />
+          {imgFailed ? (
+            <span
+              aria-hidden="true"
+              className="font-ea-display text-[11px] font-black tracking-tight text-[#c93318] select-none"
+            >
+              DZ
+            </span>
+          ) : (
+            <img
+              src={ADMIN_AVATAR_URL}
+              alt={alt}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="h-full w-full object-cover object-center"
+            />
+          )}
         </span>
       </span>
     </span>

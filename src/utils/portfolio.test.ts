@@ -1036,60 +1036,70 @@ test('title, Cloudinary PNG favicon, empty metadata description, and Netlify /ap
   assert.equal(/document\.title\s*=/.test(appTsx), false);
 });
 
-test('hidden admin triggers (Ctrl+A->N->D->Z and 5s footer hold guards) enforce timing, focus, and movement rules', () => {
+test('hidden admin triggers (Shift+D->Z and 5s footer hold guards) enforce timing, focus, and movement rules', () => {
   assert.equal(ADMIN_SHORTCUT_WINDOW_MS, 3000);
   assert.equal(ADMIN_LONG_PRESS_MS, 5000);
 
-  // Full Ctrl + A -> N -> D -> Z within 3s triggers cleanly
+  // Full Shift + D -> Z within 3s triggers cleanly
   let state = INITIAL_ADMIN_SHORTCUT_STATE;
-  for (const [idx, key] of (['a', 'n', 'd', 'z'] as const).entries()) {
+  for (const [idx, key] of (['d', 'z'] as const).entries()) {
     const res = advanceAdminShortcut(state, {
       key,
-      ctrlKey: true,
+      shiftKey: true,
       nowMs: 1000 + idx * 400,
       isEditableTarget: false,
     });
     state = res.nextState;
-    assert.equal(res.triggered, idx === 3);
+    assert.equal(res.triggered, idx === 1);
   }
   assert.deepEqual(state, INITIAL_ADMIN_SHORTCUT_STATE);
+
+  // Holding Shift without D->Z or using old Ctrl+A->N->D->Z does not trigger
+  let ctrlState = INITIAL_ADMIN_SHORTCUT_STATE;
+  for (const key of ['a', 'n', 'd', 'z'] as const) {
+    const res = advanceAdminShortcut(ctrlState, {
+      key,
+      shiftKey: false,
+      ctrlKey: true,
+      nowMs: 1000,
+      isEditableTarget: false,
+    });
+    ctrlState = res.nextState;
+    assert.equal(res.triggered, false);
+  }
 
   // Exceeding 3000ms cancels sequence
   state = INITIAL_ADMIN_SHORTCUT_STATE;
   state = advanceAdminShortcut(state, {
-    key: 'a',
-    ctrlKey: true,
+    key: 'd',
+    shiftKey: true,
     nowMs: 1000,
     isEditableTarget: false,
   }).nextState;
-  state = advanceAdminShortcut(state, {
-    key: 'n',
-    ctrlKey: true,
-    nowMs: 1500,
-    isEditableTarget: false,
-  }).nextState;
+  assert.equal(state.step, 1);
   const expired = advanceAdminShortcut(state, {
-    key: 'd',
-    ctrlKey: true,
-    nowMs: 4501,
+    key: 'z',
+    shiftKey: true,
+    nowMs: 4001,
     isEditableTarget: false,
   });
   assert.equal(expired.triggered, false);
   assert.equal(expired.nextState.step, 0);
 
-  // Editable target or released Ctrl cancels immediately
+  // Editable target cancels immediately
   state = advanceAdminShortcut(INITIAL_ADMIN_SHORTCUT_STATE, {
-    key: 'a',
-    ctrlKey: true,
+    key: 'd',
+    shiftKey: true,
     nowMs: 1000,
     isEditableTarget: false,
   }).nextState;
   const editableBlocked = advanceAdminShortcut(state, {
-    key: 'n',
-    ctrlKey: true,
+    key: 'z',
+    shiftKey: true,
     nowMs: 1100,
     isEditableTarget: true,
   });
+  assert.equal(editableBlocked.triggered, false);
   assert.equal(editableBlocked.nextState.step, 0);
   assert.equal(
     isEditableEventTarget({ tagName: 'TEXTAREA' } as unknown as EventTarget),

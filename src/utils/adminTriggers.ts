@@ -1,4 +1,4 @@
-export const ADMIN_SHORTCUT_SEQUENCE = ['a', 'n', 'd', 'z'] as const;
+export const ADMIN_SHORTCUT_SEQUENCE = ['d', 'z'] as const;
 export const ADMIN_SHORTCUT_WINDOW_MS = 3000;
 export const ADMIN_LONG_PRESS_MS = 5000;
 export const ADMIN_LONG_PRESS_MOVE_THRESHOLD_PX = 10;
@@ -15,7 +15,8 @@ export const INITIAL_ADMIN_SHORTCUT_STATE: AdminShortcutState = {
 
 export interface ShortcutKeyInput {
   key: string;
-  ctrlKey: boolean;
+  shiftKey: boolean;
+  ctrlKey?: boolean;
   metaKey?: boolean;
   altKey?: boolean;
   repeat?: boolean;
@@ -55,7 +56,7 @@ export function isEditableEventTarget(target: EventTarget | null): boolean {
 
 /**
  * Pure state transition for the desktop hidden admin trigger:
- * Hold Ctrl and press A -> N -> D -> Z sequentially within 3 seconds.
+ * Hold Shift and press D -> Z sequentially within 3 seconds.
  */
 export function advanceAdminShortcut(
   state: AdminShortcutState,
@@ -65,14 +66,14 @@ export function advanceAdminShortcut(
     return { nextState: INITIAL_ADMIN_SHORTCUT_STATE, triggered: false };
   }
 
-  if (!input.ctrlKey || input.metaKey || input.altKey) {
+  if (!input.shiftKey || input.ctrlKey || input.metaKey || input.altKey) {
     return { nextState: INITIAL_ADMIN_SHORTCUT_STATE, triggered: false };
   }
 
   const normalizedKey = input.key.toLowerCase();
 
-  // Holding Ctrl itself should not reset an in-progress sequence
-  if (normalizedKey === 'control') {
+  // Holding Shift itself should not reset an in-progress sequence
+  if (normalizedKey === 'shift') {
     if (state.step > 0 && input.nowMs - state.startedAtMs > ADMIN_SHORTCUT_WINDOW_MS) {
       return { nextState: INITIAL_ADMIN_SHORTCUT_STATE, triggered: false };
     }
@@ -101,7 +102,7 @@ export function advanceAdminShortcut(
     };
   }
 
-  // Allow fresh start if user restarts with 'a' while holding Ctrl
+  // Allow fresh start if user restarts with 'd' while holding Shift
   if (normalizedKey === ADMIN_SHORTCUT_SEQUENCE[0]) {
     return {
       nextState: {
