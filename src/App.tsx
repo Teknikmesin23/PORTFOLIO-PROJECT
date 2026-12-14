@@ -1,22 +1,35 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState, useEffect } from 'react';
 import AboutSection from '@/src/components/AboutSection';
 import BooksSection from '@/src/components/BooksSection';
 import CertificatesSection from '@/src/components/CertificatesSection';
-import CommentsSection from '@/src/components/CommentsSection';
 import ContactSection from '@/src/components/ContactSection';
-import CvPage from '@/src/components/CvPage';
 import EducationSection from '@/src/components/EducationSection';
-import GallerySection from '@/src/components/GallerySection';
 import JournalSection from '@/src/components/JournalSection';
-import LocationMapSection from '@/src/components/LocationMapSection';
-import ReaderModal, { type ModalState } from '@/src/components/ReaderModal';
+import type { ModalState } from '@/src/components/ReaderModal';
+import VisitorStatsPanel from '@/src/components/VisitorStatsPanel';
+import AdminLoginDialog from '@/src/components/ui/AdminLoginDialog';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
 import PushpinTearFooter from '@/src/components/ui/pushpin-tear-footer';
 import SterlingGateKineticNavigation from '@/src/components/ui/sterling-gate-kinetic-navigation';
 import { usePreferences } from '@/src/context/PreferencesContext';
+import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import { AUTHOR_PROFILE, PORTFOLIO_WORKS } from '@/src/data/portfolioData';
 import { getArchiveStrings } from '@/src/data/readingArchive';
 import { FONT_CSS, PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '@/src/styles/editorialAssets';
+import {
+  INITIAL_ADMIN_SHORTCUT_STATE,
+  advanceAdminShortcut,
+  isEditableEventTarget,
+  type AdminShortcutState,
+} from '@/src/utils/adminTriggers';
+import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
+import { signOutAdmin } from '@/src/utils/supabaseComments';
+
+const CvPage = lazy(() => import('@/src/components/CvPage'));
+const GallerySection = lazy(() => import('@/src/components/GallerySection'));
+const LocationMapSection = lazy(() => import('@/src/components/LocationMapSection'));
+const CommentsSection = lazy(() => import('@/src/components/CommentsSection'));
+const ReaderModal = lazy(() => import('@/src/components/ReaderModal'));
 
 const shouldSkipSplash = () =>
   typeof window !== 'undefined' && /[?&](capture|autostart)=1/.test(window.location.search);
@@ -30,11 +43,20 @@ const isCvRoute = () =>
 export default function App() {
   const { theme, language, t } = usePreferences();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
+  const commentsLocale = useMemo(() => getCommentsLocalePack(language), [language]);
   const [capture] = useState(isCaptureMode);
   const [skipSplash] = useState(shouldSkipSplash);
   const [showCvPage, setShowCvPage] = useState(isCvRoute);
   const [modal, setModal] = useState<ModalState>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [adminLoginOpen, setAdminLoginOpen] = useState(false);
+  const [isAdminVerified, setIsAdminVerified] = useState(false);
+
+  const optimizedPortraitSrc = useMemo(
+    () => optimizeCloudinaryImage(PORTRAIT_SRC, 1280),
+    []
+  );
 
   const heroBooks: EliasBook[] = useMemo(
     () =>
@@ -61,6 +83,57 @@ export default function App() {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Hidden desktop admin trigger: hold Ctrl and press A -> N -> D -> Z within 3 seconds
+  useEffect(() => {
+    if (showCvPage) return;
+    let state: AdminShortcutState = { ...INITIAL_ADMIN_SHORTCUT_STATE };
+
+    const reset = () => {
+      state = { ...INITIAL_ADMIN_SHORTCUT_STATE };
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const editable =
+        isEditableEventTarget(event.target) || isEditableEventTarget(document.activeElement);
+
+      const result = advanceAdminShortcut(state, {
+        key: event.key,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+        repeat: event.repeat,
+        nowMs: Date.now(),
+        isEditableTarget: editable,
+      });
+      state = result.nextState;
+
+      if (result.triggered && !adminLoginOpen) {
+        event.preventDefault();
+        setAdminLoginOpen(true);
+      }
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === 'Control' || !event.ctrlKey) {
+        reset();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', reset);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', reset);
+    };
+  }, [showCvPage, adminLoginOpen]);
+
+  const handleAdminSignOut = useCallback(() => {
+    setIsAdminVerified(false);
+    void signOutAdmin();
   }, []);
 
   const handleViewCv = useCallback(() => {
@@ -116,7 +189,9 @@ export default function App() {
     return (
       <>
         <style>{FONT_CSS}</style>
-        <CvPage onBackToPortfolio={handleBackToPortfolio} />
+        <Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]" />}>
+          <CvPage onBackToPortfolio={handleBackToPortfolio} />
+        </Suspense>
       </>
     );
   }
@@ -161,7 +236,7 @@ export default function App() {
             description: t.hero.description,
           }}
           portrait={{
-            src: PORTRAIT_SRC,
+            src: optimizedPortraitSrc,
             width: PORTRAIT_DIMENSIONS.width,
             height: PORTRAIT_DIMENSIONS.height,
             alt: t.hero.portraitAlt,
@@ -199,21 +274,31 @@ export default function App() {
         <CertificatesSection
           onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })}
         />
-        <GallerySection
-          isModalOpen={modal?.type === 'gallery'}
-          onSelectPlate={(index) => setModal({ type: 'gallery', index })}
-        />
+        <Suspense fallback={<div className="min-h-[380px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+          <GallerySection
+            isModalOpen={modal?.type === 'gallery'}
+            onSelectPlate={(index) => setModal({ type: 'gallery', index })}
+          />
+        </Suspense>
         <JournalSection
           onSelectEssay={(essay) => setModal({ type: 'essay', essay })}
           onSelectBerkshire={(letter) => setModal({ type: 'berkshire', letter })}
         />
-        <LocationMapSection />
+        <Suspense fallback={<div className="min-h-[320px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+          <LocationMapSection />
+        </Suspense>
         <ContactSection
           email={AUTHOR_PROFILE.email}
           phone={AUTHOR_PROFILE.phone}
           onViewCv={handleViewCv}
         />
-        <CommentsSection />
+        <Suspense fallback={<div className="min-h-[280px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+          <CommentsSection
+            isAdminVerified={isAdminVerified}
+            adminLoginOpen={adminLoginOpen}
+            onAdminSignOut={handleAdminSignOut}
+          />
+        </Suspense>
       </main>
 
       <PushpinTearFooter
@@ -291,19 +376,43 @@ export default function App() {
           subscribed: archive.footer.subscribed,
           repinAria: archive.footer.repinAria,
         }}
+        statsToggle={{
+          label: commentsLocale.statsToggleLabel,
+          open: statsOpen,
+          onToggle: () => setStatsOpen((prev) => !prev),
+        }}
+        onAdminHoldTrigger={() => {
+          setAdminLoginOpen(true);
+        }}
         onLinkAction={handleFooterAction}
       />
 
-      <ReaderModal
-        modal={modal}
-        onClose={() => setModal(null)}
-        onNavigateGallery={(nextIndex) => setModal({ type: 'gallery', index: nextIndex })}
-        onNavigateBerkshire={(nextLetter) => setModal({ type: 'berkshire', letter: nextLetter })}
-        onNavigateCertificate={(nextCertificate) =>
-          setModal({ type: 'credential', certificate: nextCertificate })
-        }
-        onNavigateProject={(nextProject) => setModal({ type: 'project', project: nextProject })}
+      <VisitorStatsPanel
+        isOpen={statsOpen}
+        onClose={() => setStatsOpen(false)}
       />
+
+      <AdminLoginDialog
+        isOpen={adminLoginOpen}
+        copy={commentsLocale}
+        onClose={() => setAdminLoginOpen(false)}
+        onSuccess={() => setIsAdminVerified(true)}
+      />
+
+      {modal && (
+        <Suspense fallback={null}>
+          <ReaderModal
+            modal={modal}
+            onClose={() => setModal(null)}
+            onNavigateGallery={(nextIndex) => setModal({ type: 'gallery', index: nextIndex })}
+            onNavigateBerkshire={(nextLetter) => setModal({ type: 'berkshire', letter: nextLetter })}
+            onNavigateCertificate={(nextCertificate) =>
+              setModal({ type: 'credential', certificate: nextCertificate })
+            }
+            onNavigateProject={(nextProject) => setModal({ type: 'project', project: nextProject })}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

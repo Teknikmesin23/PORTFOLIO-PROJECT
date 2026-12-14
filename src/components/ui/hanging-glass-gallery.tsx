@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GALLERY_ARTWORKS } from "@/src/data/portfolioData";
+import { optimizeCloudinaryImage } from "@/src/utils/cloudinary";
 import { area, clipRect, rng, shatter, strike, type Pt } from "@/src/utils/glassShatter";
 
 export { area, clipRect, rng, shatter, strike, type Pt };
@@ -267,6 +268,7 @@ export default function HangingGlassGallery({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const countRef = useRef<HTMLSpanElement | null>(null);
+  const [webglError, setWebglError] = useState(false);
   const themeRef = useRef<"light" | "dark">(theme);
   const themeRigRef = useRef<{ rig: SceneThemeRig; isSoftwareGl: boolean } | null>(null);
   const focusHandlerRef = useRef<((index: number) => void) | null>(null);
@@ -321,9 +323,17 @@ export default function HangingGlassGallery({
         alpha: true,
         powerPreference: "high-performance",
       });
+      setWebglError(false);
     } catch {
+      setWebglError(true);
       return;
     }
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      setWebglError(true);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
 
     gl.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -652,7 +662,7 @@ export default function HangingGlassGallery({
 
     list.forEach((im, idx) => {
       loader.load(
-        im.src,
+        optimizeCloudinaryImage(im.src, 960),
         (loaded) => {
           if (disposed) {
             loaded.dispose();
@@ -893,7 +903,7 @@ export default function HangingGlassGallery({
     let disposed = false;
 
     const scheduleNext = () => {
-      if (!visible || disposed) return;
+      if (!visible || document.hidden || disposed) return;
       if (isSoftwareGl) {
         timerId = window.setTimeout(frame, 130);
       } else {
@@ -904,7 +914,7 @@ export default function HangingGlassGallery({
     const frame = () => {
       raf = 0;
       timerId = 0;
-      if (!visible || disposed) return;
+      if (!visible || document.hidden || disposed) return;
 
       if (gl2 && pendingSync) {
         const status = gl2.getSyncParameter(pendingSync, gl2.SYNC_STATUS);
@@ -1064,9 +1074,17 @@ export default function HangingGlassGallery({
       scheduleNext();
     };
 
+    const onVisibilityChange = () => {
+      if (!document.hidden && visible && !raf && !timerId && !disposed) {
+        last = performance.now();
+        scheduleNext();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible && !raf && !timerId) {
+      if (visible && !document.hidden && !raf && !timerId) {
         last = performance.now();
         scheduleNext();
       }
@@ -1084,6 +1102,8 @@ export default function HangingGlassGallery({
         gl2.deleteSync(pendingSync);
         pendingSync = null;
       }
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       io.disconnect();
       ro.disconnect();
       canvas.removeEventListener("pointerdown", down);
@@ -1113,7 +1133,38 @@ export default function HangingGlassGallery({
       style={{ minHeight: height, height, ...style }}
     >
       <style>{CSS}</style>
-      <canvas ref={canvasRef} className="hgg-canvas" aria-hidden="true" />
+      {webglError ? (
+        <div
+          className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6"
+          style={{ gridArea: "1 / 1 / 2 / 2", zIndex: 1 }}
+        >
+          {list.map((im, idx) => (
+            <button
+              key={`${im.src}-${idx}`}
+              type="button"
+              onClick={() => {
+                onActiveChangeRef.current?.(idx);
+                onSelectImageRef.current?.(idx);
+              }}
+              className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-white/15 bg-black/15 text-left transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4829]"
+            >
+              <img
+                src={optimizeCloudinaryImage(im.src, 480)}
+                alt={im.alt ?? `Gallery plate ${idx + 1}`}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              {im.alt && (
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2.5 py-2 text-[11px] font-medium text-white">
+                  {im.alt}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <canvas ref={canvasRef} className="hgg-canvas" aria-hidden="true" />
+      )}
       <div className="hgg-sheen" aria-hidden="true" />
       <div className="hgg-dock-wrap">
         <div className="hgg-copy">

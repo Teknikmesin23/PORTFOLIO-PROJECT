@@ -1,12 +1,20 @@
 export const COMMENT_MAX_LENGTH = 1000;
 export const AUTHOR_NAME_MAX_LENGTH = 80;
-export const AVATAR_MAX_BYTES = 2 * 1024 * 1024; // 2 MB
+export const DELETE_WINDOW_MS = 30_000;
+export const AVATAR_MAX_FILE_BYTES = 5 * 1024 * 1024;
+export const AVATAR_TARGET_PX = 192;
+export const AVATAR_DATA_URL_MAX_LENGTH = 90_000;
 export const ALLOWED_AVATAR_MIME_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
 ] as const;
+
+export const ADMIN_DISPLAY_NAME = 'Developer Project';
+export const ADMIN_ROLE_LABEL = 'ADMIN';
+export const ADMIN_AVATAR_URL =
+  'https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png';
 
 export const REACTION_KEYS = ['like', 'love', 'party'] as const;
 export type ReactionKey = (typeof REACTION_KEYS)[number];
@@ -17,6 +25,10 @@ export interface VisitorComment {
   id: string;
   parentId: string | null;
   replyToAuthor: string | null;
+  isDeleted: boolean;
+  isAdmin: boolean;
+  isPinned: boolean;
+  pinnedAt: string | null;
   authorName: string;
   message: string;
   avatarUrl: string | null;
@@ -28,6 +40,10 @@ export interface CommentRow {
   id: string;
   parent_id?: string | null;
   reply_to_author?: string | null;
+  is_deleted?: boolean | null;
+  is_admin?: boolean | null;
+  is_pinned?: boolean | null;
+  pinned_at?: string | null;
   author_name: string;
   message: string;
   avatar_url: string | null;
@@ -40,20 +56,72 @@ export interface CommentThread {
   replies: VisitorComment[];
 }
 
-export interface GuestbookStats {
-  totalComments: number;
-  totalReplies: number;
-  totalEntries: number;
-  reactions: ReactionCounts & { total: number };
-  reactionShares: Record<ReactionKey, number>;
-}
-
 export interface CommentValidationErrors {
   authorName?: 'required' | 'too_long';
   message?: 'required' | 'too_long';
 }
 
+export interface CommentOwnershipRecord {
+  profileId: string;
+  ownerToken: string;
+  createdAtMs: number;
+}
+
+export type CommentOwnershipMap = Record<string, CommentOwnershipRecord>;
+
 export const VIEWER_REACTIONS_STORAGE_KEY = 'andz-comment-reactions-v1';
+export const VISITOR_PROFILE_STORAGE_KEY = 'andz-visitor-profile-id-v1';
+export const VISITOR_AVATAR_STORAGE_KEY = 'andz-visitor-avatar-v1';
+export const COMMENT_OWNERSHIP_STORAGE_KEY = 'andz-comment-ownership-v1';
+export const PRESENCE_TABS_STORAGE_KEY = 'andz-presence-tabs-v1';
+
+export type AvatarValidationError = 'invalid_type' | 'too_large' | 'process_failed';
+
+// Custom crisp inline SVG sticker catalog tokenized cleanly inside plain comment text
+export const COMMENT_STICKER_IDS = [
+  'rocket',
+  'gears',
+  'thumbs',
+  'clap',
+  'coffee',
+  'sparkle',
+  'drafting',
+  'bulb',
+] as const;
+
+export type CommentStickerId = (typeof COMMENT_STICKER_IDS)[number];
+
+export type MessageSegment =
+  | { type: 'text'; value: string }
+  | { type: 'sticker'; id: CommentStickerId };
+
+export interface DailyVisitEntry {
+  date: string; // YYYY-MM-DD (UTC)
+  count: number;
+}
+
+export interface VisitorLocationAggregate {
+  country: string;
+  city: string;
+  count: number;
+}
+
+export interface VisitorStatsSnapshot {
+  activeCount: number;
+  totalVisits: number;
+  dailyVisits: DailyVisitEntry[];
+  locations: VisitorLocationAggregate[];
+  serverNow: string;
+  todayUtc: string;
+}
+
+export interface HeatmapCell {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+const STICKER_TOKEN_PATTERN = /\[\[sticker:([a-z0-9_-]+)\]\]/gi;
 
 /**
  * Generates up to 2 uppercase initials from any Latin, Cyrillic, or CJK visitor name.
@@ -115,25 +183,6 @@ export function validateCommentInput(
   return errors;
 }
 
-export function validateAvatarFile(file: { type: string; size: number } | null):
-  | 'ok'
-  | 'invalid_type'
-  | 'too_large' {
-  if (!file) return 'ok';
-  const normalizedType = file.type.toLowerCase().trim();
-  if (
-    !ALLOWED_AVATAR_MIME_TYPES.includes(
-      normalizedType as (typeof ALLOWED_AVATAR_MIME_TYPES)[number]
-    )
-  ) {
-    return 'invalid_type';
-  }
-  if (file.size > AVATAR_MAX_BYTES || file.size <= 0) {
-    return 'too_large';
-  }
-  return 'ok';
-}
-
 /**
  * Inserts an emoji cleanly at the active caret or replaces the highlighted selection.
  * Enforces the maxLength cap cleanly so emojis are never partially sliced.
@@ -173,6 +222,58 @@ export function insertEmojiAtCursor(
   };
 }
 
+export function formatStickerToken(id: CommentStickerId): string {
+  return `[[sticker:${id}]]`;
+}
+
+export function appendStickerToken(
+  text: string,
+  stickerId: CommentStickerId,
+  selectionStart: number | null | undefined,
+  selectionEnd: number | null | undefined,
+  maxLength = COMMENT_MAX_LENGTH
+): { value: string; caretPos: number; truncated: boolean } {
+  const token = formatStickerToken(stickerId);
+  const safeStart = Math.max(
+    0,
+    Math.min(text.length, selectionStart ?? text.length)
+  );
+  const needsLeadingSpace =
+    safeStart > 0 && !/\s$/.test(text.slice(0, safeStart));
+  const insertion = `${needsLeadingSpace ? ' ' : ''}${token} `;
+  return insertEmojiAtCursor(text, insertion, selectionStart, selectionEnd, maxLength);
+}
+
+export function parseMessageSegments(message: string): MessageSegment[] {
+  if (!message) return [];
+  const validSet = new Set<string>(COMMENT_STICKER_IDS);
+  const segments: MessageSegment[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  const matcher = new RegExp(STICKER_TOKEN_PATTERN.source, 'gi');
+
+  while ((match = matcher.exec(message)) !== null) {
+    const rawId = match[1]?.toLowerCase() ?? '';
+    if (!validSet.has(rawId)) {
+      continue;
+    }
+    if (match.index > lastIndex) {
+      segments.push({ type: 'text', value: message.slice(lastIndex, match.index) });
+    }
+    segments.push({ type: 'sticker', id: rawId as CommentStickerId });
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < message.length) {
+    segments.push({ type: 'text', value: message.slice(lastIndex) });
+  }
+
+  return segments;
+}
+
+const SAFE_DATA_IMAGE_PATTERN =
+  /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
 export function sanitizeAvatarUrl(raw: string | null | undefined): string | null {
   if (!raw || typeof raw !== 'string') return null;
   const trimmed = raw.trim();
@@ -180,7 +281,146 @@ export function sanitizeAvatarUrl(raw: string | null | undefined): string | null
   if (/^https?:\/\//i.test(trimmed)) {
     return trimmed;
   }
+  if (
+    SAFE_DATA_IMAGE_PATTERN.test(trimmed) &&
+    trimmed.length <= AVATAR_DATA_URL_MAX_LENGTH
+  ) {
+    return trimmed;
+  }
   return null;
+}
+
+export function validateAvatarFile(file: {
+  type?: string;
+  size?: number;
+  name?: string;
+}): Exclude<AvatarValidationError, 'process_failed'> | null {
+  const mime = String(file.type ?? '').trim().toLowerCase();
+  const extMatch = String(file.name ?? '')
+    .trim()
+    .toLowerCase()
+    .match(/\.([a-z0-9]+)$/);
+  const ext = extMatch?.[1] ?? '';
+  const allowedExts = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif']);
+  const isAllowedMime = (ALLOWED_AVATAR_MIME_TYPES as readonly string[]).includes(mime);
+
+  if (!isAllowedMime && !(mime === '' && allowedExts.has(ext))) {
+    return 'invalid_type';
+  }
+
+  if (typeof file.size !== 'number' || !Number.isFinite(file.size) || file.size <= 0) {
+    return 'invalid_type';
+  }
+
+  if (file.size > AVATAR_MAX_FILE_BYTES) {
+    return 'too_large';
+  }
+
+  return null;
+}
+
+export function loadVisitorAvatar(storage?: Storage): string | null {
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    const raw = store?.getItem(VISITOR_AVATAR_STORAGE_KEY);
+    return sanitizeAvatarUrl(raw);
+  } catch {
+    return null;
+  }
+}
+
+export function saveVisitorAvatar(
+  avatarUrl: string | null,
+  storage?: Storage
+): string | null {
+  const safe = sanitizeAvatarUrl(avatarUrl);
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    if (!store) return safe;
+    if (safe) {
+      store.setItem(VISITOR_AVATAR_STORAGE_KEY, safe);
+    } else {
+      store.removeItem(VISITOR_AVATAR_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota / private mode restrictions
+  }
+  return safe;
+}
+
+function encodeCanvasToAvatarDataUrl(
+  canvas: HTMLCanvasElement,
+  mime: 'image/webp' | 'image/jpeg',
+  quality: number
+): string | null {
+  try {
+    const url = canvas.toDataURL(mime, quality);
+    if (!url.startsWith(`data:${mime};base64,`)) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Center-crops and compresses any chosen visitor image file into a crisp square portrait
+ * data URL (<= AVATAR_DATA_URL_MAX_LENGTH) suitable for instant preview and Storage upload.
+ */
+export async function processAvatarImageFile(file: File): Promise<string> {
+  const fileErr = validateAvatarFile(file);
+  if (fileErr) {
+    throw new Error(fileErr);
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('process_failed'));
+      el.src = objectUrl;
+    });
+
+    const width = img.naturalWidth || img.width;
+    const height = img.naturalHeight || img.height;
+    if (!width || !height) {
+      throw new Error('process_failed');
+    }
+
+    const cropSize = Math.min(width, height);
+    const sx = Math.max(0, Math.floor((width - cropSize) / 2));
+    const sy = Math.max(0, Math.floor((height - cropSize) / 2));
+
+    for (const targetPx of [AVATAR_TARGET_PX, 128, 96]) {
+      const canvas = document.createElement('canvas');
+      canvas.width = targetPx;
+      canvas.height = targetPx;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('process_failed');
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, targetPx, targetPx);
+
+      for (const quality of [0.85, 0.72, 0.56]) {
+        const webp = encodeCanvasToAvatarDataUrl(canvas, 'image/webp', quality);
+        if (webp && webp.length <= AVATAR_DATA_URL_MAX_LENGTH) {
+          return webp;
+        }
+        const jpeg = encodeCanvasToAvatarDataUrl(canvas, 'image/jpeg', quality);
+        if (jpeg && jpeg.length <= AVATAR_DATA_URL_MAX_LENGTH) {
+          return jpeg;
+        }
+      }
+    }
+
+    throw new Error('process_failed');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export function normalizeReactions(
@@ -194,31 +434,49 @@ export function normalizeReactions(
 }
 
 export function normalizeCommentRecord(row: CommentRow): VisitorComment {
-  const rawParentId =
-    typeof row.parent_id === 'string' && row.parent_id.trim()
-      ? row.parent_id.trim()
-      : null;
-  const rawReplyAuthor =
-    typeof row.reply_to_author === 'string' && row.reply_to_author.trim()
-      ? row.reply_to_author.trim()
-      : null;
-  const id = String(row.id);
+  const isDeleted = Boolean(row.is_deleted);
+  // Strictly trust server-provided boolean; never infer admin status from display name or avatar URL
+  const isAdmin = !isDeleted && row.is_admin === true;
+  const isPinned = !isDeleted && !row.parent_id && row.is_pinned === true;
 
   return {
-    id,
-    parentId: rawParentId && rawParentId !== id ? rawParentId : null,
-    replyToAuthor: rawReplyAuthor,
+    id: String(row.id),
+    parentId: row.parent_id ? String(row.parent_id) : null,
+    replyToAuthor: row.reply_to_author ? String(row.reply_to_author).trim() || null : null,
+    isDeleted,
+    isAdmin,
+    isPinned,
+    pinnedAt: isPinned && row.pinned_at ? String(row.pinned_at) : null,
     authorName: String(row.author_name ?? '').trim(),
     message: String(row.message ?? ''),
-    avatarUrl: sanitizeAvatarUrl(row.avatar_url),
+    avatarUrl: isDeleted ? null : sanitizeAvatarUrl(row.avatar_url),
     reactions: normalizeReactions(row.reactions),
     createdAt: row.created_at || new Date().toISOString(),
   };
 }
 
+function compareRootComments(a: VisitorComment, b: VisitorComment): number {
+  const aPinned = Boolean(a.isPinned && !a.isDeleted);
+  const bPinned = Boolean(b.isPinned && !b.isDeleted);
+  if (aPinned !== bPinned) {
+    return aPinned ? -1 : 1;
+  }
+
+  if (aPinned && bPinned) {
+    const pinTimeA = Date.parse(a.pinnedAt || a.createdAt) || 0;
+    const pinTimeB = Date.parse(b.pinnedAt || b.createdAt) || 0;
+    if (pinTimeB !== pinTimeA) return pinTimeB - pinTimeA;
+  }
+
+  const timeA = Date.parse(a.createdAt) || 0;
+  const timeB = Date.parse(b.createdAt) || 0;
+  if (timeB !== timeA) return timeB - timeA;
+  return a.id.localeCompare(b.id);
+}
+
 /**
  * Idempotently merges a new or updated comment into the list without duplicating IDs,
- * ordering newest first so live Realtime submissions appear cleanly.
+ * keeping pinned root comments (newest pinned first) ahead of unpinned newest-first items.
  */
 export function upsertCommentSorted(
   list: VisitorComment[],
@@ -230,131 +488,182 @@ export function upsertCommentSorted(
   }
   byId.set(incoming.id, incoming);
 
-  return Array.from(byId.values()).sort((a, b) => {
-    const timeA = Date.parse(a.createdAt) || 0;
-    const timeB = Date.parse(b.createdAt) || 0;
-    if (timeB !== timeA) return timeB - timeA;
-    return a.id.localeCompare(b.id);
-  });
+  return Array.from(byId.values()).sort(compareRootComments);
+}
+
+export function removeCommentById(
+  list: VisitorComment[],
+  deletedId: string,
+  removedParentId?: string | null
+): VisitorComment[] {
+  return list.filter(
+    (item) =>
+      item.id !== deletedId &&
+      item.parentId !== deletedId &&
+      (!removedParentId || item.id !== removedParentId)
+  );
 }
 
 /**
- * Resolves any comment or nested reply back to its top-level root comment ID,
- * protecting against cyclic parent_id references.
+ * Organizes flat DB rows into threaded root-first (pinned newest first, then newest unpinned)
+ * + chronological reply lists. Soft-deleted parents remain visible while live replies exist.
  */
-export function resolveRootCommentId(
-  comment: VisitorComment,
-  byId: Map<string, VisitorComment>
-): string {
-  let currentId = comment.id;
-  let parentId = comment.parentId;
-  const visited = new Set<string>([currentId]);
-
-  while (parentId && !visited.has(parentId)) {
-    const parent = byId.get(parentId);
-    if (!parent) {
-      return parentId;
-    }
-    visited.add(parentId);
-    currentId = parent.id;
-    parentId = parent.parentId;
-  }
-
-  return currentId;
-}
-
-/**
- * Groups flat comments into newest-first root threads, each carrying chronological
- * (oldest-first) chat replies so conversations read naturally top to bottom.
- */
-export function partitionCommentThreads(
-  comments: VisitorComment[]
-): CommentThread[] {
-  const byId = new Map<string, VisitorComment>();
-  for (const item of comments) {
-    byId.set(item.id, item);
-  }
-
+export function buildCommentThreads(comments: VisitorComment[]): CommentThread[] {
+  const repliesByParent = new Map<string, VisitorComment[]>();
   const roots: VisitorComment[] = [];
-  const repliesByRoot = new Map<string, VisitorComment[]>();
 
   for (const item of comments) {
-    if (!item.parentId) {
+    if (item.parentId) {
+      if (item.isDeleted) continue;
+      const bucket = repliesByParent.get(item.parentId) ?? [];
+      bucket.push(item);
+      repliesByParent.set(item.parentId, bucket);
+    } else {
       roots.push(item);
-      continue;
     }
-    const rootId = resolveRootCommentId(item, byId);
-    const list = repliesByRoot.get(rootId) ?? [];
-    list.push(item);
-    repliesByRoot.set(rootId, list);
   }
 
-  roots.sort((a, b) => {
-    const timeA = Date.parse(a.createdAt) || 0;
-    const timeB = Date.parse(b.createdAt) || 0;
-    if (timeB !== timeA) return timeB - timeA;
-    return a.id.localeCompare(b.id);
-  });
+  roots.sort(compareRootComments);
 
-  return roots.map((root) => {
-    const threadReplies = (repliesByRoot.get(root.id) ?? []).slice().sort((a, b) => {
+  const threads: CommentThread[] = [];
+  for (const root of roots) {
+    const replies = (repliesByParent.get(root.id) ?? []).slice().sort((a, b) => {
       const timeA = Date.parse(a.createdAt) || 0;
       const timeB = Date.parse(b.createdAt) || 0;
       if (timeA !== timeB) return timeA - timeB;
       return a.id.localeCompare(b.id);
     });
-    return {
-      root,
-      replies: threadReplies,
-    };
-  });
+
+    if (root.isDeleted && replies.length === 0) {
+      continue;
+    }
+
+    threads.push({ root, replies });
+  }
+
+  return threads;
+}
+
+export function countActiveComments(comments: VisitorComment[]): number {
+  return comments.reduce((acc, item) => (item.isDeleted ? acc : acc + 1), 0);
+}
+
+// ---------- Browser Profile Identity & 30-Second Self-Delete Ownership ----------
+
+export function getOrCreateVisitorProfileId(storage?: Storage): string {
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    const existing = store?.getItem(VISITOR_PROFILE_STORAGE_KEY)?.trim();
+    if (existing && existing.length >= 8) {
+      return existing;
+    }
+    const generated =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `prof-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    store?.setItem(VISITOR_PROFILE_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return `ephemeral-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+export function loadCommentOwnershipMap(storage?: Storage): CommentOwnershipMap {
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    if (!store) return {};
+    const raw = store.getItem(COMMENT_OWNERSHIP_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveCommentOwnerToken(
+  commentId: string,
+  record: CommentOwnershipRecord,
+  storage?: Storage
+): CommentOwnershipMap {
+  const current = loadCommentOwnershipMap(storage);
+  const next: CommentOwnershipMap = {
+    ...current,
+    [commentId]: record,
+  };
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    store?.setItem(COMMENT_OWNERSHIP_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage restrictions
+  }
+  return next;
+}
+
+export function removeCommentOwnerToken(
+  commentId: string,
+  storage?: Storage
+): CommentOwnershipMap {
+  const current = loadCommentOwnershipMap(storage);
+  if (!(commentId in current)) return current;
+  const next = { ...current };
+  delete next[commentId];
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    store?.setItem(COMMENT_OWNERSHIP_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage restrictions
+  }
+  return next;
 }
 
 /**
- * Computes guestbook engagement counts and proportional reaction percentages
- * across all root comments and chat replies.
+ * Checks whether the current browser profile owns `comment` AND is within the server-anchored
+ * 30-second delete window. Uses server clock offset so reload / client drift cannot spoof the limit.
  */
-export function computeGuestbookStats(
-  comments: VisitorComment[]
-): GuestbookStats {
-  let totalComments = 0;
-  let totalReplies = 0;
-  let like = 0;
-  let love = 0;
-  let party = 0;
-
-  for (const item of comments) {
-    if (item.parentId) {
-      totalReplies += 1;
-    } else {
-      totalComments += 1;
-    }
-    like += item.reactions.like ?? 0;
-    love += item.reactions.love ?? 0;
-    party += item.reactions.party ?? 0;
+export function getRemainingDeleteWindowMs(
+  comment: Pick<VisitorComment, 'id' | 'isDeleted' | 'createdAt'>,
+  ownershipMap: CommentOwnershipMap,
+  activeProfileId: string,
+  serverClockOffsetMs = 0,
+  nowMs = Date.now()
+): number {
+  if (comment.isDeleted) return 0;
+  const ownership = ownershipMap[comment.id];
+  if (!ownership || ownership.profileId !== activeProfileId || !ownership.ownerToken) {
+    return 0;
   }
-
-  const reactionTotal = like + love + party;
-  const pct = (value: number) =>
-    reactionTotal > 0 ? Math.round((value / reactionTotal) * 100) : 0;
-
-  return {
-    totalComments,
-    totalReplies,
-    totalEntries: totalComments + totalReplies,
-    reactions: {
-      like,
-      love,
-      party,
-      total: reactionTotal,
-    },
-    reactionShares: {
-      like: pct(like),
-      love: pct(love),
-      party: pct(party),
-    },
-  };
+  const createdMs = Date.parse(comment.createdAt);
+  if (!Number.isFinite(createdMs)) return 0;
+  const estimatedServerNow = nowMs + serverClockOffsetMs;
+  const elapsed = estimatedServerNow - createdMs;
+  if (elapsed < -5000) return DELETE_WINDOW_MS;
+  return Math.max(0, DELETE_WINDOW_MS - Math.max(0, elapsed));
 }
+
+export function canDeleteOwnComment(
+  comment: Pick<VisitorComment, 'id' | 'isDeleted' | 'createdAt'>,
+  ownershipMap: CommentOwnershipMap,
+  activeProfileId: string,
+  serverClockOffsetMs = 0,
+  nowMs = Date.now()
+): boolean {
+  return (
+    getRemainingDeleteWindowMs(
+      comment,
+      ownershipMap,
+      activeProfileId,
+      serverClockOffsetMs,
+      nowMs
+    ) > 0
+  );
+}
+
+// ---------- Reactions Local Persistence ----------
 
 export type ViewerReactionsMap = Record<string, Partial<Record<ReactionKey, boolean>>>;
 
@@ -411,4 +720,127 @@ export function applyReactionDelta(
     ...reactions,
     [reactionId]: Math.max(0, (reactions[reactionId] ?? 0) + delta),
   };
+}
+
+// ---------- Multi-Tab Browser Presence Deduplication & Heatmap Grid ----------
+
+const TAB_TTL_MS = 45_000;
+
+function readTabsRegistry(storage?: Storage): Record<string, number> {
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    if (!store) return {};
+    const raw = store.getItem(PRESENCE_TABS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeTabsRegistry(tabs: Record<string, number>, storage?: Storage): void {
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    store?.setItem(PRESENCE_TABS_STORAGE_KEY, JSON.stringify(tabs));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function pruneActiveTabs(
+  tabs: Record<string, number>,
+  nowMs = Date.now(),
+  ttlMs = TAB_TTL_MS
+): Record<string, number> {
+  const next: Record<string, number> = {};
+  for (const [id, ts] of Object.entries(tabs)) {
+    if (typeof ts === 'number' && nowMs - ts <= ttlMs) {
+      next[id] = ts;
+    }
+  }
+  return next;
+}
+
+export function registerPresenceTab(
+  tabId: string,
+  nowMs = Date.now(),
+  storage?: Storage
+): { activeTabIds: string[]; isLeader: boolean } {
+  const current = pruneActiveTabs(readTabsRegistry(storage), nowMs);
+  current[tabId] = nowMs;
+  writeTabsRegistry(current, storage);
+  const activeTabIds = Object.keys(current).sort();
+  return {
+    activeTabIds,
+    isLeader: activeTabIds[0] === tabId,
+  };
+}
+
+export function unregisterPresenceTab(
+  tabId: string,
+  nowMs = Date.now(),
+  storage?: Storage
+): { remainingCount: number } {
+  const current = pruneActiveTabs(readTabsRegistry(storage), nowMs);
+  delete current[tabId];
+  writeTabsRegistry(current, storage);
+  return { remainingCount: Object.keys(current).length };
+}
+
+/**
+ * Builds an 84-day (12 columns x 7 rows) GitHub-style daily activity matrix
+ * anchored strictly to `endDateIso` (server UTC date) with zero synthetic values.
+ */
+export function buildVisitorHeatmapWeeks(
+  dailyVisits: DailyVisitEntry[],
+  endDateIso: string,
+  weeks = 12
+): HeatmapCell[][] {
+  const totalDays = weeks * 7;
+  const countsByDate = new Map<string, number>();
+  let maxCount = 0;
+
+  for (const item of dailyVisits) {
+    const safeCount = Math.max(0, Math.floor(Number(item.count) || 0));
+    countsByDate.set(item.date, safeCount);
+    if (safeCount > maxCount) maxCount = safeCount;
+  }
+
+  const parsedEnd = /^\d{4}-\d{2}-\d{2}$/.test(endDateIso)
+    ? Date.parse(`${endDateIso}T00:00:00Z`)
+    : Date.now();
+  const endDate = new Date(Number.isFinite(parsedEnd) ? parsedEnd : Date.now());
+  const utcEnd = Date.UTC(
+    endDate.getUTCFullYear(),
+    endDate.getUTCMonth(),
+    endDate.getUTCDate()
+  );
+
+  const cells: HeatmapCell[] = [];
+  for (let offset = totalDays - 1; offset >= 0; offset -= 1) {
+    const dayMs = utcEnd - offset * 86_400_000;
+    const d = new Date(dayMs);
+    const iso = d.toISOString().slice(0, 10);
+    const count = countsByDate.get(iso) ?? 0;
+
+    let level: 0 | 1 | 2 | 3 | 4 = 0;
+    if (count > 0 && maxCount > 0) {
+      const ratio = count / maxCount;
+      if (ratio >= 0.75) level = 4;
+      else if (ratio >= 0.5) level = 3;
+      else if (ratio >= 0.25) level = 2;
+      else level = 1;
+    }
+
+    cells.push({ date: iso, count, level });
+  }
+
+  const matrix: HeatmapCell[][] = [];
+  for (let col = 0; col < weeks; col += 1) {
+    matrix.push(cells.slice(col * 7, col * 7 + 7));
+  }
+  return matrix;
 }

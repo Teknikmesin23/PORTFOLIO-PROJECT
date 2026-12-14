@@ -51,18 +51,41 @@ import {
 import { generateCvPdf } from './cvPdf';
 import { PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '../styles/editorialAssets';
 import {
+  ADMIN_AVATAR_URL,
+  ADMIN_DISPLAY_NAME,
+  ADMIN_ROLE_LABEL,
+  AVATAR_MAX_FILE_BYTES,
   COMMENT_MAX_LENGTH,
+  DELETE_WINDOW_MS,
+  appendStickerToken,
   applyReactionDelta,
-  computeGuestbookStats,
+  buildCommentThreads,
+  buildVisitorHeatmapWeeks,
+  canDeleteOwnComment,
+  countActiveComments,
   getAuthorInitials,
+  getRemainingDeleteWindowMs,
   insertEmojiAtCursor,
+  loadVisitorAvatar,
   normalizeCommentRecord,
-  partitionCommentThreads,
+  parseMessageSegments,
+  registerPresenceTab,
+  removeCommentById,
   sanitizeAvatarUrl,
+  saveVisitorAvatar,
+  unregisterPresenceTab,
   upsertCommentSorted,
   validateAvatarFile,
   validateCommentInput
 } from './comments';
+import {
+  ADMIN_LONG_PRESS_MS,
+  ADMIN_SHORTCUT_WINDOW_MS,
+  INITIAL_ADMIN_SHORTCUT_STATE,
+  advanceAdminShortcut,
+  hasLongPressMoved,
+  isEditableEventTarget
+} from './adminTriggers';
 import { COMMENTS_TRANSLATIONS } from '../data/commentsTranslations';
 
 const ALL_LANGUAGES: SupportedLanguage[] = ['en', 'id', 'zh-CN', 'ja', 'ko', 'ru'];
@@ -785,7 +808,7 @@ test('Section 03 Project Development exposes exactly 4 verified apps with locali
   }
 });
 
-test('visitor comments utilities validate inputs, compute initials, insert emojis at cursor, and deduplicate Realtime updates', () => {
+test('visitor comments utilities validate inputs, parse stickers, organize threads, and guard 30s self-delete', () => {
   assert.equal(getAuthorInitials('Ananda Daffa Zain'), 'AZ');
   assert.equal(getAuthorInitials('Sarah'), 'SA');
   assert.equal(getAuthorInitials('  '), '?');
@@ -801,10 +824,6 @@ test('visitor comments utilities validate inputs, compute initials, insert emoji
     { message: 'too_long' }
   );
 
-  assert.equal(validateAvatarFile({ type: 'image/png', size: 120000 }), 'ok');
-  assert.equal(validateAvatarFile({ type: 'application/pdf', size: 1200 }), 'invalid_type');
-  assert.equal(validateAvatarFile({ type: 'image/jpeg', size: 3 * 1024 * 1024 }), 'too_large');
-
   const midInsert = insertEmojiAtCursor('Halo dunia!', ' 🚀', 4, 4);
   assert.equal(midInsert.value, 'Halo 🚀 dunia!');
   assert.equal(midInsert.caretPos, 4 + ' 🚀'.length);
@@ -814,11 +833,21 @@ test('visitor comments utilities validate inputs, compute initials, insert emoji
   assert.equal(replaceInsert.value, 'Halo ✨!');
   assert.equal(replaceInsert.caretPos, 6);
 
+  const withSticker = appendStickerToken('Halo', 'rocket', 4, 4);
+  assert.equal(withSticker.value, 'Halo [[sticker:rocket]] ');
+  const parsedSegments = parseMessageSegments(withSticker.value);
+  assert.deepEqual(parsedSegments, [
+    { type: 'text', value: 'Halo ' },
+    { type: 'sticker', id: 'rocket' },
+    { type: 'text', value: ' ' }
+  ]);
+
   assert.equal(sanitizeAvatarUrl('https://proj.supabase.co/storage/v1/object/public/comment-avatars/a.png')?.startsWith('https://'), true);
   assert.equal(sanitizeAvatarUrl('javascript:alert(1)'), null);
 
   const c1 = normalizeCommentRecord({
     id: 'c-1',
+    parent_id: null,
     author_name: 'Rina',
     message: 'Bagus sekali!',
     avatar_url: null,
@@ -827,74 +856,65 @@ test('visitor comments utilities validate inputs, compute initials, insert emoji
   });
   const c2 = normalizeCommentRecord({
     id: 'c-2',
+    parent_id: null,
     author_name: 'Dodi',
     message: 'Keren!\nDetailnya rapi.',
     avatar_url: 'https://example.com/a.png',
     reactions: { like: 0, love: 2, party: 1 },
     created_at: '2026-12-11T10:00:00.000Z'
   });
+  const reply1 = normalizeCommentRecord({
+    id: 'r-1',
+    parent_id: 'c-1',
+    reply_to_author: 'Rina',
+    author_name: 'Andi',
+    message: 'Setuju banget [[sticker:gears]]',
+    avatar_url: null,
+    reactions: { like: 1, love: 0, party: 0 },
+    created_at: '2026-12-11T12:00:00.000Z'
+  });
 
-  // Inserting duplicate Realtime record for c2 must appear once and stay sorted newest-first
+  // Deduplicate Realtime record updates and organize threads cleanly
   let feed = upsertCommentSorted([], c1);
   feed = upsertCommentSorted(feed, c2);
+  feed = upsertCommentSorted(feed, reply1);
   feed = upsertCommentSorted(feed, { ...c2, reactions: { like: 1, love: 2, party: 1 } });
-  assert.equal(feed.length, 2);
-  assert.equal(feed[0].id, 'c-2');
-  assert.equal(feed[0].parentId, null);
-  assert.equal(feed[0].reactions.like, 1);
-  assert.equal(feed[0].message, 'Keren!\nDetailnya rapi.');
+  assert.equal(feed.length, 3);
+  assert.equal(countActiveComments(feed), 3);
 
-  // Self-referencing parent_id is safely neutralized
-  const selfRef = normalizeCommentRecord({
-    id: 'self-1',
-    parent_id: 'self-1',
-    reply_to_author: 'Nobody',
-    author_name: 'Sari',
-    message: 'Check',
-    avatar_url: null,
-    created_at: '2026-12-11T11:00:00.000Z'
-  });
-  assert.equal(selfRef.parentId, null);
-
-  // Threaded chat grouping: newest root first, replies oldest-first inside each thread
-  const r1 = normalizeCommentRecord({
-    id: 'r-1',
-    parent_id: 'c-2',
-    reply_to_author: 'Dodi',
-    author_name: 'Ananda',
-    message: 'Terima kasih banyak!',
-    avatar_url: null,
-    reactions: { like: 2, love: 1, party: 0 },
-    created_at: '2026-12-11T10:05:00.000Z'
-  });
-  const r2 = normalizeCommentRecord({
-    id: 'r-2',
-    parent_id: 'r-1',
-    reply_to_author: 'Ananda',
-    author_name: 'Dodi',
-    message: 'Sama-sama, sukses terus!',
-    avatar_url: null,
-    reactions: { like: 0, love: 0, party: 1 },
-    created_at: '2026-12-11T10:12:00.000Z'
-  });
-
-  const threads = partitionCommentThreads([r2, c1, r1, feed[0]]);
+  const threads = buildCommentThreads(feed);
   assert.equal(threads.length, 2);
   assert.equal(threads[0].root.id, 'c-2');
-  assert.equal(threads[0].replies.map((r) => r.id).join(','), 'r-1,r-2');
-  assert.equal(threads[0].replies[0].replyToAuthor, 'Dodi');
-  assert.equal(threads[0].replies[1].replyToAuthor, 'Ananda');
   assert.equal(threads[1].root.id, 'c-1');
-  assert.equal(threads[1].replies.length, 0);
+  assert.equal(threads[1].replies.length, 1);
+  assert.equal(threads[1].replies[0].id, 'r-1');
 
-  const stats = computeGuestbookStats([c1, feed[0], r1, r2]);
-  assert.equal(stats.totalComments, 2);
-  assert.equal(stats.totalReplies, 2);
-  assert.equal(stats.totalEntries, 4);
-  assert.deepEqual(stats.reactions, { like: 4, love: 3, party: 2, total: 9 });
-  assert.equal(stats.reactionShares.like, 44);
-  assert.equal(stats.reactionShares.love, 33);
-  assert.equal(stats.reactionShares.party, 22);
+  // Soft-deleted parent remains visible as tombstone while live reply exists
+  const softThreads = buildCommentThreads([
+    { ...c1, isDeleted: true, authorName: '[deleted]', message: '' },
+    reply1
+  ]);
+  assert.equal(softThreads.length, 1);
+  assert.equal(softThreads[0].root.isDeleted, true);
+  assert.equal(softThreads[0].replies.length, 1);
+  assert.equal(countActiveComments([{ ...c1, isDeleted: true, authorName: '[deleted]', message: '' }, reply1]), 1);
+
+  // Removing leaf reply removes tombstone parent if parent_id passed
+  assert.equal(removeCommentById([{ ...c1, isDeleted: true }, reply1], 'r-1', 'c-1').length, 0);
+
+  // 30s server-anchored self-delete ownership checks
+  const createdAt = '2026-12-13T10:00:00.000Z';
+  const createdMs = Date.parse(createdAt);
+  const ownedComment = { id: 'c-own', isDeleted: false, createdAt };
+  const ownershipMap = {
+    'c-own': { profileId: 'prof-aaa', ownerToken: 'tok-123', createdAtMs: createdMs }
+  };
+
+  assert.equal(canDeleteOwnComment(ownedComment, ownershipMap, 'prof-aaa', 0, createdMs + 10_000), true);
+  assert.equal(getRemainingDeleteWindowMs(ownedComment, ownershipMap, 'prof-aaa', 0, createdMs + 10_000), DELETE_WINDOW_MS - 10_000);
+  assert.equal(canDeleteOwnComment(ownedComment, ownershipMap, 'prof-bbb', 0, createdMs + 10_000), false);
+  assert.equal(canDeleteOwnComment(ownedComment, ownershipMap, 'prof-aaa', 0, createdMs + 30_000), false);
+  assert.equal(canDeleteOwnComment(ownedComment, ownershipMap, 'prof-aaa', 20_000, createdMs + 10_000), false);
 
   assert.deepEqual(applyReactionDelta({ like: 2, love: 1, party: 0 }, 'like', 1), {
     like: 3,
@@ -908,35 +928,323 @@ test('visitor comments utilities validate inputs, compute initials, insert emoji
   });
 });
 
-test('comments section localized strings cover all 6 languages with exact Indonesian placeholders and reply copy', () => {
+test('multi-tab presence registry and 84-day visitor heatmap produce deterministic output', () => {
+  const mem = new Map<string, string>();
+  const mockStorage = {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      mem.set(k, v);
+    },
+    removeItem: (k: string) => {
+      mem.delete(k);
+    },
+    clear: () => mem.clear(),
+    key: () => null,
+    length: 0
+  } as Storage;
+
+  const t1 = registerPresenceTab('tab-a', 1000, mockStorage);
+  assert.equal(t1.activeTabIds.length, 1);
+  assert.equal(t1.isLeader, true);
+
+  const t2 = registerPresenceTab('tab-b', 2000, mockStorage);
+  assert.deepEqual(t2.activeTabIds, ['tab-a', 'tab-b']);
+  assert.equal(t2.isLeader, false);
+
+  const afterA = unregisterPresenceTab('tab-a', 3000, mockStorage);
+  assert.equal(afterA.remainingCount, 1);
+  const afterB = unregisterPresenceTab('tab-b', 4000, mockStorage);
+  assert.equal(afterB.remainingCount, 0);
+
+  const weeks = buildVisitorHeatmapWeeks(
+    [
+      { date: '2026-12-12', count: 4 },
+      { date: '2026-12-13', count: 12 }
+    ],
+    '2026-12-13',
+    12
+  );
+  assert.equal(weeks.length, 12);
+  assert.equal(weeks.every((col) => col.length === 7), true);
+  assert.equal(weeks[11][6].date, '2026-12-13');
+  assert.equal(weeks[11][6].count, 12);
+  assert.equal(weeks[11][6].level, 4);
+  assert.equal(weeks[11][5].level, 2);
+});
+
+test('comments & statistics localized strings cover all 6 languages with exact Indonesian UI copy', () => {
   assert.equal(COMMENTS_TRANSLATIONS.id.formTitle, 'Tulis Komentar');
   assert.equal(COMMENTS_TRANSLATIONS.id.namePlaceholder, 'Masukkan nama kamu');
   assert.equal(
     COMMENTS_TRANSLATIONS.id.commentPlaceholder,
     'Tulis kesan atau masukanmu tentang portfolio ini…'
   );
-  assert.equal(COMMENTS_TRANSLATIONS.id.choosePhotoBtn, 'Pilih Foto');
   assert.equal(COMMENTS_TRANSLATIONS.id.submitBtn, 'Kirim Komentar');
-  assert.equal(COMMENTS_TRANSLATIONS.id.replyBtnLabel, 'Balas');
-  assert.equal(COMMENTS_TRANSLATIONS.id.sendReplyBtn, 'Kirim Balasan');
+  assert.equal(COMMENTS_TRANSLATIONS.id.replyBtn, 'Balas');
+  assert.equal(COMMENTS_TRANSLATIONS.id.deleteBtn, 'Hapus komentar');
+  assert.equal(COMMENTS_TRANSLATIONS.id.deleteConfirmTitle, 'Hapus komentar ini?');
+  assert.equal(COMMENTS_TRANSLATIONS.id.statsToggleLabel, 'Statistik');
 
   for (const lang of ALL_LANGUAGES) {
     const pack = COMMENTS_TRANSLATIONS[lang];
     assert.ok(pack.formTitle.length > 0);
     assert.ok(pack.namePlaceholder.length > 0);
     assert.ok(pack.commentPlaceholder.length > 0);
-    assert.ok(pack.choosePhotoBtn.length > 0);
-    assert.ok(pack.replacePhotoBtn.length > 0);
-    assert.ok(pack.removePhotoBtn.length > 0);
     assert.ok(pack.submitBtn.length > 0);
-    assert.ok(pack.replyBtnLabel.length > 0);
-    assert.ok(pack.cancelReplyLabel.length > 0);
-    assert.ok(pack.replyingToLabel.length > 0);
-    assert.ok(pack.replyPlaceholder.length > 0);
-    assert.ok(pack.sendReplyBtn.length > 0);
-    assert.ok(pack.statsHeading.length > 0);
+    assert.ok(pack.replyBtn.length > 0);
+    assert.ok(pack.deleteBtn.length > 0);
+    assert.ok(pack.deleteConfirmTitle.length > 0);
+    assert.ok(pack.statsToggleLabel.length > 0);
+    assert.ok(pack.summaryCommentsLabel.length > 0);
+    assert.ok(pack.summaryRepliesLabel.length > 0);
+    assert.ok(pack.summaryReactionsLabel.length > 0);
+    assert.ok(pack.reactionBreakdownLabel.length > 0);
+    assert.ok(pack.noRepliesYetLabel.length > 0);
+    assert.ok(pack.clickHint.length > 0);
+    assert.ok(pack.previousLabel.length > 0);
+    assert.ok(pack.nextLabel.length > 0);
+    assert.ok(pack.emojiPickerBtnLabel.length > 0);
+    assert.ok(pack.emojiPickerHeading.length > 0);
+    assert.ok(pack.emojiSearchPlaceholder.length > 0);
     assert.ok(pack.reactions.like.length > 0);
     assert.ok(pack.reactions.love.length > 0);
     assert.ok(pack.reactions.party.length > 0);
+    assert.equal('choosePhotoBtn' in pack, false);
   }
 });
+
+test('title, Cloudinary PNG favicon, empty metadata description, and Netlify /api/* priority are enforced', async () => {
+  const rootDir = process.cwd();
+  const indexHtml = await fs.readFile(path.join(rootDir, 'index.html'), 'utf8');
+  const metadataRaw = await fs.readFile(path.join(rootDir, 'metadata.json'), 'utf8');
+  const netlifyToml = await fs.readFile(path.join(rootDir, 'netlify.toml'), 'utf8');
+  const appTsx = await fs.readFile(path.join(rootDir, 'src/App.tsx'), 'utf8');
+
+  assert.match(indexHtml, /<title>Ananda Nur Daffa Zain<\/title>/);
+  assert.ok(indexHtml.includes('https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png'));
+  assert.equal(/name=["']description["']/i.test(indexHtml), false);
+  assert.equal(/property=["']og:description["']/i.test(indexHtml), false);
+
+  const metadata = JSON.parse(metadataRaw) as { description?: string };
+  assert.equal(metadata.description, '');
+
+  const apiIdx = netlifyToml.indexOf('from = "/api/*"');
+  const cvIdx = netlifyToml.indexOf('from = "/cv"');
+  const catchAllIdx = netlifyToml.indexOf('from = "/*"');
+  assert.ok(apiIdx >= 0 && cvIdx > apiIdx && catchAllIdx > cvIdx);
+
+  assert.equal(/document\.title\s*=/.test(appTsx), false);
+});
+
+test('hidden admin triggers (Ctrl+A->N->D->Z and 5s footer hold guards) enforce timing, focus, and movement rules', () => {
+  assert.equal(ADMIN_SHORTCUT_WINDOW_MS, 3000);
+  assert.equal(ADMIN_LONG_PRESS_MS, 5000);
+
+  // Full Ctrl + A -> N -> D -> Z within 3s triggers cleanly
+  let state = INITIAL_ADMIN_SHORTCUT_STATE;
+  for (const [idx, key] of (['a', 'n', 'd', 'z'] as const).entries()) {
+    const res = advanceAdminShortcut(state, {
+      key,
+      ctrlKey: true,
+      nowMs: 1000 + idx * 400,
+      isEditableTarget: false,
+    });
+    state = res.nextState;
+    assert.equal(res.triggered, idx === 3);
+  }
+  assert.deepEqual(state, INITIAL_ADMIN_SHORTCUT_STATE);
+
+  // Exceeding 3000ms cancels sequence
+  state = INITIAL_ADMIN_SHORTCUT_STATE;
+  state = advanceAdminShortcut(state, {
+    key: 'a',
+    ctrlKey: true,
+    nowMs: 1000,
+    isEditableTarget: false,
+  }).nextState;
+  state = advanceAdminShortcut(state, {
+    key: 'n',
+    ctrlKey: true,
+    nowMs: 1500,
+    isEditableTarget: false,
+  }).nextState;
+  const expired = advanceAdminShortcut(state, {
+    key: 'd',
+    ctrlKey: true,
+    nowMs: 4501,
+    isEditableTarget: false,
+  });
+  assert.equal(expired.triggered, false);
+  assert.equal(expired.nextState.step, 0);
+
+  // Editable target or released Ctrl cancels immediately
+  state = advanceAdminShortcut(INITIAL_ADMIN_SHORTCUT_STATE, {
+    key: 'a',
+    ctrlKey: true,
+    nowMs: 1000,
+    isEditableTarget: false,
+  }).nextState;
+  const editableBlocked = advanceAdminShortcut(state, {
+    key: 'n',
+    ctrlKey: true,
+    nowMs: 1100,
+    isEditableTarget: true,
+  });
+  assert.equal(editableBlocked.nextState.step, 0);
+  assert.equal(
+    isEditableEventTarget({ tagName: 'TEXTAREA' } as unknown as EventTarget),
+    true
+  );
+  assert.equal(
+    isEditableEventTarget({ tagName: 'SPAN', isContentEditable: false } as unknown as EventTarget),
+    false
+  );
+
+  // Mobile pointer movement > 10px cancels 5s hold
+  assert.equal(hasLongPressMoved(100, 100, 106, 106), false);
+  assert.equal(hasLongPressMoved(100, 100, 112, 100), true);
+});
+
+test('server-verified admin identity, pinned sorting, non-spoofable visitor roles, and 6-locale admin labels work cleanly', () => {
+  // Spoofed visitor using exact same name/avatar cannot acquire ADMIN status without server is_admin=true
+  const spoofedVisitor = normalizeCommentRecord({
+    id: 'v-spoof',
+    parent_id: null,
+    is_admin: false,
+    is_pinned: false,
+    author_name: ADMIN_DISPLAY_NAME,
+    message: 'Trying to impersonate',
+    avatar_url: ADMIN_AVATAR_URL,
+    reactions: { like: 0, love: 0, party: 0 },
+    created_at: '2026-12-13T10:00:00.000Z',
+  });
+  assert.equal(spoofedVisitor.isAdmin, false);
+  assert.equal(spoofedVisitor.isPinned, false);
+
+  // Server-verified admin root comment & older/newer pinned ordering
+  const olderPin = normalizeCommentRecord({
+    id: 'pin-old',
+    parent_id: null,
+    is_admin: true,
+    is_pinned: true,
+    pinned_at: '2026-12-13T09:00:00.000Z',
+    author_name: ADMIN_DISPLAY_NAME,
+    message: 'Older pinned note',
+    avatar_url: ADMIN_AVATAR_URL,
+    reactions: { like: 1, love: 0, party: 0 },
+    created_at: '2026-12-13T09:00:00.000Z',
+  });
+  const newerPin = normalizeCommentRecord({
+    id: 'pin-new',
+    parent_id: null,
+    is_admin: true,
+    is_pinned: true,
+    pinned_at: '2026-12-13T11:00:00.000Z',
+    author_name: ADMIN_DISPLAY_NAME,
+    message: 'Newer pinned note',
+    avatar_url: ADMIN_AVATAR_URL,
+    reactions: { like: 0, love: 2, party: 0 },
+    created_at: '2026-12-13T11:00:00.000Z',
+  });
+  const regularNewest = normalizeCommentRecord({
+    id: 'vis-latest',
+    parent_id: null,
+    is_admin: false,
+    is_pinned: false,
+    author_name: 'Rafi',
+    message: 'Unpinned newest visitor note',
+    avatar_url: null,
+    reactions: { like: 0, love: 0, party: 0 },
+    created_at: '2026-12-13T12:00:00.000Z',
+  });
+  const adminReply = normalizeCommentRecord({
+    id: 'rep-admin',
+    parent_id: 'vis-latest',
+    reply_to_author: 'Rafi',
+    is_admin: true,
+    is_pinned: true, // Replies must never be root-pinned even if payload lies
+    author_name: ADMIN_DISPLAY_NAME,
+    message: 'Thanks Rafi!',
+    avatar_url: ADMIN_AVATAR_URL,
+    reactions: { like: 0, love: 1, party: 0 },
+    created_at: '2026-12-13T12:05:00.000Z',
+  });
+  assert.equal(adminReply.isAdmin, true);
+  assert.equal(adminReply.isPinned, false);
+
+  const threads = buildCommentThreads([spoofedVisitor, olderPin, regularNewest, newerPin, adminReply]);
+  assert.deepEqual(
+    threads.map((t) => t.root.id),
+    ['pin-new', 'pin-old', 'vis-latest', 'v-spoof']
+  );
+  assert.equal(threads[2].replies.length, 1);
+  assert.equal(threads[2].replies[0].isAdmin, true);
+
+  for (const lang of ALL_LANGUAGES) {
+    const pack = COMMENTS_TRANSLATIONS[lang];
+    assert.equal(pack.adminRoleLabel, ADMIN_ROLE_LABEL);
+    assert.equal(pack.visitorRoleLabel, 'VISITOR');
+    assert.ok(pack.adminDialogTitle.length > 0);
+    assert.ok(pack.adminPasswordLabel.length > 0);
+    assert.ok(pack.adminLoginBtn.length > 0);
+    assert.ok(pack.adminPinAction.length > 0);
+    assert.ok(pack.adminUnpinAction.length > 0);
+    assert.ok(pack.adminDeleteAction.length > 0);
+  }
+});
+
+test('visitor profile avatar validation, data-URL sanitization, storage roundtrip, and 6-locale copy work cleanly', () => {
+  // File type and size checks
+  assert.equal(validateAvatarFile({ type: 'image/png', size: 2048, name: 'photo.png' }), null);
+  assert.equal(validateAvatarFile({ type: 'image/webp', size: 4096, name: 'portrait.webp' }), null);
+  assert.equal(validateAvatarFile({ type: '', size: 1024, name: 'selfie.jpg' }), null);
+  assert.equal(validateAvatarFile({ type: 'image/svg+xml', size: 512, name: 'icon.svg' }), 'invalid_type');
+  assert.equal(validateAvatarFile({ type: 'application/pdf', size: 1024, name: 'doc.pdf' }), 'invalid_type');
+  assert.equal(validateAvatarFile({ type: 'image/jpeg', size: 0, name: 'empty.jpg' }), 'invalid_type');
+  assert.equal(
+    validateAvatarFile({ type: 'image/jpeg', size: AVATAR_MAX_FILE_BYTES + 1, name: 'huge.jpg' }),
+    'too_large'
+  );
+
+  // Raster data URLs accepted within cap; SVG / script URLs strictly rejected
+  const smallPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  assert.equal(sanitizeAvatarUrl(smallPng), smallPng);
+  assert.equal(sanitizeAvatarUrl('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='), null);
+  assert.equal(sanitizeAvatarUrl(`data:image/png;base64,${'A'.repeat(100_000)}`), null);
+  assert.equal(sanitizeAvatarUrl('javascript:alert(1)'), null);
+
+  // localStorage persistence roundtrip & sanitization
+  const mem = new Map<string, string>();
+  const mockStorage = {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      mem.set(k, v);
+    },
+    removeItem: (k: string) => {
+      mem.delete(k);
+    },
+    clear: () => mem.clear(),
+    key: () => null,
+    length: 0,
+  } as Storage;
+
+  assert.equal(saveVisitorAvatar(smallPng, mockStorage), smallPng);
+  assert.equal(loadVisitorAvatar(mockStorage), smallPng);
+  assert.equal(saveVisitorAvatar(null, mockStorage), null);
+  assert.equal(loadVisitorAvatar(mockStorage), null);
+  assert.equal(saveVisitorAvatar('javascript:evil()', mockStorage), null);
+
+  for (const lang of ALL_LANGUAGES) {
+    const pack = COMMENTS_TRANSLATIONS[lang];
+    assert.ok(pack.addPhotoLabel.length > 0);
+    assert.ok(pack.changePhotoLabel.length > 0);
+    assert.ok(pack.removePhotoLabel.length > 0);
+    assert.ok(pack.avatarUploadBtnAria.length > 0);
+    assert.ok(pack.avatarRemoveAria.length > 0);
+    assert.ok(pack.errorAvatarType.length > 0);
+    assert.ok(pack.errorAvatarSize.length > 0);
+    assert.ok(pack.errorAvatarProcess.length > 0);
+  }
+});
+
+

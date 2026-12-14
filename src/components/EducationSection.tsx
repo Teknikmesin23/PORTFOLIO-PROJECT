@@ -6,6 +6,7 @@ import { LocaleProvider } from "@/src/components/ui/timeline-utils/i18n";
 import { usePreferences } from "@/src/context/PreferencesContext";
 import { EDUCATION_MILESTONES } from "@/src/data/portfolioData";
 import type { EducationMilestone } from "@/src/utils/portfolio";
+import { optimizeCloudinaryImage } from "@/src/utils/cloudinary";
 
 interface EducationSectionProps {
   onSelectMilestone: (milestone: EducationMilestone) => void;
@@ -28,7 +29,7 @@ function SchoolLogoCrest({
     >
       {!failed ? (
         <img
-          src={milestone.logoUrl}
+          src={optimizeCloudinaryImage(milestone.logoUrl, 320)}
           alt={`${milestone.institution} logo`}
           referrerPolicy="no-referrer"
           loading="lazy"

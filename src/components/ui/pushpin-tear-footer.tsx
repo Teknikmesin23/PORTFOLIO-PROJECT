@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { ADMIN_LONG_PRESS_MS, hasLongPressMoved } from "@/src/utils/adminTriggers"
 
 /**
  * Pushpin Tear Footer — a site footer made as a torn poster. An electric-blue
@@ -231,6 +232,8 @@ export type PushpinTearFooterProps = {
   onRepin?: (seed: number) => void
   onLinkAction?: (label: string, href?: string) => void
   labels?: FooterMicroCopy
+  statsToggle?: { label: string; open: boolean; onToggle: () => void }
+  onAdminHoldTrigger?: () => void
   className?: string
 }
 
@@ -500,15 +503,19 @@ const CSS =
   ".tpf-foot{left:0;right:0;bottom:5%;display:flex;align-items:center;justify-content:space-between;gap:1.5em;padding:0 max(clamp(20px,3.4vw,52px),calc((100% - 1400px)/2));font-size:max(12px,1.85cqmin)}" +
   ".tpf-credit{position:absolute;left:50%;transform:translateX(-50%);font-size:max(10px,1.4cqmin);letter-spacing:.08em;text-transform:uppercase;opacity:.62;white-space:nowrap}" +
   ".tpf-handle:hover{text-decoration:underline;text-underline-offset:.2em}" +
-  // phone column
+  ".tpf-foot-right{display:inline-flex;align-items:center;gap:.95em;flex-wrap:wrap;justify-content:flex-end}" +
+  ".tpf-stats-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.45em;padding:.24em .68em;border-radius:999px;border:1px solid color-mix(in srgb,var(--tpf-on-paper) 22%,transparent);font-size:.92em;font-weight:600;line-height:1.2;letter-spacing:.03em;color:var(--tpf-on-paper);transition:border-color .2s,background-color .2s,color .2s}" +
+  ".tpf-stats-btn:hover,.tpf-stats-btn[aria-expanded='true']{border-color:var(--accent,#ff4829);background:color-mix(in srgb,var(--accent,#ff4829) 12%,transparent);color:var(--accent,#ff4829)}" +
+  ".tpf-stats-btn:focus-visible{outline:2px solid var(--accent,#ff4829);outline-offset:2px}" +
+  // phone column — matched to global --ea-gutter so left & right rails stay flush with all page sections
   "@container (max-width: 620px){" +
-  ".tpf-top{padding:0 7%}.tpf-flank,.tpf-mail span{display:none}" +
+  ".tpf-top{padding:0 var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-flank,.tpf-mail span{display:none}" +
   ".tpf-news{top:15.5%}.tpf-pill{width:min(80cqw,320px)}" +
   ".tpf-status{top:27.2%;max-width:88cqw;font-size:clamp(11px,3cqw,13px);white-space:normal;text-align:center;justify-content:center}.tpf-badge{top:31.2%}" +
-  ".tpf-col{top:34.2%}.tpf-col.l{left:7%}.tpf-col.r{right:7%}.tpf-col li:nth-child(n+3){display:none}" +
+  ".tpf-col{top:34.2%}.tpf-col.l{left:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col.r{right:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col li:nth-child(n+3){display:none}" +
   ".tpf-big{font-size:max(22px,4.1cqmin)}" +
   ".tpf-side{top:85.5%}.tpf-side.l{left:14%!important}.tpf-side.r{left:86%!important}" +
-  ".tpf-foot{padding:0 7%;bottom:3.5%}.tpf-credit{bottom:2.4em}" +
+  ".tpf-foot{padding:0 var(--ea-gutter,clamp(20px,3.4vw,52px));bottom:3.5%}.tpf-credit{bottom:2.4em}" +
   "}" +
   "@keyframes tpf-hit{0%{transform:translateY(0)}30%{transform:translateY(2px)}60%{transform:translateY(-.5px)}100%{transform:translateY(0)}}" +
   "@keyframes tpf-drop{0%{transform:translateY(-62cqh) rotate(-28deg) scale(1.5);opacity:0}25%{opacity:1}80%{transform:translateY(0) rotate(3deg) scale(1)}90%{transform:scale(1.04,.95)}100%{transform:none;opacity:1}}" +
@@ -599,6 +606,8 @@ export default function PushpinTearFooter({
   onRepin,
   onLinkAction,
   labels,
+  statsToggle,
+  onAdminHoldTrigger,
   className = "",
 }: PushpinTearFooterProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "")
@@ -892,6 +901,114 @@ export default function PushpinTearFooter({
     onSubscribe?.(v)
   }
 
+  // ---- silent 5-second mobile/touch hold trigger on owner name ----
+  const adminHoldRef = React.useRef<{
+    timer: number | null
+    pointerId: number | null
+    startX: number
+    startY: number
+    startScrollX: number
+    startScrollY: number
+  }>({
+    timer: null,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startScrollX: 0,
+    startScrollY: 0,
+  })
+
+  const cancelAdminHold = React.useCallback(() => {
+    const state = adminHoldRef.current
+    if (state.timer !== null) {
+      window.clearTimeout(state.timer)
+      state.timer = null
+    }
+    state.pointerId = null
+  }, [])
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      const state = adminHoldRef.current
+      if (state.timer === null) return
+      if (
+        Math.hypot(
+          window.scrollX - state.startScrollX,
+          window.scrollY - state.startScrollY
+        ) > 6
+      ) {
+        cancelAdminHold()
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      cancelAdminHold()
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [cancelAdminHold])
+
+  const startAdminHold = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (!onAdminHoldTrigger) return
+      if (e.pointerType === "mouse" && e.button !== 0) return
+      cancelAdminHold()
+      adminHoldRef.current.pointerId = e.pointerId
+      adminHoldRef.current.startX = e.clientX
+      adminHoldRef.current.startY = e.clientY
+      adminHoldRef.current.startScrollX = window.scrollX
+      adminHoldRef.current.startScrollY = window.scrollY
+      adminHoldRef.current.timer = window.setTimeout(() => {
+        adminHoldRef.current.timer = null
+        adminHoldRef.current.pointerId = null
+        onAdminHoldTrigger()
+      }, ADMIN_LONG_PRESS_MS)
+    },
+    [onAdminHoldTrigger, cancelAdminHold]
+  )
+
+  const moveAdminHold = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      const state = adminHoldRef.current
+      if (state.timer === null) return
+      if (state.pointerId !== null && e.pointerId !== state.pointerId) return
+      if (hasLongPressMoved(state.startX, state.startY, e.clientX, e.clientY)) {
+        cancelAdminHold()
+      }
+    },
+    [cancelAdminHold]
+  )
+
+  const endAdminHold = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      const state = adminHoldRef.current
+      if (state.pointerId !== null && e.pointerId !== state.pointerId) return
+      cancelAdminHold()
+    },
+    [cancelAdminHold]
+  )
+
+  const adminHoldStyle: React.CSSProperties | undefined = onAdminHoldTrigger
+    ? {
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        WebkitTouchCallout: "none",
+      }
+    : undefined
+
+  const adminHoldHandlers = onAdminHoldTrigger
+    ? {
+        onPointerDown: startAdminHold,
+        onPointerMove: moveAdminHold,
+        onPointerUp: endAdminHold,
+        onPointerCancel: endAdminHold,
+        onContextMenu: (e: React.MouseEvent<HTMLElement>) => {
+          if (adminHoldRef.current.timer !== null) {
+            e.preventDefault()
+          }
+        },
+      }
+    : {}
+
   // ---- colours ----------------------------------------------------------------
   const pinBase = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(sheet) ? sheet : "#1a7ff0"
   // flaps are the back of the sheet: paper-white
@@ -1068,7 +1185,14 @@ export default function PushpinTearFooter({
       {/* ---- printed on the paper ---- */}
       <div className="tpf-z tpf-brand tpf-ink">
         <div className="tpf-brand-top tpf-p" style={H(0)}>
-          <span className="tpf-eye">{name}</span>
+          <span
+            className="tpf-eye"
+            data-testid="footer-owner-name"
+            style={adminHoldStyle}
+            {...adminHoldHandlers}
+          >
+            {name}
+          </span>
           {chat && (
             <A
               href={chat.href ?? mailto}
@@ -1101,9 +1225,31 @@ export default function PushpinTearFooter({
       ))}
 
       <div className="tpf-z tpf-foot tpf-ink">
-        <span className="tpf-p" style={H(3)}>{copyright}</span>
+        <span
+          className="tpf-p"
+          style={{ ...H(3), ...adminHoldStyle }}
+          data-testid="footer-copyright-owner"
+          {...adminHoldHandlers}
+        >
+          {copyright}
+        </span>
         {credit && <span className="tpf-credit tpf-p" style={H(4)}>{credit}</span>}
-        <A href={handle.href} className="tpf-handle tpf-p" style={H(5)}>{handle.label}</A>
+        <div className="tpf-foot-right tpf-p" style={H(5)}>
+          {statsToggle && (
+            <button
+              type="button"
+              data-testid="footer-stats-toggle"
+              aria-expanded={statsToggle.open}
+              aria-controls="footer-visitor-stats-panel"
+              onClick={statsToggle.onToggle}
+              className="tpf-stats-btn"
+            >
+              <span>{statsToggle.label}</span>
+              <span aria-hidden="true">{statsToggle.open ? '−' : '+'}</span>
+            </button>
+          )}
+          <A href={handle.href} className="tpf-handle">{handle.label}</A>
+        </div>
       </div>
     </footer>
   )

@@ -35,6 +35,7 @@ import {
   getArchiveStrings
 } from '@/src/data/readingArchive';
 import type { BerkshireLetterEntry } from '@/src/utils/berkshire';
+import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 import {
   formatCounter,
   isOpenableDocumentUrl,
@@ -934,7 +935,7 @@ export default function ReaderModal({
                 <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border border-black/[0.09] bg-white p-4 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.28)] sm:h-32 sm:w-32 sm:p-4">
                   {!logoFailed ? (
                     <img
-                      src={milestone.logoUrl}
+                      src={optimizeCloudinaryImage(milestone.logoUrl, 320)}
                       alt={`${milestone.institution} crest`}
                       referrerPolicy="no-referrer"
                       onError={() => setLogoFailed(true)}
@@ -1026,7 +1027,7 @@ export default function ReaderModal({
             >
               <div className="flex min-h-[260px] items-center justify-center bg-[#0f1116] p-4 sm:min-h-[360px] sm:p-6 md:col-span-7 md:min-h-[460px]">
                 <img
-                  src={basePlate.src}
+                  src={optimizeCloudinaryImage(basePlate.src, 1400)}
                   alt={title}
                   referrerPolicy="no-referrer"
                   className="h-auto max-h-[54svh] w-auto max-w-full rounded-[6px] object-contain shadow-[0_22px_54px_-16px_rgba(0,0,0,0.75)] select-none md:max-h-[72svh]"

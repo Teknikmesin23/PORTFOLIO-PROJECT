@@ -3,6 +3,8 @@ import { ArrowUpRight, BookOpen, Compass, FileText } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { usePreferences } from '@/src/context/PreferencesContext';
 import { AUTHOR_PROFILE } from '@/src/data/portfolioData';
+import mechLabWorkbenchImg from '@/src/assets/images/mech_lab_workbench_1796929487705.jpg';
+import mechPipingRefineryImg from '@/src/assets/images/mech_piping_refinery_1796929485412.jpg';
 
 interface AboutSectionProps {
   onViewCv: () => void;
@@ -216,7 +218,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
             <figure className="group flex h-full flex-col justify-between overflow-hidden border border-[var(--border-line)] bg-[var(--bg-surface)] transition-colors duration-200 hover:border-[var(--border-strong)]">
               <div className="relative aspect-[16/9] w-full flex-1 overflow-hidden bg-[var(--bg-muted)]">
                 <img
-                  src="/src/assets/images/mech_lab_workbench_1796929487705.jpg"
+                  src={mechLabWorkbenchImg}
                   alt="Mechanical engineering metrology workbench at UMY"
                   referrerPolicy="no-referrer"
                   loading="lazy"
@@ -232,7 +234,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
             <figure className="group flex h-full flex-col justify-between overflow-hidden border border-[var(--border-line)] bg-[var(--bg-surface)] transition-colors duration-200 hover:border-[var(--border-strong)]">
               <div className="relative aspect-[16/9] w-full flex-1 overflow-hidden bg-[var(--bg-muted)]">
                 <img
-                  src="/src/assets/images/mech_piping_refinery_1796929485412.jpg"
+                  src={mechPipingRefineryImg}
                   alt="Refinery piping and industrial equipment inspection at RU V Balikpapan"
                   referrerPolicy="no-referrer"
                   loading="lazy"

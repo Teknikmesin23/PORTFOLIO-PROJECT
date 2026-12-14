@@ -20,7 +20,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
     <section
       id="certificates"
       aria-labelledby="certificates-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-28"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
     >
       <div className="ea-section-wrap">
         <div className="flex flex-col gap-5 border-b border-[var(--border-line)] pb-8 lg:flex-row lg:items-end lg:justify-between">

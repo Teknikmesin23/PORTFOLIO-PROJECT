@@ -424,7 +424,7 @@ export default function ContactSection({
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-muted)]/65 py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-28"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-muted)]/65 py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
     >
       <div className="ea-section-wrap">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-stretch lg:gap-16">

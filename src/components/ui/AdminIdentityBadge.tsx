@@ -1,0 +1,72 @@
+import { BadgeCheck } from 'lucide-react';
+import {
+  ADMIN_AVATAR_URL,
+  ADMIN_DISPLAY_NAME,
+  ADMIN_ROLE_LABEL,
+} from '@/src/utils/comments';
+
+export function AdminAvatar({
+  sizeClass = 'h-11 w-11',
+  alt = ADMIN_DISPLAY_NAME,
+}: {
+  sizeClass?: string;
+  alt?: string;
+}) {
+  return (
+    <span
+      data-testid="admin-verified-avatar"
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full p-[1.5px] bg-gradient-to-br from-[#ff4829] via-[#f59e0b] to-[#fb7185] shadow-[0_0_16px_-3px_rgba(255,72,41,0.45),0_0_10px_-4px_rgba(245,158,11,0.38)] ${sizeClass}`}
+    >
+      <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--bg-surface)] p-[1.5px]">
+        <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full ring-1 ring-[#f59e0b]/45 bg-[#faf8f4]">
+          <img
+            src={ADMIN_AVATAR_URL}
+            alt={alt}
+            loading="lazy"
+            className="h-full w-full object-cover object-center"
+          />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+export function AdminAuthorName({
+  name = ADMIN_DISPLAY_NAME,
+  className = '',
+}: {
+  name?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      data-testid="admin-shimmer-name"
+      className={`ea-admin-shimmer-text inline-block font-bold tracking-[-0.01em] ${className}`}
+    >
+      {name}
+    </span>
+  );
+}
+
+export function AdminRoleBadge({
+  label = ADMIN_ROLE_LABEL,
+  compact = false,
+}: {
+  label?: string;
+  compact?: boolean;
+}) {
+  return (
+    <span
+      data-testid="admin-role-badge"
+      className={`font-ea-mono inline-flex shrink-0 items-center gap-1 rounded-full border border-[#f59e0b]/55 bg-gradient-to-r from-[#ff4829]/15 via-[#f59e0b]/14 to-[#ff4829]/12 font-bold tracking-[0.1em] text-[#c93318] uppercase shadow-[0_2px_10px_-4px_rgba(245,158,11,0.45)] dark:border-[#fbbf24]/50 dark:text-[#ffd27d] ${
+        compact ? 'px-2 py-0.5 text-[9.5px]' : 'px-2.5 py-0.5 text-[10px]'
+      }`}
+    >
+      <BadgeCheck
+        className={compact ? 'h-2.5 w-2.5 text-[#ff4829] dark:text-[#fbbf24]' : 'h-3 w-3 text-[#ff4829] dark:text-[#fbbf24]'}
+        aria-hidden="true"
+      />
+      <span>{label}</span>
+    </span>
+  );
+}

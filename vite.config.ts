@@ -34,6 +34,22 @@ export default defineConfig(() => {
       },
       dedupe: ['react', 'react-dom'],
     },
+    build: {
+      chunkSizeWarningLimit: 950,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('/three/')) return 'three';
+            if (id.includes('/maplibre-gl/')) return 'maplibre';
+            if (id.includes('/pdf-lib/') || id.includes('/@pdf-lib/')) return 'pdf';
+            if (id.includes('/motion/') || id.includes('/framer-motion/')) return 'motion';
+            if (id.includes('/@supabase/')) return 'supabase';
+            return undefined;
+          },
+        },
+      },
+    },
     optimizeDeps: {
       include: ['react', 'react-dom', 'react/jsx-runtime', 'motion/react', 'lucide-react'],
     },

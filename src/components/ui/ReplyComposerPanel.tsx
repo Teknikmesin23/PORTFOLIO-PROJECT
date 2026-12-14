@@ -1,0 +1,299 @@
+import { useRef, useState, type FormEvent } from 'react';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { Loader2, Send, Smile, X } from 'lucide-react';
+import {
+  AdminAuthorName,
+  AdminAvatar,
+  AdminRoleBadge,
+} from '@/src/components/ui/AdminIdentityBadge';
+import IosEmojiPicker from '@/src/components/ui/IosEmojiPicker';
+import { VisitorAvatarButton } from '@/src/components/ui/VisitorAvatarPicker';
+import type { CommentsLocalePack } from '@/src/data/commentsTranslations';
+import {
+  ADMIN_DISPLAY_NAME,
+  COMMENT_MAX_LENGTH,
+  insertEmojiAtCursor,
+  validateCommentInput,
+  type CommentValidationErrors,
+} from '@/src/utils/comments';
+
+interface ReplyComposerPanelProps {
+  targetAuthor: string;
+  initialName: string;
+  isAdminVerified?: boolean;
+  visitorAvatarUrl?: string | null;
+  isProcessingAvatar?: boolean;
+  avatarError?: string | null;
+  onSelectAvatarFile?: (file: File) => void;
+  onRemoveAvatar?: () => void;
+  copy: CommentsLocalePack;
+  isSubmitting: boolean;
+  errorText: string | null;
+  onCancel: () => void;
+  onSubmit: (authorName: string, message: string) => Promise<boolean>;
+}
+
+export default function ReplyComposerPanel({
+  targetAuthor,
+  initialName,
+  isAdminVerified = false,
+  visitorAvatarUrl = null,
+  isProcessingAvatar = false,
+  avatarError = null,
+  onSelectAvatarFile,
+  onRemoveAvatar,
+  copy,
+  isSubmitting,
+  errorText,
+  onCancel,
+  onSubmit,
+}: ReplyComposerPanelProps) {
+  const [name, setName] = useState(initialName);
+  const [body, setBody] = useState('');
+  const [errors, setErrors] = useState<CommentValidationErrors>({});
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+  const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+
+  const syncSelection = () => {
+    const el = bodyRef.current;
+    if (!el) return;
+    selectionRef.current = {
+      start: el.selectionStart ?? body.length,
+      end: el.selectionEnd ?? body.length,
+    };
+  };
+
+  const handleEmoji = (emoji: string) => {
+    const el = bodyRef.current;
+    const start = el ? (el.selectionStart ?? selectionRef.current.start) : selectionRef.current.start;
+    const end = el ? (el.selectionEnd ?? selectionRef.current.end) : selectionRef.current.end;
+    const result = insertEmojiAtCursor(body, emoji, start, end, COMMENT_MAX_LENGTH);
+
+    if (result.truncated) {
+      setErrors((prev) => ({ ...prev, message: 'too_long' }));
+      setEmojiOpen(false);
+      return;
+    }
+
+    setBody(result.value);
+    if (errors.message) {
+      setErrors((prev) => ({ ...prev, message: undefined }));
+    }
+    selectionRef.current = { start: result.caretPos, end: result.caretPos };
+    setEmojiOpen(false);
+
+    window.requestAnimationFrame(() => {
+      const target = bodyRef.current;
+      if (!target) return;
+      target.focus();
+      target.setSelectionRange(result.caretPos, result.caretPos);
+    });
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+    const effectiveName = isAdminVerified ? ADMIN_DISPLAY_NAME : name;
+    const validation = validateCommentInput(effectiveName, body, COMMENT_MAX_LENGTH);
+    setErrors(validation);
+    if (Object.keys(validation).length > 0) return;
+    const ok = await onSubmit(effectiveName, body);
+    if (ok) {
+      setBody('');
+      setErrors({});
+    }
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      data-testid="reply-composer-form"
+      className="mt-3 overflow-hidden rounded-[16px] border border-[var(--border-line)] bg-[var(--bg-page)]/90 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.22)] backdrop-blur-md"
+    >
+      {/* macOS / iOS sheet reply bar */}
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-line)] bg-[var(--bg-muted)]/75 px-4 py-2.5">
+        <p className="font-ea-sans truncate text-[12px] font-medium text-[var(--text-ink)]">
+          {copy.replyingToPrefix}{' '}
+          <span className="font-semibold text-[var(--accent)]">@{targetAuthor}</span>
+        </p>
+        <button
+          type="button"
+          onClick={onCancel}
+          aria-label={copy.cancelBtn}
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-ink)]"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="space-y-3 p-4">
+        {isAdminVerified ? (
+          <div
+            data-testid="reply-admin-identity"
+            className="flex flex-wrap items-center gap-2.5 rounded-[12px] border border-[#f59e0b]/40 bg-gradient-to-r from-[#ff4829]/8 via-[#f59e0b]/8 to-transparent px-3 py-2"
+          >
+            <AdminAvatar sizeClass="h-8 w-8" alt={ADMIN_DISPLAY_NAME} />
+            <AdminAuthorName name={ADMIN_DISPLAY_NAME} className="text-[13px]" />
+            <AdminRoleBadge label={copy.adminRoleLabel} compact />
+          </div>
+        ) : (
+          <div>
+            <div className="flex items-center gap-3">
+              {onSelectAvatarFile && (
+                <VisitorAvatarButton
+                  size="sm"
+                  authorName={name}
+                  avatarUrl={visitorAvatarUrl}
+                  isProcessing={isProcessingAvatar}
+                  ariaLabel={copy.avatarUploadBtnAria}
+                  removeAriaLabel={copy.avatarRemoveAria}
+                  showCornerRemove
+                  buttonTestId="reply-avatar-btn"
+                  previewTestId="reply-avatar-preview"
+                  removeTestId="reply-avatar-remove-btn"
+                  inputTestId="reply-avatar-input"
+                  onSelectFile={onSelectAvatarFile}
+                  onRemove={onRemoveAvatar}
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <input
+                  type="text"
+                  data-testid="reply-name-input"
+                  maxLength={80}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (errors.authorName) {
+                      setErrors((prev) => ({ ...prev, authorName: undefined }));
+                    }
+                  }}
+                  placeholder={copy.namePlaceholder}
+                  aria-label={copy.nameLabel}
+                  className="font-ea-sans w-full rounded-[12px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-3.5 py-2 text-[13.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-all focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
+                />
+              </div>
+            </div>
+            {errors.authorName && (
+              <p role="alert" className="mt-1.5 text-[11.5px] font-medium text-[var(--accent)]">
+                {errors.authorName === 'too_long'
+                  ? copy.errorNameTooLong
+                  : copy.errorNameRequired}
+              </p>
+            )}
+            {avatarError && (
+              <p
+                role="alert"
+                data-testid="reply-avatar-error"
+                className="mt-1.5 text-[11.5px] font-medium text-[var(--accent)]"
+              >
+                {avatarError}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="overflow-hidden rounded-[14px] border border-[var(--border-line)] bg-[var(--bg-surface)] transition-all focus-within:border-[var(--accent)] focus-within:ring-[3px] focus-within:ring-[var(--accent)]/15">
+          <textarea
+            ref={bodyRef}
+            data-testid="reply-body-input"
+            rows={2}
+            maxLength={COMMENT_MAX_LENGTH}
+            value={body}
+            onSelect={syncSelection}
+            onKeyUp={syncSelection}
+            onClick={syncSelection}
+            onChange={(e) => {
+              setBody(e.target.value);
+              selectionRef.current = {
+                start: e.target.selectionStart ?? e.target.value.length,
+                end: e.target.selectionEnd ?? e.target.value.length,
+              };
+              if (errors.message) {
+                setErrors((prev) => ({ ...prev, message: undefined }));
+              }
+            }}
+            placeholder={copy.replyPlaceholder}
+            aria-label={copy.replyPlaceholder}
+            className="font-ea-sans w-full resize-none bg-transparent px-3.5 pt-2.5 pb-1.5 text-[14px] leading-[1.55] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:outline-none"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-line)]/70 bg-[var(--bg-muted)]/35 px-3 py-2">
+            <PopoverPrimitive.Root open={emojiOpen} onOpenChange={setEmojiOpen}>
+              <PopoverPrimitive.Trigger asChild>
+                <button
+                  type="button"
+                  data-testid="reply-emoji-trigger"
+                  aria-label={copy.emojiPickerBtnLabel}
+                  title={copy.emojiPickerBtnLabel}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    syncSelection();
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)] px-3 text-[12px] font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <Smile className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  <span>Emoji</span>
+                </button>
+              </PopoverPrimitive.Trigger>
+              <PopoverPrimitive.Portal>
+                <PopoverPrimitive.Content
+                  side="bottom"
+                  align="start"
+                  sideOffset={8}
+                  collisionPadding={{ top: 96, bottom: 16, left: 12, right: 12 }}
+                  className="z-[90] rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-elevated)]/95 p-1.5 text-[var(--text-ink)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+                >
+                  <IosEmojiPicker
+                    onSelectEmoji={handleEmoji}
+                    searchPlaceholder={copy.emojiSearchPlaceholder}
+                    height={340}
+                  />
+                </PopoverPrimitive.Content>
+              </PopoverPrimitive.Portal>
+            </PopoverPrimitive.Root>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-ink)]"
+              >
+                {copy.cancelBtn}
+              </button>
+              <button
+                type="submit"
+                data-testid="reply-submit-btn"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-4 py-1.5 text-[11.5px] font-semibold text-[var(--bg-page)] transition-all hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:opacity-60"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Send className="h-3 w-3" aria-hidden="true" />
+                )}
+                <span>{copy.sendReplyBtn}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {errors.message && (
+          <p role="alert" className="text-[11.5px] font-medium text-[var(--accent)]">
+            {errors.message === 'too_long'
+              ? copy.errorMessageTooLong
+              : copy.errorMessageRequired}
+          </p>
+        )}
+
+        {errorText && (
+          <p role="alert" className="text-[12px] font-medium text-[var(--accent)]">
+            {errorText}
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}

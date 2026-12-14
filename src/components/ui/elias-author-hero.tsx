@@ -2010,16 +2010,16 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 
 /* Fixed viewport spacer holding exact room so hero display typography never jumps */
 .ea-nav-spacer {
-  height: 68px;
+  height: 64px;
 }
 
 @media (min-width: 640px) {
   .ea-nav-spacer {
-    height: 74px;
+    height: 70px;
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1240px) {
   .ea-nav-spacer {
     height: var(--ea-nav-h, 82px);
   }
@@ -2209,7 +2209,6 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ea-menu-btn:hover,
 .ea-menu-btn:focus-visible,
 .ea-menu-btn[data-open='true'] {
   border-color: var(--color-ea-ink);
@@ -2221,25 +2220,41 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   outline-offset: 2px;
 }
 
-.ea-menu-btn:hover::before,
 .ea-menu-btn:focus-visible::before,
 .ea-menu-btn[data-open='true']::before {
-  transform: scale(14);
+  transform: scale(22);
 }
 
-.ea-menu-btn:hover .ea-menu-btn-icon-wrap,
 .ea-menu-btn:focus-visible .ea-menu-btn-icon-wrap,
 .ea-menu-btn[data-open='true'] .ea-menu-btn-icon-wrap {
   transform: scale(1.06);
 }
 
-.ea-menu-btn:hover .ea-menu-btn-icon,
 .ea-menu-btn:focus-visible .ea-menu-btn-icon {
   transform: rotate(90deg);
 }
 
 .ea-menu-btn[data-open='true'] .ea-menu-btn-icon {
   transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+  .ea-menu-btn:hover {
+    border-color: var(--color-ea-ink);
+    color: var(--color-ea-page);
+  }
+
+  .ea-menu-btn:hover::before {
+    transform: scale(22);
+  }
+
+  .ea-menu-btn:hover .ea-menu-btn-icon-wrap {
+    transform: scale(1.06);
+  }
+
+  .ea-menu-btn:hover .ea-menu-btn-icon {
+    transform: rotate(90deg);
+  }
 }
 
 @media (max-width: 1023px) {
@@ -2311,7 +2326,7 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   flex-shrink: 0;
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
+@media (min-width: 640px) and (max-width: 1239px) {
   .ea-nav {
     height: 70px;
   }
@@ -2327,11 +2342,11 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 }
 
-/* From 1024px the navbar becomes the symmetrical 3-column desktop rail */
-@media (min-width: 1024px) {
+/* From 1240px the navbar expands cleanly into a symmetrical 3-column desktop rail with zero link/CTA collision in all 6 languages */
+@media (min-width: 1240px) {
   .ea-nav {
     --ea-nav-u: calc(100cqw / 1280);
-    --ea-nav-gap: clamp(14px, 22 * var(--ea-nav-u), 30px);
+    --ea-nav-gap: clamp(14px, 20 * var(--ea-nav-u), 28px);
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     grid-template-areas: 'left logo right';
@@ -2382,25 +2397,25 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 
   .ea-nav-link {
-    font-size: clamp(11.5px, 13 * var(--ea-nav-u), 13.5px);
+    font-size: clamp(11.5px, 12.5 * var(--ea-nav-u), 13.5px);
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1199px) {
+@media (min-width: 1024px) and (max-width: 1239px) {
   .ea-nav-cta .ea-cta {
-    --ea-cta-mark: 30px;
-    height: 38px;
+    --ea-cta-mark: 32px;
+    height: 40px;
     gap: 10px;
-    padding-inline: 14px 4px;
-    font-size: 11.5px;
+    padding-inline: 16px 4px;
+    font-size: 12px;
   }
 
   .ea-nav-cta .ea-menu-btn {
-    --ea-cta-mark: 30px;
-    height: 38px;
+    --ea-cta-mark: 32px;
+    height: 40px;
     gap: 10px;
-    padding-inline: 14px 4px;
-    font-size: 11.5px;
+    padding-inline: 16px 4px;
+    font-size: 12px;
   }
 
   .ea-nav-cta .ea-menu-btn::before {
@@ -2408,8 +2423,8 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 }
 
-/* Status indicator appears only at >=1340px so center links never crowd */
-@media (min-width: 1340px) {
+/* Status indicator appears only at >=1380px so left rail links never crowd */
+@media (min-width: 1380px) {
   .ea-nav-status {
     grid-area: left;
     justify-self: start;
@@ -2478,11 +2493,11 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* The ink starts as a dot at the disc's centre; scaled up 14 times it covers any of these pills */
+/* The ink starts as a dot at the disc's centre; scaled up 22 times it covers any wide pill translation */
 .ea-cta::before {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   top: 50%;
   right: calc(5px + var(--ea-cta-mark) / 2);
   width: var(--ea-cta-mark);
@@ -2491,11 +2506,18 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   border-radius: 50%;
   background: var(--color-ea-ink);
   transform: scale(0);
+  pointer-events: none;
   transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ea-cta-label {
+  position: relative;
+  z-index: 1;
 }
 
 .ea-cta-mark {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: var(--ea-cta-mark);
@@ -2504,6 +2526,7 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   border-radius: 50%;
   background: var(--color-ea-accent);
   color: #ffffff;
+  flex-shrink: 0;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -2533,7 +2556,7 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 
   .ea-cta:not(:disabled):hover::before {
-    transform: scale(14);
+    transform: scale(22);
   }
 
   .ea-cta:not(:disabled):hover .ea-cta-mark {
@@ -2561,7 +2584,7 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 }
 
 .ea-cta:focus-visible::before {
-  transform: scale(14);
+  transform: scale(22);
 }
 
 /**

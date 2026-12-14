@@ -2,15 +2,27 @@ import { createClient, type RealtimeChannel, type SupabaseClient } from '@supaba
 import {
   normalizeCommentRecord,
   normalizeReactions,
+  sanitizeAvatarUrl,
   type CommentRow,
+  type DailyVisitEntry,
   type ReactionCounts,
   type ReactionKey,
   type VisitorComment,
+  type VisitorLocationAggregate,
+  type VisitorStatsSnapshot,
 } from '@/src/utils/comments';
 
 export const COMMENTS_TABLE = 'comments';
-export const AVATARS_BUCKET = 'comment-avatars';
+export const COMMENT_AVATARS_BUCKET = 'comment-avatars';
+export const STATS_SUMMARY_TABLE = 'site_stats_summary';
 export const SUPABASE_PROJECT_SLUG = 'daffa-zain-portfolio';
+
+export class SchemaMigrationPendingError extends Error {
+  constructor(message = 'Database migration required') {
+    super(message);
+    this.name = 'SchemaMigrationPendingError';
+  }
+}
 
 interface SupabaseEnvConfig {
   url: string;
@@ -30,6 +42,32 @@ export function isSupabaseConfigured(): boolean {
 
 let cachedClient: SupabaseClient | null = null;
 let cachedConfigKey = '';
+let v2CommentsSchemaMissing = false;
+let statsRpcUnavailable = false;
+
+function isMissingColumnError(err: { code?: string; message?: string } | null): boolean {
+  if (!err) return false;
+  const code = String(err.code ?? '');
+  const msg = String(err.message ?? '').toLowerCase();
+  return (
+    code === '42703' ||
+    code === 'PGRST204' ||
+    msg.includes('does not exist') ||
+    msg.includes('schema cache')
+  );
+}
+
+function isMissingFunctionError(err: { code?: string; message?: string } | null): boolean {
+  if (!err) return false;
+  const code = String(err.code ?? '');
+  const msg = String(err.message ?? '').toLowerCase();
+  return (
+    code === 'PGRST202' ||
+    code === '42883' ||
+    msg.includes('could not find the function') ||
+    msg.includes('schema cache')
+  );
+}
 
 export function getSupabaseClient(): SupabaseClient | null {
   const { url, anonKey } = readSupabaseConfig();
@@ -51,55 +89,60 @@ export function getSupabaseClient(): SupabaseClient | null {
       },
     });
     cachedConfigKey = key;
+    v2CommentsSchemaMissing = false;
+    statsRpcUnavailable = false;
   }
   return cachedClient;
 }
 
-function getFileExtension(file: File): string {
-  const byMime: Record<string, string> = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-    'image/gif': 'gif',
-  };
-  if (byMime[file.type]) {
-    return byMime[file.type];
-  }
-  const dot = file.name.lastIndexOf('.');
-  if (dot >= 0 && dot < file.name.length - 1) {
-    const ext = file.name
-      .slice(dot + 1)
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '');
-    if (ext) return ext;
-  }
-  return 'png';
+const DEFAULT_ADMIN_EMAIL = 'zaindaffa2005@gmail.com';
+
+export function getConfiguredAdminEmail(): string {
+  const configured = String(import.meta.env.VITE_ADMIN_EMAIL ?? '').trim();
+  return configured || DEFAULT_ADMIN_EMAIL;
 }
 
-function generateRandomSlug(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
+export type AdminSignInOutcome =
+  | { ok: true }
+  | { ok: false; code: 'not_configured' | 'invalid_credentials' | 'not_authorized' };
+
+export async function signInAsVerifiedAdmin(password: string): Promise<AdminSignInOutcome> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, code: 'not_configured' };
   }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+  const email = getConfiguredAdminEmail();
+  const { data: authData, error: authError } = await client.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (authError || !authData.user) {
+    return { ok: false, code: 'invalid_credentials' };
+  }
+
+  const { data: verifyData, error: verifyError } = await client.rpc('verify_admin_status');
+  const verified =
+    !verifyError &&
+    Boolean(
+      verifyData &&
+        typeof verifyData === 'object' &&
+        (verifyData as { is_admin?: unknown }).is_admin === true
+    );
+
+  if (!verified) {
+    await client.auth.signOut().catch(() => undefined);
+    return { ok: false, code: 'not_authorized' };
+  }
+
+  return { ok: true };
 }
 
-function isMissingReplyColumnError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const code = String(error.code ?? '');
-  const msg = String(error.message ?? '').toLowerCase();
-  return (
-    code === '42703' ||
-    code === 'PGRST204' ||
-    msg.includes('parent_id') ||
-    msg.includes('reply_to_author')
-  );
-}
-
-export class RepliesSchemaMissingError extends Error {
-  constructor() {
-    super('Replies schema columns (parent_id, reply_to_author) have not been applied yet.');
-    this.name = 'RepliesSchemaMissingError';
-  }
+export async function signOutAdmin(): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) return;
+  await client.auth.signOut().catch(() => undefined);
 }
 
 export async function fetchVisitorComments(): Promise<VisitorComment[]> {
@@ -108,106 +151,319 @@ export async function fetchVisitorComments(): Promise<VisitorComment[]> {
     return [];
   }
 
-  const { data, error } = await client
-    .from(COMMENTS_TABLE)
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(250);
+  if (!v2CommentsSchemaMissing) {
+    const { data, error } = await client
+      .from(COMMENTS_TABLE)
+      .select(
+        'id, parent_id, reply_to_author, is_deleted, is_admin, is_pinned, pinned_at, author_name, message, avatar_url, reactions, created_at'
+      )
+      .order('created_at', { ascending: false })
+      .limit(200);
 
-  if (error) {
-    throw new Error(error.message);
+    if (!error) {
+      return (data ?? []).map((row) => normalizeCommentRecord(row as CommentRow));
+    }
+
+    if (!isMissingColumnError(error)) {
+      throw new Error(error.message);
+    }
+
+    // Fallback to v2 columns before admin/pin migration is executed
+    const { data: v2Data, error: v2Error } = await client
+      .from(COMMENTS_TABLE)
+      .select(
+        'id, parent_id, reply_to_author, is_deleted, author_name, message, avatar_url, reactions, created_at'
+      )
+      .order('created_at', { ascending: false })
+      .limit(200);
+
+    if (!v2Error) {
+      return (v2Data ?? []).map((row) => normalizeCommentRecord(row as CommentRow));
+    }
+
+    if (!isMissingColumnError(v2Error)) {
+      throw new Error(v2Error.message);
+    }
+
+    v2CommentsSchemaMissing = true;
   }
 
-  return (data ?? []).map((row) => normalizeCommentRecord(row as CommentRow));
+  // Graceful v1 compatibility while SQL migration is pending on Supabase
+  const { data: legacyData, error: legacyError } = await client
+    .from(COMMENTS_TABLE)
+    .select('id, author_name, message, avatar_url, reactions, created_at')
+    .order('created_at', { ascending: false })
+    .limit(200);
+
+  if (legacyError) {
+    throw new Error(legacyError.message);
+  }
+
+  return (legacyData ?? []).map((row) => normalizeCommentRecord(row as CommentRow));
 }
 
-export async function uploadCommentAvatar(file: File): Promise<{
-  path: string;
-  publicUrl: string;
-}> {
+export interface SubmitCommentResult {
+  comment: VisitorComment;
+  ownerToken: string;
+  serverNow: string;
+}
+
+function dataUrlToBlob(dataUrl: string): { blob: Blob; ext: string } | null {
+  const match = dataUrl.match(/^data:(image\/(png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=]+)$/i);
+  if (!match) return null;
+  const mime = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+  const ext = match[2].toLowerCase() === 'jpeg' || match[2].toLowerCase() === 'jpg' ? 'jpg' : match[2].toLowerCase();
+  try {
+    const binary = atob(match[3]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return { blob: new Blob([bytes], { type: mime }), ext };
+  } catch {
+    return null;
+  }
+}
+
+export async function resolveVisitorAvatarForSubmit(
+  rawAvatar: string | null | undefined,
+  profileId: string
+): Promise<string | null> {
+  const safe = sanitizeAvatarUrl(rawAvatar);
+  if (!safe) return null;
+  if (/^https?:\/\//i.test(safe)) return safe;
+
   const client = getSupabaseClient();
-  if (!client) {
-    throw new Error('Supabase is not configured');
+  const decoded = dataUrlToBlob(safe);
+  if (!client || !decoded) return safe;
+
+  const safeFolder =
+    profileId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'visitor';
+  const uniqueId =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const path = `${safeFolder}/${uniqueId}.${decoded.ext}`;
+
+  try {
+    const { error } = await client.storage
+      .from(COMMENT_AVATARS_BUCKET)
+      .upload(path, decoded.blob, {
+        contentType: decoded.blob.type,
+        cacheControl: '31536000',
+        upsert: false,
+      });
+
+    if (!error) {
+      const { data: pub } = client.storage
+        .from(COMMENT_AVATARS_BUCKET)
+        .getPublicUrl(path);
+      if (pub?.publicUrl) {
+        return pub.publicUrl;
+      }
+    }
+  } catch {
+    // Fall back to sanitized compact data URL if Storage bucket isn't ready
   }
 
-  const ext = getFileExtension(file);
-  const path = `visitors/${Date.now()}-${generateRandomSlug()}.${ext}`;
-
-  const { error: uploadError } = await client.storage
-    .from(AVATARS_BUCKET)
-    .upload(path, file, {
-      contentType: file.type || 'image/png',
-      cacheControl: '3600',
-      upsert: false,
-    });
-
-  if (uploadError) {
-    throw new Error(uploadError.message);
-  }
-
-  const { data } = client.storage.from(AVATARS_BUCKET).getPublicUrl(path);
-  if (!data?.publicUrl) {
-    throw new Error('Unable to resolve public avatar URL');
-  }
-
-  return { path, publicUrl: data.publicUrl };
+  return safe;
 }
 
 export async function submitVisitorComment(params: {
   authorName: string;
   message: string;
-  avatarFile?: File | null;
   parentId?: string | null;
-  replyToAuthor?: string | null;
-}): Promise<VisitorComment> {
+  profileId: string;
+  avatarUrl?: string | null;
+}): Promise<SubmitCommentResult> {
   const client = getSupabaseClient();
   if (!client) {
     throw new Error('Supabase is not configured');
   }
 
-  let uploadedPath: string | null = null;
-  let avatarUrl: string | null = null;
+  const resolvedAvatar = params.avatarUrl
+    ? await resolveVisitorAvatarForSubmit(params.avatarUrl, params.profileId)
+    : null;
 
-  if (params.avatarFile) {
-    const uploaded = await uploadCommentAvatar(params.avatarFile);
-    uploadedPath = uploaded.path;
-    avatarUrl = uploaded.publicUrl;
+  let { data, error } = await client.rpc('create_visitor_comment', {
+    p_author_name: params.authorName.trim(),
+    p_message: params.message,
+    p_parent_id: params.parentId ?? null,
+    p_profile_id: params.profileId,
+    p_avatar_url: resolvedAvatar,
+  });
+
+  // Compatibility retry if database hasn't added the 5th p_avatar_url parameter yet
+  if (error && isMissingFunctionError(error)) {
+    const retry = await client.rpc('create_visitor_comment', {
+      p_author_name: params.authorName.trim(),
+      p_message: params.message,
+      p_parent_id: params.parentId ?? null,
+      p_profile_id: params.profileId,
+    });
+    data = retry.data;
+    error = retry.error;
   }
 
-  const parentId = params.parentId?.trim() || null;
-  const replyToAuthor = parentId ? params.replyToAuthor?.trim() || null : null;
+  if (!error && data && typeof data === 'object') {
+    const payload = data as {
+      comment?: CommentRow;
+      owner_token?: string;
+      server_now?: string;
+    };
 
-  const basePayload = {
-    author_name: params.authorName.trim(),
-    message: params.message,
-    avatar_url: avatarUrl,
+    if (!payload.comment) {
+      throw new Error('Invalid server response');
+    }
+
+    return {
+      comment: normalizeCommentRecord(payload.comment),
+      ownerToken: String(payload.owner_token ?? ''),
+      serverNow: String(
+        payload.server_now ?? payload.comment.created_at ?? new Date().toISOString()
+      ),
+    };
+  }
+
+  // Fallback for top-level comments when SQL v2 RPC hasn't been applied yet
+  if (error && isMissingFunctionError(error) && !params.parentId) {
+    const { data: inserted, error: insertError } = await client
+      .from(COMMENTS_TABLE)
+      .insert({
+        author_name: params.authorName.trim(),
+        message: params.message,
+        avatar_url: resolvedAvatar,
+      })
+      .select('id, author_name, message, avatar_url, reactions, created_at')
+      .single();
+
+    if (insertError || !inserted) {
+      throw new Error(insertError?.message || 'Failed to save comment');
+    }
+
+    const row = inserted as CommentRow;
+    return {
+      comment: normalizeCommentRecord(row),
+      ownerToken: '',
+      serverNow: row.created_at || new Date().toISOString(),
+    };
+  }
+
+  throw new Error(error?.message || 'Failed to save comment');
+}
+
+export type DeleteCommentResult =
+  | {
+      mode: 'soft_deleted';
+      comment: VisitorComment;
+      serverNow: string;
+    }
+  | {
+      mode: 'hard_deleted';
+      deletedId: string;
+      removedParentId: string | null;
+      serverNow: string;
+    };
+
+function parseDeleteCommentPayload(
+  payload: {
+    mode?: string;
+    comment?: CommentRow;
+    deleted_id?: string;
+    removed_parent_id?: string | null;
+    server_now?: string;
+  },
+  fallbackId: string
+): DeleteCommentResult {
+  if (payload.mode === 'soft_deleted' && payload.comment) {
+    return {
+      mode: 'soft_deleted',
+      comment: normalizeCommentRecord(payload.comment),
+      serverNow: String(payload.server_now ?? new Date().toISOString()),
+    };
+  }
+
+  return {
+    mode: 'hard_deleted',
+    deletedId: String(payload.deleted_id ?? fallbackId),
+    removedParentId: payload.removed_parent_id ? String(payload.removed_parent_id) : null,
+    serverNow: String(payload.server_now ?? new Date().toISOString()),
+  };
+}
+
+export async function deleteOwnCommentRemote(params: {
+  commentId: string;
+  profileId: string;
+  ownerToken: string;
+}): Promise<DeleteCommentResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    throw new Error('Supabase is not configured');
+  }
+
+  const { data, error } = await client.rpc('delete_own_comment', {
+    p_comment_id: params.commentId,
+    p_profile_id: params.profileId,
+    p_owner_token: params.ownerToken,
+  });
+
+  if (error || !data || typeof data !== 'object') {
+    throw new Error(error?.message || 'Failed to delete comment');
+  }
+
+  return parseDeleteCommentPayload(data as Record<string, unknown>, params.commentId);
+}
+
+export async function adminDeleteCommentRemote(
+  commentId: string
+): Promise<DeleteCommentResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    throw new Error('Supabase is not configured');
+  }
+
+  const { data, error } = await client.rpc('admin_delete_comment', {
+    p_comment_id: commentId,
+  });
+
+  if (error || !data || typeof data !== 'object') {
+    throw new Error(error?.message || 'Failed to delete comment as admin');
+  }
+
+  return parseDeleteCommentPayload(data as Record<string, unknown>, commentId);
+}
+
+export async function adminTogglePinCommentRemote(
+  commentId: string,
+  pinned?: boolean
+): Promise<{ comment: VisitorComment; serverNow: string }> {
+  const client = getSupabaseClient();
+  if (!client) {
+    throw new Error('Supabase is not configured');
+  }
+
+  const { data, error } = await client.rpc('admin_toggle_pin_comment', {
+    p_comment_id: commentId,
+    p_pinned: typeof pinned === 'boolean' ? pinned : null,
+  });
+
+  if (error || !data || typeof data !== 'object') {
+    throw new Error(error?.message || 'Failed to toggle comment pin');
+  }
+
+  const payload = data as {
+    comment?: CommentRow;
+    server_now?: string;
   };
 
-  const payload = parentId
-    ? {
-        ...basePayload,
-        parent_id: parentId,
-        reply_to_author: replyToAuthor,
-      }
-    : basePayload;
-
-  const { data, error } = await client
-    .from(COMMENTS_TABLE)
-    .insert(payload)
-    .select('*')
-    .single();
-
-  if (error || !data) {
-    if (uploadedPath) {
-      await client.storage.from(AVATARS_BUCKET).remove([uploadedPath]).catch(() => undefined);
-    }
-    if (parentId && isMissingReplyColumnError(error)) {
-      throw new RepliesSchemaMissingError();
-    }
-    throw new Error(error?.message || 'Failed to save comment');
+  if (!payload.comment) {
+    throw new Error('Invalid server response');
   }
 
-  return normalizeCommentRecord(data as CommentRow);
+  return {
+    comment: normalizeCommentRecord(payload.comment),
+    serverNow: String(payload.server_now ?? new Date().toISOString()),
+  };
 }
 
 export async function toggleCommentReactionRemote(
@@ -240,6 +496,7 @@ export async function toggleCommentReactionRemote(
 export function subscribeToCommentsRealtime(handlers: {
   onInsert: (comment: VisitorComment) => void;
   onUpdate: (comment: VisitorComment) => void;
+  onDelete: (deletedId: string) => void;
   onStatus?: (status: string) => void;
 }): () => void {
   const client = getSupabaseClient();
@@ -275,9 +532,180 @@ export function subscribeToCommentsRealtime(handlers: {
         }
       }
     )
+    .on(
+      'postgres_changes',
+      {
+        event: 'DELETE',
+        schema: 'public',
+        table: COMMENTS_TABLE,
+      },
+      (payload) => {
+        const oldRow = payload.old as { id?: unknown } | null;
+        if (oldRow?.id) {
+          handlers.onDelete(String(oldRow.id));
+        }
+      }
+    )
     .subscribe((status) => {
       handlers.onStatus?.(status);
     });
+
+  return () => {
+    void client.removeChannel(channel);
+  };
+}
+
+// ---------- Genuine Visitor Statistics RPCs & Realtime ----------
+
+export async function pingVisitorStats(params: {
+  profileId: string;
+  countVisit?: boolean;
+}): Promise<{ activeCount: number; totalVisits: number; serverNow: string } | null> {
+  const client = getSupabaseClient();
+  if (!client || statsRpcUnavailable) return null;
+
+  const { data, error } = await client.rpc('record_visitor_ping', {
+    p_profile_id: params.profileId,
+    p_country: null,
+    p_city: null,
+    p_count_visit: params.countVisit ?? true,
+  });
+
+  if (error) {
+    if (isMissingFunctionError(error)) {
+      statsRpcUnavailable = true;
+    }
+    return null;
+  }
+
+  if (!data || typeof data !== 'object') {
+    return null;
+  }
+
+  const payload = data as {
+    active_count?: number;
+    total_visits?: number;
+    server_now?: string;
+  };
+
+  return {
+    activeCount: Math.max(0, Number(payload.active_count ?? 0) || 0),
+    totalVisits: Math.max(0, Number(payload.total_visits ?? 0) || 0),
+    serverNow: String(payload.server_now ?? new Date().toISOString()),
+  };
+}
+
+export function sendVisitorOfflineBeacon(profileId: string): void {
+  if (statsRpcUnavailable) return;
+  const { url, anonKey } = readSupabaseConfig();
+  if (!/^https?:\/\//i.test(url) || !anonKey || !profileId) return;
+
+  const endpoint = `${url}/rest/v1/rpc/mark_visitor_offline`;
+  try {
+    void fetch(endpoint, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+      },
+      body: JSON.stringify({ p_profile_id: profileId }),
+    }).catch(() => undefined);
+  } catch {
+    // Ignore page-unload network errors
+  }
+}
+
+export async function fetchVisitorStats(days = 84): Promise<VisitorStatsSnapshot | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  if (statsRpcUnavailable) {
+    throw new SchemaMigrationPendingError();
+  }
+
+  const { data, error } = await client.rpc('get_visitor_stats', {
+    p_days: days,
+  });
+
+  if (error) {
+    if (isMissingFunctionError(error)) {
+      statsRpcUnavailable = true;
+      throw new SchemaMigrationPendingError(error.message);
+    }
+    throw new Error(error.message || 'Unable to load visitor statistics');
+  }
+
+  if (!data || typeof data !== 'object') {
+    throw new Error('Unable to load visitor statistics');
+  }
+
+  const payload = data as {
+    active_count?: number;
+    total_visits?: number;
+    daily_visits?: Array<{ date?: string; count?: number }>;
+    locations?: Array<{ country?: string; city?: string; count?: number }>;
+    server_now?: string;
+    today_utc?: string;
+  };
+
+  const dailyVisits: DailyVisitEntry[] = Array.isArray(payload.daily_visits)
+    ? payload.daily_visits
+        .filter((item) => typeof item?.date === 'string')
+        .map((item) => ({
+          date: String(item.date),
+          count: Math.max(0, Number(item.count ?? 0) || 0),
+        }))
+    : [];
+
+  const locations: VisitorLocationAggregate[] = Array.isArray(payload.locations)
+    ? payload.locations
+        .filter((item) => typeof item?.country === 'string' && item.country.trim().length > 0)
+        .map((item) => ({
+          country: String(item.country).trim(),
+          city: String(item.city ?? '').trim(),
+          count: Math.max(0, Number(item.count ?? 0) || 0),
+        }))
+    : [];
+
+  return {
+    activeCount: Math.max(0, Number(payload.active_count ?? 0) || 0),
+    totalVisits: Math.max(0, Number(payload.total_visits ?? 0) || 0),
+    dailyVisits,
+    locations,
+    serverNow: String(payload.server_now ?? new Date().toISOString()),
+    todayUtc: String(payload.today_utc ?? new Date().toISOString().slice(0, 10)),
+  };
+}
+
+export function subscribeVisitorStatsRealtime(
+  onSummaryChange: (summary: { activeCount: number; totalVisits: number }) => void
+): () => void {
+  const client = getSupabaseClient();
+  if (!client || statsRpcUnavailable) return () => undefined;
+
+  const channel = client
+    .channel(`public:${STATS_SUMMARY_TABLE}:live`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: STATS_SUMMARY_TABLE,
+      },
+      (payload) => {
+        const nextRow = payload.new as {
+          active_count?: number;
+          total_visits?: number;
+        } | null;
+        if (!nextRow) return;
+        onSummaryChange({
+          activeCount: Math.max(0, Number(nextRow.active_count ?? 0) || 0),
+          totalVisits: Math.max(0, Number(nextRow.total_visits ?? 0) || 0),
+        });
+      }
+    )
+    .subscribe();
 
   return () => {
     void client.removeChannel(channel);

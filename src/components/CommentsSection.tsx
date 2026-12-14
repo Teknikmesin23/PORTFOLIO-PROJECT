@@ -1,28 +1,38 @@
-import {
+import React, {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ChangeEvent,
   type FormEvent,
 } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import {
   AlertCircle,
+  Camera,
   CheckCircle2,
   Heart,
-  ImagePlus,
   Loader2,
+  LogOut,
+  MessageSquare,
   PartyPopper,
-  RefreshCw,
   Send,
+  ShieldCheck,
   Smile,
   ThumbsUp,
-  Trash2,
 } from 'lucide-react';
+import {
+  AdminAuthorName,
+  AdminAvatar,
+  AdminRoleBadge,
+} from '@/src/components/ui/AdminIdentityBadge';
 import CleanTestimonial from '@/src/components/ui/clean-testimonial';
-import ReplyComposerPanel from '@/src/components/ReplyComposerPanel';
+import IosEmojiPicker from '@/src/components/ui/IosEmojiPicker';
+import ReplyComposerPanel from '@/src/components/ui/ReplyComposerPanel';
+import {
+  AVATAR_ACCEPT_ATTRIBUTE,
+  VisitorAvatarButton,
+} from '@/src/components/ui/VisitorAvatarPicker';
 import Reactions, {
   type Reaction,
   type ReactionOption,
@@ -30,52 +40,43 @@ import Reactions, {
 import { usePreferences } from '@/src/context/PreferencesContext';
 import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import {
+  ADMIN_DISPLAY_NAME,
   COMMENT_MAX_LENGTH,
   REACTION_KEYS,
   applyReactionDelta,
-  computeGuestbookStats,
-  getAuthorInitials,
-  getInitialsHueClass,
+  buildCommentThreads,
+  canDeleteOwnComment,
+  countActiveComments,
+  getOrCreateVisitorProfileId,
+  getRemainingDeleteWindowMs,
   insertEmojiAtCursor,
+  loadCommentOwnershipMap,
   loadViewerReactionsMap,
-  partitionCommentThreads,
+  loadVisitorAvatar,
+  processAvatarImageFile,
+  removeCommentById,
+  removeCommentOwnerToken,
+  saveCommentOwnerToken,
   saveViewerReactionChoice,
+  saveVisitorAvatar,
   upsertCommentSorted,
-  validateAvatarFile,
   validateCommentInput,
+  type CommentOwnershipMap,
   type CommentValidationErrors,
   type ReactionKey,
   type ViewerReactionsMap,
   type VisitorComment,
 } from '@/src/utils/comments';
 import {
+  adminDeleteCommentRemote,
+  adminTogglePinCommentRemote,
+  deleteOwnCommentRemote,
   fetchVisitorComments,
   isSupabaseConfigured,
   submitVisitorComment,
   subscribeToCommentsRealtime,
   toggleCommentReactionRemote,
 } from '@/src/utils/supabaseComments';
-
-const COMMENT_EMOJIS = [
-  '😊',
-  '👏',
-  '🔥',
-  '❤️',
-  '🎉',
-  '🚀',
-  '💡',
-  '🙌',
-  '✨',
-  '👍',
-  '🤝',
-  '⭐',
-  '😄',
-  '🙏',
-  '⚙️',
-  '📐',
-  '📚',
-  '💬',
-];
 
 const SITE_LOCALES: Record<string, string> = {
   id: 'id-ID',
@@ -86,65 +87,85 @@ const SITE_LOCALES: Record<string, string> = {
   ru: 'ru-RU',
 };
 
-export default function CommentsSection() {
+interface CommentsSectionProps {
+  isAdminVerified?: boolean;
+  adminLoginOpen?: boolean;
+  onAdminSignOut?: () => void;
+}
+
+export default function CommentsSection({
+  isAdminVerified = false,
+  adminLoginOpen = false,
+  onAdminSignOut,
+}: CommentsSectionProps) {
   const { language } = usePreferences();
   const copy = useMemo(() => getCommentsLocalePack(language), [language]);
   const localeTag = SITE_LOCALES[language] ?? 'en-US';
   const configured = isSupabaseConfigured();
 
-  // Comments feed & active testimonial selection
+  const [profileId] = useState<string>(() => getOrCreateVisitorProfileId());
+  const [ownershipMap, setOwnershipMap] = useState<CommentOwnershipMap>(() =>
+    loadCommentOwnershipMap()
+  );
+  const [serverClockOffsetMs, setServerClockOffsetMs] = useState<number>(0);
+  const [windowEpoch, setWindowEpoch] = useState<number>(() => Date.now());
+
   const [comments, setComments] = useState<VisitorComment[]>([]);
-  const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [viewerReactions, setViewerReactions] = useState<ViewerReactionsMap>(() =>
     loadViewerReactionsMap()
   );
   const [isLoading, setIsLoading] = useState<boolean>(configured);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reactionError, setReactionError] = useState<string | null>(null);
-  const [replyTarget, setReplyTarget] = useState<{
-    rootId: string;
-    replyToAuthor: string;
-  } | null>(null);
-  const [recentDisplayName, setRecentDisplayName] = useState('');
 
-  // Form state ("Tulis Komentar")
+  // Composer state ("Tulis Komentar" — text + emoji + optional visitor avatar)
   const [authorName, setAuthorName] = useState('');
-  const [message, setMessage] = useState('');
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
+  const [visitorAvatarUrl, setVisitorAvatarUrl] = useState<string | null>(() =>
+    loadVisitorAvatar()
+  );
+  const [isProcessingAvatar, setIsProcessingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const [isComposerFocused, setIsComposerFocused] = useState(false);
   const [formErrors, setFormErrors] = useState<CommentValidationErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Emoji popover & caret tracking
+  // Reply state
+  const [replyTarget, setReplyTarget] = useState<{
+    parentId: string;
+    authorName: string;
+  } | null>(null);
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
+
+  // Delete & admin pin moderation state
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pinningId, setPinningId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // iOS Emoji picker + caret tracking + avatar input ref
   const [emojiOpen, setEmojiOpen] = useState(false);
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const successTimerRef = useRef<number | null>(null);
-  const knownIdsRef = useRef<Set<string>>(new Set());
 
-  // Clean up object URLs & timers on unmount
   useEffect(() => {
     return () => {
-      if (avatarPreviewUrl) {
-        URL.revokeObjectURL(avatarPreviewUrl);
-      }
       if (successTimerRef.current !== null) {
         window.clearTimeout(successTimerRef.current);
       }
     };
-  }, [avatarPreviewUrl]);
+  }, []);
 
   const errorLoadFailedRef = useRef(copy.errorLoadFailed);
   errorLoadFailedRef.current = copy.errorLoadFailed;
 
-  const threads = useMemo(() => partitionCommentThreads(comments), [comments]);
-  const stats = useMemo(() => computeGuestbookStats(comments), [comments]);
-
-  // Initial load + live Supabase Realtime subscription
+  // Initial load + live Supabase Realtime subscription (INSERT, UPDATE, DELETE)
   useEffect(() => {
     if (!configured) {
       setIsLoading(false);
@@ -158,14 +179,7 @@ export default function CommentsSection() {
     fetchVisitorComments()
       .then((rows) => {
         if (cancelled) return;
-        knownIdsRef.current = new Set(rows.map((r) => r.id));
         setComments(rows);
-        const rootRows = partitionCommentThreads(rows);
-        if (rootRows.length > 0) {
-          setActiveCommentId((prev) =>
-            prev && rootRows.some((t) => t.root.id === prev) ? prev : rootRows[0].root.id
-          );
-        }
       })
       .catch(() => {
         if (cancelled) return;
@@ -177,18 +191,14 @@ export default function CommentsSection() {
 
     const unsubscribe = subscribeToCommentsRealtime({
       onInsert: (incoming) => {
-        const alreadyKnown = knownIdsRef.current.has(incoming.id);
-        knownIdsRef.current.add(incoming.id);
         setComments((prev) => upsertCommentSorted(prev, incoming));
-        // Only switch the active root card when a brand-new top-level comment arrives;
-        // replies stream directly into their thread without jarring card jumps.
-        if (!alreadyKnown && !incoming.parentId) {
-          setActiveCommentId(incoming.id);
-        }
       },
       onUpdate: (updated) => {
-        knownIdsRef.current.add(updated.id);
         setComments((prev) => upsertCommentSorted(prev, updated));
+      },
+      onDelete: (deletedId) => {
+        setComments((prev) => removeCommentById(prev, deletedId));
+        setOwnershipMap(removeCommentOwnerToken(deletedId));
       },
     });
 
@@ -197,6 +207,87 @@ export default function CommentsSection() {
       unsubscribe();
     };
   }, [configured]);
+
+  // Silently hide "Hapus komentar" right as each 30s server-anchored window expires (zero visible countdown)
+  useEffect(() => {
+    let soonestRemainingMs = Number.POSITIVE_INFINITY;
+    const now = Date.now();
+
+    for (const item of comments) {
+      const rem = getRemainingDeleteWindowMs(
+        item,
+        ownershipMap,
+        profileId,
+        serverClockOffsetMs,
+        now
+      );
+      if (rem > 0 && rem < soonestRemainingMs) {
+        soonestRemainingMs = rem;
+      }
+    }
+
+    if (!Number.isFinite(soonestRemainingMs)) return;
+
+    const timer = window.setTimeout(() => {
+      setWindowEpoch(Date.now());
+      setConfirmDeleteId((prev) => {
+        if (!prev || isAdminVerified) return prev;
+        const target = comments.find((c) => c.id === prev);
+        if (
+          !target ||
+          !canDeleteOwnComment(target, ownershipMap, profileId, serverClockOffsetMs)
+        ) {
+          return null;
+        }
+        return prev;
+      });
+    }, soonestRemainingMs + 40);
+
+    return () => window.clearTimeout(timer);
+  }, [comments, ownershipMap, profileId, serverClockOffsetMs, windowEpoch, isAdminVerified]);
+
+  useEffect(() => {
+    if (!isAdminVerified) {
+      setPinningId(null);
+      setConfirmDeleteId((prev) => {
+        if (!prev) return null;
+        const target = comments.find((c) => c.id === prev);
+        if (
+          !target ||
+          !canDeleteOwnComment(target, ownershipMap, profileId, serverClockOffsetMs)
+        ) {
+          return null;
+        }
+        return prev;
+      });
+    }
+  }, [isAdminVerified, comments, ownershipMap, profileId, serverClockOffsetMs]);
+
+  const threads = useMemo(() => buildCommentThreads(comments), [comments]);
+  const totalActiveComments = useMemo(() => countActiveComments(comments), [comments]);
+
+  const summaryStats = useMemo(() => {
+    let commentsCount = 0;
+    let repliesCount = 0;
+    let like = 0;
+    let love = 0;
+    let party = 0;
+
+    for (const item of comments) {
+      if (item.isDeleted) continue;
+      if (item.parentId) {
+        repliesCount += 1;
+      } else {
+        commentsCount += 1;
+      }
+      like += item.reactions.like ?? 0;
+      love += item.reactions.love ?? 0;
+      party += item.reactions.party ?? 0;
+    }
+
+    const totalReactions = like + love + party;
+    return { commentsCount, repliesCount, totalReactions, like, love, party };
+  }, [comments]);
 
   const reactionOptions: ReactionOption[] = useMemo(
     () => [
@@ -216,12 +307,11 @@ export default function CommentsSection() {
     };
   };
 
-  const handleInsertEmoji = (emoji: string) => {
-    const el = textareaRef.current;
-    const start = el ? (el.selectionStart ?? selectionRef.current.start) : selectionRef.current.start;
-    const end = el ? (el.selectionEnd ?? selectionRef.current.end) : selectionRef.current.end;
-
-    const result = insertEmojiAtCursor(message, emoji, start, end, COMMENT_MAX_LENGTH);
+  const applyComposerInsertion = (result: {
+    value: string;
+    caretPos: number;
+    truncated: boolean;
+  }) => {
     if (result.truncated) {
       setFormErrors((prev) => ({ ...prev, message: 'too_long' }));
       setEmojiOpen(false);
@@ -243,41 +333,48 @@ export default function CommentsSection() {
     });
   };
 
-  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selected = event.target.files?.[0] ?? null;
-    if (!selected) return;
-
-    const validation = validateAvatarFile(selected);
-    if (validation === 'invalid_type') {
-      setAvatarError(copy.errorAvatarType);
-      event.target.value = '';
-      return;
-    }
-    if (validation === 'too_large') {
-      setAvatarError(copy.errorAvatarSize);
-      event.target.value = '';
-      return;
-    }
-
-    setAvatarError(null);
-    setAvatarFile(selected);
-    setAvatarPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(selected);
-    });
+  const handleInsertEmoji = (emoji: string) => {
+    const el = textareaRef.current;
+    const start = el ? (el.selectionStart ?? selectionRef.current.start) : selectionRef.current.start;
+    const end = el ? (el.selectionEnd ?? selectionRef.current.end) : selectionRef.current.end;
+    applyComposerInsertion(insertEmojiAtCursor(message, emoji, start, end, COMMENT_MAX_LENGTH));
   };
 
-  const handleRemovePhoto = () => {
-    setAvatarFile(null);
-    setAvatarError(null);
-    setAvatarPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+  const updateClockOffsetFromServer = (serverNowIso: string) => {
+    const serverMs = Date.parse(serverNowIso);
+    if (Number.isFinite(serverMs)) {
+      setServerClockOffsetMs(serverMs - Date.now());
     }
   };
+
+  const handleAvatarFileSelect = useCallback(
+    async (file: File) => {
+      setAvatarError(null);
+      setIsProcessingAvatar(true);
+      try {
+        const processed = await processAvatarImageFile(file);
+        const saved = saveVisitorAvatar(processed);
+        setVisitorAvatarUrl(saved);
+      } catch (err) {
+        const code = err instanceof Error ? err.message : 'process_failed';
+        if (code === 'invalid_type') {
+          setAvatarError(copy.errorAvatarType);
+        } else if (code === 'too_large') {
+          setAvatarError(copy.errorAvatarSize);
+        } else {
+          setAvatarError(copy.errorAvatarProcess);
+        }
+      } finally {
+        setIsProcessingAvatar(false);
+      }
+    },
+    [copy.errorAvatarProcess, copy.errorAvatarSize, copy.errorAvatarType]
+  );
+
+  const handleRemoveAvatar = useCallback(() => {
+    setVisitorAvatarUrl(saveVisitorAvatar(null));
+    setAvatarError(null);
+  }, []);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -286,7 +383,8 @@ export default function CommentsSection() {
     setSubmitError(null);
     setSubmitSuccess(false);
 
-    const validation = validateCommentInput(authorName, message, COMMENT_MAX_LENGTH);
+    const effectiveName = isAdminVerified ? ADMIN_DISPLAY_NAME : authorName;
+    const validation = validateCommentInput(effectiveName, message, COMMENT_MAX_LENGTH);
     setFormErrors(validation);
     if (Object.keys(validation).length > 0) {
       return;
@@ -299,22 +397,30 @@ export default function CommentsSection() {
 
     setIsSubmitting(true);
     try {
-      const saved = await submitVisitorComment({
-        authorName,
+      const result = await submitVisitorComment({
+        authorName: effectiveName,
         message,
-        avatarFile,
+        parentId: null,
+        profileId,
+        avatarUrl: isAdminVerified ? null : visitorAvatarUrl,
       });
 
-      knownIdsRef.current.add(saved.id);
-      setComments((prev) => upsertCommentSorted(prev, saved));
-      setActiveCommentId(saved.id);
-      setRecentDisplayName(saved.authorName);
+      updateClockOffsetFromServer(result.serverNow);
+      if (result.ownerToken) {
+        setOwnershipMap(
+          saveCommentOwnerToken(result.comment.id, {
+            profileId,
+            ownerToken: result.ownerToken,
+            createdAtMs: Date.parse(result.comment.createdAt) || Date.now(),
+          })
+        );
+      }
 
-      // Clear only after confirmed persistence
-      setAuthorName('');
+      setComments((prev) => upsertCommentSorted(prev, result.comment));
+      setActiveThreadId(result.comment.id);
+
       setMessage('');
       setFormErrors({});
-      handleRemovePhoto();
       selectionRef.current = { start: 0, end: 0 };
 
       setSubmitSuccess(true);
@@ -324,41 +430,126 @@ export default function CommentsSection() {
       successTimerRef.current = window.setTimeout(() => {
         setSubmitSuccess(false);
         successTimerRef.current = null;
-      }, 4500);
+      }, 4000);
     } catch {
-      // Preserve form state cleanly on failure so visitor can retry
       setSubmitError(copy.errorSubmitFailed);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleSubmitReply = useCallback(
-    async (payload: {
-      parentId: string;
-      replyToAuthor: string;
-      authorName: string;
-      message: string;
-      avatarFile: File | null;
-    }) => {
-      const saved = await submitVisitorComment({
-        authorName: payload.authorName,
-        message: payload.message,
-        avatarFile: payload.avatarFile,
-        parentId: payload.parentId,
-        replyToAuthor: payload.replyToAuthor,
+  const handleReplySubmit = async (
+    targetComment: VisitorComment,
+    replyAuthor: string,
+    replyMessage: string
+  ): Promise<boolean> => {
+    if (!configured) {
+      setReplyError(copy.notConfiguredBanner);
+      return false;
+    }
+
+    const effectiveReplyName = isAdminVerified ? ADMIN_DISPLAY_NAME : replyAuthor;
+
+    setReplyError(null);
+    setIsSubmittingReply(true);
+    try {
+      const result = await submitVisitorComment({
+        authorName: effectiveReplyName,
+        message: replyMessage,
+        parentId: targetComment.id,
+        profileId,
+        avatarUrl: isAdminVerified ? null : visitorAvatarUrl,
       });
 
-      knownIdsRef.current.add(saved.id);
-      setRecentDisplayName(saved.authorName);
-      setComments((prev) => upsertCommentSorted(prev, saved));
-      setActiveCommentId(payload.parentId);
-    },
-    []
-  );
+      updateClockOffsetFromServer(result.serverNow);
+      if (result.ownerToken) {
+        setOwnershipMap(
+          saveCommentOwnerToken(result.comment.id, {
+            profileId,
+            ownerToken: result.ownerToken,
+            createdAtMs: Date.parse(result.comment.createdAt) || Date.now(),
+          })
+        );
+      }
+
+      setComments((prev) => upsertCommentSorted(prev, result.comment));
+      setReplyTarget(null);
+      return true;
+    } catch {
+      setReplyError(copy.errorSubmitFailed);
+      return false;
+    } finally {
+      setIsSubmittingReply(false);
+    }
+  };
+
+  const handleConfirmDelete = async (comment: VisitorComment) => {
+    if (!configured) {
+      setDeleteError(copy.errorDeleteFailed);
+      setConfirmDeleteId(null);
+      return;
+    }
+
+    const ownership = ownershipMap[comment.id];
+    if (!isAdminVerified && (!ownership || ownership.profileId !== profileId)) {
+      setDeleteError(copy.errorDeleteFailed);
+      setConfirmDeleteId(null);
+      return;
+    }
+
+    setDeleteError(null);
+    setDeletingId(comment.id);
+    try {
+      const result = isAdminVerified
+        ? await adminDeleteCommentRemote(comment.id)
+        : await deleteOwnCommentRemote({
+            commentId: comment.id,
+            profileId,
+            ownerToken: ownership.ownerToken,
+          });
+
+      updateClockOffsetFromServer(result.serverNow);
+      setOwnershipMap(removeCommentOwnerToken(comment.id));
+      setConfirmDeleteId(null);
+
+      if (result.mode === 'soft_deleted') {
+        setComments((prev) => upsertCommentSorted(prev, result.comment));
+      } else {
+        setComments((prev) =>
+          removeCommentById(prev, result.deletedId, result.removedParentId)
+        );
+      }
+    } catch {
+      setDeleteError(
+        isAdminVerified ? copy.adminErrorActionFailed : copy.errorDeleteFailed
+      );
+      setConfirmDeleteId(null);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleAdminPinToggle = async (comment: VisitorComment) => {
+    if (!isAdminVerified || !configured || comment.parentId || comment.isDeleted) {
+      return;
+    }
+
+    setDeleteError(null);
+    setPinningId(comment.id);
+    try {
+      const result = await adminTogglePinCommentRemote(comment.id, !comment.isPinned);
+      updateClockOffsetFromServer(result.serverNow);
+      setComments((prev) => upsertCommentSorted(prev, result.comment));
+    } catch {
+      setDeleteError(copy.adminErrorActionFailed);
+    } finally {
+      setPinningId(null);
+    }
+  };
 
   const handleReactionChange = useCallback(
     async (comment: VisitorComment, change: { id: string; reacted: boolean }) => {
+      if (comment.isDeleted) return;
       const reactionKey = change.id as ReactionKey;
       if (!REACTION_KEYS.includes(reactionKey)) return;
 
@@ -425,9 +616,6 @@ export default function CommentsSection() {
     [configured, copy.errorReactionFailed]
   );
 
-  const initialsPreview = getAuthorInitials(authorName);
-  const hueClassPreview = getInitialsHueClass(authorName || 'Visitor');
-
   const renderReactionsForComment = (item: VisitorComment) => {
     const viewerChoice = viewerReactions[item.id] ?? {};
     const reactionList: Reaction[] = REACTION_KEYS.map((key) => ({
@@ -453,14 +641,26 @@ export default function CommentsSection() {
     );
   };
 
+  const canDeleteCheck = useCallback(
+    (item: VisitorComment) =>
+      canDeleteOwnComment(
+        item,
+        ownershipMap,
+        profileId,
+        serverClockOffsetMs,
+        windowEpoch
+      ),
+    [ownershipMap, profileId, serverClockOffsetMs, windowEpoch]
+  );
+
   return (
     <section
       id="comments"
       aria-labelledby="comments-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-28"
+      className="scroll-mt-24 border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
     >
       <div className="ea-section-wrap">
-        {/* Section header aligned with Contact & Journal */}
+        {/* Section header aligned flush to .ea-section-wrap */}
         <div className="flex flex-col justify-between gap-6 border-b border-[var(--border-line)] pb-8 lg:flex-row lg:items-end">
           <div>
             <p className="font-ea-mono mb-3 text-[11px] font-medium tracking-[0.22em] text-[var(--text-muted)] uppercase">
@@ -477,263 +677,335 @@ export default function CommentsSection() {
             </p>
           </div>
 
-          {configured && (
-            <div className="font-ea-mono inline-flex w-fit items-center gap-2 border border-[var(--border-line)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] tracking-[0.14em] text-[var(--text-ink)] uppercase">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-              <span>{copy.liveSyncBadge}</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="font-ea-mono inline-flex items-center gap-2 rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] tracking-[0.12em] text-[var(--text-ink)] uppercase tabular-nums">
+              <MessageSquare className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>
+                {totalActiveComments} {copy.totalNotesLabel}
+              </span>
             </div>
-          )}
+
+            {configured && (
+              <div className="font-ea-mono inline-flex items-center gap-2 rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] tracking-[0.12em] text-[var(--text-ink)] uppercase">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span>{copy.liveSyncBadge}</span>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="mx-auto mt-10 max-w-4xl space-y-10">
-          {/* Top Block: "Tulis Komentar" form directly above comments viewer */}
-          <div>
-            <div className="rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] p-6 shadow-[0_18px_42px_-24px_rgba(0,0,0,0.22)] sm:p-8">
-              <h3 className="font-ea-display text-xl font-bold tracking-[-0.02em] text-[var(--text-ink)]">
+        <div className="mt-8 space-y-6">
+          {/* Top Block: Refined MacBook / iOS Window Composer ("Tulis Komentar" — Emoji Only) */}
+          <div className="overflow-hidden rounded-[20px] border border-[var(--border-line)] bg-[var(--bg-surface)] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.2),0_2px_8px_-2px_rgba(0,0,0,0.06)]">
+            {/* macOS Titlebar with authentic traffic lights */}
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-line)] bg-[var(--bg-muted)]/75 px-5 py-3.5 backdrop-blur-xl">
+              <div className="flex items-center gap-2" aria-hidden="true">
+                <span className="h-3 w-3 rounded-full bg-[#FF5F57] ring-1 ring-black/10" />
+                <span className="h-3 w-3 rounded-full bg-[#FEBC2E] ring-1 ring-black/10" />
+                <span className="h-3 w-3 rounded-full bg-[#28C840] ring-1 ring-black/10" />
+              </div>
+
+              <h3 className="font-ea-sans text-[13.5px] font-semibold tracking-[-0.01em] text-[var(--text-ink)]">
                 {copy.formTitle}
               </h3>
 
+              <div className="flex min-w-[52px] justify-end">
+                {configured && (
+                  <span className="text-[11px] font-medium text-[var(--text-muted)] hidden sm:inline">
+                    {copy.liveSyncBadge}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-7">
               {!configured && (
                 <div
                   role="note"
                   data-testid="comments-not-configured"
-                  className="mt-4 flex items-start gap-2.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-muted)]/70 p-3 text-[12.5px] leading-[1.5] text-[var(--text-muted)]"
+                  className="mb-5 flex items-start gap-2.5 rounded-[14px] border border-[var(--border-line)] bg-[var(--bg-muted)]/60 p-3.5 text-[12.5px] leading-[1.5] text-[var(--text-muted)]"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                   <span>{copy.notConfiguredBanner}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-6">
-                {/* Circular Preview beside Display Name */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                  <div className="flex flex-col items-center gap-2 sm:pt-1">
-                    <div
-                      data-testid="comment-avatar-preview"
-                      className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)]"
-                    >
-                      {avatarPreviewUrl ? (
-                        <img
-                          src={avatarPreviewUrl}
-                          alt={authorName || copy.photoLabel}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className={`flex h-full w-full items-center justify-center font-ea-display text-lg font-bold select-none ${hueClassPreview}`}
-                        >
-                          {initialsPreview}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <label
-                      htmlFor="visitor-comment-name"
-                      className="font-ea-mono block text-[11px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase"
-                    >
-                      {copy.nameLabel}
-                    </label>
-                    <input
-                      id="visitor-comment-name"
-                      data-testid="comment-name-input"
-                      type="text"
-                      required
-                      maxLength={80}
-                      value={authorName}
-                      onChange={(e) => {
-                        setAuthorName(e.target.value);
-                        if (formErrors.authorName) {
-                          setFormErrors((prev) => ({ ...prev, authorName: undefined }));
-                        }
-                      }}
-                      placeholder={copy.namePlaceholder}
-                      className="font-ea-sans mt-2 w-full border-b border-[var(--border-strong)] bg-transparent py-2 text-[15px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:border-[var(--accent)] focus:outline-none"
-                    />
-                    {formErrors.authorName && (
-                      <p role="alert" data-testid="comment-name-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
-                        {formErrors.authorName === 'too_long'
-                          ? copy.errorNameTooLong
-                          : copy.errorNameRequired}
-                      </p>
-                    )}
-
-                    {/* Optional Profile Photo controls */}
-                    <div className="mt-4">
-                      <span className="font-ea-mono block text-[10.5px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                        {copy.photoLabel}{' '}
-                        <span className="font-normal tracking-[0.04em] text-[var(--text-muted)]/75 normal-case">
-                          ({copy.optionalTag})
-                        </span>
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                onFocusCapture={() => setIsComposerFocused(true)}
+                onBlurCapture={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setIsComposerFocused(false);
+                  }
+                }}
+                className="space-y-5"
+              >
+                {isAdminVerified ? (
+                  <div
+                    data-testid="admin-composer-bar"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#f59e0b]/45 bg-gradient-to-r from-[#ff4829]/8 via-[#f59e0b]/8 to-transparent px-4 py-3 dark:border-[#fbbf24]/35 dark:from-[#ff5c3d]/12 dark:to-[#fbbf24]/6"
+                  >
+                    <div className="flex min-w-0 flex-wrap items-center gap-3">
+                      <span className="font-ea-mono inline-flex items-center gap-1.5 rounded-full border border-[#ff4829]/30 bg-[var(--bg-surface)] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[var(--accent)] uppercase">
+                        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                        <span>{copy.adminModeBadge}</span>
                       </span>
 
-                      <input
-                        ref={fileInputRef}
-                        id="visitor-comment-photo"
-                        data-testid="comment-photo-input"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif"
-                        onChange={handlePhotoChange}
-                        className="sr-only"
-                      />
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <AdminAvatar sizeClass="h-9 w-9" alt={ADMIN_DISPLAY_NAME} />
+                        <AdminAuthorName
+                          name={ADMIN_DISPLAY_NAME}
+                          className="text-[14px]"
+                        />
+                        <AdminRoleBadge label={copy.adminRoleLabel} compact />
+                      </div>
+                    </div>
 
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          data-testid="comment-photo-choose-btn"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                        >
-                          {avatarPreviewUrl ? (
-                            <>
-                              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                              {copy.replacePhotoBtn}
-                            </>
-                          ) : (
-                            <>
-                              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                              {copy.choosePhotoBtn}
-                            </>
-                          )}
-                        </button>
+                    <button
+                      type="button"
+                      data-testid="admin-logout-btn"
+                      onClick={() => onAdminSignOut?.()}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[11.5px] font-semibold text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{copy.adminLogoutBtn}</span>
+                    </button>
+                  </div>
+                ) : (
+                  /* Interactive Profile Avatar + iOS Grouped Display Name Field */
+                  <div>
+                    <input
+                      ref={avatarInputRef}
+                      type="file"
+                      accept={AVATAR_ACCEPT_ATTRIBUTE}
+                      data-testid="comment-avatar-input"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (file) {
+                          void handleAvatarFileSelect(file);
+                        }
+                      }}
+                      className="sr-only"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    />
 
-                        {avatarPreviewUrl && (
-                          <button
-                            type="button"
-                            data-testid="comment-photo-remove-btn"
-                            onClick={handleRemovePhoto}
-                            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--border-line)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            {copy.removePhotoBtn}
-                          </button>
-                        )}
+                    <div className="flex items-start gap-4">
+                      <div className="pt-[18px]">
+                        <VisitorAvatarButton
+                          size="md"
+                          authorName={authorName}
+                          avatarUrl={visitorAvatarUrl}
+                          isProcessing={isProcessingAvatar}
+                          ariaLabel={copy.avatarUploadBtnAria}
+                          buttonTestId="comment-avatar-btn"
+                          previewTestId="comment-avatar-preview"
+                          externalTrigger={() => avatarInputRef.current?.click()}
+                        />
                       </div>
 
-                      <p className="font-ea-mono mt-1.5 text-[10.5px] text-[var(--text-muted)]/80">
-                        {copy.photoHint}
-                      </p>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label
+                            htmlFor="visitor-comment-name"
+                            className="font-ea-sans block text-[12px] font-medium text-[var(--text-muted)]"
+                          >
+                            {copy.nameLabel}
+                          </label>
 
-                      {avatarError && (
-                        <p role="alert" data-testid="comment-photo-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
-                          {avatarError}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Comment Body + Emoji Insertion at Cursor */}
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="visitor-comment-body"
-                      className="font-ea-mono block text-[11px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase"
-                    >
-                      {copy.commentLabel}
-                    </label>
-
-                    <PopoverPrimitive.Root open={emojiOpen} onOpenChange={setEmojiOpen}>
-                      <PopoverPrimitive.Trigger asChild>
-                        <button
-                          type="button"
-                          data-testid="comment-emoji-trigger"
-                          aria-label={copy.emojiPickerBtnLabel}
-                          title={copy.emojiPickerBtnLabel}
-                          onMouseDown={(e) => {
-                            // Capture caret position before textarea blurs
-                            e.preventDefault();
-                            syncSelection();
-                          }}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                        >
-                          <Smile className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </PopoverPrimitive.Trigger>
-                      <PopoverPrimitive.Portal>
-                        <PopoverPrimitive.Content
-                          side="top"
-                          align="end"
-                          sideOffset={8}
-                          collisionPadding={12}
-                          className="z-50 w-64 rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-2.5 text-[var(--text-ink)] shadow-[0_20px_48px_-14px_rgba(0,0,0,0.34)]"
-                        >
-                          <p className="font-ea-mono mb-2 px-1 text-[10.5px] font-medium tracking-[0.12em] text-[var(--text-muted)] uppercase">
-                            {copy.emojiPickerHeading}
-                          </p>
-                          <div className="grid grid-cols-6 gap-1">
-                            {COMMENT_EMOJIS.map((emoji) => (
+                          {visitorAvatarUrl ? (
+                            <div className="flex items-center gap-2 text-[12px]">
                               <button
-                                key={emoji}
                                 type="button"
-                                data-testid={`emoji-option-${emoji}`}
-                                onClick={() => handleInsertEmoji(emoji)}
-                                className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[18px] transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                                data-testid="comment-avatar-change-btn"
+                                disabled={isProcessingAvatar}
+                                onClick={() => avatarInputRef.current?.click()}
+                                className="font-ea-sans inline-flex items-center gap-1 rounded-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--accent)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                               >
-                                {emoji}
+                                <Camera className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                                <span>{copy.changePhotoLabel}</span>
                               </button>
-                            ))}
-                          </div>
-                        </PopoverPrimitive.Content>
-                      </PopoverPrimitive.Portal>
-                    </PopoverPrimitive.Root>
-                  </div>
+                              <span aria-hidden="true" className="text-[var(--text-muted)]/50">
+                                ·
+                              </span>
+                              <button
+                                type="button"
+                                data-testid="comment-avatar-remove-btn"
+                                disabled={isProcessingAvatar}
+                                onClick={handleRemoveAvatar}
+                                className="font-ea-sans rounded-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--accent)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                              >
+                                {copy.removePhotoLabel}
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              data-testid="comment-avatar-add-btn"
+                              disabled={isProcessingAvatar}
+                              onClick={() => avatarInputRef.current?.click()}
+                              className="font-ea-sans inline-flex items-center gap-1.5 rounded-sm text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--accent)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                            >
+                              <Camera className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                              <span>{copy.addPhotoLabel}</span>
+                            </button>
+                          )}
+                        </div>
 
-                  <textarea
-                    ref={textareaRef}
-                    id="visitor-comment-body"
-                    data-testid="comment-body-input"
-                    required
-                    rows={5}
-                    maxLength={COMMENT_MAX_LENGTH}
-                    value={message}
-                    onSelect={syncSelection}
-                    onKeyUp={syncSelection}
-                    onClick={syncSelection}
-                    onChange={(e) => {
-                      setMessage(e.target.value);
-                      selectionRef.current = {
-                        start: e.target.selectionStart ?? e.target.value.length,
-                        end: e.target.selectionEnd ?? e.target.value.length,
-                      };
-                      if (formErrors.message) {
-                        setFormErrors((prev) => ({ ...prev, message: undefined }));
-                      }
-                    }}
-                    placeholder={copy.commentPlaceholder}
-                    className="font-ea-sans mt-2 w-full resize-y rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-page)]/50 px-3.5 py-2.5 text-[15px] leading-[1.6] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:border-[var(--accent)] focus:outline-none"
-                  />
-
-                  <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <div>
-                      {formErrors.message && (
-                        <p role="alert" data-testid="comment-body-error" className="text-[12px] font-medium text-[var(--accent)]">
-                          {formErrors.message === 'too_long'
-                            ? copy.errorMessageTooLong
-                            : copy.errorMessageRequired}
-                        </p>
-                      )}
+                        <input
+                          id="visitor-comment-name"
+                          data-testid="comment-name-input"
+                          type="text"
+                          required
+                          maxLength={80}
+                          value={authorName}
+                          onChange={(e) => {
+                            setAuthorName(e.target.value);
+                            if (formErrors.authorName) {
+                              setFormErrors((prev) => ({ ...prev, authorName: undefined }));
+                            }
+                          }}
+                          placeholder={copy.namePlaceholder}
+                          className="font-ea-sans mt-1.5 w-full rounded-[13px] border border-[var(--border-line)] bg-[var(--bg-page)]/70 px-4 py-2.5 text-[14.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-all focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
+                        />
+                        {formErrors.authorName && (
+                          <p role="alert" data-testid="comment-name-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
+                            {formErrors.authorName === 'too_long'
+                              ? copy.errorNameTooLong
+                              : copy.errorNameRequired}
+                          </p>
+                        )}
+                        {avatarError && (
+                          <p role="alert" data-testid="comment-avatar-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
+                            {avatarError}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <span
-                      data-testid="comment-char-counter"
-                      className={`font-ea-mono text-[11px] tabular-nums ${
-                        message.length >= COMMENT_MAX_LENGTH
-                          ? 'font-semibold text-[var(--accent)]'
-                          : 'text-[var(--text-muted)]'
-                      }`}
-                    >
-                      {message.length} / {COMMENT_MAX_LENGTH} {copy.charLimitLabel}
-                    </span>
                   </div>
+                )}
+
+                {/* iOS Messages-Style Comment Field + Full Apple Emoji Picker Toolbar */}
+                <div>
+                  <label
+                    htmlFor="visitor-comment-body"
+                    className="font-ea-sans block text-[12px] font-medium text-[var(--text-muted)]"
+                  >
+                    {copy.commentLabel}
+                  </label>
+
+                  <div className="mt-1.5 overflow-hidden rounded-[16px] border border-[var(--border-line)] bg-[var(--bg-page)]/70 transition-all focus-within:border-[var(--accent)] focus-within:ring-[3px] focus-within:ring-[var(--accent)]/15">
+                    <textarea
+                      ref={textareaRef}
+                      id="visitor-comment-body"
+                      data-testid="comment-body-input"
+                      required
+                      rows={4}
+                      maxLength={COMMENT_MAX_LENGTH}
+                      value={message}
+                      onSelect={syncSelection}
+                      onKeyUp={syncSelection}
+                      onClick={syncSelection}
+                      onChange={(e) => {
+                        setMessage(e.target.value);
+                        selectionRef.current = {
+                          start: e.target.selectionStart ?? e.target.value.length,
+                          end: e.target.selectionEnd ?? e.target.value.length,
+                        };
+                        if (formErrors.message) {
+                          setFormErrors((prev) => ({ ...prev, message: undefined }));
+                        }
+                      }}
+                      placeholder={copy.commentPlaceholder}
+                      className="font-ea-sans w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-[15px] leading-[1.6] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:outline-none"
+                    />
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-line)]/70 bg-[var(--bg-surface)]/55 px-3.5 py-2.5">
+                      <div className="flex items-center gap-3">
+                        {/* Full iPhone / Apple iOS Emoji Picker */}
+                        <PopoverPrimitive.Root open={emojiOpen} onOpenChange={setEmojiOpen}>
+                          <PopoverPrimitive.Trigger asChild>
+                            <button
+                              type="button"
+                              data-testid="comment-emoji-trigger"
+                              aria-label={copy.emojiPickerBtnLabel}
+                              title={copy.emojiPickerBtnLabel}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                syncSelection();
+                              }}
+                              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-line)] bg-[var(--bg-page)] px-3.5 text-[12.5px] font-medium text-[var(--text-ink)] shadow-2xs transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                            >
+                              <Smile className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                              <span>Emoji</span>
+                            </button>
+                          </PopoverPrimitive.Trigger>
+                          <PopoverPrimitive.Portal>
+                            <PopoverPrimitive.Content
+                              side="bottom"
+                              align="start"
+                              sideOffset={10}
+                              collisionPadding={{ top: 96, bottom: 16, left: 12, right: 12 }}
+                              className="z-[90] rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-elevated)]/95 p-1.5 text-[var(--text-ink)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+                            >
+                              <IosEmojiPicker
+                                onSelectEmoji={handleInsertEmoji}
+                                searchPlaceholder={copy.emojiSearchPlaceholder}
+                                height={380}
+                              />
+                            </PopoverPrimitive.Content>
+                          </PopoverPrimitive.Portal>
+                        </PopoverPrimitive.Root>
+
+                        <span
+                          data-testid="comment-char-counter"
+                          className={`font-ea-mono text-[11.5px] tabular-nums ${
+                            message.length >= COMMENT_MAX_LENGTH
+                              ? 'font-semibold text-[var(--accent)]'
+                              : 'text-[var(--text-muted)]'
+                          }`}
+                        >
+                          {message.length} / {COMMENT_MAX_LENGTH}
+                        </span>
+                      </div>
+
+                      <button
+                        type="submit"
+                        data-testid="comment-submit-btn"
+                        disabled={isSubmitting}
+                        className="inline-flex h-9.5 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-5 text-[12.5px] font-semibold tracking-[0.01em] text-[var(--bg-page)] transition-all hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                            <span>{copy.submittingBtn}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{copy.submitBtn}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {formErrors.message && (
+                    <p role="alert" data-testid="comment-body-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
+                      {formErrors.message === 'too_long'
+                        ? copy.errorMessageTooLong
+                        : copy.errorMessageRequired}
+                    </p>
+                  )}
                 </div>
 
                 {submitError && (
                   <div
                     role="alert"
                     data-testid="comment-submit-error"
-                    className="flex items-start gap-2 rounded-[4px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-[13px] text-[var(--rx-active-ink,var(--accent))]"
+                    className="flex items-start gap-2 rounded-[12px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-[13px] text-[var(--rx-active-ink,var(--accent))]"
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{submitError}</span>
@@ -744,41 +1016,22 @@ export default function CommentsSection() {
                   <div
                     role="status"
                     data-testid="comment-submit-success"
-                    className="flex items-start gap-2 rounded-[4px] border border-emerald-500/40 bg-emerald-500/10 p-3 text-[13px] text-emerald-700 dark:text-emerald-300"
+                    className="flex items-start gap-2 rounded-[12px] border border-emerald-500/40 bg-emerald-500/10 p-3 text-[13px] text-emerald-700 dark:text-emerald-300"
                   >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{copy.submitSuccess}</span>
                   </div>
                 )}
-
-                <button
-                  type="submit"
-                  data-testid="comment-submit-btn"
-                  disabled={isSubmitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--text-ink)] px-5 py-3 text-[12px] font-semibold tracking-[0.14em] text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>{copy.submittingBtn}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{copy.submitBtn}</span>
-                    </>
-                  )}
-                </button>
               </form>
             </div>
           </div>
 
-          {/* Bottom Block: Engagement Breakdown Bar + CleanTestimonial Chat Viewer */}
-          <div className="flex flex-col justify-start">
+          {/* Middle & Bottom Blocks: Summary Reaction Breakdown Bar + Original CleanTestimonial Viewer */}
+          <div className="space-y-5">
             {loadError && (
               <div
                 role="alert"
-                className="mb-4 flex items-center gap-2 rounded-[4px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-[13px] text-[var(--rx-active-ink,var(--accent))]"
+                className="flex items-center gap-2 rounded-[12px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-[13px] text-[var(--rx-active-ink,var(--accent))]"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{loadError}</span>
@@ -788,127 +1041,137 @@ export default function CommentsSection() {
             {reactionError && (
               <div
                 role="alert"
-                className="mb-4 flex items-center gap-2 rounded-[4px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-[13px] text-[var(--rx-active-ink,var(--accent))]"
+                className="flex items-center gap-2 rounded-[12px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-[13px] text-[var(--rx-active-ink,var(--accent))]"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{reactionError}</span>
               </div>
             )}
 
-            {/* Visitor Engagement & Reactions Breakdown Bar */}
-            {!isLoading && threads.length > 0 && (
+            {deleteError && (
               <div
-                data-testid="guestbook-stats-bar"
-                className="mb-4 rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-5 py-4"
+                role="alert"
+                data-testid="comment-delete-error"
+                className="flex items-center gap-2 rounded-[12px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-[13px] text-[var(--rx-active-ink,var(--accent))]"
               >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex flex-wrap items-center gap-6">
-                    <div>
-                      <p className="font-ea-mono text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                        {copy.statsCommentsLabel}
-                      </p>
-                      <p
-                        data-testid="stats-total-comments"
-                        className="font-ea-display mt-0.5 text-lg font-bold text-[var(--text-ink)] tabular-nums"
-                      >
-                        {stats.totalComments}
-                      </p>
-                    </div>
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{deleteError}</span>
+              </div>
+            )}
 
-                    <div className="h-7 w-px bg-[var(--border-line)]" aria-hidden="true" />
+            {/* Original Summary & Reaction Breakdown Bar Card */}
+            <div
+              data-testid="comments-summary-bar"
+              className="w-full rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-5 py-4 shadow-[0_12px_30px_-20px_rgba(0,0,0,0.16)] sm:px-7"
+            >
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="flex flex-wrap items-center gap-5 sm:gap-7">
+                  <div>
+                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+                      {copy.summaryCommentsLabel}
+                    </p>
+                    <p
+                      data-testid="summary-comments-count"
+                      className="font-ea-display mt-0.5 text-[20px] font-bold text-[var(--text-ink)] tabular-nums"
+                    >
+                      {summaryStats.commentsCount}
+                    </p>
+                  </div>
 
-                    <div>
-                      <p className="font-ea-mono text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                        {copy.statsRepliesLabel}
-                      </p>
-                      <p
-                        data-testid="stats-total-replies"
-                        className="font-ea-display mt-0.5 text-lg font-bold text-[var(--text-ink)] tabular-nums"
-                      >
-                        {stats.totalReplies}
-                      </p>
-                    </div>
+                  <span
+                    aria-hidden="true"
+                    className="h-8 w-px bg-[var(--border-line)]"
+                  />
 
-                    <div className="h-7 w-px bg-[var(--border-line)]" aria-hidden="true" />
+                  <div>
+                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+                      {copy.summaryRepliesLabel}
+                    </p>
+                    <p
+                      data-testid="summary-replies-count"
+                      className="font-ea-display mt-0.5 text-[20px] font-bold text-[var(--text-ink)] tabular-nums"
+                    >
+                      {summaryStats.repliesCount}
+                    </p>
+                  </div>
 
-                    <div>
-                      <p className="font-ea-mono text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                        {copy.statsReactionsLabel}
-                      </p>
-                      <p
-                        data-testid="stats-total-reactions"
-                        className="font-ea-display mt-0.5 text-lg font-bold text-[var(--text-ink)] tabular-nums"
-                      >
-                        {stats.reactions.total}
-                      </p>
+                  <span
+                    aria-hidden="true"
+                    className="h-8 w-px bg-[var(--border-line)]"
+                  />
+
+                  <div>
+                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+                      {copy.summaryReactionsLabel}
+                    </p>
+                    <p
+                      data-testid="summary-reactions-count"
+                      className="font-ea-display mt-0.5 text-[20px] font-bold text-[var(--text-ink)] tabular-nums"
+                    >
+                      {summaryStats.totalReactions}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="w-full max-w-md md:ml-auto">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="font-ea-mono text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+                      {copy.reactionBreakdownLabel}
+                    </span>
+                    <div className="font-ea-mono flex items-center gap-3.5 text-[11px] text-[var(--text-muted)] tabular-nums">
+                      <span className="inline-flex items-center gap-1">
+                        <ThumbsUp className="h-3.5 w-3.5 text-[#2b5b84] dark:text-[#60a5fa]" aria-hidden="true" />
+                        <span>{summaryStats.like}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Heart className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" />
+                        <span>{summaryStats.love}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <PartyPopper className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                        <span>{summaryStats.party}</span>
+                      </span>
                     </div>
                   </div>
 
-                  {/* Proportional reaction bar */}
-                  <div className="min-w-[200px] sm:w-64">
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-                        {copy.statsBreakdownLabel}
-                      </span>
-                      <span className="font-ea-mono flex items-center gap-2.5 text-[11px] text-[var(--text-muted)] tabular-nums">
-                        <span className="inline-flex items-center gap-1">
-                          <ThumbsUp className="h-3 w-3 text-[#2b5b84] dark:text-[#60a5fa]" aria-hidden="true" />
-                          {stats.reactions.like}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Heart className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-                          {stats.reactions.love}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <PartyPopper className="h-3 w-3 text-[#2f6f4e] dark:text-[#4ade80]" aria-hidden="true" />
-                          {stats.reactions.party}
-                        </span>
-                      </span>
-                    </div>
-
-                    <div
-                      role="img"
-                      aria-label={`${copy.statsHeading}: ${stats.reactions.like} ${copy.reactions.like}, ${stats.reactions.love} ${copy.reactions.love}, ${stats.reactions.party} ${copy.reactions.party}`}
-                      className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]"
-                    >
-                      {stats.reactions.total > 0 && (
-                        <>
-                          {stats.reactions.like > 0 && (
-                            <div
-                              style={{
-                                width: `${(stats.reactions.like / stats.reactions.total) * 100}%`,
-                              }}
-                              className="h-full bg-[#2b5b84] transition-all duration-500 dark:bg-[#60a5fa]"
-                            />
-                          )}
-                          {stats.reactions.love > 0 && (
-                            <div
-                              style={{
-                                width: `${(stats.reactions.love / stats.reactions.total) * 100}%`,
-                              }}
-                              className="h-full bg-[var(--accent)] transition-all duration-500"
-                            />
-                          )}
-                          {stats.reactions.party > 0 && (
-                            <div
-                              style={{
-                                width: `${(stats.reactions.party / stats.reactions.total) * 100}%`,
-                              }}
-                              className="h-full bg-[#2f6f4e] transition-all duration-500 dark:bg-[#4ade80]"
-                            />
-                          )}
-                        </>
-                      )}
-                    </div>
+                  <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]">
+                    {summaryStats.totalReactions > 0 && (
+                      <>
+                        {summaryStats.like > 0 && (
+                          <div
+                            style={{
+                              width: `${(summaryStats.like / summaryStats.totalReactions) * 100}%`,
+                            }}
+                            className="h-full bg-[#2b5b84] dark:bg-[#60a5fa] transition-all duration-300"
+                          />
+                        )}
+                        {summaryStats.love > 0 && (
+                          <div
+                            style={{
+                              width: `${(summaryStats.love / summaryStats.totalReactions) * 100}%`,
+                            }}
+                            className="h-full bg-rose-500 transition-all duration-300"
+                          />
+                        )}
+                        {summaryStats.party > 0 && (
+                          <div
+                            style={{
+                              width: `${(summaryStats.party / summaryStats.totalReactions) * 100}%`,
+                            }}
+                            className="h-full bg-emerald-500 transition-all duration-300"
+                          />
+                        )}
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
-            )}
+            </div>
 
             {isLoading ? (
               <div
                 data-testid="comments-loading"
-                className="flex min-h-[300px] items-center justify-center rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] p-8 text-[var(--text-muted)]"
+                className="flex min-h-[220px] items-center justify-center rounded-[10px] border border-[var(--border-line)] bg-[var(--bg-surface)] p-8 text-[var(--text-muted)]"
               >
                 <div className="flex items-center gap-3 font-ea-mono text-[13px]">
                   <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
@@ -918,49 +1181,93 @@ export default function CommentsSection() {
             ) : (
               <CleanTestimonial
                 threads={threads}
-                activeId={activeCommentId}
-                onActiveIdChange={(id) => {
-                  setActiveCommentId(id);
-                  setReplyTarget((prev) => (prev && prev.rootId === id ? prev : null));
-                }}
-                activeReplyTarget={replyTarget}
-                onStartReply={(rootComment, targetAuthor) => {
-                  setReplyTarget({
-                    rootId: rootComment.id,
-                    replyToAuthor: targetAuthor,
-                  });
-                }}
-                renderReplyComposer={(rootComment) =>
-                  replyTarget && replyTarget.rootId === rootComment.id ? (
-                    <ReplyComposerPanel
-                      rootCommentId={rootComment.id}
-                      replyToAuthor={replyTarget.replyToAuthor}
-                      initialAuthorName={recentDisplayName}
-                      configured={configured}
-                      copy={copy}
-                      onCancel={() => setReplyTarget(null)}
-                      onSubmitReply={handleSubmitReply}
-                    />
-                  ) : null
-                }
+                activeId={activeThreadId}
+                onActiveIdChange={setActiveThreadId}
                 locale={localeTag}
                 labels={{
                   clickHint: copy.clickHint,
                   previousLabel: copy.previousLabel,
                   nextLabel: copy.nextLabel,
-                  cursorNextLabel: copy.cursorNextLabel,
                   emptyTitle: copy.emptyTitle,
                   emptySubtitle: copy.emptySubtitle,
                   justNowLabel: copy.justNowLabel,
                   visitorRoleLabel: copy.visitorRoleLabel,
-                  replyBtnLabel: copy.replyBtnLabel,
-                  repliesCountSingle: copy.repliesCountSingle,
-                  repliesCountPlural: copy.repliesCountPlural,
-                  showRepliesLabel: copy.showRepliesLabel,
-                  hideRepliesLabel: copy.hideRepliesLabel,
+                  adminRoleLabel: copy.adminRoleLabel,
+                  adminPinnedBadge: copy.adminPinnedBadge,
+                  adminMenuLabel: copy.adminMenuLabel,
+                  adminPinAction: copy.adminPinAction,
+                  adminUnpinAction: copy.adminUnpinAction,
+                  adminDeleteAction: copy.adminDeleteAction,
                   noRepliesYetLabel: copy.noRepliesYetLabel,
+                  replyBtn: copy.replyBtn,
+                  deleteBtn: copy.deleteBtn,
+                  deleteConfirmTitle: copy.deleteConfirmTitle,
+                  deleteConfirmCancel: copy.deleteConfirmCancel,
+                  deleteConfirmAction: copy.deleteConfirmAction,
+                  deletingBtn: copy.deletingBtn,
+                  deletedTombstone: copy.deletedTombstone,
+                  deletedReplyHint: copy.deletedReplyHint,
                 }}
                 renderReactions={renderReactionsForComment}
+                canDeleteComment={canDeleteCheck}
+                isAdminVerified={isAdminVerified}
+                pinningId={pinningId}
+                onAdminPinToggle={(item) => {
+                  void handleAdminPinToggle(item);
+                }}
+                confirmDeleteId={confirmDeleteId}
+                deletingId={deletingId}
+                onRequestDelete={(item) => {
+                  setDeleteError(null);
+                  setConfirmDeleteId(item.id);
+                }}
+                onCancelDelete={() => setConfirmDeleteId(null)}
+                onConfirmDelete={(item) => {
+                  void handleConfirmDelete(item);
+                }}
+                replyTargetParentId={replyTarget?.parentId ?? null}
+                onToggleReply={(item) => {
+                  setReplyError(null);
+                  setReplyTarget((prev) =>
+                    prev?.parentId === item.id
+                      ? null
+                      : { parentId: item.id, authorName: item.authorName }
+                  );
+                }}
+                pauseAutoAdvance={
+                  isComposerFocused ||
+                  message.length > 0 ||
+                  emojiOpen ||
+                  adminLoginOpen ||
+                  isSubmitting ||
+                  isSubmittingReply ||
+                  Boolean(deletingId) ||
+                  Boolean(pinningId)
+                }
+                renderReplyComposer={(target) => (
+                  <ReplyComposerPanel
+                    targetAuthor={target.authorName}
+                    initialName={authorName}
+                    isAdminVerified={isAdminVerified}
+                    visitorAvatarUrl={visitorAvatarUrl}
+                    isProcessingAvatar={isProcessingAvatar}
+                    avatarError={avatarError}
+                    onSelectAvatarFile={(file) => {
+                      void handleAvatarFileSelect(file);
+                    }}
+                    onRemoveAvatar={handleRemoveAvatar}
+                    copy={copy}
+                    isSubmitting={isSubmittingReply}
+                    errorText={replyError}
+                    onCancel={() => {
+                      setReplyTarget(null);
+                      setReplyError(null);
+                    }}
+                    onSubmit={(replyAuthor, replyBody) =>
+                      handleReplySubmit(target, replyAuthor, replyBody)
+                    }
+                  />
+                )}
               />
             )}
           </div>

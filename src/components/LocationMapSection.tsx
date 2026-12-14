@@ -14,13 +14,27 @@ import { AUTHOR_PROFILE } from '@/src/data/portfolioData';
 export default function LocationMapSection() {
   const { theme, t } = usePreferences();
   const mapRef = useRef<MapLibreGL.Map | null>(null);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const [mapVisible, setMapVisible] = useState(true);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
   const { lat, lng, mapsUrl } = AUTHOR_PROFILE.coordinates;
 
   useEffect(() => {
+    const node = mapContainerRef.current;
+    let io: IntersectionObserver | null = null;
+    if (node && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          setMapVisible(Boolean(entry?.isIntersecting));
+        },
+        { threshold: 0.05 }
+      );
+      io.observe(node);
+    }
     return () => {
+      io?.disconnect();
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
@@ -102,7 +116,10 @@ export default function LocationMapSection() {
 
         <div className="mt-10 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-stretch">
           {/* Interactive MapLibre Canvas */}
-          <div className="relative h-[320px] overflow-hidden rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-muted)] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.38)] sm:h-[360px] lg:col-span-7 lg:h-full lg:min-h-[360px]">
+          <div
+            ref={mapContainerRef}
+            className="relative h-[320px] overflow-hidden rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-muted)] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.38)] sm:h-[360px] lg:col-span-7 lg:h-full lg:min-h-[360px]"
+          >
             <Map
               ref={mapRef}
               theme={theme}
@@ -116,7 +133,11 @@ export default function LocationMapSection() {
               <MapMarker longitude={lng} latitude={lat}>
                 <MarkerContent>
                   <div className="relative flex items-center justify-center">
-                    <span className="absolute h-10 w-10 animate-ping rounded-full bg-[var(--accent)] opacity-35" />
+                    <span
+                      className={`absolute h-10 w-10 rounded-full bg-[var(--accent)] opacity-35 ${
+                        mapVisible ? 'animate-ping' : ''
+                      }`}
+                    />
                     <span className="relative grid h-8 w-8 place-items-center rounded-full border-2 border-white bg-[var(--accent)] text-white shadow-xl">
                       <MapPin className="h-4 w-4" />
                     </span>

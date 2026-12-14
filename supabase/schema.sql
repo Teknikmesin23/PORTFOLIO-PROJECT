@@ -1,13 +1,14 @@
 -- Supabase Setup SQL for project: daffa-zain-portfolio
--- Run this script once in Supabase SQL Editor.
+-- Idempotent migration: safe to run on fresh or existing databases in Supabase SQL Editor.
 
 create extension if not exists pgcrypto;
 
--- 1. Visitor Comments & Threaded Replies Table
+-- 1. Visitor Comments Table (Threaded Guestbook with Server-Side Soft-Delete Tombstones)
 create table if not exists public.comments (
   id uuid primary key default gen_random_uuid(),
   parent_id uuid references public.comments(id) on delete cascade,
   reply_to_author text,
+  is_deleted boolean not null default false,
   author_name text not null,
   message text not null,
   avatar_url text,
@@ -17,41 +18,113 @@ create table if not exists public.comments (
     char_length(btrim(author_name)) between 1 and 80
   ),
   constraint comments_message_length check (
-    char_length(btrim(message)) >= 1 and char_length(message) <= 1000
+    (is_deleted = true and char_length(message) <= 1000)
+    or (is_deleted = false and char_length(btrim(message)) >= 1 and char_length(message) <= 1000)
   ),
   constraint comments_avatar_url_check check (
     avatar_url is null or avatar_url ~* '^https?://'
   )
 );
 
--- Safe idempotent upgrade for existing projects already running public.comments
-alter table public.comments
-  add column if not exists parent_id uuid references public.comments(id) on delete cascade;
+-- Safely add new columns & constraints if upgrading from an earlier schema
+alter table public.comments add column if not exists parent_id uuid references public.comments(id) on delete cascade;
+alter table public.comments add column if not exists reply_to_author text;
+alter table public.comments add column if not exists is_deleted boolean not null default false;
+alter table public.comments add column if not exists is_admin boolean not null default false;
+alter table public.comments add column if not exists is_pinned boolean not null default false;
+alter table public.comments add column if not exists pinned_at timestamptz;
 
-alter table public.comments
-  add column if not exists reply_to_author text;
+alter table public.comments drop constraint if exists comments_message_length;
+alter table public.comments add constraint comments_message_length check (
+  (is_deleted = true and char_length(message) <= 1000)
+  or (is_deleted = false and char_length(btrim(message)) >= 1 and char_length(message) <= 1000)
+);
 
-alter table public.comments
-  drop constraint if exists comments_reply_to_author_length;
-alter table public.comments
-  add constraint comments_reply_to_author_length check (
-    reply_to_author is null or char_length(btrim(reply_to_author)) between 1 and 80
-  );
+alter table public.comments drop constraint if exists comments_avatar_url_check;
+alter table public.comments add constraint comments_avatar_url_check check (
+  avatar_url is null
+  or avatar_url ~* '^https?://'
+  or (
+    avatar_url ~* '^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$'
+    and char_length(avatar_url) <= 96000
+  )
+);
 
-alter table public.comments
-  drop constraint if exists comments_no_self_reply;
-alter table public.comments
-  add constraint comments_no_self_reply check (
-    parent_id is null or parent_id <> id
-  );
+alter table public.comments drop constraint if exists comments_no_self_parent;
+alter table public.comments add constraint comments_no_self_parent check (
+  parent_id is null or parent_id <> id
+);
 
 create index if not exists comments_created_at_idx
   on public.comments (created_at desc);
 
-create index if not exists comments_parent_created_idx
+create index if not exists comments_parent_id_idx
   on public.comments (parent_id, created_at asc);
 
--- 2. Row Level Security (Public Guestbook without Login)
+create index if not exists comments_pinned_idx
+  on public.comments (is_pinned desc, pinned_at desc nulls last, created_at desc);
+
+-- 2. Private Ownership & Verified Admin Allowlist Tables (Never Exposed Directly to Clients)
+create table if not exists public.comment_ownership (
+  comment_id uuid primary key references public.comments(id) on delete cascade,
+  profile_id text not null,
+  owner_token_hash text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.comment_ownership enable row level security;
+revoke all on table public.comment_ownership from anon, authenticated;
+
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default 'Developer Project',
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_users enable row level security;
+revoke all on table public.admin_users from anon, authenticated;
+
+create or replace function public.is_verified_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select auth.uid() is not null
+    and exists (
+      select 1
+      from public.admin_users au
+      where au.user_id = auth.uid()
+    );
+$$;
+
+revoke all on function public.is_verified_admin() from public;
+grant execute on function public.is_verified_admin() to anon, authenticated;
+
+create or replace function public.verify_admin_status()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  verified boolean := public.is_verified_admin();
+begin
+  return jsonb_build_object(
+    'is_admin', verified,
+    'display_name', case when verified then 'Developer Project' else null end,
+    'role_label', case when verified then 'ADMIN' else null end,
+    'avatar_url', case when verified then 'https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png' else null end
+  );
+end;
+$$;
+
+revoke all on function public.verify_admin_status() from public;
+grant execute on function public.verify_admin_status() to anon, authenticated;
+
+-- 3. Public Comments Row Level Security
 alter table public.comments enable row level security;
 
 drop policy if exists "Public can read visitor comments" on public.comments;
@@ -67,13 +140,410 @@ create policy "Anyone can post visitor comments"
   for insert
   to anon, authenticated
   with check (
-    char_length(btrim(author_name)) between 1 and 80
+    is_deleted = false
+    and is_admin = false
+    and is_pinned = false
+    and pinned_at is null
+    and (
+      avatar_url is null
+      or avatar_url ~* '^https?://'
+      or (
+        avatar_url ~* '^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$'
+        and char_length(avatar_url) <= 96000
+      )
+    )
+    and char_length(btrim(author_name)) between 1 and 80
     and char_length(btrim(message)) >= 1
     and char_length(message) <= 1000
-    and (reply_to_author is null or char_length(btrim(reply_to_author)) between 1 and 80)
   );
 
--- 3. Atomic Reaction Toggle RPC (prevents concurrent overwrite races)
+-- 4. RPC: Create Visitor or Verified Admin Comment / Reply (Server Enforces Identity & Auto-Pin)
+drop function if exists public.create_visitor_comment(text, text, uuid, text);
+
+create or replace function public.create_visitor_comment(
+  p_author_name text,
+  p_message text,
+  p_parent_id uuid default null,
+  p_profile_id text default null,
+  p_avatar_url text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  caller_is_admin boolean := public.is_verified_admin();
+  clean_name text;
+  effective_name text;
+  effective_avatar text := null;
+  clean_avatar text := nullif(btrim(coalesce(p_avatar_url, '')), '');
+  effective_pinned boolean := false;
+  effective_pinned_at timestamptz := null;
+  clean_profile text;
+  resolved_parent_id uuid := null;
+  resolved_reply_to text := null;
+  parent_row record;
+  raw_token text;
+  inserted_row public.comments;
+begin
+  if caller_is_admin then
+    effective_name := 'Developer Project';
+    effective_avatar := 'https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png';
+  else
+    clean_name := btrim(coalesce(p_author_name, ''));
+    if char_length(clean_name) < 1 or char_length(clean_name) > 80 then
+      raise exception 'Invalid display name';
+    end if;
+    effective_name := clean_name;
+
+    if clean_avatar is not null and (
+      clean_avatar ~* '^https?://'
+      or (
+        clean_avatar ~* '^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$'
+        and char_length(clean_avatar) <= 96000
+      )
+    ) then
+      effective_avatar := clean_avatar;
+    end if;
+  end if;
+
+  if p_message is null or char_length(btrim(p_message)) < 1 or char_length(p_message) > 1000 then
+    raise exception 'Invalid comment message';
+  end if;
+
+  clean_profile := btrim(coalesce(p_profile_id, ''));
+  if char_length(clean_profile) < 8 or char_length(clean_profile) > 128 then
+    clean_profile := encode(gen_random_bytes(16), 'hex');
+  end if;
+
+  if p_parent_id is not null then
+    select id, parent_id, author_name, is_deleted
+      into parent_row
+      from public.comments
+     where id = p_parent_id;
+
+    if not found or parent_row.is_deleted then
+      raise exception 'Target comment not found';
+    end if;
+
+    -- Keep threads crisp at 1 nested reply level while preserving @reply attribution
+    resolved_parent_id := coalesce(parent_row.parent_id, parent_row.id);
+    resolved_reply_to := parent_row.author_name;
+  end if;
+
+  if caller_is_admin and resolved_parent_id is null then
+    effective_pinned := true;
+    effective_pinned_at := now();
+  end if;
+
+  insert into public.comments (
+    parent_id,
+    reply_to_author,
+    is_deleted,
+    is_admin,
+    is_pinned,
+    pinned_at,
+    author_name,
+    message,
+    avatar_url
+  )
+  values (
+    resolved_parent_id,
+    resolved_reply_to,
+    false,
+    caller_is_admin,
+    effective_pinned,
+    effective_pinned_at,
+    effective_name,
+    p_message,
+    effective_avatar
+  )
+  returning * into inserted_row;
+
+  raw_token := encode(gen_random_bytes(24), 'hex');
+
+  insert into public.comment_ownership (comment_id, profile_id, owner_token_hash)
+  values (
+    inserted_row.id,
+    clean_profile,
+    encode(digest(raw_token, 'sha256'), 'hex')
+  );
+
+  return jsonb_build_object(
+    'comment', to_jsonb(inserted_row),
+    'owner_token', raw_token,
+    'server_now', now()
+  );
+end;
+$$;
+
+revoke all on function public.create_visitor_comment(text, text, uuid, text, text) from public;
+grant execute on function public.create_visitor_comment(text, text, uuid, text, text)
+  to anon, authenticated;
+
+-- 5. RPC: 30-Second Visitor Self-Delete (Checks Ownership + Server Elapsed Time, Preserves Active Replies)
+create or replace function public.delete_own_comment(
+  p_comment_id uuid,
+  p_profile_id text,
+  p_owner_token text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target_row public.comments;
+  own_row public.comment_ownership;
+  expected_hash text;
+  has_live_replies boolean := false;
+  updated_row public.comments;
+  removed_parent_id uuid := null;
+begin
+  if p_comment_id is null or coalesce(btrim(p_profile_id), '') = '' or coalesce(btrim(p_owner_token), '') = '' then
+    raise exception 'Missing ownership credentials';
+  end if;
+
+  select *
+    into target_row
+    from public.comments
+   where id = p_comment_id
+   for update;
+
+  if not found or target_row.is_deleted then
+    raise exception 'Comment not found';
+  end if;
+
+  select *
+    into own_row
+    from public.comment_ownership
+   where comment_id = p_comment_id
+   for update;
+
+  if not found then
+    raise exception 'Ownership verification failed';
+  end if;
+
+  expected_hash := encode(digest(btrim(p_owner_token), 'sha256'), 'hex');
+  if own_row.profile_id <> btrim(p_profile_id) or own_row.owner_token_hash <> expected_hash then
+    raise exception 'Forbidden: not comment owner';
+  end if;
+
+  if (now() - target_row.created_at) > interval '30 seconds' then
+    raise exception 'Delete window expired';
+  end if;
+
+  select exists(
+    select 1
+      from public.comments child
+     where child.parent_id = p_comment_id
+       and child.is_deleted = false
+  ) into has_live_replies;
+
+  if has_live_replies then
+    update public.comments
+       set is_deleted = true,
+           is_admin = false,
+           is_pinned = false,
+           pinned_at = null,
+           author_name = '[deleted]',
+           message = '',
+           avatar_url = null,
+           reactions = '{"like": 0, "love": 0, "party": 0}'::jsonb
+     where id = p_comment_id
+     returning * into updated_row;
+
+    delete from public.comment_ownership where comment_id = p_comment_id;
+
+    return jsonb_build_object(
+      'mode', 'soft_deleted',
+      'comment', to_jsonb(updated_row),
+      'server_now', now()
+    );
+  end if;
+
+  delete from public.comments where id = p_comment_id;
+
+  -- Clean up an empty soft-deleted parent once its last reply is deleted
+  if target_row.parent_id is not null then
+    if exists(
+      select 1
+        from public.comments parent
+       where parent.id = target_row.parent_id
+         and parent.is_deleted = true
+    ) and not exists(
+      select 1
+        from public.comments sibling
+       where sibling.parent_id = target_row.parent_id
+         and sibling.is_deleted = false
+    ) then
+      delete from public.comments where id = target_row.parent_id;
+      removed_parent_id := target_row.parent_id;
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'mode', 'hard_deleted',
+    'deleted_id', p_comment_id,
+    'removed_parent_id', removed_parent_id,
+    'server_now', now()
+  );
+end;
+$$;
+
+grant execute on function public.delete_own_comment(uuid, text, text)
+  to anon, authenticated;
+
+-- 5b. RPC: Verified Admin Delete (No 30s Cap, Protects Active Replies with Tombstone)
+create or replace function public.admin_delete_comment(
+  p_comment_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target_row public.comments;
+  has_live_replies boolean := false;
+  updated_row public.comments;
+  removed_parent_id uuid := null;
+begin
+  if not public.is_verified_admin() then
+    raise exception 'Forbidden: admin verification required';
+  end if;
+
+  if p_comment_id is null then
+    raise exception 'Missing comment id';
+  end if;
+
+  select *
+    into target_row
+    from public.comments
+   where id = p_comment_id
+   for update;
+
+  if not found or target_row.is_deleted then
+    raise exception 'Comment not found';
+  end if;
+
+  select exists(
+    select 1
+      from public.comments child
+     where child.parent_id = p_comment_id
+       and child.is_deleted = false
+  ) into has_live_replies;
+
+  if has_live_replies then
+    update public.comments
+       set is_deleted = true,
+           is_admin = false,
+           is_pinned = false,
+           pinned_at = null,
+           author_name = '[deleted]',
+           message = '',
+           avatar_url = null,
+           reactions = '{"like": 0, "love": 0, "party": 0}'::jsonb
+     where id = p_comment_id
+     returning * into updated_row;
+
+    delete from public.comment_ownership where comment_id = p_comment_id;
+
+    return jsonb_build_object(
+      'mode', 'soft_deleted',
+      'comment', to_jsonb(updated_row),
+      'server_now', now()
+    );
+  end if;
+
+  delete from public.comments where id = p_comment_id;
+
+  if target_row.parent_id is not null then
+    if exists(
+      select 1
+        from public.comments parent
+       where parent.id = target_row.parent_id
+         and parent.is_deleted = true
+    ) and not exists(
+      select 1
+        from public.comments sibling
+       where sibling.parent_id = target_row.parent_id
+         and sibling.is_deleted = false
+    ) then
+      delete from public.comments where id = target_row.parent_id;
+      removed_parent_id := target_row.parent_id;
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'mode', 'hard_deleted',
+    'deleted_id', p_comment_id,
+    'removed_parent_id', removed_parent_id,
+    'server_now', now()
+  );
+end;
+$$;
+
+revoke all on function public.admin_delete_comment(uuid) from public;
+grant execute on function public.admin_delete_comment(uuid) to authenticated;
+
+-- 5c. RPC: Verified Admin Pin / Unpin Top-Level Comment
+create or replace function public.admin_toggle_pin_comment(
+  p_comment_id uuid,
+  p_pinned boolean default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target_row public.comments;
+  next_pinned boolean;
+  updated_row public.comments;
+begin
+  if not public.is_verified_admin() then
+    raise exception 'Forbidden: admin verification required';
+  end if;
+
+  if p_comment_id is null then
+    raise exception 'Missing comment id';
+  end if;
+
+  select *
+    into target_row
+    from public.comments
+   where id = p_comment_id
+   for update;
+
+  if not found or target_row.is_deleted then
+    raise exception 'Comment not found';
+  end if;
+
+  if target_row.parent_id is not null then
+    raise exception 'Only top-level comments can be pinned';
+  end if;
+
+  next_pinned := coalesce(p_pinned, not target_row.is_pinned);
+
+  update public.comments
+     set is_pinned = next_pinned,
+         pinned_at = case when next_pinned then now() else null end
+   where id = p_comment_id
+   returning * into updated_row;
+
+  return jsonb_build_object(
+    'comment', to_jsonb(updated_row),
+    'server_now', now()
+  );
+end;
+$$;
+
+revoke all on function public.admin_toggle_pin_comment(uuid, boolean) from public;
+grant execute on function public.admin_toggle_pin_comment(uuid, boolean) to authenticated;
+
+-- 6. RPC: Atomic Reaction Toggle (Skips Deleted Comments)
 create or replace function public.increment_comment_reaction(
   target_comment_id uuid,
   reaction_key text,
@@ -88,6 +558,7 @@ declare
   updated_reactions jsonb;
   current_count integer;
   next_count integer;
+  deleted_flag boolean;
 begin
   if reaction_key not in ('like', 'love', 'party') then
     raise exception 'Invalid reaction key: %', reaction_key;
@@ -97,14 +568,14 @@ begin
     raise exception 'Invalid reaction delta: %', delta;
   end if;
 
-  select coalesce((reactions ->> reaction_key)::integer, 0)
-    into current_count
+  select coalesce((reactions ->> reaction_key)::integer, 0), is_deleted
+    into current_count, deleted_flag
     from public.comments
     where id = target_comment_id
     for update;
 
-  if not found then
-    raise exception 'Comment not found: %', target_comment_id;
+  if not found or deleted_flag then
+    raise exception 'Comment not available: %', target_comment_id;
   end if;
 
   next_count := greatest(0, current_count + delta);
@@ -126,8 +597,282 @@ $$;
 grant execute on function public.increment_comment_reaction(uuid, text, integer)
   to anon, authenticated;
 
--- 4. Enable Realtime Publication for live cross-browser updates
+-- 7. Visitor Comment Avatar Bucket & Safe Public Upload Policies
+do $$
+begin
+  if exists (select 1 from information_schema.tables where table_schema = 'storage' and table_name = 'buckets') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values (
+      'comment-avatars',
+      'comment-avatars',
+      true,
+      2097152,
+      array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+    )
+    on conflict (id) do update
+    set public = true,
+        file_size_limit = 2097152,
+        allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+    drop policy if exists "Public can view comment avatars" on storage.objects;
+    create policy "Public can view comment avatars"
+      on storage.objects
+      for select
+      to anon, authenticated
+      using (bucket_id = 'comment-avatars');
+
+    drop policy if exists "Anyone can upload comment avatars" on storage.objects;
+    create policy "Anyone can upload comment avatars"
+      on storage.objects
+      for insert
+      to anon, authenticated
+      with check (bucket_id = 'comment-avatars');
+  end if;
+end $$;
+
+-- 8. Genuine Visitor Statistics Tables & Realtime Summary (Zero Fake Data)
+create table if not exists public.site_visitor_sessions (
+  profile_id text primary key,
+  country text,
+  city text,
+  last_seen_at timestamptz not null default now(),
+  first_seen_at timestamptz not null default now()
+);
+
+create index if not exists site_visitor_sessions_last_seen_idx
+  on public.site_visitor_sessions (last_seen_at desc);
+
+alter table public.site_visitor_sessions enable row level security;
+revoke all on table public.site_visitor_sessions from anon, authenticated;
+
+create table if not exists public.site_daily_visits (
+  visit_date date primary key,
+  visit_count bigint not null default 0
+);
+
+alter table public.site_daily_visits enable row level security;
+revoke all on table public.site_daily_visits from anon, authenticated;
+
+create table if not exists public.site_visitor_dedup_day (
+  visit_date date not null,
+  profile_id text not null,
+  primary key (visit_date, profile_id)
+);
+
+alter table public.site_visitor_dedup_day enable row level security;
+revoke all on table public.site_visitor_dedup_day from anon, authenticated;
+
+create table if not exists public.site_stats_summary (
+  id smallint primary key default 1,
+  active_count integer not null default 0,
+  total_visits bigint not null default 0,
+  updated_at timestamptz not null default now(),
+  constraint site_stats_singleton check (id = 1)
+);
+
+insert into public.site_stats_summary (id, active_count, total_visits)
+values (1, 0, 0)
+on conflict (id) do nothing;
+
+alter table public.site_stats_summary enable row level security;
+
+drop policy if exists "Public can read visitor summary" on public.site_stats_summary;
+create policy "Public can read visitor summary"
+  on public.site_stats_summary
+  for select
+  to anon, authenticated
+  using (true);
+
+create or replace function public.refresh_site_stats_summary()
+returns public.site_stats_summary
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_active integer := 0;
+  v_total bigint := 0;
+  v_row public.site_stats_summary;
+begin
+  select count(*)::integer
+    into v_active
+    from public.site_visitor_sessions
+   where last_seen_at >= now() - interval '65 seconds';
+
+  select coalesce(sum(visit_count), 0)::bigint
+    into v_total
+    from public.site_daily_visits;
+
+  insert into public.site_stats_summary (id, active_count, total_visits, updated_at)
+  values (1, v_active, v_total, now())
+  on conflict (id) do update
+  set active_count = excluded.active_count,
+      total_visits = excluded.total_visits,
+      updated_at = excluded.updated_at
+  returning * into v_row;
+
+  return v_row;
+end;
+$$;
+
+create or replace function public.record_visitor_ping(
+  p_profile_id text,
+  p_country text default null,
+  p_city text default null,
+  p_count_visit boolean default true
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  clean_profile text := btrim(coalesce(p_profile_id, ''));
+  clean_country text := nullif(left(btrim(coalesce(p_country, '')), 64), '');
+  clean_city text := nullif(left(btrim(coalesce(p_city, '')), 64), '');
+  today_utc date := (now() at time zone 'utc')::date;
+  inserted_day boolean := false;
+  summary_row public.site_stats_summary;
+begin
+  if char_length(clean_profile) < 8 or char_length(clean_profile) > 128 then
+    raise exception 'Invalid profile id';
+  end if;
+
+  insert into public.site_visitor_sessions (profile_id, country, city, last_seen_at, first_seen_at)
+  values (clean_profile, clean_country, clean_city, now(), now())
+  on conflict (profile_id) do update
+  set last_seen_at = now(),
+      country = coalesce(excluded.country, site_visitor_sessions.country),
+      city = coalesce(excluded.city, site_visitor_sessions.city);
+
+  if p_count_visit then
+    insert into public.site_visitor_dedup_day (visit_date, profile_id)
+    values (today_utc, clean_profile)
+    on conflict (visit_date, profile_id) do nothing;
+
+    if found then
+      insert into public.site_daily_visits (visit_date, visit_count)
+      values (today_utc, 1)
+      on conflict (visit_date) do update
+      set visit_count = site_daily_visits.visit_count + 1;
+      inserted_day := true;
+    end if;
+  end if;
+
+  -- Prune expired ephemeral sessions older than 24 hours
+  delete from public.site_visitor_sessions
+   where last_seen_at < now() - interval '24 hours';
+
+  summary_row := public.refresh_site_stats_summary();
+
+  return jsonb_build_object(
+    'active_count', summary_row.active_count,
+    'total_visits', summary_row.total_visits,
+    'counted_today', inserted_day,
+    'server_now', now()
+  );
+end;
+$$;
+
+grant execute on function public.record_visitor_ping(text, text, text, boolean)
+  to anon, authenticated;
+
+create or replace function public.mark_visitor_offline(p_profile_id text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  clean_profile text := btrim(coalesce(p_profile_id, ''));
+  summary_row public.site_stats_summary;
+begin
+  if char_length(clean_profile) >= 8 then
+    delete from public.site_visitor_sessions where profile_id = clean_profile;
+  end if;
+
+  summary_row := public.refresh_site_stats_summary();
+  return jsonb_build_object(
+    'active_count', summary_row.active_count,
+    'total_visits', summary_row.total_visits,
+    'server_now', now()
+  );
+end;
+$$;
+
+grant execute on function public.mark_visitor_offline(text)
+  to anon, authenticated;
+
+create or replace function public.get_visitor_stats(p_days integer default 84)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  bounded_days integer := greatest(7, least(coalesce(p_days, 84), 365));
+  start_day date := ((now() at time zone 'utc')::date - (bounded_days - 1));
+  summary_row public.site_stats_summary;
+  daily_json jsonb;
+  locations_json jsonb;
+begin
+  summary_row := public.refresh_site_stats_summary();
+
+  select coalesce(
+    jsonb_agg(
+      jsonb_build_object(
+        'date', to_char(d.visit_date, 'YYYY-MM-DD'),
+        'count', d.visit_count
+      )
+      order by d.visit_date asc
+    ),
+    '[]'::jsonb
+  )
+    into daily_json
+    from public.site_daily_visits d
+   where d.visit_date >= start_day;
+
+  select coalesce(
+    jsonb_agg(
+      jsonb_build_object(
+        'country', loc.country,
+        'city', loc.city,
+        'count', loc.cnt
+      )
+      order by loc.cnt desc, loc.country asc
+    ),
+    '[]'::jsonb
+  )
+    into locations_json
+    from (
+      select
+        country,
+        coalesce(city, '') as city,
+        count(*)::integer as cnt
+      from public.site_visitor_sessions
+      where country is not null
+      group by country, coalesce(city, '')
+      order by count(*) desc
+      limit 8
+    ) loc;
+
+  return jsonb_build_object(
+    'active_count', summary_row.active_count,
+    'total_visits', summary_row.total_visits,
+    'daily_visits', daily_json,
+    'locations', locations_json,
+    'server_now', now(),
+    'today_utc', to_char((now() at time zone 'utc')::date, 'YYYY-MM-DD')
+  );
+end;
+$$;
+
+grant execute on function public.get_visitor_stats(integer)
+  to anon, authenticated;
+
+-- 9. Enable Realtime Publications for Comments & Visitor Summary
 alter table public.comments replica identity full;
+alter table public.site_stats_summary replica identity full;
 
 do $$
 begin
@@ -140,33 +885,29 @@ begin
   ) then
     alter publication supabase_realtime add table public.comments;
   end if;
+
+  if not exists (
+    select 1
+      from pg_publication_tables
+     where pubname = 'supabase_realtime'
+       and schemaname = 'public'
+       and tablename = 'site_stats_summary'
+  ) then
+    alter publication supabase_realtime add table public.site_stats_summary;
+  end if;
 end $$;
 
--- 5. Storage Bucket for Optional Visitor Profile Photos
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'comment-avatars',
-  'comment-avatars',
-  true,
-  2097152,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-)
-on conflict (id) do update
-set
-  public = excluded.public,
-  file_size_limit = excluded.file_size_limit,
-  allowed_mime_types = excluded.allowed_mime_types;
+-- 10. Verified Owner / Admin Allowlist Setup (Manual Step in Supabase Dashboard)
+-- Step A: In Supabase Dashboard -> Authentication -> Users -> Add user:
+--   Create the single owner account (matching VITE_ADMIN_EMAIL, e.g. zaindaffa2005@gmail.com)
+--   with the owner's chosen password and mark email as confirmed.
+-- Step B: Register that Auth user's UUID into public.admin_users so only that account can
+--   access verify_admin_status(), admin_delete_comment(), admin_toggle_pin_comment(),
+--   and verified Developer Project identity:
+--
+-- insert into public.admin_users (user_id, display_name)
+-- select id, 'Developer Project'
+-- from auth.users
+-- where email = 'zaindaffa2005@gmail.com'
+-- on conflict (user_id) do update set display_name = excluded.display_name;
 
-drop policy if exists "Public can view comment avatars" on storage.objects;
-create policy "Public can view comment avatars"
-  on storage.objects
-  for select
-  to anon, authenticated
-  using (bucket_id = 'comment-avatars');
-
-drop policy if exists "Anyone can upload comment avatars" on storage.objects;
-create policy "Anyone can upload comment avatars"
-  on storage.objects
-  for insert
-  to anon, authenticated
-  with check (bucket_id = 'comment-avatars');

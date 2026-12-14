@@ -14,6 +14,7 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
   const viewportRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.32);
   const [loaded, setLoaded] = useState(false);
+  const [shouldMountIframe, setShouldMountIframe] = useState(false);
 
   const displayHost = useMemo(() => {
     try {
@@ -34,7 +35,27 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
     update();
     const ro = new ResizeObserver(update);
     ro.observe(node);
-    return () => ro.disconnect();
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (entry?.isIntersecting) {
+            setShouldMountIframe(true);
+            io?.disconnect();
+          }
+        },
+        { rootMargin: '260px 0px' }
+      );
+      io.observe(node);
+    } else {
+      setShouldMountIframe(true);
+    }
+
+    return () => {
+      ro.disconnect();
+      io?.disconnect();
+    };
   }, []);
 
   return (
@@ -69,21 +90,23 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
             </span>
           </div>
         )}
-        <iframe
-          src={url}
-          title={title}
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-          referrerPolicy="no-referrer-when-downgrade"
-          onLoad={() => setLoaded(true)}
-          className="pointer-events-none absolute top-0 left-0 origin-top-left border-0 bg-white transition-opacity duration-500"
-          style={{
-            width: `${VIRTUAL_WIDTH}px`,
-            height: `${VIRTUAL_HEIGHT}px`,
-            transform: `scale(${scale})`,
-            opacity: loaded ? 1 : 0,
-          }}
-        />
+        {shouldMountIframe && (
+          <iframe
+            src={url}
+            title={title}
+            loading="lazy"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            referrerPolicy="no-referrer-when-downgrade"
+            onLoad={() => setLoaded(true)}
+            className="pointer-events-none absolute top-0 left-0 origin-top-left border-0 bg-white transition-opacity duration-500"
+            style={{
+              width: `${VIRTUAL_WIDTH}px`,
+              height: `${VIRTUAL_HEIGHT}px`,
+              transform: `scale(${scale})`,
+              opacity: loaded ? 1 : 0,
+            }}
+          />
+        )}
       </div>
     </div>
   );
