@@ -259,7 +259,7 @@ export function CleanTestimonial({
     return (
       <div
         data-testid="comments-empty-state"
-        className="w-full rounded-[18px] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/75 px-6 py-12 text-center sm:px-10"
+        className="liquid-glass-card w-full rounded-[22px] px-6 py-12 text-center sm:px-10"
       >
         <p className="font-ea-display text-xl font-bold tracking-[-0.02em] text-[var(--text-ink)]">
           {labels.emptyTitle}
@@ -294,8 +294,8 @@ export function CleanTestimonial({
   const avatarStripThreads = threads.slice(0, 7);
 
   const rootCardToneClass = currentRoot.isAdmin
-    ? "border-[#f59e0b]/45 bg-gradient-to-br from-[#ff4829]/[0.05] via-[var(--bg-surface)] to-[#f59e0b]/[0.055] shadow-[0_20px_50px_-24px_rgba(255,72,41,0.28)] dark:border-[#fbbf24]/35 dark:from-[#ff5c3d]/[0.09] dark:via-[var(--bg-surface)] dark:to-[#fbbf24]/[0.05]"
-    : "border-[var(--border-line)] bg-[var(--bg-surface)] shadow-[0_18px_42px_-24px_rgba(0,0,0,0.2)]";
+    ? "liquid-glass-card-accent"
+    : "liquid-glass-card";
 
   return (
     <div
@@ -309,7 +309,7 @@ export function CleanTestimonial({
           setIsFocusInside(false);
         }
       }}
-      className={`relative w-full rounded-[20px] border px-5 py-6 transition-colors duration-300 sm:px-9 sm:py-8 ${rootCardToneClass}`}
+      className={`relative w-full rounded-[24px] px-5 py-6 sm:px-9 sm:py-8 ${rootCardToneClass}`}
     >
       {/* Top Selector Bar: Clickable stacked avatars + Pinned pill + 01 / 0N counter + Admin Menu */}
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
@@ -581,7 +581,7 @@ export function CleanTestimonial({
               type="button"
               data-testid={`comment-reply-btn-${currentRoot.id}`}
               onClick={() => onToggleReply?.(currentRoot)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-[12px] font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="liquid-glass-pill-btn inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium text-[var(--text-ink)] transition-all hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <Reply className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               <span>{labels.replyBtn}</span>
@@ -686,10 +686,10 @@ export function CleanTestimonial({
                   key={reply.id}
                   data-testid={`comment-reply-${reply.id}`}
                   data-admin-reply={reply.isAdmin ? "true" : "false"}
-                  className={`rounded-[14px] border px-4 py-3.5 transition-colors ${
+                  className={`rounded-[16px] px-4 py-3.5 transition-all ${
                     reply.isAdmin
-                      ? "border-[#f59e0b]/45 bg-gradient-to-r from-[#ff4829]/[0.055] via-[var(--bg-page)]/80 to-[#f59e0b]/[0.05] dark:border-[#fbbf24]/35 dark:from-[#ff5c3d]/[0.10] dark:to-[#fbbf24]/[0.05]"
-                      : "border-[var(--border-line)] bg-[var(--bg-page)]/55"
+                      ? "liquid-glass-card-accent"
+                      : "liquid-glass-subcard"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2.5">
@@ -820,7 +820,7 @@ export function CleanTestimonial({
                         type="button"
                         data-testid={`comment-reply-btn-${reply.id}`}
                         onClick={() => onToggleReply?.(reply)}
-                        className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="liquid-glass-pill-btn inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-[var(--text-ink)] transition-all hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <Reply
                           className="h-3 w-3 text-[var(--accent)]"
@@ -911,7 +911,7 @@ export function CleanTestimonial({
               data-testid="testimonial-prev-btn"
               onClick={handlePrev}
               aria-label={labels.previousLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="liquid-glass-pill-btn inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-ink)] transition-all hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -920,7 +920,7 @@ export function CleanTestimonial({
               data-testid="testimonial-next-btn"
               onClick={handleNext}
               aria-label={labels.nextLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="liquid-glass-pill-btn inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-ink)] transition-all hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>

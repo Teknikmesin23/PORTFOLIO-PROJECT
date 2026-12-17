@@ -24,6 +24,13 @@ export class SchemaMigrationPendingError extends Error {
   }
 }
 
+export class AdminSessionExpiredError extends Error {
+  constructor(message = 'Admin session expired') {
+    super(message);
+    this.name = 'AdminSessionExpiredError';
+  }
+}
+
 interface SupabaseEnvConfig {
   url: string;
   anonKey: string;
@@ -269,24 +276,71 @@ export async function resolveVisitorAvatarForSubmit(
   return safe;
 }
 
-export async function submitVisitorComment(params: {
+export interface SubmitCommentParams {
   authorName: string;
   message: string;
   parentId?: string | null;
   profileId: string;
   avatarUrl?: string | null;
   isAdminMode?: boolean;
-}): Promise<SubmitCommentResult> {
-  const client = getSupabaseClient();
-  if (!client) {
-    throw new Error('Supabase is not configured');
-  }
+}
 
+export async function submitCommentWithClient(
+  client: Pick<SupabaseClient, 'auth' | 'rpc' | 'from'>,
+  params: SubmitCommentParams
+): Promise<SubmitCommentResult> {
   if (params.isAdminMode) {
-    const { data: sessionData } = await client.auth.getSession();
+    let { data: sessionData } = await client.auth.getSession();
     if (!sessionData.session?.access_token) {
-      throw new Error('Admin session expired');
+      const { data: refreshed } = await client.auth.refreshSession();
+      sessionData = refreshed;
     }
+    if (!sessionData.session?.access_token) {
+      throw new AdminSessionExpiredError();
+    }
+
+    // Strict admin path: call dedicated admin_create_comment RPC, never fall back to visitor RPC/insert
+    const { data, error } = await client.rpc('admin_create_comment', {
+      p_message: params.message,
+      p_parent_id: params.parentId ?? null,
+      p_profile_id: params.profileId,
+    });
+
+    if (error) {
+      if (isMissingFunctionError(error)) {
+        throw new SchemaMigrationPendingError(error.message);
+      }
+      if (/forbidden|jwt|not authenticated|admin verification/i.test(String(error.message ?? ''))) {
+        throw new AdminSessionExpiredError(error.message);
+      }
+      throw new Error(error.message || 'Failed to save admin comment');
+    }
+
+    if (!data || typeof data !== 'object') {
+      throw new Error('Invalid server response');
+    }
+
+    const payload = data as {
+      comment?: CommentRow;
+      owner_token?: string;
+      server_now?: string;
+    };
+
+    if (!payload.comment) {
+      throw new Error('Invalid server response');
+    }
+
+    if (payload.comment.is_admin !== true) {
+      throw new SchemaMigrationPendingError('Admin verification required on database RPC');
+    }
+
+    return {
+      comment: normalizeCommentRecord(payload.comment),
+      ownerToken: String(payload.owner_token ?? ''),
+      serverNow: String(
+        payload.server_now ?? payload.comment.created_at ?? new Date().toISOString()
+      ),
+    };
   }
 
   const resolvedAvatar = params.avatarUrl
@@ -324,10 +378,6 @@ export async function submitVisitorComment(params: {
       throw new Error('Invalid server response');
     }
 
-    if (params.isAdminMode && payload.comment.is_admin !== true) {
-      throw new Error('Admin verification required on database RPC');
-    }
-
     return {
       comment: normalizeCommentRecord(payload.comment),
       ownerToken: String(payload.owner_token ?? ''),
@@ -362,6 +412,17 @@ export async function submitVisitorComment(params: {
   }
 
   throw new Error(error?.message || 'Failed to save comment');
+}
+
+export async function submitVisitorComment(
+  params: SubmitCommentParams
+): Promise<SubmitCommentResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    throw new Error('Supabase is not configured');
+  }
+
+  return submitCommentWithClient(client, params);
 }
 
 export type DeleteCommentResult =

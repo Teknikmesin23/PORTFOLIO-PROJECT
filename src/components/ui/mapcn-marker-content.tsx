@@ -155,13 +155,17 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     }
   }, []);
 
+  const appliedStyleRef = useRef<MapStyleOption | null>(null);
+
   useEffect(() => {
     if (!containerRef.current) return;
     let map: MapLibreGL.Map;
+    const initialStyle = resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
+    appliedStyleRef.current = initialStyle;
     try {
       map = new MapLibreGL.Map({
         container: containerRef.current,
-        style: resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light,
+        style: initialStyle,
         renderWorldCopies: false,
         attributionControl: { compact: true },
         ...props,
@@ -198,14 +202,20 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
       setMapInstance(null);
       setIsLoaded(false);
       setIsStyleLoaded(false);
+      appliedStyleRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     if (!mapInstance) return;
     const nextStyle = resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
-    setIsStyleLoaded(false);
-    mapInstance.setStyle(nextStyle);
+    if (appliedStyleRef.current === nextStyle) return;
+    appliedStyleRef.current = nextStyle;
+    const rafId = requestAnimationFrame(() => {
+      setIsStyleLoaded(false);
+      mapInstance.setStyle(nextStyle);
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [resolvedTheme, mapStyles, mapInstance]);
 
   useEffect(() => {
@@ -226,7 +236,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     return (
       <div className={cn("relative flex h-full w-full items-center justify-center bg-muted text-foreground", className)}>
         <p className="font-ea-mono text-xs tracking-widest uppercase text-muted-foreground">
-          Map Coordinates: -7.5428, 108.9195
+          Cilacap · D.I. Yogyakarta
         </p>
       </div>
     );

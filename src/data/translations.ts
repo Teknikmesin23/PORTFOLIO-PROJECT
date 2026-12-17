@@ -279,20 +279,14 @@ export interface PortfolioTranslations {
     heading: string;
     baseBadge: string;
     addressHeading: string;
-    streetLabel: string;
-    streetValue: string;
-    villageLabel: string;
-    villageValue: string;
-    districtLabel: string;
-    districtValue: string;
-    provinceLabel: string;
-    provinceValue: string;
-    copyAddress: string;
-    addressCopied: string;
+    address1Label: string;
+    address1Value: string;
+    address2Label: string;
+    address2Value: string;
     openGoogleMaps: string;
     recenterMap: string;
-    markerLabel: string;
-    markerTooltip: string;
+    cilacapTooltip: string;
+    yogyakartaTooltip: string;
   };
   contact: {
     eyebrow: string;
@@ -1029,24 +1023,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       }
     },
     map: {
-      eyebrow: '07 · Location & Address',
-      heading: 'Engineering Base & Studio Map',
-      baseBadge: 'Registered Postal Address',
-      addressHeading: 'Address',
-      streetLabel: 'Street & Block',
-      streetValue: 'Jalan Kedung Borang, RT 003 / RW 003',
-      villageLabel: 'Hamlet & Village',
-      villageValue: 'Dusun Sidamulya, Binangun Village',
-      districtLabel: 'District & Regency',
-      districtValue: 'Bantarsari District, Cilacap Regency',
-      provinceLabel: 'Province & Postal',
-      provinceValue: 'Central Java 53258, Indonesia',
-      copyAddress: 'Copy Address',
-      addressCopied: 'Address Copied',
+      eyebrow: '07 · Regional Presence',
+      heading: 'Engineering & Study Regions',
+      baseBadge: 'General Regions',
+      addressHeading: 'Location',
+      address1Label: 'Address 1',
+      address1Value: 'Cilacap, Central Java, Indonesia',
+      address2Label: 'Address 2',
+      address2Value: 'Special Region of Yogyakarta, Indonesia',
       openGoogleMaps: 'Open in Google Maps',
-      recenterMap: 'Center Pin',
-      markerLabel: 'Daffa Zain Base',
-      markerTooltip: 'Ananda Nur Daffa Zain · Mechanical Engineering Base'
+      recenterMap: 'Fit Both Regions',
+      cilacapTooltip: 'Cilacap, Central Java, Indonesia',
+      yogyakartaTooltip: 'Special Region of Yogyakarta, Indonesia'
     },
     contact: {
       eyebrow: '08 · Professional Links & Correspondence',
@@ -1832,24 +1820,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       }
     },
     map: {
-      eyebrow: '07 · Lokasi & Alamat',
-      heading: 'Peta Lokasi & Basis Rekayasa',
-      baseBadge: 'Alamat Domisili Resmi',
-      addressHeading: 'Alamat Lengkap',
-      streetLabel: 'Jalan & RT/RW',
-      streetValue: 'Jalan Kedung Borang, RT 003 / RW 003',
-      villageLabel: 'Dusun & Desa',
-      villageValue: 'Dusun Sidamulya, Desa Binangun',
-      districtLabel: 'Kecamatan & Kab.',
-      districtValue: 'Kec. Bantarsari, Kab. Cilacap',
-      provinceLabel: 'Provinsi & Pos',
-      provinceValue: 'Jawa Tengah 53258, Indonesia',
-      copyAddress: 'Salin Alamat',
-      addressCopied: 'Alamat Disalin',
+      eyebrow: '07 · Wilayah Basis',
+      heading: 'Peta Wilayah Domisili & Studi',
+      baseBadge: 'Lokasi Umum Wilayah',
+      addressHeading: 'Location',
+      address1Label: 'Alamat 1',
+      address1Value: 'Cilacap, Jawa Tengah, Indonesia',
+      address2Label: 'Alamat 2',
+      address2Value: 'Daerah Istimewa Yogyakarta, Indonesia',
       openGoogleMaps: 'Buka di Google Maps',
-      recenterMap: 'Pusatkan Pin',
-      markerLabel: 'Lokasi Daffa Zain',
-      markerTooltip: 'Ananda Nur Daffa Zain · Teknik Mesin'
+      recenterMap: 'Tampilkan Kedua Wilayah',
+      cilacapTooltip: 'Cilacap, Jawa Tengah, Indonesia',
+      yogyakartaTooltip: 'Daerah Istimewa Yogyakarta, Indonesia'
     },
     contact: {
       eyebrow: '08 · Tautan Profesional & Kontak',
@@ -2619,24 +2601,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       }
     },
     map: {
-      eyebrow: '07 · 所在地与详细地址',
-      heading: '工程基地与坐标地图',
-      baseBadge: '规范登记通讯地址',
-      addressHeading: '通讯地址',
-      streetLabel: '街道与社区组别',
-      streetValue: 'Kedung Borang 路，RT 003 / RW 003',
-      villageLabel: '自然村与行政村',
-      villageValue: 'Sidamulya 村，Binangun 乡',
-      districtLabel: '区与县级市',
-      districtValue: 'Bantarsari 区，Cilacap 县',
-      provinceLabel: '省份与邮政编码',
-      provinceValue: '中爪哇省 53258，印度尼西亚',
-      copyAddress: '复制地址',
-      addressCopied: '地址已复制',
+      eyebrow: '07 · 所在区域',
+      heading: '工程基地与求学区域地图',
+      baseBadge: '区域概览',
+      addressHeading: 'Location',
+      address1Label: '地址 1',
+      address1Value: 'Cilacap, 中爪哇省, 印度尼西亚',
+      address2Label: '地址 2',
+      address2Value: '日惹特区, 印度尼西亚',
       openGoogleMaps: '在 Google 地图中打开',
-      recenterMap: '居中定位',
-      markerLabel: 'Daffa Zain 坐标点',
-      markerTooltip: 'Ananda Nur Daffa Zain · 机械工程基地'
+      recenterMap: '显示两个区域',
+      cilacapTooltip: 'Cilacap, 中爪哇省, 印度尼西亚',
+      yogyakartaTooltip: '日惹特区, 印度尼西亚'
     },
     contact: {
       eyebrow: '08 · 专业链接与联系合作',
@@ -3402,24 +3378,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       }
     },
     map: {
-      eyebrow: '07 · 所在地・住所',
-      heading: 'エンジニアリング拠点マップ',
-      baseBadge: '公式所在地',
-      addressHeading: '所在地・詳細住所',
-      streetLabel: '通り・地区番号',
-      streetValue: 'Jalan Kedung Borang, RT 003 / RW 003',
-      villageLabel: '集落・村',
-      villageValue: 'Sidamulya 地区, Binangun 村',
-      districtLabel: '郡・県',
-      districtValue: 'Bantarsari 郡, Cilacap 県',
-      provinceLabel: '州・郵便番号',
-      provinceValue: '中部ジャワ州 53258, インドネシア',
-      copyAddress: '住所をコピー',
-      addressCopied: '住所をコピー済み',
+      eyebrow: '07 · 活動地域',
+      heading: '拠点・学修エリアマップ',
+      baseBadge: '広域ロケーション',
+      addressHeading: 'Location',
+      address1Label: '所在地 1',
+      address1Value: 'Cilacap, 中部ジャワ州, インドネシア',
+      address2Label: '所在地 2',
+      address2Value: 'ジョグジャカルタ特別州, インドネシア',
       openGoogleMaps: 'Google マップで開く',
-      recenterMap: 'ピン中央に戻す',
-      markerLabel: 'Daffa Zain 拠点',
-      markerTooltip: 'Ananda Nur Daffa Zain · 機械工学拠点'
+      recenterMap: '2地域を全体表示',
+      cilacapTooltip: 'Cilacap, 中部ジャワ州, インドネシア',
+      yogyakartaTooltip: 'ジョグジャカルタ特別州, インドネシア'
     },
     contact: {
       eyebrow: '08 · プロフェッショナルリンク・お問い合わせ',
@@ -4187,24 +4157,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       }
     },
     map: {
-      eyebrow: '07 · 스튜디오 위치 및 주소',
-      heading: '엔지니어링 베이스 & 지도',
-      baseBadge: '공식 등록 주소',
-      addressHeading: '상세 주소',
-      streetLabel: '도로명 및 구역',
-      streetValue: 'Jalan Kedung Borang, RT 003 / RW 003',
-      villageLabel: '마을 및 행정리',
-      villageValue: 'Sidamulya 구역, Binangun 마을',
-      districtLabel: '군 / 구 행정구역',
-      districtValue: 'Bantarsari 면, Cilacap 군',
-      provinceLabel: '주 및 우편번호',
-      provinceValue: '중부 자바 53258, 인도네시아',
-      copyAddress: '주소 복사',
-      addressCopied: '주소 복사됨',
+      eyebrow: '07 · 활동 지역',
+      heading: '주요 거점 및 학업 지역 지도',
+      baseBadge: '일반 지역 정보',
+      addressHeading: 'Location',
+      address1Label: '주소 1',
+      address1Value: 'Cilacap, 중부 자바, 인도네시아',
+      address2Label: '주소 2',
+      address2Value: '욕야카르타 특별주, 인도네시아',
       openGoogleMaps: 'Google 지도에서 열기',
-      recenterMap: '핀 중심으로 이동',
-      markerLabel: 'Daffa Zain 거점',
-      markerTooltip: 'Ananda Nur Daffa Zain · 기계공학 거점'
+      recenterMap: '두 지역 모두 보기',
+      cilacapTooltip: 'Cilacap, 중부 자바, 인도네시아',
+      yogyakartaTooltip: '욕야카르타 특별주, 인도네시아'
     },
     contact: {
       eyebrow: '08 · 프로페셔널 링크 및 문의',
@@ -4985,24 +4949,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       }
     },
     map: {
-      eyebrow: '07 · Координаты и почтовый адрес',
-      heading: 'Инженерная база и карта расположения',
-      baseBadge: 'Официальный почтовый адрес',
-      addressHeading: 'Адрес',
-      streetLabel: 'Улица и квартал',
-      streetValue: 'ул. Кедунг Боранг (Jl. Kedung Borang), RT 003 / RW 003',
-      villageLabel: 'Посёлок и деревня',
-      villageValue: 'Сидамуля, дер. Бинангун (Dusun Sidamulya, Desa Binangun)',
-      districtLabel: 'Район и округ',
-      districtValue: 'Район Бантарсари, округ Чилачап (Kec. Bantarsari, Kab. Cilacap)',
-      provinceLabel: 'Провинция и индекс',
-      provinceValue: 'Центральная Ява 53258, Индонезия',
-      copyAddress: 'Скопировать адрес',
-      addressCopied: 'Адрес скопирован',
+      eyebrow: '07 · Регионы присутствия',
+      heading: 'Карта основных регионов',
+      baseBadge: 'Общие регионы',
+      addressHeading: 'Location',
+      address1Label: 'Адрес 1',
+      address1Value: 'Cilacap, Центральная Ява, Индонезия',
+      address2Label: 'Адрес 2',
+      address2Value: 'Особый регион Джокьякарта, Индонезия',
       openGoogleMaps: 'Открыть в Google Картах',
-      recenterMap: 'Центрировать метку',
-      markerLabel: 'База Daffa Zain',
-      markerTooltip: 'Ananda Nur Daffa Zain · База машиностроения'
+      recenterMap: 'Показать оба региона',
+      cilacapTooltip: 'Cilacap, Центральная Ява, Индонезия',
+      yogyakartaTooltip: 'Особый регион Джокьякарта, Индонезия'
     },
     contact: {
       eyebrow: '08 · Профессиональные ссылки и связь',

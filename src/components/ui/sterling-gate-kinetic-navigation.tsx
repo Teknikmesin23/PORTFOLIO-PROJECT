@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { Check, ChevronDown, FileText, Globe, X } from "lucide-react";
 import FlagIcon, { LANGUAGE_SHORT_CODE } from "@/src/components/ui/FlagIcon";
-import ThemeToggleButton from "@/src/components/ui/ThemeToggleButton";
+import { ThemeToggle } from "@/src/components/ui/theme-toggle";
 import { usePreferences } from "@/src/context/PreferencesContext";
 import { getArchiveStrings } from "@/src/data/readingArchive";
 import { LANGUAGE_OPTIONS } from "@/src/data/translations";
@@ -404,18 +404,11 @@ export function SterlingGateKineticNavigation({
                 </div>
 
                 {/* Theme toggle control */}
-                <ThemeToggleButton
-                  theme={theme}
+                <ThemeToggle
+                  isDark={isDark}
                   onToggle={toggleTheme}
                   ariaLabel={isDark ? archive.lightMode : archive.darkMode}
-                  label={isDark ? archive.lightMode : archive.darkMode}
-                  variant="drawer"
                   testId="drawer-theme-toggle"
-                  className={`h-10 shrink-0 justify-center px-3.5 ${
-                    isDark
-                      ? ""
-                      : "!border-black/14 !bg-black/[0.04] !text-[#141210] hover:!border-[var(--accent)] hover:!bg-black/[0.08]"
-                  }`}
                 />
 
                 {/* Primary orange View CV CTA */}

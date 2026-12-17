@@ -80,38 +80,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setThemeState(next);
   }, []);
 
-  const toggleTheme = useCallback(
-    (e?: MouseEvent<HTMLElement>) => {
-      const next: ThemeMode = theme === 'light' ? 'dark' : 'light';
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
       const root = document.documentElement;
-
-      // Origin coordinates for radial circular Day/Night clip-path reveal
-      const x = e ? `${Math.round(e.clientX)}px` : '90%';
-      const y = e ? `${Math.round(e.clientY)}px` : '36px';
-      root.style.setProperty('--theme-x', x);
-      root.style.setProperty('--theme-y', y);
-
-      const reduceMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      const docWithVT = document as Document & {
-        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-      };
-
-      if (!reduceMotion && typeof docWithVT.startViewTransition === 'function') {
-        docWithVT.startViewTransition(() => {
-          root.dataset.theme = next;
-          root.classList.toggle('dark', next === 'dark');
-          root.classList.toggle('light', next === 'light');
-          setThemeState(next);
-        });
-      } else {
-        setThemeState(next);
-      }
-    },
-    [theme]
-  );
+      root.dataset.theme = next;
+      root.classList.toggle('dark', next === 'dark');
+      root.classList.toggle('light', next === 'light');
+      return next;
+    });
+  }, []);
 
   const setLanguage = useCallback((lang: SupportedLanguage) => {
     setLanguageState(resolveLanguage(lang));

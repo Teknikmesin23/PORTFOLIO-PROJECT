@@ -196,9 +196,9 @@ export default function VisitorStatsPanel({
       className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-10 text-[var(--text-ink)] transition-colors duration-300"
     >
       <div className="ea-section-wrap">
-        <div className="overflow-hidden rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[0_18px_40px_-24px_rgba(0,0,0,0.22)]">
+        <div className="liquid-glass-card overflow-hidden rounded-[22px]">
           {/* Header bar */}
-          <div className="flex items-start justify-between gap-3 border-b border-[var(--border-line)] bg-[var(--bg-muted)]/75 px-4 py-3 sm:items-center sm:px-6">
+          <div className="liquid-glass-chrome flex items-start justify-between gap-3 px-4 py-3 sm:items-center sm:px-6">
             <div className="min-w-0 flex-1">
               <h3 className="font-ea-display text-base font-bold tracking-[-0.02em] text-[var(--text-ink)] uppercase sm:text-lg">
                 {copy.statsPanelTitle}
@@ -250,7 +250,7 @@ export default function VisitorStatsPanel({
               <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-stretch">
                 {/* Primary Live Counters — equal-width 2-col on mobile/tablet, equal-height stacked column on desktop */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-4 lg:flex lg:flex-col">
-                  <div className="flex h-full flex-col justify-between rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4 sm:p-5 lg:flex-1">
+                  <div className="liquid-glass-subcard flex h-full flex-col justify-between rounded-[16px] p-4 sm:p-5 lg:flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-ea-mono text-[10px] font-semibold leading-[1.35] tracking-[0.12em] text-[var(--text-muted)] uppercase sm:text-[10.5px] sm:tracking-[0.14em]">
                         {copy.statsActiveVisitorsLabel}
@@ -268,7 +268,7 @@ export default function VisitorStatsPanel({
                     </p>
                   </div>
 
-                  <div className="flex h-full flex-col justify-between rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4 sm:p-5 lg:flex-1">
+                  <div className="liquid-glass-subcard flex h-full flex-col justify-between rounded-[16px] p-4 sm:p-5 lg:flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-ea-mono text-[10px] font-semibold leading-[1.35] tracking-[0.12em] text-[var(--text-muted)] uppercase sm:text-[10.5px] sm:tracking-[0.14em]">
                         {copy.statsTotalVisitsLabel}
@@ -285,7 +285,7 @@ export default function VisitorStatsPanel({
                 </div>
 
                 {/* 84-Day (12-Week) Full-Width Daily Activity Matrix */}
-                <div className="flex flex-col justify-between rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-page)]/65 p-4 sm:p-5 lg:col-span-8">
+                <div className="liquid-glass-subcard flex flex-col justify-between rounded-[16px] p-4 sm:p-5 lg:col-span-8">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Activity className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />

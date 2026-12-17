@@ -25,7 +25,7 @@ function SchoolLogoCrest({
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-2xl border border-black/[0.09] bg-white ${imgPadding} shadow-[0_8px_22px_-10px_rgba(23,20,18,0.22)] transition-transform duration-300 ${sizeClass}`}
+      className={`flex shrink-0 items-center justify-center rounded-[18px] border border-white/95 bg-white/95 ${imgPadding} shadow-[inset_0_1px_0_rgba(255,255,255,1),0_10px_24px_-12px_rgba(23,20,18,0.22),0_0_0_1px_rgba(20,18,16,0.06)] transition-transform duration-300 ${sizeClass}`}
     >
       {!failed ? (
         <img
@@ -170,7 +170,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
 
       {/* Synchronized detailed academic spotlight with clickable unclipped crest */}
       <div className="ea-section-wrap mt-6">
-        <div className="grid grid-cols-1 gap-6 rounded-xl border border-[var(--border-strong)]/60 bg-[var(--bg-surface)] p-6 shadow-[0_14px_34px_-22px_rgba(23,20,18,0.16)] sm:p-7 lg:grid-cols-12 lg:items-center">
+        <div className="liquid-glass-card grid grid-cols-1 gap-6 rounded-[22px] p-6 sm:p-7 lg:grid-cols-12 lg:items-center">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center lg:col-span-6">
             <button
               type="button"
@@ -213,7 +213,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
               type="button"
               data-testid={`edu-spotlight-detail-${activeMilestone.id}`}
               onClick={() => handleOpenDetails(activeMilestone)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-[var(--text-ink)] px-4 text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase shadow-[0_10px_22px_-12px_rgba(20,18,16,0.45)] transition-colors hover:bg-[var(--accent)] hover:text-white"
             >
               <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t.education.viewSchoolDetail}</span>
@@ -223,7 +223,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
               href={activeMilestone.locationUrl}
               target="_blank"
               rel="noreferrer"
-              className="font-ea-mono inline-flex h-9 items-center justify-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-[11px] font-medium whitespace-nowrap text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="liquid-glass-pill-btn font-ea-mono inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3.5 text-[11px] font-medium whitespace-nowrap text-[var(--text-ink)] transition-all hover:text-[var(--accent)]"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
               <span className="truncate">{activeOverride?.locationLabel ?? activeMilestone.location}</span>
@@ -311,16 +311,16 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                     </span>
 
                     <article
-                      className={`group relative overflow-hidden rounded-xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-22px_rgba(23,20,18,0.22)] ${
+                      className={`group relative overflow-hidden rounded-[22px] p-4 transition-all duration-300 hover:-translate-y-0.5 sm:p-6 ${
                         isSelected
-                          ? "border-[var(--accent)]/65 bg-[var(--bg-surface)] shadow-[0_16px_36px_-22px_rgba(255,72,41,0.22)]"
-                          : "border-[var(--border-strong)]/55 bg-[var(--bg-surface)] shadow-[0_10px_28px_-20px_rgba(23,20,18,0.12)] hover:border-[var(--border-strong)]"
-                      } p-4 sm:p-6`}
+                          ? "liquid-glass-card-accent"
+                          : "liquid-glass-card"
+                      }`}
                     >
                       {/* Crisp vertical left accent bar when selected or hovered */}
                       <span
                         aria-hidden="true"
-                        className={`absolute top-0 bottom-0 left-0 w-[3px] transition-opacity duration-300 ${
+                        className={`absolute top-4 bottom-4 left-0 w-[3px] rounded-r-full transition-opacity duration-300 ${
                           isSelected
                             ? "bg-[var(--accent)] opacity-100"
                             : "bg-[var(--accent)] opacity-0 group-hover:opacity-65"
@@ -394,9 +394,9 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                             type="button"
                             data-testid={`edu-detail-btn-${milestone.id}`}
                             onClick={() => handleOpenDetails(milestone)}
-                            className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2 text-center text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                            className="liquid-glass-pill-btn inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-center text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-all hover:text-[var(--accent)]"
                           >
-                            <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <Info className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                             <span>{t.education.viewSchoolDetail}</span>
                           </button>
 

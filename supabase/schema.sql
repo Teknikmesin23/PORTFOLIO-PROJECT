@@ -64,7 +64,7 @@ create index if not exists comments_parent_id_idx
 create index if not exists comments_pinned_idx
   on public.comments (is_pinned desc, pinned_at desc nulls last, created_at desc);
 
--- Safely heal any previously pinned Developer Project comment created before is_admin/avatar backfill
+-- Safely heal any previously created Developer Project admin comment before is_admin/avatar backfill
 update public.comments
    set is_admin = true,
        avatar_url = coalesce(
@@ -72,8 +72,11 @@ update public.comments
          'https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png'
        )
  where is_deleted = false
-   and is_pinned = true
    and author_name = 'Developer Project'
+   and (
+     is_pinned = true
+     or avatar_url = 'https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png'
+   )
    and (is_admin = false or avatar_url is null);
 
 -- 2. Private Ownership & Verified Admin Allowlist Tables (Never Exposed Directly to Clients)
@@ -156,6 +159,7 @@ create policy "Anyone can post visitor comments"
     and is_admin = false
     and is_pinned = false
     and pinned_at is null
+    and lower(btrim(author_name)) <> 'developer project'
     and (
       avatar_url is null
       or avatar_url ~* '^https?://'
@@ -169,8 +173,105 @@ create policy "Anyone can post visitor comments"
     and char_length(message) <= 1000
   );
 
--- 4. RPC: Create Visitor or Verified Admin Comment / Reply (Server Enforces Identity & Auto-Pin)
+-- 4. RPC: Create Verified Admin Comment or Reply (Strict Server-Side Admin Enforcement)
+create or replace function public.admin_create_comment(
+  p_message text,
+  p_parent_id uuid default null,
+  p_profile_id text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  clean_profile text;
+  resolved_parent_id uuid := null;
+  resolved_reply_to text := null;
+  effective_pinned boolean := false;
+  effective_pinned_at timestamptz := null;
+  parent_row record;
+  raw_token text;
+  inserted_row public.comments;
+begin
+  if not public.is_verified_admin() then
+    raise exception 'Forbidden: admin verification required';
+  end if;
+
+  if p_message is null or char_length(btrim(p_message)) < 1 or char_length(p_message) > 1000 then
+    raise exception 'Invalid comment message';
+  end if;
+
+  clean_profile := btrim(coalesce(p_profile_id, ''));
+  if char_length(clean_profile) < 8 or char_length(clean_profile) > 128 then
+    clean_profile := encode(gen_random_bytes(16), 'hex');
+  end if;
+
+  if p_parent_id is not null then
+    select id, parent_id, author_name, is_deleted
+      into parent_row
+      from public.comments
+     where id = p_parent_id;
+
+    if not found or parent_row.is_deleted then
+      raise exception 'Target comment not found';
+    end if;
+
+    -- Keep threads crisp at 1 nested reply level while preserving @reply attribution
+    resolved_parent_id := coalesce(parent_row.parent_id, parent_row.id);
+    resolved_reply_to := parent_row.author_name;
+  else
+    effective_pinned := true;
+    effective_pinned_at := now();
+  end if;
+
+  insert into public.comments (
+    parent_id,
+    reply_to_author,
+    is_deleted,
+    is_admin,
+    is_pinned,
+    pinned_at,
+    author_name,
+    message,
+    avatar_url
+  )
+  values (
+    resolved_parent_id,
+    resolved_reply_to,
+    false,
+    true,
+    effective_pinned,
+    effective_pinned_at,
+    'Developer Project',
+    p_message,
+    'https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png'
+  )
+  returning * into inserted_row;
+
+  raw_token := encode(gen_random_bytes(24), 'hex');
+
+  insert into public.comment_ownership (comment_id, profile_id, owner_token_hash)
+  values (
+    inserted_row.id,
+    clean_profile,
+    encode(digest(raw_token, 'sha256'), 'hex')
+  );
+
+  return jsonb_build_object(
+    'comment', to_jsonb(inserted_row),
+    'owner_token', raw_token,
+    'server_now', now()
+  );
+end;
+$$;
+
+revoke all on function public.admin_create_comment(text, uuid, text) from public;
+grant execute on function public.admin_create_comment(text, uuid, text) to authenticated;
+
+-- 4b. RPC: Create Visitor Comment / Reply (Also honors verified admin if called directly, blocks visitor spoofing)
 drop function if exists public.create_visitor_comment(text, text, uuid, text);
+drop function if exists public.create_visitor_comment(text, text, uuid, text, text);
 
 create or replace function public.create_visitor_comment(
   p_author_name text,
@@ -206,6 +307,9 @@ begin
     clean_name := btrim(coalesce(p_author_name, ''));
     if char_length(clean_name) < 1 or char_length(clean_name) > 80 then
       raise exception 'Invalid display name';
+    end if;
+    if lower(clean_name) = 'developer project' then
+      raise exception 'Display name reserved for verified administrator';
     end if;
     effective_name := clean_name;
 

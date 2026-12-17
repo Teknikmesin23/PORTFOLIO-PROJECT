@@ -71,14 +71,14 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
       <article
         key={work.id}
         data-testid={`work-card-${work.id}`}
-        className="group grid h-full grid-cols-1 overflow-hidden rounded-xl border border-[var(--border-line)] bg-[var(--bg-surface)] shadow-[0_14px_34px_-26px_rgba(0,0,0,0.45)] transition-colors hover:border-[var(--border-strong)] sm:grid-cols-[210px_1fr]"
+        className="liquid-glass-card group grid h-full grid-cols-1 overflow-hidden rounded-[24px] sm:grid-cols-[210px_1fr]"
       >
         {/* Left Clothbound Dark Linen Book Stage */}
         <button
           type="button"
           onClick={() => onSelectWork(work)}
           aria-label={`${t.books.readExcerpt}: ${title}`}
-          className="relative flex flex-col items-center justify-center overflow-hidden border-b border-[var(--border-line)] bg-[var(--bg-muted)]/80 px-5 py-8 text-left sm:border-r sm:border-b-0"
+          className="relative flex flex-col items-center justify-center overflow-hidden border-b border-[var(--border-line)]/80 bg-[var(--bg-muted)]/45 px-5 py-8 text-left sm:border-r sm:border-b-0"
         >
           <div
             aria-hidden="true"
@@ -254,10 +254,10 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
                   data-testid={`works-filter-${item.toLowerCase()}`}
                   aria-pressed={active}
                   onClick={() => setCategory(item)}
-                  className={`rounded-full border px-3.5 py-1.5 text-[10.5px] font-semibold tracking-[0.1em] uppercase transition-colors sm:px-4 sm:py-2 sm:text-[11.5px] sm:tracking-[0.11em] ${
+                  className={`rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold tracking-[0.1em] uppercase transition-all sm:px-4 sm:py-2 sm:text-[11.5px] sm:tracking-[0.11em] ${
                     active
-                      ? 'border-[var(--text-ink)] bg-[var(--text-ink)] text-[var(--bg-page)]'
-                      : 'border-[var(--border-line)] bg-[var(--bg-surface)]/85 text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-ink)]'
+                      ? 'bg-[var(--text-ink)] text-[var(--bg-page)] shadow-[0_10px_22px_-12px_rgba(20,18,16,0.45)]'
+                      : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'
                   }`}
                 >
                   {t.books.categories[item]}
@@ -314,7 +314,7 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
                     <article
                       key={project.id}
                       data-testid={`project-card-${project.id}`}
-                      className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-line)] bg-[var(--bg-surface)] p-5 shadow-[0_16px_38px_-28px_rgba(0,0,0,0.48)] transition-all duration-300 hover:border-[var(--border-strong)] sm:p-6"
+                      className="liquid-glass-card group flex h-full flex-col justify-between overflow-hidden rounded-[24px] p-5 sm:p-6"
                     >
                       <div>
                         {/* Interactive clickable live preview matching certificate preview polish */}
@@ -356,7 +356,7 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
                             type="button"
                             data-testid={`project-inspect-${project.id}`}
                             onClick={() => onSelectProject(project)}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-muted)]/70 px-4 py-2 text-[11px] font-semibold tracking-[0.11em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                            className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.11em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-all hover:text-[var(--accent)]"
                           >
                             <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{archive.projectModal.inspectLive}</span>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FileText, Globe, Mail, MessageCircle, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FileText, Mail, MessageCircle, Search, X } from 'lucide-react';
 import { usePreferences } from '@/src/context/PreferencesContext';
 import {
   filterCountryOptions,
@@ -460,10 +460,10 @@ export default function ContactSection({
                         key={track.id}
                         type="button"
                         onClick={() => handleTrackPick(track.id, track.label)}
-                        className={`flex h-full flex-col justify-between border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                        className={`flex h-full flex-col justify-between rounded-[16px] p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                           selected
-                            ? 'border-[var(--accent)] bg-[var(--bg-surface)]'
-                            : 'border-[var(--border-line)] bg-[var(--bg-page)]/65 hover:border-[var(--border-strong)]'
+                            ? 'liquid-glass-card-accent'
+                            : 'liquid-glass-subcard'
                         }`}
                       >
                         <p className="text-[12.5px] font-semibold text-[var(--text-ink)]">
@@ -590,7 +590,7 @@ export default function ContactSection({
                     type="button"
                     data-testid="contact-view-cv"
                     onClick={onViewCv}
-                    className="inline-flex items-center gap-2 bg-[var(--text-ink)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase shadow-[0_10px_22px_-12px_rgba(20,18,16,0.45)] transition-colors hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     {t.contact.viewCv}
@@ -601,7 +601,7 @@ export default function ContactSection({
           </div>
 
           <div className="lg:col-span-7">
-            <div className="relative flex h-full flex-col justify-between rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] p-6 shadow-[0_22px_45px_-22px_rgba(0,0,0,0.35)] sm:p-10">
+            <div className="liquid-glass-card relative flex h-full flex-col justify-between rounded-[26px] p-6 sm:p-10">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute top-5 right-5 grid h-16 w-16 rotate-12 place-items-center rounded-full border-2 border-[var(--accent)] text-center text-[8.5px] leading-tight font-bold tracking-[0.14em] text-[var(--accent)] uppercase opacity-75 sm:top-7 sm:right-7 sm:h-20 sm:w-20 sm:text-[9.5px]"
@@ -632,7 +632,7 @@ export default function ContactSection({
                           type="text"
                           value={draftSubject}
                           onChange={(e) => setDraftSubject(e.target.value)}
-                          className="font-ea-mono mt-1.5 w-full border border-[var(--border-strong)] bg-[var(--bg-page)]/40 px-3 py-2 text-[14px] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"
+                          className="liquid-glass-well font-ea-mono mt-1.5 w-full rounded-[12px] px-3.5 py-2 text-[14px] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
 
@@ -648,7 +648,7 @@ export default function ContactSection({
                           rows={10}
                           value={draftEmailBody}
                           onChange={(e) => setDraftEmailBody(e.target.value)}
-                          className="font-ea-mono mt-1.5 w-full resize-y border border-[var(--border-strong)] bg-[var(--bg-page)]/40 px-3 py-2.5 text-[13.5px] leading-[1.6] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"
+                          className="liquid-glass-well font-ea-mono mt-1.5 w-full resize-y rounded-[12px] px-3.5 py-2.5 text-[13.5px] leading-[1.6] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
 
@@ -664,7 +664,7 @@ export default function ContactSection({
                           rows={5}
                           value={draftWhatsappBody}
                           onChange={(e) => setDraftWhatsappBody(e.target.value)}
-                          className="font-ea-mono mt-1.5 w-full resize-y border border-[var(--border-strong)] bg-[var(--bg-page)]/40 px-3 py-2.5 text-[13.5px] leading-[1.6] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"
+                          className="liquid-glass-well font-ea-mono mt-1.5 w-full resize-y rounded-[12px] px-3.5 py-2.5 text-[13.5px] leading-[1.6] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -771,25 +771,12 @@ export default function ContactSection({
 
                     {/* Country / Location Searchable Combobox */}
                     <div ref={countryContainerRef} className="relative">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label
-                          htmlFor="contact-country"
-                          className="font-ea-mono block text-[11px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase"
-                        >
-                          {t.contact.countryLabel}
-                        </label>
-                        {countryCode && (
-                          <span
-                            data-testid="contact-template-badge"
-                            className="font-ea-mono inline-flex items-center gap-1.5 border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-[var(--accent)] uppercase"
-                          >
-                            <Globe className="h-3 w-3" aria-hidden="true" />
-                            {countryCode === 'ID'
-                              ? t.contact.templateAutoIdBadge
-                              : t.contact.templateAutoEnBadge}
-                          </span>
-                        )}
-                      </div>
+                      <label
+                        htmlFor="contact-country"
+                        className="font-ea-mono block text-[11px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase"
+                      >
+                        {t.contact.countryLabel}
+                      </label>
 
                       <div className="relative mt-2">
                         <button
@@ -853,7 +840,7 @@ export default function ContactSection({
                         </button>
 
                         {countryDropdownOpen && (
-                          <div className="absolute right-0 left-0 z-30 mt-1.5 border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.45)]">
+                          <div className="liquid-glass-card absolute right-0 left-0 z-30 mt-1.5 overflow-hidden rounded-[16px]">
                             <div className="flex items-center gap-2 border-b border-[var(--border-line)] px-3 py-2">
                               <Search
                                 className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
@@ -933,10 +920,10 @@ export default function ContactSection({
                               key={item}
                               type="button"
                               onClick={() => setTopicIndex(idx)}
-                              className={`border px-3 py-1.5 text-[11.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                                 selected
-                                  ? 'border-[var(--text-ink)] bg-[var(--text-ink)] text-[var(--bg-page)]'
-                                  : 'border-[var(--border-line)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-ink)]'
+                                  ? 'bg-[var(--text-ink)] text-[var(--bg-page)] shadow-[0_8px_18px_-10px_rgba(20,18,16,0.45)]'
+                                  : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'
                               }`}
                             >
                               {item}

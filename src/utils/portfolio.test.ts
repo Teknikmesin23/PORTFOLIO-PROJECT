@@ -49,6 +49,7 @@ import {
   getCvSectionOrder
 } from '../data/cvBuilder';
 import { generateCvPdf } from './cvPdf';
+import { FAV_SONGS_TRACKS } from '../data/favSongs';
 import { PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '../styles/editorialAssets';
 import {
   ADMIN_AVATAR_URL,
@@ -87,6 +88,50 @@ import {
   isEditableEventTarget
 } from './adminTriggers';
 import { COMMENTS_TRANSLATIONS } from '../data/commentsTranslations';
+import {
+  AdminSessionExpiredError,
+  SchemaMigrationPendingError,
+  submitCommentWithClient,
+} from './supabaseComments';
+import {
+  DEFAULT_SELECTED_REGION_ID,
+  DUAL_REGION_VIEWPORT,
+  LOCATION_BOUNDARY_SOURCE,
+  LOCATION_REGIONS,
+  buildRegionsFeatureCollection,
+  getLocationRegionById,
+} from '../data/locationRegions';
+import {
+  CUSTOM_CV_DRAFT_STORAGE_KEY,
+  buildCustomCvDocument,
+  clearCustomCvDraftFromStorage,
+  createCustomSection,
+  createEmptyCustomCvDraft,
+  duplicateStudioSection,
+  getEditableContentForLanguage,
+  loadCustomCvDraftFromStorage,
+  moveArrayItem,
+  reorderArrayItem,
+  sanitizeExternalHref,
+  saveCustomCvDraftToStorage,
+  switchStudioTemplate,
+  updateEditableSectionInDraft,
+  type CustomCvDraft,
+} from '../data/customCv';
+import {
+  CV_STUDIO_CATEGORIES,
+  CV_STUDIO_TEMPLATES,
+  CV_STUDIO_TEMPLATE_IDS,
+  getTemplatesByCategory,
+} from '../data/cvStudioTemplates';
+import { CUSTOM_CV_TRANSLATIONS } from '../data/customCvTranslations';
+import {
+  createManualLanguageVersion,
+  protectTranslatableText,
+  restoreProtectedText,
+  translateCvContent,
+} from './cvTranslation';
+import { generateCustomCvPdf } from './customCvPdf';
 
 const ALL_LANGUAGES: SupportedLanguage[] = ['en', 'id', 'zh-CN', 'ja', 'ko', 'ru'];
 
@@ -498,17 +543,53 @@ test('direct contact URL builders, phone normalization, Cilacap address, and 5-l
   assert.ok(draftWithEmail.emailBody.includes('Reply email: rafi@example.com'));
   assert.ok(draftWithEmail.emailBody.includes(verbatimMsg));
 
+  assert.equal(DEFAULT_SELECTED_REGION_ID, 'cilacap');
+  assert.equal(LOCATION_REGIONS.length, 2);
+  assert.ok(LOCATION_BOUNDARY_SOURCE.includes('geoBoundaries'));
+  assert.equal(getLocationRegionById('cilacap').pinLabel, 'Cilacap');
+  assert.equal(getLocationRegionById('yogyakarta').pinLabel, 'D.I. Yogyakarta');
+  assert.equal(getLocationRegionById('cilacap').mapsUrl, 'https://maps.app.goo.gl/Zj8vAzMcWgjwiVZD8');
+  assert.equal(
+    getLocationRegionById('yogyakarta').mapsUrl,
+    'https://www.google.com/maps/place/Special+Region+of+Yogyakarta,+Indonesia'
+  );
+  assert.equal(getLocationRegionById('cilacap').geometry.type, 'Polygon');
+  assert.equal(getLocationRegionById('yogyakarta').geometry.type, 'Polygon');
+  assert.ok(getLocationRegionById('cilacap').geometry.coordinates[0].length > 100);
+  assert.ok(getLocationRegionById('yogyakarta').geometry.coordinates[0].length > 300);
+  assert.equal(buildRegionsFeatureCollection().features.length, 2);
+  assert.ok(DUAL_REGION_VIEWPORT.bounds.length === 2);
+
+  assert.equal(TRANSLATIONS.en.map.addressHeading, 'Location');
+  assert.equal(TRANSLATIONS.en.map.address1Label, 'Address 1');
+  assert.equal(TRANSLATIONS.en.map.address1Value, 'Cilacap, Central Java, Indonesia');
+  assert.equal(TRANSLATIONS.en.map.address2Label, 'Address 2');
+  assert.equal(TRANSLATIONS.en.map.address2Value, 'Special Region of Yogyakarta, Indonesia');
+
+  assert.equal(TRANSLATIONS.id.map.addressHeading, 'Location');
+  assert.equal(TRANSLATIONS.id.map.address1Label, 'Alamat 1');
+  assert.equal(TRANSLATIONS.id.map.address1Value, 'Cilacap, Jawa Tengah, Indonesia');
+  assert.equal(TRANSLATIONS.id.map.address2Label, 'Alamat 2');
+  assert.equal(TRANSLATIONS.id.map.address2Value, 'Daerah Istimewa Yogyakarta, Indonesia');
+
   for (const lang of ALL_LANGUAGES) {
     const tr = TRANSLATIONS[lang];
     assert.ok(tr.map.baseBadge.length > 0, `Missing baseBadge in ${lang}`);
-    assert.ok(tr.map.addressHeading.length > 0, `Missing addressHeading in ${lang}`);
-    assert.ok(tr.map.streetValue.length > 0, `Missing streetValue in ${lang}`);
-    assert.ok(tr.map.villageValue.length > 0, `Missing villageValue in ${lang}`);
-    assert.ok(tr.map.districtValue.length > 0, `Missing districtValue in ${lang}`);
-    assert.ok(tr.map.provinceValue.length > 0, `Missing provinceValue in ${lang}`);
+    assert.equal(tr.map.addressHeading, 'Location', `Expected Location heading in ${lang}`);
+    assert.ok(tr.map.address1Label.length > 0, `Missing address1Label in ${lang}`);
+    assert.ok(tr.map.address1Value.includes('Cilacap'), `Missing Cilacap in ${lang}`);
+    assert.ok(tr.map.address2Label.length > 0, `Missing address2Label in ${lang}`);
+    assert.ok(!tr.map.address2Value.includes('Bantul'), `Removed Bantul must not remain in ${lang}`);
+    assert.ok(tr.map.recenterMap.length > 0, `Missing recenterMap in ${lang}`);
+    assert.ok(tr.map.cilacapTooltip.length > 0, `Missing cilacapTooltip in ${lang}`);
+    assert.ok(tr.map.yogyakartaTooltip.length > 0, `Missing yogyakartaTooltip in ${lang}`);
+    assert.equal('streetValue' in tr.map, false);
+    assert.equal('villageValue' in tr.map, false);
+    assert.equal('districtValue' in tr.map, false);
+    assert.equal('provinceValue' in tr.map, false);
+    assert.equal('copyAddress' in tr.map, false);
     assert.equal('timezoneValue' in tr.map, false);
     assert.equal('campusValue' in tr.map, false);
-    assert.ok(tr.map.copyAddress.length > 0, `Missing copyAddress in ${lang}`);
     assert.ok(tr.map.openGoogleMaps.length > 0, `Missing openGoogleMaps in ${lang}`);
     assert.ok(tr.contact.directEmailSubject.length > 0, `Missing directEmailSubject in ${lang}`);
     assert.ok(tr.contact.directEmailBody.length > 0, `Missing directEmailBody in ${lang}`);
@@ -1254,7 +1335,557 @@ test('visitor profile avatar validation, data-URL sanitization, storage roundtri
     assert.ok(pack.errorAvatarType.length > 0);
     assert.ok(pack.errorAvatarSize.length > 0);
     assert.ok(pack.errorAvatarProcess.length > 0);
+    assert.ok(pack.adminErrorSessionExpired.length > 0);
+    assert.ok(pack.adminErrorMigrationPending.length > 0);
   }
+});
+
+test('admin comment and reply submission routes strictly through admin_create_comment and never downgrades to visitor', async () => {
+  // 1. Missing session throws AdminSessionExpiredError without hitting any RPC or table insert
+  const callsWhenExpired: string[] = [];
+  const expiredClient = {
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      refreshSession: async () => ({ data: { session: null, user: null }, error: null }),
+    },
+    rpc: async (fn: string) => {
+      callsWhenExpired.push(fn);
+      return { data: null, error: null };
+    },
+    from: () => {
+      callsWhenExpired.push('from');
+      throw new Error('Must not call table insert');
+    },
+  } as unknown as Parameters<typeof submitCommentWithClient>[0];
+
+  await assert.rejects(
+    () =>
+      submitCommentWithClient(expiredClient, {
+        authorName: ADMIN_DISPLAY_NAME,
+        message: 'Admin note',
+        profileId: 'prof-12345678',
+        avatarUrl: ADMIN_AVATAR_URL,
+        isAdminMode: true,
+      }),
+    AdminSessionExpiredError
+  );
+  assert.deepEqual(callsWhenExpired, []);
+
+  // 2. Missing admin_create_comment RPC throws SchemaMigrationPendingError without falling back to create_visitor_comment
+  const callsWhenMigrationMissing: string[] = [];
+  const unmigratedClient = {
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'tok' } }, error: null }),
+      refreshSession: async () => ({ data: { session: null, user: null }, error: null }),
+    },
+    rpc: async (fn: string) => {
+      callsWhenMigrationMissing.push(fn);
+      return {
+        data: null,
+        error: { code: 'PGRST202', message: 'Could not find the function public.admin_create_comment' },
+      };
+    },
+    from: () => {
+      callsWhenMigrationMissing.push('from');
+      throw new Error('Must not fall back to table insert');
+    },
+  } as unknown as Parameters<typeof submitCommentWithClient>[0];
+
+  await assert.rejects(
+    () =>
+      submitCommentWithClient(unmigratedClient, {
+        authorName: ADMIN_DISPLAY_NAME,
+        message: 'Admin note',
+        profileId: 'prof-12345678',
+        avatarUrl: ADMIN_AVATAR_URL,
+        isAdminMode: true,
+      }),
+    SchemaMigrationPendingError
+  );
+  assert.deepEqual(callsWhenMigrationMissing, ['admin_create_comment']);
+
+  // 3. Valid admin root comment and admin reply preserve isAdmin=true, avatar, and reply parent attribution
+  const rpcLog: Array<{ fn: string; args: Record<string, unknown> }> = [];
+  const okAdminClient = {
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'tok-valid' } }, error: null }),
+      refreshSession: async () => ({ data: { session: null, user: null }, error: null }),
+    },
+    rpc: async (fn: string, args: Record<string, unknown>) => {
+      rpcLog.push({ fn, args });
+      const isReply = Boolean(args.p_parent_id);
+      return {
+        data: {
+          comment: {
+            id: isReply ? 'admin-rep-1' : 'admin-root-1',
+            parent_id: args.p_parent_id ?? null,
+            reply_to_author: isReply ? 'Visitor' : null,
+            is_deleted: false,
+            is_admin: true,
+            is_pinned: !isReply,
+            pinned_at: !isReply ? '2026-12-16T10:00:00.000Z' : null,
+            author_name: ADMIN_DISPLAY_NAME,
+            message: String(args.p_message),
+            avatar_url: ADMIN_AVATAR_URL,
+            reactions: { like: 0, love: 0, party: 0 },
+            created_at: '2026-12-16T10:00:00.000Z',
+          },
+          owner_token: 'tok-own',
+          server_now: '2026-12-16T10:00:00.000Z',
+        },
+        error: null,
+      };
+    },
+    from: () => {
+      throw new Error('Must not call table insert');
+    },
+  } as unknown as Parameters<typeof submitCommentWithClient>[0];
+
+  const rootRes = await submitCommentWithClient(okAdminClient, {
+    authorName: ADMIN_DISPLAY_NAME,
+    message: 'Welcome everyone!',
+    parentId: null,
+    profileId: 'prof-12345678',
+    avatarUrl: ADMIN_AVATAR_URL,
+    isAdminMode: true,
+  });
+  assert.equal(rootRes.comment.isAdmin, true);
+  assert.equal(rootRes.comment.isPinned, true);
+  assert.equal(rootRes.comment.authorName, ADMIN_DISPLAY_NAME);
+  assert.equal(rootRes.comment.avatarUrl, ADMIN_AVATAR_URL);
+
+  const replyRes = await submitCommentWithClient(okAdminClient, {
+    authorName: ADMIN_DISPLAY_NAME,
+    message: 'Thanks for visiting!',
+    parentId: 'visitor-root-9',
+    profileId: 'prof-12345678',
+    avatarUrl: ADMIN_AVATAR_URL,
+    isAdminMode: true,
+  });
+  assert.equal(replyRes.comment.isAdmin, true);
+  assert.equal(replyRes.comment.isPinned, false);
+  assert.equal(replyRes.comment.parentId, 'visitor-root-9');
+  assert.equal(replyRes.comment.authorName, ADMIN_DISPLAY_NAME);
+  assert.equal(replyRes.comment.avatarUrl, ADMIN_AVATAR_URL);
+  assert.deepEqual(
+    rpcLog.map((r) => r.fn),
+    ['admin_create_comment', 'admin_create_comment']
+  );
+
+  // 4. Visitor mode uses create_visitor_comment cleanly
+  const visitorRpcCalls: string[] = [];
+  const visitorClient = {
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      refreshSession: async () => ({ data: { session: null, user: null }, error: null }),
+    },
+    rpc: async (fn: string, args: Record<string, unknown>) => {
+      visitorRpcCalls.push(fn);
+      return {
+        data: {
+          comment: {
+            id: 'vis-1',
+            parent_id: null,
+            is_deleted: false,
+            is_admin: false,
+            is_pinned: false,
+            author_name: String(args.p_author_name),
+            message: String(args.p_message),
+            avatar_url: null,
+            reactions: { like: 0, love: 0, party: 0 },
+            created_at: '2026-12-16T10:05:00.000Z',
+          },
+          owner_token: 'vis-tok',
+          server_now: '2026-12-16T10:05:00.000Z',
+        },
+        error: null,
+      };
+    },
+    from: () => {
+      throw new Error('Unexpected table insert');
+    },
+  } as unknown as Parameters<typeof submitCommentWithClient>[0];
+
+  const visitorRes = await submitCommentWithClient(visitorClient, {
+    authorName: 'Rafi',
+    message: 'Awesome portfolio!',
+    profileId: 'prof-visitor-1',
+    isAdminMode: false,
+  });
+  assert.equal(visitorRes.comment.isAdmin, false);
+  assert.deepEqual(visitorRpcCalls, ['create_visitor_comment']);
+});
+
+test('CV Studio provides 13 templates in 3 categories, decoupled sections/templates, localStorage drafts, translation protection, and A4 PDFs', async () => {
+  // 1. At least 12 templates organized into 3 categories (5 + 3 + 5 = 13)
+  assert.ok(CV_STUDIO_TEMPLATE_IDS.length >= 12);
+  assert.equal(CV_STUDIO_TEMPLATE_IDS.length, 13);
+  assert.deepEqual(CV_STUDIO_CATEGORIES, ['ats-no-photo', 'ats-with-photo', 'visual']);
+  assert.equal(getTemplatesByCategory('ats-no-photo').length, 5);
+  assert.equal(getTemplatesByCategory('ats-with-photo').length, 3);
+  assert.equal(getTemplatesByCategory('visual').length, 5);
+  for (const id of CV_STUDIO_TEMPLATE_IDS) {
+    assert.ok(CV_STUDIO_TEMPLATES[id].badgeText.id.length > 0);
+    assert.ok(CV_STUDIO_TEMPLATES[id].name.en.length > 0);
+  }
+
+  // 2. Empty initial starter draft hides empty sections; blank mode starts empty
+  const starterEmpty = createEmptyCustomCvDraft('editorial', 'starter', 'en');
+  const starterDoc = buildCustomCvDocument(starterEmpty, 'id');
+  assert.equal(starterDoc.hasAnyContent, false);
+  assert.equal(starterDoc.sections.length, 0);
+
+  const blankDraft = createEmptyCustomCvDraft('editorial', 'blank', 'en');
+  assert.equal(blankDraft.sections.length, 0);
+
+  // 3. Sanitize external href & reorder helpers
+  assert.equal(sanitizeExternalHref('javascript:alert(1)'), undefined);
+  assert.equal(sanitizeExternalHref('linkedin.com/in/nadia'), 'https://linkedin.com/in/nadia');
+  assert.deepEqual(moveArrayItem(['a', 'b', 'c'], 2, -1), ['a', 'c', 'b']);
+  assert.deepEqual(reorderArrayItem(['a', 'b', 'c'], 0, 2), ['b', 'c', 'a']);
+
+  // 4. All 6 UI languages provide CV Studio labels
+  for (const lang of ALL_LANGUAGES) {
+    const pack = CUSTOM_CV_TRANSLATIONS[lang];
+    assert.equal(pack.entryButton, 'CV Studio');
+    assert.ok(pack.ownerCvButton.length > 0);
+    assert.ok(pack.restoreDraft.length > 0);
+    assert.ok(pack.sectionEditor.addSectionBtn.length > 0);
+  }
+
+  // 5. Decoupled templates: rename Professional Summary -> Biography, add custom section Research, duplicate & reorder, add photo
+  // Tiny valid 1x1 PNG encoded as base64 for photo persistence & PDF embed tests
+  const TINY_PNG_DATA_URL =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
+
+  let draft = createEmptyCustomCvDraft('harvard', 'starter', 'en');
+  draft = {
+    ...draft,
+    identity: {
+      fullName: 'Nadia Kusuma',
+      targetRole: 'Process Safety & Reliability Engineer',
+      email: 'nadia.kusuma@example.com',
+      phone: '+62 812 5550 1020',
+      location: 'Yogyakarta, Indonesia',
+      linkedin: 'linkedin.com/in/nadiakusuma',
+      portfolio: 'https://nadiakusuma.dev',
+    },
+    photo: { dataUrl: TINY_PNG_DATA_URL, showPhoto: true, shape: 'circle' },
+  };
+  draft = updateEditableSectionInDraft(draft, 'sec-summary', (s) => ({
+    ...s,
+    title: 'Biography',
+    text: 'Reliability engineer specializing in HAZOP analysis and predictive diagnostics.',
+  }));
+  draft = updateEditableSectionInDraft(draft, 'sec-experience', (s) => ({
+    ...s,
+    entries: [
+      {
+        id: 'exp-1',
+        title: 'Reliability Engineer Intern',
+        subtitle: 'PT Kilang Nusantara',
+        period: '2024 – 2025',
+        link: '',
+        description: '',
+        bullets: [
+          {
+            id: 'b-1',
+            text: 'Audited 18 centrifugal pumps and reduced downtime by 14% across utilities.',
+          },
+        ],
+      },
+    ],
+  }));
+  draft = updateEditableSectionInDraft(draft, 'sec-education', (s) => ({
+    ...s,
+    entries: [
+      {
+        id: 'edu-1',
+        title: 'B.Eng. Mechanical Engineering (GPA 3.81)',
+        subtitle: 'Universitas Gadjah Mada',
+        period: '2021 – 2025',
+        link: '',
+        description: 'Thesis on high-pressure boiler feed pump fatigue diagnostics.',
+        bullets: [],
+      },
+    ],
+  }));
+  draft = updateEditableSectionInDraft(draft, 'sec-skills', (s) => ({
+    ...s,
+    skillGroups: [
+      {
+        id: 'sk-1',
+        category: 'Engineering & Reliability',
+        items: 'HAZOP, FMEA, ANSYS Fluent, SolidWorks, Python',
+      },
+    ],
+  }));
+
+  const researchSec = createCustomSection('Research', 'entries', 'sec-research');
+  researchSec.entries[0] = {
+    id: 'res-1',
+    title: 'Acoustic Cavitation Classifier',
+    subtitle: 'Fluids Lab UGM',
+    period: '2024 – Present',
+    link: 'https://github.com/example/cavitation-study',
+    description: 'Benchtop valve cavitation classification.',
+    bullets: [{ id: 'rb-1', text: 'Achieved 95.8% precision across 3 operating pressures.' }],
+  };
+  draft = {
+    ...draft,
+    sections: [...draft.sections, researchSec],
+  };
+
+  // Duplicate and hide a copy to prove hidden sections do not leak into output
+  const dupResearch = duplicateStudioSection(researchSec);
+  dupResearch.visible = false;
+  draft = { ...draft, sections: [...draft.sections, dupResearch] };
+
+  // Switch across categories & verify user data, renamed title, custom section, and photo persist
+  const withPhotoTemplate = switchStudioTemplate(draft, 'ats-photo-classic');
+  const photoDoc = buildCustomCvDocument(withPhotoTemplate, 'en');
+  assert.ok(photoDoc.activePhoto !== null);
+  assert.equal(photoDoc.sections[0].title, 'Biography');
+  assert.ok(photoDoc.sections.some((s) => s.title === 'Research'));
+  assert.ok(!photoDoc.sections.some((s) => s.id === dupResearch.id));
+
+  // Strict no-photo template omits activePhoto while keeping draft.photo intact
+  const noPhotoTemplate = switchStudioTemplate(withPhotoTemplate, 'ats-minimal');
+  assert.ok(noPhotoTemplate.photo !== null);
+  assert.equal(buildCustomCvDocument(noPhotoTemplate, 'en').activePhoto, null);
+
+  // Tinted sidebar splits Skills to leftColumnSections and Experience/Research to rightColumnSections
+  const sidebarDraft = switchStudioTemplate(withPhotoTemplate, 'visual-sidebar-skills');
+  const sidebarDoc = buildCustomCvDocument(sidebarDraft, 'en');
+  assert.ok(sidebarDoc.leftColumnSections.some((s) => s.kind === 'skills'));
+  assert.ok(sidebarDoc.rightColumnSections.some((s) => s.title === 'Biography'));
+  assert.ok(sidebarDoc.rightColumnSections.some((s) => s.title === 'Research'));
+
+  // 6. V1 localStorage backward-compatible migration + isolated save/restore/delete
+  const mem = new Map<string, string>();
+  const mockStorage = {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => mem.set(k, v),
+    removeItem: (k: string) => mem.delete(k),
+    clear: () => mem.clear(),
+    key: () => null,
+    length: 0,
+  } as Storage;
+
+  mem.set(
+    CUSTOM_CV_DRAFT_STORAGE_KEY,
+    JSON.stringify({
+      savedAt: '2026-01-01T00:00:00.000Z',
+      draft: {
+        version: 1,
+        template: 'harvard',
+        identity: { fullName: 'Legacy User', targetRole: 'Engineer', email: '', phone: '', location: '', linkedin: '', portfolio: '' },
+        summary: 'Migrated summary text.',
+        experience: [],
+        education: [],
+        skills: [],
+        projects: [],
+        certifications: [],
+        languages: [],
+        achievements: [],
+      },
+    })
+  );
+  const migrated = loadCustomCvDraftFromStorage(mockStorage);
+  assert.equal(migrated?.draft.version, 2);
+  assert.equal(migrated?.draft.identity.fullName, 'Legacy User');
+  assert.equal(migrated?.draft.sections.find((s) => s.kind === 'summary')?.text, 'Migrated summary text.');
+
+  saveCustomCvDraftToStorage(sidebarDraft, mockStorage);
+  const reloaded = loadCustomCvDraftFromStorage(mockStorage);
+  assert.equal(reloaded?.draft.sections[0].title, 'Biography');
+  assert.equal(reloaded?.draft.photo?.shape, 'circle');
+
+  const ownerDocBefore = buildCvDocument('en', 'editorial', 'http://localhost:3000');
+  clearCustomCvDraftFromStorage(mockStorage);
+  assert.equal(loadCustomCvDraftFromStorage(mockStorage), null);
+  const ownerDocAfter = buildCvDocument('en', 'editorial', 'http://localhost:3000');
+  assert.equal(ownerDocBefore.fullName, 'Ananda Nur Daffa Zain');
+  assert.equal(ownerDocAfter.address, ownerDocBefore.address);
+
+  // 7. Translation safeguards: token protection, consent gate, honest unconnected error, on-device single-section update
+  const sampleText = 'Improved efficiency by 14.5% during 2024 – 2025 at https://example.com';
+  const protectedPayload = protectTranslatableText(sampleText);
+  assert.ok(!protectedPayload.masked.includes('https://example.com'));
+  assert.ok(!protectedPayload.masked.includes('14.5%'));
+  assert.equal(restoreProtectedText(protectedPayload.masked, protectedPayload.tokens), sampleText);
+
+  // Without on-device Translator API: first requests external consent
+  const consentRes = await translateCvContent(sidebarDraft, {
+    targetLanguage: 'id',
+    onDeviceApi: null,
+    externalEndpoint: null,
+  });
+  assert.equal(consentRes.status, 'needs-external-consent');
+
+  // With consent approved but zero external endpoint: returns honest external-unconnected (never faked!)
+  const unconnectedRes = await translateCvContent(sidebarDraft, {
+    targetLanguage: 'id',
+    consentExternal: true,
+    onDeviceApi: null,
+    externalEndpoint: null,
+  });
+  assert.equal(unconnectedRes.status, 'external-unconnected');
+
+  // Manual isolated copy keeps source manuscript completely untouched
+  let zhDraft = createManualLanguageVersion(sidebarDraft, 'zh-CN');
+  zhDraft = updateEditableSectionInDraft(zhDraft, 'sec-summary', (s) => ({
+    ...s,
+    title: '个人简介',
+    text: '专注于旋转机械故障诊断与可靠性的工程师。',
+  }));
+  const sourceAfterZh = getEditableContentForLanguage(zhDraft, 'en');
+  assert.equal(sourceAfterZh.sections[0].title, 'Biography');
+  assert.equal(
+    getEditableContentForLanguage(zhDraft, 'zh-CN').sections[0].title,
+    '个人简介'
+  );
+
+  // Mock on-device browser Translator translates single selected section without clobbering manual summary edit
+  const mockOnDevice = {
+    availability: async () => 'available',
+    create: async () => ({
+      translate: async (txt: string) => `[ID] ${txt}`,
+    }),
+  };
+  let idDraft = createManualLanguageVersion(sidebarDraft, 'id');
+  idDraft = updateEditableSectionInDraft(idDraft, 'sec-summary', (s) => ({
+    ...s,
+    title: 'Profil Manual',
+    text: 'Ringkasan manual yang tidak boleh tertimpa.',
+  }));
+  const singleSecRes = await translateCvContent(idDraft, {
+    targetLanguage: 'id',
+    scopeSectionId: 'sec-experience',
+    onDeviceApi: mockOnDevice,
+  });
+  assert.equal(singleSecRes.status, 'success');
+  if (singleSecRes.status === 'success') {
+    const idView = getEditableContentForLanguage(singleSecRes.nextDraft, 'id');
+    assert.equal(idView.sections.find((s) => s.id === 'sec-summary')?.title, 'Profil Manual');
+    assert.ok(
+      idView.sections.find((s) => s.id === 'sec-experience')?.title.startsWith('[ID] ')
+    );
+    // Company name & dates preserved verbatim!
+    const expEntry = idView.sections.find((s) => s.id === 'sec-experience')?.entries[0];
+    assert.equal(expEntry?.subtitle, 'PT Kilang Nusantara');
+    assert.equal(expEntry?.period, '2024 – 2025');
+  }
+
+  // 8. Exported PDF tests across all 13 templates + multi-page + photo + CJK fonts
+  const fontsDir = path.resolve(process.cwd(), 'public/fonts');
+  const loadFromDisk = async (fileName: string) => {
+    const buf = await fs.readFile(path.join(fontsDir, fileName));
+    return new Uint8Array(buf);
+  };
+  const { PDFDocument } = await import('pdf-lib');
+
+  for (const tpl of CV_STUDIO_TEMPLATE_IDS) {
+    const switched = switchStudioTemplate(withPhotoTemplate, tpl);
+    const normDoc = buildCustomCvDocument(switched, 'en');
+    const bytes = await generateCustomCvPdf(normDoc, loadFromDisk);
+    const parsed = await PDFDocument.load(bytes);
+    assert.equal(parsed.getPageCount(), 1, `Expected 1 page for ${tpl}`);
+    assert.ok(Math.abs(parsed.getPage(0).getWidth() - 595.28) < 1);
+    assert.ok(Math.abs(parsed.getPage(0).getHeight() - 841.89) < 1);
+
+    const objs = parsed.context.enumerateIndirectObjects().map(([, o]) => o.toString());
+    assert.ok(objs.some((s) => s.includes('/ToUnicode')), `Missing /ToUnicode on ${tpl}`);
+    // Photo image XObject exists ONLY when template supports photo and showPhoto is true
+    const hasEmbeddedImage = objs.some((s) => s.includes('/Subtype /Image'));
+    assert.equal(
+      hasEmbeddedImage,
+      CV_STUDIO_TEMPLATES[tpl].supportsPhoto,
+      `Photo embedding mismatch for ${tpl}`
+    );
+  }
+
+  // CJK PDF check (zh-CN)
+  const zhDoc = buildCustomCvDocument(zhDraft, 'zh-CN');
+  const zhPdfBytes = await generateCustomCvPdf(zhDoc, loadFromDisk);
+  const zhParsed = await PDFDocument.load(zhPdfBytes);
+  assert.equal(zhParsed.getPageCount(), 1);
+  assert.ok(
+    zhParsed.context.enumerateIndirectObjects().some(([, o]) => o.toString().includes('/ToUnicode'))
+  );
+
+  // Multi-page sidebar layout check (with lots of entries pushing past 1 page)
+  let longSidebarDraft = switchStudioTemplate(withPhotoTemplate, 'visual-sidebar-skills');
+  longSidebarDraft = updateEditableSectionInDraft(longSidebarDraft, 'sec-experience', (s) => ({
+    ...s,
+    entries: Array.from({ length: 7 }, (_, i) => ({
+      id: `long-exp-${i}`,
+      title: `Reliability & Thermal Engineer — Plant ${i + 1}`,
+      subtitle: `Energy Operations Division ${i + 1}`,
+      period: `202${i % 6} – 202${(i % 6) + 1}`,
+      link: 'https://github.com/example/reliability-report',
+      description: 'Comprehensive inspection of steam headers and rotating turbo-compressors.',
+      bullets: [
+        { id: `lb-1-${i}`, text: 'Executed FFT spectrum diagnostics and reduced unscheduled downtime by 14%.' },
+        { id: `lb-2-${i}`, text: 'Authored API 510 pressure vessel inspection plans and metallurgy reports.' },
+      ],
+    })),
+  }));
+  const longSidebarDoc = buildCustomCvDocument(longSidebarDraft, 'en');
+  const longSidebarBytes = await generateCustomCvPdf(longSidebarDoc, loadFromDisk);
+  const longSidebarParsed = await PDFDocument.load(longSidebarBytes);
+  assert.ok(
+    longSidebarParsed.getPageCount() >= 2,
+    `Expected >=2 pages for long sidebar CV, got ${longSidebarParsed.getPageCount()}`
+  );
+});
+
+test('FAV_SONGS_TRACKS data stays valid while AboutSection uses wide minimalist Bio and redesigned Core Practice without companion or gear boxes', async () => {
+  assert.equal(FAV_SONGS_TRACKS.length, 2);
+  assert.equal(FAV_SONGS_TRACKS[0].title, 'Starboy');
+  assert.equal(FAV_SONGS_TRACKS[1].title, 'Get Lucky');
+
+  for (const track of FAV_SONGS_TRACKS) {
+    assert.ok(track.src.startsWith('data:audio/mp4;base64,'), `Expected mp4 data URI for ${track.title}`);
+    assert.ok(track.src.length > 50_000, `Expected full audio payload for ${track.title}`);
+    assert.ok(track.artwork.startsWith('data:image/webp;base64,'), `Expected webp artwork for ${track.title}`);
+    assert.ok(track.artwork.length > 4_000, `Expected full artwork payload for ${track.title}`);
+    assert.ok(track.spotifyUrl.startsWith('https://open.spotify.com/'), `Expected Spotify link for ${track.title}`);
+  }
+
+  const aboutSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/AboutSection.tsx'), 'utf8');
+  assert.ok(aboutSource.includes('data-testid="about-bio"'), 'AboutSection must render bio monograph');
+  assert.ok(aboutSource.includes('data-testid="core-practice"'), 'AboutSection must render redesigned Core Practice');
+  assert.ok(!aboutSource.includes('bio-companion-frame'), 'Photo Stack and Fav Songs tab box must be removed');
+  assert.ok(!aboutSource.includes('tab-photo-stack'), 'Photo Stack tab must be removed');
+  assert.ok(!aboutSource.includes('tab-fav-songs'), 'Fav Songs tab must be removed');
+  assert.ok(!aboutSource.includes('MusicPlayer'), 'Inline MusicPlayer must be removed from AboutSection');
+  assert.ok(!aboutSource.includes('bio-mechanical-animation'), 'Mechanical gear animation box must be removed');
+  assert.ok(!aboutSource.includes('mech_lab_workbench'), 'Removed stock lab workbench image must not return');
+  assert.ok(!aboutSource.includes('mech_piping_refinery'), 'Removed stock piping refinery image must not return');
+  assert.ok(!aboutSource.includes('bio-publication-link'), 'Removed Jurnal Polimesin link must not return inside bio');
+  assert.ok(!aboutSource.includes('publicationUrl'), 'Removed external publicationUrl link must not return inside bio');
+});
+
+test('PlaylistSection renders official ZAIN TRADE FX Spotify embed at 352px without external Open in Spotify button', async () => {
+  const playlistSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/PlaylistSection.tsx'), 'utf8');
+  const appSource = await fs.readFile(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+
+  assert.ok(
+    playlistSource.includes('https://open.spotify.com/embed/playlist/3DQEQis2vFIQQRT4VLHa3r'),
+    'PlaylistSection must use exact official ZAIN TRADE FX Spotify embed URL'
+  );
+  assert.ok(playlistSource.includes('height="352"'), 'Spotify embed iframe must set height="352"');
+  assert.ok(playlistSource.includes("height: '352px'"), 'Spotify embed iframe style must lock height to 352px');
+  assert.ok(!playlistSource.includes('<a '), 'PlaylistSection must NOT render any extra anchor/Open in Spotify link');
+  assert.ok(
+    !/buka di spotify|open in spotify/i.test(playlistSource),
+    'PlaylistSection must NOT contain Buka di Spotify or Open in Spotify button copy'
+  );
+  assert.ok(
+    appSource.indexOf('<PlaylistSection') > appSource.indexOf('<CommentsSection'),
+    'PlaylistSection must be placed at the bottom of the portfolio below CommentsSection'
+  );
 });
 
 

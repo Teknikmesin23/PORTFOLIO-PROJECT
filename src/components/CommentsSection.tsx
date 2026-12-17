@@ -69,6 +69,8 @@ import {
   type VisitorComment,
 } from '@/src/utils/comments';
 import {
+  AdminSessionExpiredError,
+  SchemaMigrationPendingError,
   adminDeleteCommentRemote,
   adminTogglePinCommentRemote,
   deleteOwnCommentRemote,
@@ -433,8 +435,15 @@ export default function CommentsSection({
         setSubmitSuccess(false);
         successTimerRef.current = null;
       }, 4000);
-    } catch {
-      setSubmitError(copy.errorSubmitFailed);
+    } catch (err) {
+      if (err instanceof AdminSessionExpiredError) {
+        setSubmitError(copy.adminErrorSessionExpired);
+        onAdminSignOut?.();
+      } else if (err instanceof SchemaMigrationPendingError) {
+        setSubmitError(copy.adminErrorMigrationPending);
+      } else {
+        setSubmitError(copy.errorSubmitFailed);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -478,8 +487,15 @@ export default function CommentsSection({
       setComments((prev) => upsertCommentSorted(prev, result.comment));
       setReplyTarget(null);
       return true;
-    } catch {
-      setReplyError(copy.errorSubmitFailed);
+    } catch (err) {
+      if (err instanceof AdminSessionExpiredError) {
+        setReplyError(copy.adminErrorSessionExpired);
+        onAdminSignOut?.();
+      } else if (err instanceof SchemaMigrationPendingError) {
+        setReplyError(copy.adminErrorMigrationPending);
+      } else {
+        setReplyError(copy.errorSubmitFailed);
+      }
       return false;
     } finally {
       setIsSubmittingReply(false);
@@ -681,7 +697,7 @@ export default function CommentsSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="font-ea-mono inline-flex items-center gap-2 rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] tracking-[0.12em] text-[var(--text-ink)] uppercase tabular-nums">
+            <div className="liquid-glass-pill-btn font-ea-mono inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] tracking-[0.12em] text-[var(--text-ink)] uppercase tabular-nums">
               <MessageSquare className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               <span>
                 {totalActiveComments} {copy.totalNotesLabel}
@@ -689,7 +705,7 @@ export default function CommentsSection({
             </div>
 
             {configured && (
-              <div className="font-ea-mono inline-flex items-center gap-2 rounded-[6px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] tracking-[0.12em] text-[var(--text-ink)] uppercase">
+              <div className="liquid-glass-pill-btn font-ea-mono inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] tracking-[0.12em] text-[var(--text-ink)] uppercase">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
                 <span>{copy.liveSyncBadge}</span>
               </div>
@@ -699,9 +715,9 @@ export default function CommentsSection({
 
         <div className="mt-8 space-y-6">
           {/* Top Block: Refined MacBook / iOS Window Composer ("Tulis Komentar" — Emoji Only) */}
-          <div className="overflow-hidden rounded-[20px] border border-[var(--border-line)] bg-[var(--bg-surface)] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.2),0_2px_8px_-2px_rgba(0,0,0,0.06)]">
+          <div className="liquid-glass-card overflow-hidden rounded-[24px]">
             {/* macOS Titlebar with authentic traffic lights */}
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-line)] bg-[var(--bg-muted)]/75 px-5 py-3.5 backdrop-blur-xl">
+            <div className="liquid-glass-chrome flex items-center justify-between gap-3 px-5 py-3.5">
               <div className="flex items-center gap-2" aria-hidden="true">
                 <span className="h-3 w-3 rounded-full bg-[#FF5F57] ring-1 ring-black/10" />
                 <span className="h-3 w-3 rounded-full bg-[#FEBC2E] ring-1 ring-black/10" />
@@ -871,7 +887,7 @@ export default function CommentsSection({
                             }
                           }}
                           placeholder={copy.namePlaceholder}
-                          className="font-ea-sans mt-1.5 w-full rounded-[13px] border border-[var(--border-line)] bg-[var(--bg-page)]/70 px-4 py-2.5 text-[14.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-all focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
+                          className="liquid-glass-well font-ea-sans mt-1.5 w-full rounded-[13px] px-4 py-2.5 text-[14.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-all focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
                         />
                         {formErrors.authorName && (
                           <p role="alert" data-testid="comment-name-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
@@ -899,7 +915,7 @@ export default function CommentsSection({
                     {copy.commentLabel}
                   </label>
 
-                  <div className="mt-1.5 overflow-hidden rounded-[16px] border border-[var(--border-line)] bg-[var(--bg-page)]/70 transition-all focus-within:border-[var(--accent)] focus-within:ring-[3px] focus-within:ring-[var(--accent)]/15">
+                  <div className="liquid-glass-well mt-1.5 overflow-hidden rounded-[16px] transition-all focus-within:border-[var(--accent)] focus-within:ring-[3px] focus-within:ring-[var(--accent)]/15">
                     <textarea
                       ref={textareaRef}
                       id="visitor-comment-body"
@@ -925,7 +941,7 @@ export default function CommentsSection({
                       className="font-ea-sans w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-[15px] leading-[1.6] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:outline-none"
                     />
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-line)]/70 bg-[var(--bg-surface)]/55 px-3.5 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-line)]/65 bg-white/40 px-3.5 py-2.5 dark:bg-white/[0.03]">
                       <div className="flex items-center gap-3">
                         {/* Full iPhone / Apple iOS Emoji Picker */}
                         <PopoverPrimitive.Root open={emojiOpen} onOpenChange={setEmojiOpen}>
@@ -939,7 +955,7 @@ export default function CommentsSection({
                                 e.preventDefault();
                                 syncSelection();
                               }}
-                              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-line)] bg-[var(--bg-page)] px-3.5 text-[12.5px] font-medium text-[var(--text-ink)] shadow-2xs transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                              className="liquid-glass-pill-btn inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-medium text-[var(--text-ink)] transition-all hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                             >
                               <Smile className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                               <span>Emoji</span>
@@ -1065,7 +1081,7 @@ export default function CommentsSection({
             {/* Original Summary & Reaction Breakdown Bar Card */}
             <div
               data-testid="comments-summary-bar"
-              className="w-full rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-5 py-4 shadow-[0_12px_30px_-20px_rgba(0,0,0,0.16)] sm:px-7"
+              className="liquid-glass-card w-full rounded-[20px] px-5 py-4 sm:px-7"
             >
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap items-center gap-5 sm:gap-7">
@@ -1174,7 +1190,7 @@ export default function CommentsSection({
             {isLoading ? (
               <div
                 data-testid="comments-loading"
-                className="flex min-h-[220px] items-center justify-center rounded-[10px] border border-[var(--border-line)] bg-[var(--bg-surface)] p-8 text-[var(--text-muted)]"
+                className="liquid-glass-card flex min-h-[220px] items-center justify-center rounded-[20px] p-8 text-[var(--text-muted)]"
               >
                 <div className="flex items-center gap-3 font-ea-mono text-[13px]">
                   <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />

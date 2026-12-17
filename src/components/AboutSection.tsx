@@ -1,22 +1,41 @@
-import { useState } from 'react';
-import { ArrowUpRight, BookOpen, Compass, FileText } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
+import {
+  ArrowUpRight,
+  FileText,
+  Globe,
+  LineChart,
+  Terminal,
+  Users,
+  Wrench,
+} from 'lucide-react';
 import { usePreferences } from '@/src/context/PreferencesContext';
 import { AUTHOR_PROFILE } from '@/src/data/portfolioData';
-import mechLabWorkbenchImg from '@/src/assets/images/mech_lab_workbench_1796929487705.jpg';
-import mechPipingRefineryImg from '@/src/assets/images/mech_piping_refinery_1796929485412.jpg';
+import { PORTRAIT_SRC } from '@/src/styles/editorialAssets';
+import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 
 interface AboutSectionProps {
   onViewCv: () => void;
 }
 
-export default function AboutSection({ onViewCv }: AboutSectionProps) {
-  const { t } = usePreferences();
-  const shouldReduceMotion = useReducedMotion();
-  const [activePillarId, setActivePillarId] = useState(t.about.pillars[0].id);
+const SKILL_GROUP_ICONS: Record<string, typeof Wrench> = {
+  'mech-lab': Wrench,
+  'research-data': LineChart,
+  'software-digital': Terminal,
+  'comm-leadership': Users,
+};
 
-  const activePillar =
-    t.about.pillars.find((pillar) => pillar.id === activePillarId) ?? t.about.pillars[0];
+export default function AboutSection({ onViewCv }: AboutSectionProps) {
+  const { language, t } = usePreferences();
+  const [portraitLoadFailed, setPortraitLoadFailed] = useState(false);
+
+  const portraitSrc = useMemo(() => optimizeCloudinaryImage(PORTRAIT_SRC, 440), []);
+
+  const totalSkillCount = useMemo(
+    () => t.about.skillGroups.reduce((acc, group) => acc + group.items.length, 0),
+    [t.about.skillGroups]
+  );
+
+  const isId = language === 'id';
 
   return (
     <section
@@ -44,7 +63,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               type="button"
               data-testid="about-view-cv"
               onClick={onViewCv}
-              className="inline-flex min-h-11 items-center justify-center gap-2 bg-[var(--text-ink)] px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors duration-200 hover:bg-[var(--accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase shadow-[0_10px_24px_-12px_rgba(20,18,16,0.45)] transition-colors duration-200 hover:bg-[var(--accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t.about.ctaViewCv}</span>
@@ -52,7 +71,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
 
             <a
               href="#books"
-              className="group inline-flex min-h-11 items-center justify-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="liquid-glass-pill-btn group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-all duration-200 hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <span>{t.about.ctaWorks}</span>
               <ArrowUpRight
@@ -63,249 +82,214 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
           </div>
         </div>
 
-        {/* Band 2: Strictly Collinear 2-Row × 12-Column Architectural Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
-          {/* Row 1, Left Rail (Cols 1–5): Biography Monograph + Citation */}
-          <article className="flex h-full flex-col justify-between border border-[var(--border-line)] bg-[var(--bg-surface)] p-6 sm:p-7 lg:col-span-5 lg:row-start-1">
-            <div>
-              <div className="flex items-center justify-between gap-4 border-b border-[var(--border-line)] pb-4">
-                <div className="flex items-center gap-3">
-                  <span className="h-[2px] w-7 shrink-0 bg-[var(--accent)]" aria-hidden="true" />
-                  <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-ink)] uppercase">
-                    {AUTHOR_PROFILE.fullName}
-                  </span>
+        {/* Band 2: Spacious, Minimalist Full-Width Editorial Monograph + Redesigned Core Practice */}
+        <article className="liquid-glass-card mt-10 rounded-[24px] p-7 sm:p-10 lg:p-12">
+          {/* Identity & Architectural Metrics Header */}
+          <div className="flex flex-col items-center gap-7 text-center sm:flex-row sm:items-center sm:text-left md:gap-10">
+            <div className="relative flex h-28 w-28 shrink-0 items-end justify-center overflow-hidden rounded-full border border-white/85 bg-[radial-gradient(circle_at_50%_28%,var(--bg-elevated)_0%,var(--bg-muted)_100%)] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.9),0_14px_32px_-16px_rgba(0,0,0,0.28)] ring-1 ring-[var(--border-line)] dark:border-white/15 sm:h-32 sm:w-32">
+              {portraitLoadFailed ? (
+                <div className="font-ea-display flex h-full w-full items-center justify-center text-2xl font-black tracking-tight text-[var(--text-muted)]">
+                  DZ
                 </div>
-                <span className="font-ea-mono shrink-0 text-[10.5px] tracking-[0.14em] text-[var(--text-muted)] uppercase tabular-nums">
+              ) : (
+                <img
+                  src={portraitSrc}
+                  alt={t.hero.portraitAlt}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  onError={() => setPortraitLoadFailed(true)}
+                  className="h-full w-full scale-100 object-contain object-bottom px-2 pt-3"
+                />
+              )}
+            </div>
+
+            <div className="w-full min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-[var(--border-line)] pb-5 sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <span className="h-[2px] w-7 shrink-0 bg-[var(--accent)]" aria-hidden="true" />
+                  <h3 className="font-ea-display text-xl leading-[1.12] font-black tracking-[-0.015em] text-[var(--text-ink)] uppercase sm:text-[26px]">
+                    {AUTHOR_PROFILE.fullName}
+                  </h3>
+                </div>
+
+                <span className="font-ea-mono shrink-0 text-[11px] font-medium tracking-[0.18em] text-[var(--text-muted)] uppercase tabular-nums">
                   UMY · CGU
                 </span>
               </div>
 
-              <p
-                data-testid="about-bio"
-                className="mt-5 text-[15px] leading-[1.74] font-light text-[var(--text-ink)]/88"
-              >
-                {t.about.bio}
+              {/* Clean Full-Span 4-Metric Ledger */}
+              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 text-left sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-[var(--border-line)]">
+                {t.about.stats.map((stat, idx) => (
+                  <div
+                    key={stat.label}
+                    className="flex flex-col justify-between sm:px-6 sm:first:pl-0 sm:last:pr-0"
+                  >
+                    <dt className="font-ea-mono flex items-start gap-2 text-[10px] leading-[1.4] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+                      <span className="shrink-0 font-semibold text-[var(--accent)] tabular-nums">
+                        0{idx + 1}
+                      </span>
+                      <span>{stat.label}</span>
+                    </dt>
+                    <dd className="font-ea-display mt-1.5 text-2xl font-black tracking-[-0.03em] text-[var(--text-ink)] tabular-nums sm:text-[28px]">
+                      {stat.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+
+          {/* Spacious Full-Width Biography Prose */}
+          <div className="mt-9 border-t border-[var(--border-line)] pt-8">
+            <p
+              data-testid="about-bio"
+              className="text-[16px] leading-[1.82] font-normal text-[var(--text-ink)]/88 text-pretty sm:text-[17px]"
+            >
+              {t.about.bio}
+            </p>
+          </div>
+
+          {/* Redesigned Core Practice: Minimalist 3-Column Architectural Strip */}
+          <div
+            data-testid="core-practice"
+            className="mt-9 border-t border-[var(--border-line)] pt-8"
+          >
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <p className="font-ea-mono text-[10.5px] font-medium tracking-[0.2em] text-[var(--text-muted)] uppercase">
+                {isId ? 'Fokus Utama' : 'Core Practice'}
               </p>
+              <span className="font-ea-mono text-[10.5px] font-medium tracking-[0.16em] text-[var(--accent)] tabular-nums">
+                01 — 03
+              </span>
             </div>
 
-            <div className="mt-6 border-t border-[var(--border-line)] pt-5">
-              <a
-                href={AUTHOR_PROFILE.polimesinUrl}
-                target="_blank"
-                rel="noreferrer"
-                data-testid="bio-publication-link"
-                className="group flex items-center justify-between gap-3 border border-[var(--border-line)] bg-[var(--bg-page)]/75 px-4 py-3.5 transition-colors duration-200 hover:border-[var(--accent)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-              >
-                <span className="flex min-w-0 items-center gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center border border-[var(--border-line)] bg-[var(--bg-surface)] text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]">
-                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="font-ea-mono truncate text-[11.5px] font-medium text-[var(--text-ink)]/90 transition-colors group-hover:text-[var(--accent)]">
-                    {t.about.publicationRefLabel}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-            </div>
-          </article>
-
-          {/* Row 1, Right Rail (Cols 6–12): Interactive Practice Dossier */}
-          <div className="flex h-full flex-col justify-between border border-[var(--border-line)] bg-[var(--bg-surface)] p-6 sm:p-7 lg:col-span-7 lg:row-start-1">
-            <div>
-              <div
-                role="tablist"
-                aria-label={t.about.dossierAria}
-                className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--border-line)] pb-4"
-              >
-                {t.about.pillars.map((pillar, index) => {
-                  const selected = pillar.id === activePillar.id;
-                  return (
-                    <button
-                      key={pillar.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setActivePillarId(pillar.id)}
-                      className={`relative inline-flex shrink-0 items-center pb-2 text-[11.5px] font-semibold tracking-[0.1em] whitespace-nowrap uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${
-                        selected
-                          ? 'text-[var(--text-ink)]'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
-                      }`}
-                    >
-                      <span className="font-ea-mono mr-2 text-[11px] text-[var(--accent)] tabular-nums">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-line)]">
+              {t.about.pillars.slice(0, 3).map((pillar, index) => (
+                <div
+                  key={pillar.id}
+                  className="group/pillar flex flex-col justify-between md:px-8 md:first:pl-0 md:last:pr-0"
+                >
+                  <div>
+                    <div className="mb-3.5 flex items-center gap-3">
+                      <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] tabular-nums">
                         0{index + 1}
                       </span>
-                      <span>{pillar.title}</span>
-                      {selected && (
-                        <motion.span
-                          layoutId="about-dossier-underline"
-                          transition={
-                            shouldReduceMotion
-                              ? { duration: 0 }
-                              : { type: 'spring', stiffness: 460, damping: 36 }
-                          }
-                          className="absolute right-0 bottom-0 left-0 h-[2px] bg-[var(--accent)]"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                      <span
+                        aria-hidden="true"
+                        className="h-px w-6 bg-[var(--border-strong)] transition-all duration-300 group-hover/pillar:w-12 group-hover/pillar:bg-[var(--accent)]"
+                      />
+                    </div>
 
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={activePillar.id}
-                  role="tabpanel"
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
-                  transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-                  className="pt-6"
-                >
-                  <h3 className="text-xl leading-[1.24] font-semibold tracking-[-0.02em] text-balance text-[var(--text-ink)] sm:text-[26px]">
-                    {activePillar.subtitle}
-                  </h3>
-                  <p className="mt-3 text-[14.5px] leading-[1.68] font-light text-[var(--text-ink)]/82">
-                    {activePillar.body}
-                  </p>
+                    <h4 className="font-ea-display text-[17px] leading-[1.25] font-bold tracking-[-0.015em] text-[var(--text-ink)]">
+                      {pillar.title}
+                    </h4>
 
-                  <ul className="mt-6 divide-y divide-[var(--border-line)] border-t border-[var(--border-line)]">
-                    {activePillar.highlights.map((item, idx) => (
-                      <li
-                        key={item}
-                        className="flex items-baseline gap-4 py-3 text-[14px] leading-[1.5] text-[var(--text-ink)]"
-                      >
-                        <span className="font-ea-mono shrink-0 text-[11px] font-semibold text-[var(--accent)] tabular-nums">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              </AnimatePresence>
+                    <p className="mt-2 text-[14px] leading-[1.65] text-[var(--text-muted)]">
+                      {pillar.subtitle}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
+        </article>
 
-          {/* Row 2, Left Rail (Cols 1–5): Collinear 2×2 Architectural Stats Matrix */}
-          <dl className="grid h-full grid-cols-2 grid-rows-2 gap-[1px] border border-[var(--border-line)] bg-[var(--border-line)] lg:col-span-5 lg:col-start-1 lg:row-start-2">
-            {t.about.stats.map((stat, idx) => (
-              <div
-                key={stat.label}
-                className="flex h-full flex-col justify-between bg-[var(--bg-surface)] p-5 transition-colors duration-200 hover:bg-[var(--bg-elevated)]"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <dt className="font-ea-mono text-[10.5px] leading-[1.4] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-                    {stat.label}
-                  </dt>
-                  <span className="font-ea-mono shrink-0 text-[10px] font-semibold text-[var(--accent)] tabular-nums">
-                    0{idx + 1}
-                  </span>
-                </div>
-                <dd className="font-ea-display mt-3 text-3xl font-black tracking-[-0.03em] text-[var(--text-ink)] tabular-nums sm:text-[34px]">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          {/* Row 2, Right Rail (Cols 6–12): Collinear Dual Field & Lab Visual Proof Strip */}
-          <div className="grid h-full grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7 lg:col-start-6 lg:row-start-2">
-            <figure className="group flex h-full flex-col justify-between overflow-hidden border border-[var(--border-line)] bg-[var(--bg-surface)] transition-colors duration-200 hover:border-[var(--border-strong)]">
-              <div className="relative aspect-[16/9] w-full flex-1 overflow-hidden bg-[var(--bg-muted)]">
-                <img
-                  src={mechLabWorkbenchImg}
-                  alt="Mechanical engineering metrology workbench at UMY"
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-              </div>
-              <figcaption className="font-ea-mono flex shrink-0 items-center justify-between gap-2 border-t border-[var(--border-line)] px-4 py-2.5 text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                <span className="truncate">UMY Metrology Lab</span>
-                <span className="shrink-0 text-[var(--accent)]">Practicum</span>
-              </figcaption>
-            </figure>
-
-            <figure className="group flex h-full flex-col justify-between overflow-hidden border border-[var(--border-line)] bg-[var(--bg-surface)] transition-colors duration-200 hover:border-[var(--border-strong)]">
-              <div className="relative aspect-[16/9] w-full flex-1 overflow-hidden bg-[var(--bg-muted)]">
-                <img
-                  src={mechPipingRefineryImg}
-                  alt="Refinery piping and industrial equipment inspection at RU V Balikpapan"
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-              </div>
-              <figcaption className="font-ea-mono flex shrink-0 items-center justify-between gap-2 border-t border-[var(--border-line)] px-4 py-2.5 text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                <span className="truncate">Kilang RU V Balikpapan</span>
-                <span className="inline-flex shrink-0 items-center gap-1 text-[var(--accent)]">
-                  <Compass className="h-3 w-3" aria-hidden="true" />
-                  <span>RLA & Layout</span>
-                </span>
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-
-        {/* Band 3: Collinear 4-Card Skills & Technical Competencies Ledger */}
+        {/* Band 3: Architectural Skills & Technical Competencies Matrix */}
         <div id="skills" className="mt-14 border-t border-[var(--border-line)] pt-12">
-          <div className="mb-8 flex flex-col gap-3 border-b border-[var(--border-line)] pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <h3 className="font-ea-display text-2xl font-black tracking-[-0.025em] text-[var(--text-ink)] uppercase sm:text-[28px]">
-              {t.about.skillsHeading}
-            </h3>
-            <p className="font-ea-mono text-[11px] tracking-[0.16em] text-[var(--text-muted)] uppercase">
-              {t.about.skillsSubheading}
-            </p>
+          <div className="mb-8 flex flex-col gap-4 border-b border-[var(--border-line)] pb-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="font-ea-mono mb-2 text-[10.5px] font-medium tracking-[0.2em] text-[var(--accent)] uppercase">
+                01.B · {isId ? 'Matriks Kompetensi' : 'Competency Matrix'}
+              </p>
+              <h3 className="font-ea-display text-2xl font-black tracking-[-0.025em] text-[var(--text-ink)] uppercase sm:text-[30px]">
+                {t.about.skillsHeading}
+              </h3>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <p className="font-ea-mono text-[11px] tracking-[0.15em] text-[var(--text-muted)] uppercase">
+                {t.about.skillsSubheading}
+              </p>
+              <span
+                aria-hidden="true"
+                className="hidden h-3.5 w-[1px] bg-[var(--border-line)] sm:inline-block"
+              />
+              <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-ink)] uppercase tabular-nums">
+                0{t.about.skillGroups.length} · {totalSkillCount}
+              </span>
+            </div>
           </div>
 
           <div
             data-testid="skills-grid"
             className="grid grid-cols-1 gap-5 md:grid-cols-2 md:auto-rows-fr"
           >
-            {t.about.skillGroups.map((group, groupIndex) => (
-              <div
-                key={group.id}
-                data-testid={`skill-group-${group.id}`}
-                className="flex h-full flex-col justify-between border border-[var(--border-line)] bg-[var(--bg-surface)] p-6 transition-colors duration-200 hover:border-[var(--border-strong)] sm:p-7"
-              >
-                <div>
-                  <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-[var(--border-line)] pb-3.5">
-                    <h4 className="font-ea-display text-[17px] font-black tracking-[-0.02em] text-[var(--text-ink)] uppercase sm:text-lg">
-                      {group.title}
-                    </h4>
-                    <span className="font-ea-mono shrink-0 text-[11px] font-semibold tracking-[0.12em] text-[var(--accent)] tabular-nums">
-                      0{groupIndex + 1} / 0{t.about.skillGroups.length}
-                    </span>
+            {t.about.skillGroups.map((group, groupIndex) => {
+              const Icon = SKILL_GROUP_ICONS[group.id] ?? Wrench;
+              return (
+                <div
+                  key={group.id}
+                  data-testid={`skill-group-${group.id}`}
+                  className="liquid-glass-card group/card relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] p-6 sm:p-7"
+                >
+                  {/* Top Hairline Accent Rule */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-6 h-[2.5px] w-14 rounded-full bg-[var(--accent)] transition-all duration-300 group-hover/card:w-[calc(100%-3rem)]"
+                  />
+
+                  <div>
+                    {/* Module Header */}
+                    <div className="mb-5 flex items-start justify-between gap-4 border-b border-[var(--border-line)] pb-4">
+                      <div className="flex items-start gap-3.5">
+                        <span className="liquid-glass-well grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-[var(--accent)] transition-colors duration-200 group-hover/card:border-[var(--accent)]/45">
+                          <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <div className="font-ea-mono flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase tabular-nums">
+                            <span className="text-[var(--accent)]">
+                              0{groupIndex + 1} / 0{t.about.skillGroups.length}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                              {String(group.items.length).padStart(2, '0')}{' '}
+                              {isId ? 'KOMPETENSI' : 'ITEMS'}
+                            </span>
+                          </div>
+                          <h4 className="font-ea-display mt-1 text-[17px] leading-[1.2] font-black tracking-[-0.02em] text-[var(--text-ink)] uppercase sm:text-[18px]">
+                            {group.title}
+                          </h4>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Indexed Architectural Competency Cells */}
+                    <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {group.items.map((skill, itemIdx) => (
+                        <li
+                          key={skill}
+                          className="liquid-glass-subcard flex items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-[13.5px] leading-[1.42] text-[var(--text-ink)]/92"
+                        >
+                          <span className="font-ea-mono mt-[1px] shrink-0 text-[10px] font-semibold text-[var(--accent)] tabular-nums">
+                            {String(itemIdx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="min-w-0 font-medium">{skill}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                    {group.items.map((skill) => (
-                      <li
-                        key={skill}
-                        className="flex items-baseline gap-2.5 text-[14px] leading-[1.48] text-[var(--text-ink)]/88"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="h-1.5 w-1.5 shrink-0 translate-y-[-1px] bg-[var(--accent)]"
-                        />
-                        <span>{skill}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {group.note && (
+                    <div className="mt-5 flex items-center gap-2.5 border-t border-[var(--border-line)] pt-4">
+                      <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                      <p className="font-ea-mono text-[12px] font-medium text-[var(--accent)]">
+                        {group.note}
+                      </p>
+                    </div>
+                  )}
                 </div>
-
-                {group.note && (
-                  <p className="font-ea-mono mt-6 border-t border-[var(--border-line)] pt-3.5 text-[12px] font-medium text-[var(--accent)]">
-                    {group.note}
-                  </p>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

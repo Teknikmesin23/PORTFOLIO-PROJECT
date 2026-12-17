@@ -102,6 +102,8 @@ export interface CommentsLocalePack {
   adminErrorNotAuthorized: string;
   adminErrorNotConfigured: string;
   adminErrorActionFailed: string;
+  adminErrorSessionExpired: string;
+  adminErrorMigrationPending: string;
   addPhotoLabel: string;
   changePhotoLabel: string;
   removePhotoLabel: string;
@@ -232,6 +234,8 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     adminErrorNotAuthorized: 'Akun ini tidak memiliki otorisasi pemilik.',
     adminErrorNotConfigured: 'Koneksi Supabase belum aktif di lingkungan ini.',
     adminErrorActionFailed: 'Tindakan moderasi gagal dijalankan. Silakan coba lagi.',
+    adminErrorSessionExpired: 'Sesi admin berakhir. Silakan login admin kembali agar komentar terkirim sebagai ADMIN.',
+    adminErrorMigrationPending: 'Fungsi komentar admin belum aktif di Supabase. Jalankan ulang skrip terbaru supabase/schema.sql di SQL Editor Supabase terlebih dahulu.',
     addPhotoLabel: 'Tambah foto',
     changePhotoLabel: 'Ganti',
     removePhotoLabel: 'Hapus',
@@ -360,6 +364,8 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     adminErrorNotAuthorized: 'This account is not authorized as the verified owner.',
     adminErrorNotConfigured: 'Supabase connection is not configured yet.',
     adminErrorActionFailed: 'Moderation action failed. Please try again.',
+    adminErrorSessionExpired: 'Admin session expired. Please sign in again so your post is verified as ADMIN.',
+    adminErrorMigrationPending: 'Admin comment function is not active in Supabase yet. Run the latest supabase/schema.sql script in your Supabase SQL Editor first.',
     addPhotoLabel: 'Add photo',
     changePhotoLabel: 'Change',
     removePhotoLabel: 'Remove',
@@ -485,6 +491,8 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     adminErrorNotAuthorized: '该账号未被授权为管理员。',
     adminErrorNotConfigured: '尚未配置 Supabase 连接。',
     adminErrorActionFailed: '管理操作失败，请重试。',
+    adminErrorSessionExpired: '管理员会话已过期，请重新登录以使用 ADMIN 身份发布。',
+    adminErrorMigrationPending: 'Supabase 尚未启用管理员评论函数，请先在 SQL Editor 运行最新的 supabase/schema.sql。',
     addPhotoLabel: '添加头像',
     changePhotoLabel: '更换',
     removePhotoLabel: '移除',
@@ -610,6 +618,8 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     adminErrorNotAuthorized: 'このアカウントには管理者権限がありません。',
     adminErrorNotConfigured: 'Supabase接続がまだ設定されていません。',
     adminErrorActionFailed: '管理操作に失敗しました。もう一度お試しください。',
+    adminErrorSessionExpired: '管理者セッションの有効期限が切れました。ADMIN として投稿するには再度ログインしてください。',
+    adminErrorMigrationPending: '管理者コメント関数が Supabase で有効になっていません。先に SQL Editor で最新の supabase/schema.sql を実行してください。',
     addPhotoLabel: '写真を追加',
     changePhotoLabel: '変更',
     removePhotoLabel: '削除',
@@ -735,6 +745,8 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     adminErrorNotAuthorized: '이 계정은 인증된 소유자 권한이 없습니다.',
     adminErrorNotConfigured: 'Supabase 연결이 아직 구성되지 않았습니다.',
     adminErrorActionFailed: '관리 작업을 수행하지 못했습니다. 다시 시도해주세요.',
+    adminErrorSessionExpired: '관리자 세션이 만료되었습니다. ADMIN 상태로 게시하려면 다시 로그인하세요.',
+    adminErrorMigrationPending: 'Supabase에 관리자 댓글 함수가 아직 활성화되지 않았습니다. 먼저 SQL Editor에서 최신 supabase/schema.sql을 실행해주세요.',
     addPhotoLabel: '사진 추가',
     changePhotoLabel: '변경',
     removePhotoLabel: '삭제',
@@ -863,6 +875,8 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     adminErrorNotAuthorized: 'Этот аккаунт не подтверждён как владелец.',
     adminErrorNotConfigured: 'Подключение к Supabase не настроено.',
     adminErrorActionFailed: 'Не удалось выполнить действие. Попробуйте ещё раз.',
+    adminErrorSessionExpired: 'Сессия администратора истекла. Войдите снова, чтобы публиковать как ADMIN.',
+    adminErrorMigrationPending: 'Функция комментариев администратора ещё не активирована в Supabase. Сначала выполните обновлённый supabase/schema.sql в SQL Editor.',
     addPhotoLabel: 'Добавить фото',
     changePhotoLabel: 'Сменить',
     removePhotoLabel: 'Удалить',

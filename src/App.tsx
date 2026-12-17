@@ -29,6 +29,7 @@ const CvPage = lazy(() => import('@/src/components/CvPage'));
 const GallerySection = lazy(() => import('@/src/components/GallerySection'));
 const LocationMapSection = lazy(() => import('@/src/components/LocationMapSection'));
 const CommentsSection = lazy(() => import('@/src/components/CommentsSection'));
+const PlaylistSection = lazy(() => import('@/src/components/PlaylistSection'));
 const ReaderModal = lazy(() => import('@/src/components/ReaderModal'));
 
 const shouldSkipSplash = () =>
@@ -299,6 +300,9 @@ export default function App() {
             adminLoginOpen={adminLoginOpen}
             onAdminSignOut={handleAdminSignOut}
           />
+        </Suspense>
+        <Suspense fallback={<div className="min-h-[420px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+          <PlaylistSection />
         </Suspense>
       </main>
 

@@ -61,7 +61,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
               <article
                 key={cert.id}
                 data-testid={`certificate-card-${cert.id}`}
-                className="group flex h-full flex-col overflow-hidden border border-[var(--border-line)] bg-[var(--bg-surface)] transition-colors duration-200 hover:border-[var(--border-strong)]"
+                className="liquid-glass-card group flex h-full flex-col overflow-hidden rounded-[22px]"
               >
                 {/* Live Framed Certificate Preview Stage */}
                 <button
@@ -69,7 +69,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                   data-testid={`certificate-preview-${cert.id}`}
                   onClick={() => onSelectCertificate(cert)}
                   aria-label={`${ctaLabel}: ${displayTitle}`}
-                  className="group/thumb relative block aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-[var(--border-line)] bg-[var(--bg-muted)]/65 p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
+                  className="group/thumb relative block aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-[var(--border-line)]/75 bg-[var(--bg-muted)]/35 p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
                 >
                   {!previewBroken ? (
                     <img
@@ -83,10 +83,10 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                           [cert.id]: true
                         }))
                       }
-                      className="h-full w-full rounded-[2px] border border-black/10 bg-white object-cover object-top shadow-sm transition-transform duration-500 ease-out group-hover/thumb:scale-[1.03]"
+                      className="h-full w-full rounded-[12px] border border-white/80 bg-white object-cover object-top shadow-[0_8px_20px_-8px_rgba(0,0,0,0.22)] transition-transform duration-500 ease-out group-hover/thumb:scale-[1.03] dark:border-white/15"
                     />
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-[2px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-4 text-center">
+                    <div className="liquid-glass-well flex h-full w-full flex-col items-center justify-center gap-2 rounded-[12px] px-4 text-center">
                       {isAccreditation ? (
                         <FileCheck2 className="h-6 w-6 text-[var(--accent)]" aria-hidden="true" />
                       ) : (
@@ -165,7 +165,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                       type="button"
                       data-testid={`certificate-btn-${cert.id}`}
                       onClick={() => onSelectCertificate(cert)}
-                      className="inline-flex min-h-10 items-center gap-2 bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase shadow-[0_10px_22px_-12px_rgba(20,18,16,0.45)] transition-colors hover:bg-[var(--accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                     >
                       <span>{ctaLabel}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

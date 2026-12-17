@@ -6,11 +6,14 @@ import {
   ChevronDown,
   Download,
   FileText,
+  FilePlus2,
   Globe
 } from 'lucide-react';
+import CustomCvBuilder from '@/src/components/cv/CustomCvBuilder';
 import FlagIcon, { LANGUAGE_SHORT_CODE } from '@/src/components/ui/FlagIcon';
-import ThemeToggleButton from '@/src/components/ui/ThemeToggleButton';
+import { ThemeToggle } from '@/src/components/ui/theme-toggle';
 import { usePreferences } from '@/src/context/PreferencesContext';
+import { CUSTOM_CV_TRANSLATIONS } from '@/src/data/customCvTranslations';
 import {
   CV_TEMPLATE_IDS,
   buildCvDocument,
@@ -27,6 +30,8 @@ interface CvPageProps {
 
 export default function CvPage({ onBackToPortfolio }: CvPageProps) {
   const { theme, toggleTheme, language, setLanguage, t } = usePreferences();
+  const customCvCopy = CUSTOM_CV_TRANSLATIONS[language];
+  const [builderMode, setBuilderMode] = useState<'owner' | 'custom'>('owner');
   const [template, setTemplate] = useState<CvTemplateId>('editorial');
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -344,10 +349,21 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors duration-300">
+    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors duration-150">
       {/* Top Action Bar */}
-      <header className="cv-print-hide sticky top-0 z-40 border-b border-[var(--border-line)] bg-[var(--bg-page)]/88 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-3.5">
+      <header
+        data-testid="cv-topbar"
+        className={`cv-print-hide sticky top-0 z-40 border-b border-[var(--border-line)] backdrop-blur-xl transition-colors duration-150 ${
+          builderMode === 'custom'
+            ? 'bg-[var(--bg-page)]/76'
+            : 'bg-[var(--bg-page)]/92'
+        }`}
+      >
+        <div
+          className={`mx-auto flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-3 ${
+            builderMode === 'custom' ? 'max-w-[1460px]' : 'max-w-[1040px]'
+          }`}
+        >
           <button
             type="button"
             data-testid="cv-back-button"
@@ -358,7 +374,7 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
             {t.cv.backToPortfolio}
           </button>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             {/* Compact 2x3 frosted language popover */}
             <div ref={langPopoverRef} className="relative">
               <button
@@ -428,29 +444,56 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
               )}
             </div>
 
-            <ThemeToggleButton
-              theme={theme}
+            <ThemeToggle
+              isDark={theme === 'dark'}
               onToggle={toggleTheme}
               ariaLabel={theme === 'light' ? t.controls.darkMode : t.controls.lightMode}
-              variant="circle"
               testId="cv-theme-toggle"
-              className="!h-[36px] !w-[36px]"
+              size="sm"
             />
 
-            <button
-              type="button"
-              data-testid="cv-download-pdf-button"
-              disabled={downloading}
-              onClick={handleDownload}
-              className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white disabled:cursor-wait disabled:opacity-60 sm:gap-2 sm:px-4.5 sm:text-[11px] sm:tracking-[0.12em]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {downloading ? t.cv.generatingPdf : t.cv.downloadPdf}
-            </button>
+            {builderMode === 'owner' ? (
+              <button
+                type="button"
+                data-testid="cv-open-custom-builder"
+                onClick={() => setBuilderMode('custom')}
+                className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent)]/60 bg-[var(--accent)]/10 px-3 text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[var(--accent)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white sm:gap-2 sm:px-3.5 sm:text-[11px]"
+              >
+                <FilePlus2 className="h-3.5 w-3.5 shrink-0" />
+                <span>{customCvCopy.entryButton}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-testid="cv-back-to-owner-cv"
+                onClick={() => setBuilderMode('owner')}
+                className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-3.5 sm:text-[11px]"
+              >
+                <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                <span>{customCvCopy.ownerCvButton}</span>
+              </button>
+            )}
+
+            {builderMode === 'owner' && (
+              <button
+                type="button"
+                data-testid="cv-download-pdf-button"
+                disabled={downloading}
+                onClick={handleDownload}
+                className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white disabled:cursor-wait disabled:opacity-60 sm:gap-2 sm:px-4.5 sm:text-[11px] sm:tracking-[0.12em]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {downloading ? t.cv.generatingPdf : t.cv.downloadPdf}
+              </button>
+            )}
           </div>
         </div>
       </header>
 
+      {builderMode === 'custom' ? (
+        <CustomCvBuilder />
+      ) : (
+        <>
       {/* CV Template Switcher Bar */}
       <div className="cv-print-hide border-b border-[var(--border-line)] bg-[var(--bg-surface)]/80">
         <div className="mx-auto flex max-w-[1040px] flex-col gap-3 px-4 py-4 sm:px-6">
@@ -623,6 +666,8 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
           {cvDoc.sectionOrder.map((sectionKey) => renderSection(sectionKey))}
         </article>
       </main>
+        </>
+      )}
     </div>
   );
 }

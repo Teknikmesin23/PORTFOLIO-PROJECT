@@ -184,37 +184,12 @@ body {
   font-family: var(--font-ea-sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 480ms cubic-bezier(0.22, 1, 0.36, 1), color 420ms ease;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.36, 1), color 150ms ease;
 }
 
 ::selection {
   background-color: color-mix(in srgb, var(--accent) 26%, transparent);
   color: var(--text-ink);
-}
-
-/* Smooth modern circular Day / Night ViewTransition expanding from the clicked toggle */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 2;
-  animation: ea-theme-ripple 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes ea-theme-ripple {
-  from {
-    clip-path: circle(0px at var(--theme-x, 90%) var(--theme-y, 36px));
-  }
-  to {
-    clip-path: circle(155vmax at var(--theme-x, 90%) var(--theme-y, 36px));
-  }
 }
 
 .font-ea-display {
@@ -358,3 +333,87 @@ body {
     -webkit-text-fill-color: var(--text-ink);
   }
 }
+
+/* =====================================================
+ * macOS Tahoe / iOS 26 Liquid Glass Surfaces — CV Studio
+ * ===================================================== */
+.cv-studio-stage {
+  background:
+    radial-gradient(900px 520px at 12% 4%, rgba(255, 72, 41, 0.085), transparent 62%),
+    radial-gradient(840px 560px at 88% 12%, rgba(56, 189, 248, 0.11), transparent 60%),
+    radial-gradient(760px 620px at 52% 96%, rgba(167, 139, 250, 0.09), transparent 65%),
+    linear-gradient(180deg, rgba(246, 244, 239, 0.96) 0%, rgba(238, 241, 246, 0.98) 100%);
+}
+
+[data-theme="dark"] .cv-studio-stage,
+.dark .cv-studio-stage {
+  background:
+    radial-gradient(920px 520px at 14% 4%, rgba(255, 95, 64, 0.12), transparent 62%),
+    radial-gradient(880px 540px at 86% 12%, rgba(59, 130, 246, 0.14), transparent 60%),
+    radial-gradient(760px 600px at 50% 96%, rgba(139, 92, 246, 0.11), transparent 65%),
+    linear-gradient(180deg, #0d1017 0%, #111520 100%);
+}
+
+.cv-liquid-window {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 28px 72px -28px rgba(15, 23, 42, 0.2),
+    0 0 0 1px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="dark"] .cv-liquid-window,
+.dark .cv-liquid-window {
+  background: rgba(22, 25, 33, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 32px 84px -26px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.cv-liquid-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 12px 32px -18px rgba(15, 23, 42, 0.14),
+    0 0 0 1px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="dark"] .cv-liquid-card,
+.dark .cv-liquid-card {
+  background: rgba(30, 34, 44, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 36px -18px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.cv-liquid-subtle {
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+[data-theme="dark"] .cv-liquid-subtle,
+.dark .cv-liquid-subtle {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cv-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.cv-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
