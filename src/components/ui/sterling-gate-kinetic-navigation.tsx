@@ -351,7 +351,7 @@ export function SterlingGateKineticNavigation({
                       role="listbox"
                       aria-label={archive.languageLabel}
                       data-testid="drawer-language-popover"
-                      className={`absolute top-full left-0 z-30 mt-2 grid w-[224px] grid-cols-2 gap-1.5 rounded-2xl border p-2 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.45)] backdrop-blur-xl ${
+                      className={`absolute top-full left-0 z-30 mt-2 grid w-[224px] grid-cols-2 gap-1.5 rounded-2xl border p-2 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.45)] backdrop-blur-md ${
                         isDark
                           ? "border-white/16 bg-[#1c1f27]/96"
                           : "border-black/12 bg-white/96"
@@ -373,7 +373,7 @@ export function SterlingGateKineticNavigation({
                               setLanguage(opt.code);
                               setLangOpen(false);
                             }}
-                            className={`font-ea-mono flex h-10 items-center justify-between gap-2 rounded-xl border px-3 text-[11.5px] font-semibold tracking-[0.08em] uppercase transition-all ${
+                            className={`font-ea-mono flex h-10 items-center justify-between gap-2 rounded-xl border px-3 text-[11.5px] font-semibold tracking-[0.08em] uppercase transition-colors duration-150 ${
                               active
                                 ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-[0_8px_18px_-6px_rgba(255,72,41,0.65)]"
                                 : isDark
@@ -419,7 +419,7 @@ export function SterlingGateKineticNavigation({
                     onOpenChange(false);
                     onViewCv();
                   }}
-                  className="ml-auto inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 text-[11px] font-bold tracking-[0.12em] text-white uppercase shadow-[0_10px_24px_-10px_rgba(255,72,41,0.75)] transition-all hover:brightness-110 active:scale-[0.98] sm:flex-initial sm:px-5"
+                  className="ml-auto inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 text-[11px] font-bold tracking-[0.12em] text-white uppercase shadow-[0_10px_24px_-10px_rgba(255,72,41,0.75)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.98] sm:flex-initial sm:px-5"
                 >
                   <FileText className="h-3.5 w-3.5 shrink-0" />
                   <span className="whitespace-nowrap">{t.controls.viewCv}</span>
@@ -464,7 +464,7 @@ export function SterlingGateKineticNavigation({
                       />
                       <span
                         aria-hidden="true"
-                        className={`nav-link-hover-bg pointer-events-none absolute inset-0 origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100 ${
+                        className={`nav-link-hover-bg pointer-events-none absolute inset-0 origin-left scale-x-0 transition-transform duration-150 ease-out group-hover:scale-x-100 ${
                           isDark ? "bg-white/[0.04]" : "bg-black/[0.03]"
                         }`}
                       />
@@ -480,7 +480,7 @@ export function SterlingGateKineticNavigation({
                         {item.index}
                       </span>
                       <span
-                        className={`nav-link-text font-ea-display relative z-10 truncate text-[16.5px] leading-tight font-extrabold tracking-[-0.02em] transition-transform duration-300 group-hover:translate-x-1.5 sm:text-[20px] ${
+                        className={`nav-link-text font-ea-display relative z-10 truncate text-[16.5px] leading-tight font-extrabold tracking-[-0.02em] transition-transform duration-150 group-hover:translate-x-1.5 sm:text-[20px] ${
                           isActive
                             ? "text-[var(--accent)]"
                             : isDark

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { FileText } from 'lucide-react';
 import {
   getStudioTemplatePreset,
@@ -57,7 +58,7 @@ function renderProfilePhoto(
   );
 }
 
-export default function CustomCvSheet({
+function CustomCvSheet({
   cvDoc,
   emptyTitle,
   emptyDesc,
@@ -575,3 +576,5 @@ export default function CustomCvSheet({
     </article>
   );
 }
+
+export default memo(CustomCvSheet);

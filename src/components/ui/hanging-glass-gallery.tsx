@@ -115,13 +115,6 @@ function applySceneTheme(rig: SceneThemeRig, mode: "light" | "dark", isSoftwareG
     rig.bokehMat.opacity = 0.28;
     rig.renderer.toneMappingExposure = 1.08;
   }
-  rig.ringMat.needsUpdate = true;
-  rig.rimMat.needsUpdate = true;
-  rig.sheetMat.needsUpdate = true;
-  rig.clampMat.needsUpdate = true;
-  rig.capMat.needsUpdate = true;
-  rig.wireMat.needsUpdate = true;
-  rig.bokehMat.needsUpdate = true;
 }
 
 function roundedRect(
@@ -220,18 +213,20 @@ function applyCoverTextureCrop(
   tex.needsUpdate = true;
 }
 
+const CSS_ID = "hgg-gallery-styles";
+
 // Note: Intentionally avoids CSS backdrop-filter over the active WebGL canvas for smooth compositing.
 const CSS =
-  ".hgg-root{position:relative;display:grid;width:100%;overflow:hidden;grid-template:minmax(0,1fr) auto/minmax(0,1fr);--g:clamp(18px,3.6vw,44px);isolation:isolate;touch-action:pan-y;transition:background .38s ease,color .28s ease}" +
+  ".hgg-root{position:relative;display:grid;width:100%;overflow:hidden;grid-template:minmax(0,1fr) auto/minmax(0,1fr);--g:clamp(18px,3.6vw,44px);isolation:isolate;touch-action:pan-y}" +
   ".hgg-root[data-theme='dark']{background:radial-gradient(95% 78% at 50% 18%,rgba(196,216,255,.11) 0%,rgba(196,216,255,0) 56%),radial-gradient(62% 52% at 84% 78%,rgba(255,92,61,.11) 0%,rgba(255,92,61,0) 64%),radial-gradient(125% 95% at 50% 34%,#1d212b 0%,#12151c 58%,#0b0d12 100%);color:#f4f2ee}" +
   ".hgg-root[data-theme='light']{background:radial-gradient(95% 78% at 50% 16%,rgba(255,255,255,.92) 0%,rgba(255,255,255,0) 58%),radial-gradient(58% 48% at 82% 80%,rgba(255,92,61,.08) 0%,rgba(255,92,61,0) 64%),linear-gradient(180deg,#f5f3ee 0%,#eae6de 58%,#dfd9ce 100%);color:#161412}" +
-  ".hgg-sheen{grid-area:1/1/3/2;pointer-events:none;z-index:1;opacity:.55;transition:opacity .35s ease}" +
+  ".hgg-sheen{grid-area:1/1/3/2;pointer-events:none;z-index:1;opacity:.55;transition:opacity .15s ease}" +
   ".hgg-root[data-theme='dark'] .hgg-sheen{background:linear-gradient(118deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,0) 34%,rgba(255,255,255,.03) 62%,rgba(255,255,255,0) 100%)}" +
   ".hgg-root[data-theme='light'] .hgg-sheen{background:linear-gradient(118deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,.22) 66%,rgba(255,255,255,0) 100%)}" +
   ".hgg-canvas{grid-area:1/1/3/2;width:100%;height:100%;display:block;cursor:grab;z-index:0}" +
   ".hgg-canvas:active{cursor:grabbing}" +
   ".hgg-dock-wrap{grid-area:2/1/3/2;z-index:2;padding:34px var(--g) clamp(16px,2.8vw,28px);pointer-events:none}" +
-  ".hgg-copy{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:18px clamp(18px,2.8vw,28px);border-radius:18px;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}" +
+  ".hgg-copy{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:18px clamp(18px,2.8vw,28px);border-radius:18px;transition:border-color .15s ease}" +
   ".hgg-root[data-theme='dark'] .hgg-copy{background:linear-gradient(180deg,rgba(28,31,39,.78) 0%,rgba(16,18,24,.9) 100%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 40px -20px rgba(0,0,0,.75)}" +
   ".hgg-root[data-theme='light'] .hgg-copy{background:linear-gradient(180deg,rgba(255,254,251,.84) 0%,rgba(244,240,234,.93) 100%);border:1px solid rgba(20,18,16,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 40px -22px rgba(20,18,16,.24)}" +
   ".hgg-text{display:grid;gap:6px;max-width:720px;min-width:0}" +
@@ -282,6 +277,15 @@ export default function HangingGlassGallery({
   const mediaSignature = list
     .map((item) => `${item.src}|${item.focalX ?? 0.5}|${item.focalY ?? 0.5}`)
     .join(";");
+
+  // Hoist gallery stylesheet once into <head>
+  useEffect(() => {
+    if (typeof document === "undefined" || document.getElementById(CSS_ID)) return;
+    const styleEl = document.createElement("style");
+    styleEl.id = CSS_ID;
+    styleEl.textContent = CSS;
+    document.head.appendChild(styleEl);
+  }, []);
 
   // Update lighting, glass reflections, fog, and bokeh cleanly without rebuilding WebGL
   useEffect(() => {
@@ -1132,7 +1136,6 @@ export default function HangingGlassGallery({
       className={"hgg-root" + (className ? " " + className : "")}
       style={{ minHeight: height, height, ...style }}
     >
-      <style>{CSS}</style>
       {webglError ? (
         <div
           className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6"
@@ -1152,7 +1155,7 @@ export default function HangingGlassGallery({
                 src={optimizeCloudinaryImage(im.src, 480)}
                 alt={im.alt ?? `Gallery plate ${idx + 1}`}
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-105"
               />
               {im.alt && (
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2.5 py-2 text-[11px] font-medium text-white">

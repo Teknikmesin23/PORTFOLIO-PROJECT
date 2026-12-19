@@ -37,7 +37,7 @@ import Reactions, {
   type Reaction,
   type ReactionOption,
 } from '@/src/components/ui/reactions';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import {
   ADMIN_AVATAR_URL,
@@ -101,7 +101,7 @@ export default function CommentsSection({
   adminLoginOpen = false,
   onAdminSignOut,
 }: CommentsSectionProps) {
-  const { language } = usePreferences();
+  const { language } = useLocale();
   const copy = useMemo(() => getCommentsLocalePack(language), [language]);
   const localeTag = SITE_LOCALES[language] ?? 'en-US';
   const configured = isSupabaseConfigured();
@@ -676,7 +676,7 @@ export default function CommentsSection({
     <section
       id="comments"
       aria-labelledby="comments-heading"
-      className="scroll-mt-24 border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
+      className="scroll-mt-24 border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] lg:py-24"
     >
       <div className="ea-section-wrap">
         {/* Section header aligned flush to .ea-section-wrap */}
@@ -887,7 +887,7 @@ export default function CommentsSection({
                             }
                           }}
                           placeholder={copy.namePlaceholder}
-                          className="liquid-glass-well font-ea-sans mt-1.5 w-full rounded-[13px] px-4 py-2.5 text-[14.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-all focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
+                          className="liquid-glass-well font-ea-sans mt-1.5 w-full rounded-[13px] px-4 py-2.5 text-[14.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-[border-color,box-shadow] duration-150 focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
                         />
                         {formErrors.authorName && (
                           <p role="alert" data-testid="comment-name-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
@@ -915,7 +915,7 @@ export default function CommentsSection({
                     {copy.commentLabel}
                   </label>
 
-                  <div className="liquid-glass-well mt-1.5 overflow-hidden rounded-[16px] transition-all focus-within:border-[var(--accent)] focus-within:ring-[3px] focus-within:ring-[var(--accent)]/15">
+                  <div className="liquid-glass-well mt-1.5 overflow-hidden rounded-[16px] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--accent)] focus-within:ring-[3px] focus-within:ring-[var(--accent)]/15">
                     <textarea
                       ref={textareaRef}
                       id="visitor-comment-body"
@@ -955,7 +955,7 @@ export default function CommentsSection({
                                 e.preventDefault();
                                 syncSelection();
                               }}
-                              className="liquid-glass-pill-btn inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-medium text-[var(--text-ink)] transition-all hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                              className="liquid-glass-pill-btn inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-medium text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                             >
                               <Smile className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                               <span>Emoji</span>
@@ -967,7 +967,7 @@ export default function CommentsSection({
                               align="start"
                               sideOffset={10}
                               collisionPadding={{ top: 96, bottom: 16, left: 12, right: 12 }}
-                              className="z-[90] rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-elevated)]/95 p-1.5 text-[var(--text-ink)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+                              className="z-[90] rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-elevated)]/95 p-1.5 text-[var(--text-ink)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.34)] backdrop-blur-md"
                             >
                               <IosEmojiPicker
                                 onSelectEmoji={handleInsertEmoji}
@@ -994,7 +994,7 @@ export default function CommentsSection({
                         type="submit"
                         data-testid="comment-submit-btn"
                         disabled={isSubmitting}
-                        className="inline-flex h-9.5 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-5 text-[12.5px] font-semibold tracking-[0.01em] text-[var(--bg-page)] transition-all hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="inline-flex h-9.5 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-5 text-[12.5px] font-semibold tracking-[0.01em] text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         {isSubmitting ? (
                           <>
@@ -1161,7 +1161,7 @@ export default function CommentsSection({
                             style={{
                               width: `${(summaryStats.like / summaryStats.totalReactions) * 100}%`,
                             }}
-                            className="h-full bg-[#2b5b84] dark:bg-[#60a5fa] transition-all duration-300"
+                            className="h-full bg-[#2b5b84] dark:bg-[#60a5fa] transition-[width] duration-150"
                           />
                         )}
                         {summaryStats.love > 0 && (
@@ -1169,7 +1169,7 @@ export default function CommentsSection({
                             style={{
                               width: `${(summaryStats.love / summaryStats.totalReactions) * 100}%`,
                             }}
-                            className="h-full bg-rose-500 transition-all duration-300"
+                            className="h-full bg-rose-500 transition-[width] duration-150"
                           />
                         )}
                         {summaryStats.party > 0 && (
@@ -1177,7 +1177,7 @@ export default function CommentsSection({
                             style={{
                               width: `${(summaryStats.party / summaryStats.totalReactions) * 100}%`,
                             }}
-                            className="h-full bg-emerald-500 transition-all duration-300"
+                            className="h-full bg-emerald-500 transition-[width] duration-150"
                           />
                         )}
                       </>

@@ -226,6 +226,7 @@ export type PushpinTearFooterProps = {
   sheetInk?: string
   paperInk?: string
   seed?: number
+  autoTheme?: boolean
   height?: number | string
   fontSans?: string
   onSubscribe?: (email: string) => void
@@ -310,10 +311,17 @@ function Clock({ zone, label }: { zone: string; label: string }) {
     } catch {
       f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
     }
-    const tick = () => setT(f.format(new Date()).split(":"))
+    const tick = () => {
+      if (typeof document !== "undefined" && document.hidden) return
+      setT(f.format(new Date()).split(":"))
+    }
     tick()
     const id = window.setInterval(tick, 10000)
-    return () => clearInterval(id)
+    document.addEventListener("visibilitychange", tick)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener("visibilitychange", tick)
+    }
   }, [zone])
   return (
     <span className="tpf-clock">
@@ -592,7 +600,27 @@ function A({ href, className, label, children, style, onAction }: { href?: strin
   )
 }
 
-export default function PushpinTearFooter({
+const TPF_STYLE_ID = "tpf-footer-styles"
+
+function useRootTheme(enabled: boolean): "light" | "dark" {
+  const read = () => {
+    if (typeof document === "undefined") return "light"
+    const dt = document.documentElement.dataset.theme
+    if (dt === "dark" || document.documentElement.classList.contains("dark")) return "dark"
+    return "light"
+  }
+  const [mode, setMode] = React.useState<"light" | "dark">(read)
+  React.useEffect(() => {
+    if (!enabled || typeof document === "undefined") return
+    setMode(read())
+    const observer = new MutationObserver(() => setMode(read()))
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] })
+    return () => observer.disconnect()
+  }, [enabled])
+  return mode
+}
+
+const PushpinTearFooter = React.memo(function PushpinTearFooter({
   brand = "kedhar.",
   name = "kedhareswer",
   logo,
@@ -615,6 +643,7 @@ export default function PushpinTearFooter({
   sheetInk = "#ffffff",
   paperInk,
   seed = 7,
+  autoTheme = false,
   height = "100svh",
   fontSans = '"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif',
   onSubscribe,
@@ -639,10 +668,17 @@ export default function PushpinTearFooter({
   const pinRef = React.useRef<HTMLButtonElement>(null)
   const timers = React.useRef<number[]>([])
 
+  const docTheme = useRootTheme(autoTheme)
+  const effectiveSheet = autoTheme ? (docTheme === "dark" ? "#e5492c" : "#ff4829") : sheet
+  const effectivePaper = autoTheme ? (docTheme === "dark" ? "#16181d" : "#f6f4ef") : paper
+  const effectiveSheetInk = autoTheme ? "#ffffff" : sheetInk
+  const effectivePaperInk = autoTheme ? (docTheme === "dark" ? "#f3f1ed" : "#141210") : paperInk
+
   const still = useReducedMotion()
   const [stage, setStage] = React.useState(0)
   const [hit, setHit] = React.useState(false)
   const [visible, setVisible] = React.useState(false)
+  const activeDrawRef = React.useRef(false)
   const [pin, setPin] = React.useState<"idle" | "lift" | "stab">("idle")
   const [sent, setSent] = React.useState(false)
   const [address, setAddress] = React.useState("")
@@ -750,12 +786,22 @@ export default function PushpinTearFooter({
       draw(k, tear.flaps[k], open[k])
       draw(FLAPS + k, s.prev?.flaps[k], openOld[k])
     }
-    if (busy) s.raf = requestAnimationFrame(frame)
+    if (busy && activeDrawRef.current) s.raf = requestAnimationFrame(frame)
   }, [s])
 
   const kick = React.useCallback(() => {
     if (!s.raf && typeof requestAnimationFrame !== "undefined") s.raf = requestAnimationFrame(frame)
   }, [s, frame])
+
+  React.useLayoutEffect(() => {
+    if (typeof document === "undefined") return
+    if (!document.getElementById(TPF_STYLE_ID)) {
+      const style = document.createElement("style")
+      style.id = TPF_STYLE_ID
+      style.textContent = CSS
+      document.head.appendChild(style)
+    }
+  }, [])
 
   // size
   React.useEffect(() => {
@@ -783,11 +829,38 @@ export default function PushpinTearFooter({
   // visibility
   React.useEffect(() => {
     const el = rootRef.current
-    if (!el || typeof IntersectionObserver === "undefined") return setVisible(true)
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.22 })
+    const updateActive = (inView: boolean) => {
+      const hidden = typeof document !== "undefined" && document.hidden
+      activeDrawRef.current = inView && !hidden
+      if (activeDrawRef.current && (s.mode === "intro" || s.mode === "morph")) {
+        kick()
+      } else if (!activeDrawRef.current && s.raf) {
+        cancelAnimationFrame(s.raf)
+        s.raf = 0
+      }
+    }
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVisible(true)
+      updateActive(true)
+      return
+    }
+    let lastInView = false
+    const onVisibility = () => updateActive(lastInView)
+    const io = new IntersectionObserver(
+      ([e]) => {
+        lastInView = e.isIntersecting
+        if (lastInView) setVisible(true)
+        updateActive(lastInView)
+      },
+      { threshold: 0.08 }
+    )
     io.observe(el)
-    return () => io.disconnect()
-  }, [])
+    document.addEventListener("visibilitychange", onVisibility)
+    return () => {
+      io.disconnect()
+      document.removeEventListener("visibilitychange", onVisibility)
+    }
+  }, [kick, s])
 
   // grain tile, once
   React.useEffect(() => {
@@ -1025,15 +1098,15 @@ export default function PushpinTearFooter({
     : {}
 
   // ---- colours ----------------------------------------------------------------
-  const pinBase = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(sheet) ? sheet : "#1a7ff0"
+  const pinBase = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(effectiveSheet) ? effectiveSheet : "#1a7ff0"
   // flaps are the back of the sheet: paper-white
-  const flapBase = mixHex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(paper) ? paper : "#f3f3f1", "#ffffff", 0.35)
+  const flapBase = mixHex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(effectivePaper) ? effectivePaper : "#f3f3f1", "#ffffff", 0.35)
   const vars = {
     height: typeof height === "number" ? height + "px" : height,
-    "--tpf-sheet": sheet,
-    "--tpf-paper": paper,
-    "--tpf-on-sheet": sheetInk,
-    "--tpf-on-paper": paperInk ?? sheet,
+    "--tpf-sheet": effectiveSheet,
+    "--tpf-paper": effectivePaper,
+    "--tpf-on-sheet": effectiveSheetInk,
+    "--tpf-on-paper": effectivePaperInk ?? effectiveSheet,
     "--tpf-rim": mixHex(flapBase, "#ffffff", 0.6),
     "--tpf-sans": fontSans,
   } as React.CSSProperties
@@ -1046,7 +1119,6 @@ export default function PushpinTearFooter({
 
   return (
     <footer ref={rootRef} className={cls} style={vars} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
-      <style>{CSS}</style>
 
       <svg ref={svgRef} className="tpf-stage" aria-hidden="true">
         <defs>
@@ -1268,4 +1340,7 @@ export default function PushpinTearFooter({
       </div>
     </footer>
   )
-}
+})
+
+export default PushpinTearFooter
+

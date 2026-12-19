@@ -82,6 +82,11 @@ export interface ArchiveStrings {
   berkshireOfficialPdf: string;
   berkshireOfficialIndex: string;
   berkshireEmbedNote: string;
+  berkshireAuthorLabel: string;
+  berkshireLoading: string;
+  berkshireOpenPdfMobile: string;
+  berkshireFallbackTitle: string;
+  berkshireFallbackBody: string;
   berkshirePrev: string;
   berkshireNext: string;
   berkshireFiscalYear: string;
@@ -212,7 +217,13 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     berkshireOfficialPdf: 'Official PDF',
     berkshireOfficialIndex: 'Official Index',
     berkshireEmbedNote:
-      'Displayed directly from the official Berkshire Hathaway URL in original English. If your browser blocks inline preview, open the original document in a new tab.',
+      'Loaded through the secure portfolio reader proxy in original English for desktop and mobile viewing.',
+    berkshireAuthorLabel: 'Author',
+    berkshireLoading: 'Connecting to official Berkshire archive…',
+    berkshireOpenPdfMobile: 'Open PDF Fullscreen',
+    berkshireFallbackTitle: 'Inline preview unavailable',
+    berkshireFallbackBody:
+      'You can still read this official Berkshire Hathaway shareholder letter directly in a new tab on desktop or mobile.',
     berkshirePrev: 'Previous Letter',
     berkshireNext: 'Next Letter',
     berkshireFiscalYear: 'Fiscal Year',
@@ -295,7 +306,13 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     berkshireOfficialPdf: 'PDF Resmi',
     berkshireOfficialIndex: 'Indeks Resmi',
     berkshireEmbedNote:
-      'Ditampilkan langsung dari URL resmi Berkshire Hathaway dalam bahasa Inggris asli. Jika browser membatasi penyematan, buka dokumen resmi di tab baru.',
+      'Dimuat melalui proxy pembaca portofolio yang aman dalam bahasa Inggris asli agar dapat dibuka lancar di laptop maupun ponsel.',
+    berkshireAuthorLabel: 'Penulis',
+    berkshireLoading: 'Menghubungkan ke arsip resmi Berkshire…',
+    berkshireOpenPdfMobile: 'Buka PDF Layar Penuh',
+    berkshireFallbackTitle: 'Pratinjau langsung tidak tersedia',
+    berkshireFallbackBody:
+      'Anda tetap dapat membuka surat pemegang saham resmi Berkshire Hathaway ini di tab baru pada laptop atau ponsel.',
     berkshirePrev: 'Surat Sebelumnya',
     berkshireNext: 'Surat Berikutnya',
     berkshireFiscalYear: 'Tahun Fiskal',
@@ -378,7 +395,13 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     berkshireOfficialPdf: '官方 PDF',
     berkshireOfficialIndex: '官方索引页',
     berkshireEmbedNote:
-      '直接嵌入伯克希尔·哈撒韦官方英文文档链接。若浏览器限制内嵌显示，请点击按钮在新标签页打开原文。',
+      '通过安全阅读代理加载伯克希尔·哈撒韦英文原文，兼容桌面端与手机端浏览。',
+    berkshireAuthorLabel: '作者',
+    berkshireLoading: '正在连接伯克希尔官方档案…',
+    berkshireOpenPdfMobile: '全屏打开 PDF',
+    berkshireFallbackTitle: '暂时无法内嵌预览',
+    berkshireFallbackBody:
+      '您仍可在桌面或手机浏览器的新标签页中直接阅读此官方股东信。',
     berkshirePrev: '上一封信',
     berkshireNext: '下一封信',
     berkshireFiscalYear: '财年',
@@ -461,7 +484,13 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     berkshireOfficialPdf: '公式 PDF',
     berkshireOfficialIndex: '公式一覧ページ',
     berkshireEmbedNote:
-      'バークシャー・ハサウェイ公式 URL から英語原文を直接表示しています。埋め込みが制限される場合は新しいタブで開いてください。',
+      '安全なリーダープロキシ経由で英語原文を読み込み、PC・スマートフォンの両方で快適に閲覧できます。',
+    berkshireAuthorLabel: '著者',
+    berkshireLoading: 'バークシャー公式アーカイブに接続中…',
+    berkshireOpenPdfMobile: 'PDF を全画面で開く',
+    berkshireFallbackTitle: '埋め込みプレビューを利用できません',
+    berkshireFallbackBody:
+      'PC またはスマートフォンの新しいタブで公式の株主書簡をそのまま開けます。',
     berkshirePrev: '前の書簡',
     berkshireNext: '次の書簡',
     berkshireFiscalYear: '会計年度',
@@ -544,7 +573,13 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     berkshireOfficialPdf: '공식 PDF',
     berkshireOfficialIndex: '공식 목록',
     berkshireEmbedNote:
-      '버크셔 해서웨이 공식 URL의 영문 원본을 직접 표시합니다. 브라우저가 임베드를 제한하는 경우 새 탭에서 여세요.',
+      '안전한 리더 프록시를 통해 영문 원본을 불러와 데스크톱과 모바일 모두에서 편하게 읽을 수 있습니다.',
+    berkshireAuthorLabel: '작성자',
+    berkshireLoading: '버크셔 공식 아카이브에 연결 중…',
+    berkshireOpenPdfMobile: 'PDF 전체 화면 열기',
+    berkshireFallbackTitle: '내장 미리보기를 사용할 수 없습니다',
+    berkshireFallbackBody:
+      '데스크톱 또는 모바일의 새 탭에서 버크셔 해서웨이 공식 주주서한을 바로 열 수 있습니다.',
     berkshirePrev: '이전 서한',
     berkshireNext: '다음 서한',
     berkshireFiscalYear: '회계연도',
@@ -627,7 +662,13 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     berkshireOfficialPdf: 'Официальный PDF',
     berkshireOfficialIndex: 'Официальный индекс',
     berkshireEmbedNote:
-      'Открывается напрямую по официальному URL Berkshire Hathaway на английском языке. Если браузер блокирует встраивание, откройте оригинал в новой вкладке.',
+      'Загружается через безопасный прокси-просмотрщик на английском языке — удобно читать на ноутбуке и телефоне.',
+    berkshireAuthorLabel: 'Автор',
+    berkshireLoading: 'Подключение к официальному архиву Berkshire…',
+    berkshireOpenPdfMobile: 'Открыть PDF на весь экран',
+    berkshireFallbackTitle: 'Встроенный просмотр недоступен',
+    berkshireFallbackBody:
+      'Вы можете открыть официальное письмо акционерам Berkshire Hathaway в новой вкладке на компьютере или телефоне.',
     berkshirePrev: 'Предыдущее письмо',
     berkshireNext: 'Следующее письмо',
     berkshireFiscalYear: 'Финансовый год',

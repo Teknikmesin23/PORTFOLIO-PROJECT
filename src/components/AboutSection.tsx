@@ -8,7 +8,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import { AUTHOR_PROFILE } from '@/src/data/portfolioData';
 import { PORTRAIT_SRC } from '@/src/styles/editorialAssets';
 import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
@@ -25,7 +25,7 @@ const SKILL_GROUP_ICONS: Record<string, typeof Wrench> = {
 };
 
 export default function AboutSection({ onViewCv }: AboutSectionProps) {
-  const { language, t } = usePreferences();
+  const { language, t } = useLocale();
   const [portraitLoadFailed, setPortraitLoadFailed] = useState(false);
 
   const portraitSrc = useMemo(() => optimizeCloudinaryImage(PORTRAIT_SRC, 440), []);
@@ -41,7 +41,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] lg:py-24"
     >
       <div className="ea-section-wrap">
         {/* Band 1: Full-Width Architectural Header Rail */}
@@ -63,7 +63,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               type="button"
               data-testid="about-view-cv"
               onClick={onViewCv}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase shadow-[0_10px_24px_-12px_rgba(20,18,16,0.45)] transition-colors duration-200 hover:bg-[var(--accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase shadow-[0_10px_24px_-12px_rgba(20,18,16,0.45)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t.about.ctaViewCv}</span>
@@ -71,11 +71,11 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
 
             <a
               href="#books"
-              className="liquid-glass-pill-btn group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-all duration-200 hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="liquid-glass-pill-btn group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <span>{t.about.ctaWorks}</span>
               <ArrowUpRight
-                className="h-3.5 w-3.5 shrink-0 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="h-3.5 w-3.5 shrink-0 text-[var(--accent)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </a>
@@ -176,7 +176,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                       </span>
                       <span
                         aria-hidden="true"
-                        className="h-px w-6 bg-[var(--border-strong)] transition-all duration-300 group-hover/pillar:w-12 group-hover/pillar:bg-[var(--accent)]"
+                        className="h-px w-6 bg-[var(--border-strong)] transition-[width,background-color] duration-150 group-hover/pillar:w-12 group-hover/pillar:bg-[var(--accent)]"
                       />
                     </div>
 
@@ -235,14 +235,14 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                   {/* Top Hairline Accent Rule */}
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 left-6 h-[2.5px] w-14 rounded-full bg-[var(--accent)] transition-all duration-300 group-hover/card:w-[calc(100%-3rem)]"
+                    className="absolute top-0 left-6 h-[2.5px] w-14 rounded-full bg-[var(--accent)] transition-[width] duration-150 group-hover/card:w-[calc(100%-3rem)]"
                   />
 
                   <div>
                     {/* Module Header */}
                     <div className="mb-5 flex items-start justify-between gap-4 border-b border-[var(--border-line)] pb-4">
                       <div className="flex items-start gap-3.5">
-                        <span className="liquid-glass-well grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-[var(--accent)] transition-colors duration-200 group-hover/card:border-[var(--accent)]/45">
+                        <span className="liquid-glass-well grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-[var(--accent)] transition-colors duration-150 group-hover/card:border-[var(--accent)]/45">
                           <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                         </span>
                         <div>

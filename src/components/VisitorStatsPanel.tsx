@@ -7,7 +7,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import {
   buildVisitorHeatmapWeeks,
@@ -42,7 +42,7 @@ export default function VisitorStatsPanel({
   isOpen,
   onClose,
 }: VisitorStatsPanelProps) {
-  const { language } = usePreferences();
+  const { language } = useLocale();
   const copy = useMemo(() => getCommentsLocalePack(language), [language]);
   const configured = isSupabaseConfigured();
 
@@ -193,7 +193,7 @@ export default function VisitorStatsPanel({
       id="visitor-stats"
       data-testid="footer-stats-panel"
       aria-label={copy.statsPanelTitle}
-      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-10 text-[var(--text-ink)] transition-colors duration-300"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-10 text-[var(--text-ink)]"
     >
       <div className="ea-section-wrap">
         <div className="liquid-glass-card overflow-hidden rounded-[22px]">

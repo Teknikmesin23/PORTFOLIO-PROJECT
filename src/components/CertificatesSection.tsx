@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Award, Expand, FileCheck2 } from 'lucide-react';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import { CERTIFICATES } from '@/src/data/portfolioData';
 import {
   formatCounter,
@@ -13,14 +13,14 @@ interface CertificatesSectionProps {
 }
 
 export default function CertificatesSection({ onSelectCertificate }: CertificatesSectionProps) {
-  const { language, t } = usePreferences();
+  const { language, t } = useLocale();
   const [failedPreviews, setFailedPreviews] = useState<Record<string, boolean>>({});
 
   return (
     <section
       id="certificates"
       aria-labelledby="certificates-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] lg:py-24"
     >
       <div className="ea-section-wrap">
         <div className="flex flex-col gap-5 border-b border-[var(--border-line)] pb-8 lg:flex-row lg:items-end lg:justify-between">
@@ -83,7 +83,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                           [cert.id]: true
                         }))
                       }
-                      className="h-full w-full rounded-[12px] border border-white/80 bg-white object-cover object-top shadow-[0_8px_20px_-8px_rgba(0,0,0,0.22)] transition-transform duration-500 ease-out group-hover/thumb:scale-[1.03] dark:border-white/15"
+                      className="h-full w-full rounded-[12px] border border-white/80 bg-white object-cover object-top shadow-[0_8px_20px_-8px_rgba(0,0,0,0.22)] transition-transform duration-200 ease-out group-hover/thumb:scale-[1.03] dark:border-white/15"
                     />
                   ) : (
                     <div className="liquid-glass-well flex h-full w-full flex-col items-center justify-center gap-2 rounded-[12px] px-4 text-center">
@@ -100,7 +100,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
 
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-4.5 bottom-4.5 inline-flex h-7 w-7 items-center justify-center rounded-[3px] border border-white/20 bg-[#171412]/80 text-white opacity-0 transition-opacity duration-200 group-hover/thumb:opacity-100"
+                    className="pointer-events-none absolute right-4.5 bottom-4.5 inline-flex h-7 w-7 items-center justify-center rounded-[3px] border border-white/20 bg-[#171412]/80 text-white opacity-0 transition-opacity duration-150 group-hover/thumb:opacity-100"
                   >
                     <Expand className="h-3.5 w-3.5" />
                   </span>

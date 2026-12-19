@@ -60,16 +60,16 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
 
   return (
     <div
-      className={`overflow-hidden rounded-2xl border border-[var(--border-line)] bg-[var(--bg-muted)] shadow-[0_14px_34px_-22px_rgba(0,0,0,0.45)] ${className}`}
+      className={`liquid-glass-subcard overflow-hidden rounded-[18px] ${className}`}
     >
       {/* Minimal browser window bar */}
-      <div className="flex items-center gap-2.5 border-b border-[var(--border-line)] bg-[var(--bg-surface)] px-3.5 py-2">
+      <div className="liquid-glass-chrome flex items-center gap-2.5 px-3.5 py-2">
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/85" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/85" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/85" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/90" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/90" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/90" />
         </div>
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-[var(--border-line)] bg-[var(--bg-page)]/80 px-2.5 py-0.5 text-[10.5px] font-medium text-[var(--text-muted)]">
+        <div className="liquid-glass-well flex min-w-0 flex-1 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium text-[var(--text-muted)]">
           <Globe className="h-3 w-3 shrink-0 opacity-70" />
           <span className="truncate font-ea-mono">{displayHost}</span>
         </div>
@@ -98,7 +98,7 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
             referrerPolicy="no-referrer-when-downgrade"
             onLoad={() => setLoaded(true)}
-            className="pointer-events-none absolute top-0 left-0 origin-top-left border-0 bg-white transition-opacity duration-500"
+            className="pointer-events-none absolute top-0 left-0 origin-top-left border-0 bg-white transition-opacity duration-200"
             style={{
               width: `${VIRTUAL_WIDTH}px`,
               height: `${VIRTUAL_HEIGHT}px`,

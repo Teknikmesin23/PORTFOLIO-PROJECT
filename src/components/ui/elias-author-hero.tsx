@@ -13,13 +13,13 @@
  * Usage: <Elias name={{ first: 'Ada', last: 'Lovelace' }} intro={{ roles: ['Author'], headline: ['Hello'], description: '...' }} />
  */
 
-import { createContext, Fragment, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { createContext, Fragment, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import type { PointerEvent as ReactPointerEvent, SVGProps } from 'react'
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react'
-import { usePreferences } from '@/src/context/PreferencesContext'
+import { useLocale } from '@/src/context/PreferencesContext'
 
 // Joins the truthy class names; the block's classes are passed through untouched
 const cn = (...classes: Array< string | false | null | undefined >) => classes.filter(Boolean).join(' ')
@@ -867,7 +867,7 @@ const NavLink = ({ label, href, active = false, step }: NavLinkProps) => {
 
 const HeroNavbar = () => {
   const { BRAND, MOTION, NAV_CTA, NAV_LINKS, NAV_STATUS, ON_MENU_OPEN, MENU_OPEN } = useElias()
-  const { t } = usePreferences()
+  const { t } = useLocale()
   const reduceMotion = useReduce()
   const started = useIntroStarted()
   const [scrolled, setScrolled] = useState(false)
@@ -1233,7 +1233,7 @@ const Envelope = ({ date }: EnvelopeProps) => {
 const TomorrowLetter = () => {
   // Context
   const { LETTER, MOTION } = useElias()
-  const { language } = usePreferences()
+  const { language } = useLocale()
 
   // States
   const [index, setIndex] = useState(0)
@@ -2000,7 +2000,6 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   container-type: inline-size;
   min-height: 100svh;
   overflow: clip;
-  transition: background-color 420ms ease, color 420ms ease;
 }
 
 .ea-wrap {
@@ -2064,14 +2063,13 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   -webkit-backdrop-filter: none;
   transform: translate3d(0, 0, 0);
   transition:
-    margin-top 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding-inline 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    margin-top 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding-inline 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms ease,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ea-nav::after {
@@ -2087,7 +2085,7 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     rgba(255, 255, 255, 0.02) 48%,
     transparent 100%
   );
-  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ea-nav[data-scrolled='true'] {
@@ -2102,6 +2100,12 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     var(--nav-glass-shadow);
   backdrop-filter: saturate(190%) blur(24px);
   -webkit-backdrop-filter: saturate(190%) blur(24px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .ea-nav[data-scrolled='true'] {
+    background-color: var(--bg-surface);
+  }
 }
 
 .ea-nav[data-scrolled='true']::after {
@@ -3785,7 +3789,9 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 }
 `
 
-const Elias = ({
+const ELIAS_STYLE_ID = 'elias-hero-styles'
+
+const Elias = memo(({
   brand = { name: '', href: '#' },
   navLinks = { left: [], right: [] },
   navCta,
@@ -3805,45 +3811,76 @@ const Elias = ({
   menuOpen = false,
   className
 }: EliasProps) => {
-  const value: EliasContextValue = {
-    BRAND: brand,
-    NAV_LINKS: navLinks,
-    NAV_CTA: navCta,
-    NAV_STATUS: navStatus,
-    NAME: name,
-    INTRO: intro,
-    IMAGES: { portrait },
-    BOOKS: books,
-    BOOK_CARD: bookCard,
-    LETTER: letter ?? EMPTY_LETTER,
-    SOCIAL_LINKS: socialLinks,
-    MOTION: {
-      ...DEFAULT_MOTION,
-      ...motion,
-      delays: { ...DEFAULT_MOTION.delays, ...motion?.delays },
-      depth: { ...DEFAULT_MOTION.depth, ...motion?.depth },
-      letter: { ...DEFAULT_MOTION.letter, ...motion?.letter },
-      spotlight: { ...DEFAULT_MOTION.spotlight, ...motion?.spotlight },
-      cursor: { ...DEFAULT_MOTION.cursor, ...motion?.cursor }
-    },
-    SPLASH: { ...DEFAULT_SPLASH, ...splash },
-    REDUCED: reducedMotion,
-    SKIP_SPLASH: skipSplash,
-    ON_MENU_OPEN: onMenuOpen,
-    MENU_OPEN: menuOpen
-  }
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined') return
+    if (!document.getElementById(ELIAS_STYLE_ID)) {
+      const style = document.createElement('style')
+      style.id = ELIAS_STYLE_ID
+      style.textContent = BLOCK_CSS
+      document.head.appendChild(style)
+    }
+  }, [])
+
+  const value = useMemo<EliasContextValue>(
+    () => ({
+      BRAND: brand,
+      NAV_LINKS: navLinks,
+      NAV_CTA: navCta,
+      NAV_STATUS: navStatus,
+      NAME: name,
+      INTRO: intro,
+      IMAGES: { portrait },
+      BOOKS: books,
+      BOOK_CARD: bookCard,
+      LETTER: letter ?? EMPTY_LETTER,
+      SOCIAL_LINKS: socialLinks,
+      MOTION: {
+        ...DEFAULT_MOTION,
+        ...motion,
+        delays: { ...DEFAULT_MOTION.delays, ...motion?.delays },
+        depth: { ...DEFAULT_MOTION.depth, ...motion?.depth },
+        letter: { ...DEFAULT_MOTION.letter, ...motion?.letter },
+        spotlight: { ...DEFAULT_MOTION.spotlight, ...motion?.spotlight },
+        cursor: { ...DEFAULT_MOTION.cursor, ...motion?.cursor }
+      },
+      SPLASH: { ...DEFAULT_SPLASH, ...splash },
+      REDUCED: reducedMotion,
+      SKIP_SPLASH: skipSplash,
+      ON_MENU_OPEN: onMenuOpen,
+      MENU_OPEN: menuOpen
+    }),
+    [
+      brand,
+      navLinks,
+      navCta,
+      navStatus,
+      name,
+      intro,
+      portrait,
+      books,
+      bookCard,
+      letter,
+      socialLinks,
+      motion,
+      splash,
+      reducedMotion,
+      skipSplash,
+      onMenuOpen,
+      menuOpen
+    ]
+  )
 
   return (
     <EliasContext.Provider value={value}>
       <LazyMotion features={domAnimation}>
-        <style>{BLOCK_CSS}</style>
         <div data-slot='elias' className={cn('bg-ea-page', className)} style={FILL}>
           <HeroSection />
         </div>
       </LazyMotion>
     </EliasContext.Provider>
   )
-}
+})
 
 export { Elias }
 export default Elias
+

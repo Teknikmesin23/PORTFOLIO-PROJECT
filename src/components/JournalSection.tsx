@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronUp, ExternalLink, FileText, Search, X } from 'lucide-react';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import { BERKSHIRE_LETTERS } from '@/src/data/berkshireLetters';
 import { JOURNAL_ESSAYS } from '@/src/data/portfolioData';
 import {
@@ -26,7 +26,7 @@ export default function JournalSection({
   onSelectEssay,
   onSelectBerkshire,
 }: JournalSectionProps) {
-  const { language, t } = usePreferences();
+  const { language, t } = useLocale();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const [category, setCategory] = useState<ArchiveCategory>('all');
   const [query, setQuery] = useState('');
@@ -85,7 +85,7 @@ export default function JournalSection({
     <section
       id="journal"
       aria-labelledby="journal-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-muted)]/40 py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-muted)]/40 py-20 text-[var(--text-ink)] lg:py-24"
     >
       <div className="ea-section-wrap">
         <div className="grid grid-cols-1 gap-8 border-b border-[var(--border-line)] pb-8 lg:grid-cols-12 lg:items-end">
@@ -119,7 +119,7 @@ export default function JournalSection({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={archive.searchPlaceholder}
-                className="font-ea-mono w-full rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-2.5 pr-9 pl-10 text-[12.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/75 focus:border-[var(--accent)] focus:outline-none"
+                className="liquid-glass-well font-ea-mono w-full rounded-full py-2.5 pr-9 pl-10 text-[12.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/75 focus:border-[var(--accent)] focus:outline-none"
               />
               {query && (
                 <button
@@ -147,10 +147,10 @@ export default function JournalSection({
                     data-testid={`journal-filter-${cat}`}
                     aria-pressed={active}
                     onClick={() => setCategory(cat)}
-                    className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap transition-colors ${
+                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap transition-colors duration-150 ${
                       active
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white shadow-[0_8px_18px_-10px_rgba(255,72,41,0.75)]'
-                        : 'border-[var(--border-line)] bg-[var(--bg-surface)]/75 text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-ink)]'
+                        ? 'bg-[var(--accent)] text-white shadow-[0_8px_18px_-10px_rgba(255,72,41,0.75)]'
+                        : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'
                     }`}
                   >
                     {archive.categories[cat]}
@@ -163,7 +163,7 @@ export default function JournalSection({
 
         {/* Official Berkshire archive bar shown when browsing Berkshire Letters */}
         {category === 'berkshire' && (
-          <div className="flex flex-col gap-3 border-b border-[var(--border-line)] bg-[var(--bg-surface)]/80 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="liquid-glass-subcard mt-6 flex flex-col gap-3 rounded-[18px] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="font-ea-mono flex flex-wrap items-center gap-2 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
               <span className="font-semibold text-[var(--accent)]">
                 BERKSHIRE HATHAWAY INC.
@@ -191,7 +191,7 @@ export default function JournalSection({
         )}
 
         {totalMatches === 0 ? (
-          <div className="border-b border-[var(--border-line)] py-16 text-center">
+          <div className="liquid-glass-card mt-6 rounded-[24px] py-16 text-center">
             <p className="text-[15.5px] text-[var(--text-muted)]">{archive.emptyTitle}</p>
             <button
               type="button"
@@ -199,14 +199,14 @@ export default function JournalSection({
                 setCategory('all');
                 setQuery('');
               }}
-              className="mt-4 border-b border-[var(--accent)] pb-0.5 text-[12px] font-semibold tracking-[0.12em] text-[var(--accent)] uppercase"
+              className="liquid-glass-pill-btn mt-4 inline-flex items-center rounded-full px-4 py-2 text-[11.5px] font-semibold tracking-[0.12em] text-[var(--accent)] uppercase"
             >
               {archive.emptyReset}
             </button>
           </div>
         ) : (
-          <>
-            <ul className="divide-y divide-[var(--border-line)] border-b border-[var(--border-line)]">
+          <div className="liquid-glass-card mt-6 overflow-hidden rounded-[24px]">
+            <ul className="divide-y divide-[var(--border-line)]">
               {/* Static Journal Articles & Reference Documents (verbatim titles, filenames, URLs) */}
               {filteredDocuments.map((doc) => (
                 <li key={doc.id}>
@@ -214,7 +214,7 @@ export default function JournalSection({
                     href={doc.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group grid w-full grid-cols-1 items-baseline gap-3 py-5 text-left transition-colors hover:bg-[var(--bg-surface)] sm:px-3 md:grid-cols-12 md:gap-6"
+                    className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
                   >
                     <div className="font-ea-mono flex items-center gap-3 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
                       <span className="text-[var(--accent)]">{doc.code}</span>
@@ -252,7 +252,7 @@ export default function JournalSection({
                     <button
                       type="button"
                       onClick={() => onSelectEssay(essay)}
-                      className="group grid w-full grid-cols-1 items-baseline gap-3 py-5 text-left transition-colors hover:bg-[var(--bg-surface)] sm:px-3 md:grid-cols-12 md:gap-6"
+                      className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
                     >
                       <div className="font-ea-mono flex items-center gap-3 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
                         <span className="text-[var(--accent)]">{essay.issue}</span>
@@ -289,7 +289,7 @@ export default function JournalSection({
                       type="button"
                       data-testid={`berkshire-entry-${letter.fiscalYear}`}
                       onClick={() => onSelectBerkshire(letter)}
-                      className="group grid w-full grid-cols-1 items-baseline gap-3 py-5 text-left transition-colors hover:bg-[var(--bg-surface)] sm:px-3 md:grid-cols-12 md:gap-6"
+                      className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
                     >
                       <div className="font-ea-mono flex flex-col gap-1 md:col-span-3">
                         <div className="flex items-center gap-2.5 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums">
@@ -333,7 +333,7 @@ export default function JournalSection({
             </ul>
 
             {category === 'all' && !isSearching && filteredBerkshire.length > 3 && (
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-line)] py-4 sm:px-3">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-line)] px-4 py-4 sm:px-6">
                 <span className="font-ea-mono text-[11px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
                   {archive.berkshireOfficialRange(filteredBerkshire.length)}
                 </span>
@@ -341,7 +341,7 @@ export default function JournalSection({
                   type="button"
                   data-testid="berkshire-toggle-all"
                   onClick={() => setShowAllBerkshire((prev) => !prev)}
-                  className="font-ea-mono inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  className="liquid-glass-pill-btn font-ea-mono inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)]"
                 >
                   {showAllBerkshire ? (
                     <>
@@ -357,7 +357,7 @@ export default function JournalSection({
                 </button>
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </section>

@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type MouseEvent,
   type ReactNode
@@ -16,22 +17,59 @@ import { resolveLanguage } from '@/src/utils/portfolio';
 
 export type ThemeMode = 'light' | 'dark';
 
-interface PreferencesContextValue {
+interface ThemeContextValue {
   theme: ThemeMode;
   toggleTheme: (e?: MouseEvent<HTMLElement>) => void;
   setTheme: (next: ThemeMode) => void;
+}
+
+interface LocaleContextValue {
   language: SupportedLanguage;
   setLanguage: (lang: SupportedLanguage) => void;
   t: PortfolioTranslations;
 }
 
+interface PreferencesContextValue extends ThemeContextValue, LocaleContextValue {}
+
 const THEME_STORAGE_KEY = 'daffa_portfolio_theme';
 const LANG_STORAGE_KEY = 'daffa_portfolio_lang';
 
-const PreferencesContext = createContext<PreferencesContextValue | null>(null);
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+const LocaleContext = createContext<LocaleContextValue | null>(null);
+
+function applyRootTheme(next: ThemeMode) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (root.dataset.theme !== next) {
+    root.dataset.theme = next;
+  }
+  const isDark = next === 'dark';
+  if (root.classList.contains('dark') !== isDark) {
+    root.classList.toggle('dark', isDark);
+  }
+  if (root.classList.contains('light') === isDark) {
+    root.classList.toggle('light', !isDark);
+  }
+  if (root.style.colorScheme !== next) {
+    root.style.colorScheme = next;
+  }
+}
+
+function persistTheme(next: ThemeMode) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function readInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
+  if (typeof document !== 'undefined') {
+    const docTheme = document.documentElement.dataset.theme;
+    if (docTheme === 'dark' || docTheme === 'light') return docTheme;
+  }
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
@@ -56,15 +94,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<SupportedLanguage>(readInitialLanguage);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.classList.toggle('dark', theme === 'dark');
-    root.classList.toggle('light', theme === 'light');
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // ignore
-    }
+    applyRootTheme(theme);
+    const id = window.setTimeout(() => persistTheme(theme), 0);
+    return () => window.clearTimeout(id);
   }, [theme]);
 
   useEffect(() => {
@@ -77,44 +109,68 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   const setTheme = useCallback((next: ThemeMode) => {
+    applyRootTheme(next);
     setThemeState(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
-      const root = document.documentElement;
-      root.dataset.theme = next;
-      root.classList.toggle('dark', next === 'dark');
-      root.classList.toggle('light', next === 'light');
-      return next;
-    });
+    const isCurrentlyDark =
+      typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark';
+    const next: ThemeMode = isCurrentlyDark ? 'light' : 'dark';
+    applyRootTheme(next);
+    setThemeState(next);
   }, []);
 
   const setLanguage = useCallback((lang: SupportedLanguage) => {
     setLanguageState(resolveLanguage(lang));
   }, []);
 
+  const themeValue = useMemo<ThemeContextValue>(
+    () => ({
+      theme,
+      toggleTheme,
+      setTheme,
+    }),
+    [theme, toggleTheme, setTheme]
+  );
+
+  const localeValue = useMemo<LocaleContextValue>(
+    () => ({
+      language,
+      setLanguage,
+      t: TRANSLATIONS[language],
+    }),
+    [language, setLanguage]
+  );
+
   return (
-    <PreferencesContext.Provider
-      value={{
-        theme,
-        toggleTheme,
-        setTheme,
-        language,
-        setLanguage,
-        t: TRANSLATIONS[language]
-      }}
-    >
-      {children}
-    </PreferencesContext.Provider>
+    <LocaleContext.Provider value={localeValue}>
+      <ThemeContext.Provider value={themeValue}>{children}</ThemeContext.Provider>
+    </LocaleContext.Provider>
   );
 }
 
-export function usePreferences(): PreferencesContextValue {
-  const ctx = useContext(PreferencesContext);
+export function useThemeMode(): ThemeContextValue {
+  const ctx = useContext(ThemeContext);
   if (!ctx) {
-    throw new Error('usePreferences must be used within a PreferencesProvider');
+    throw new Error('useThemeMode must be used within a PreferencesProvider');
   }
   return ctx;
+}
+
+export function useLocale(): LocaleContextValue {
+  const ctx = useContext(LocaleContext);
+  if (!ctx) {
+    throw new Error('useLocale must be used within a PreferencesProvider');
+  }
+  return ctx;
+}
+
+export function usePreferences(): PreferencesContextValue {
+  const themeCtx = useThemeMode();
+  const localeCtx = useLocale();
+  return useMemo(
+    () => ({ ...themeCtx, ...localeCtx }),
+    [themeCtx, localeCtx]
+  );
 }

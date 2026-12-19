@@ -14,7 +14,15 @@ export interface CustomCvLocalePack {
   };
   mobileTabs: {
     form: string;
+    design: string;
     preview: string;
+  };
+  actionBar: {
+    template: string;
+    design: string;
+    language: string;
+    saveDraft: string;
+    downloadPdf: string;
   };
   startModes: {
     label: string;
@@ -174,7 +182,15 @@ const EN_PACK: CustomCvLocalePack = {
   },
   mobileTabs: {
     form: 'Edit',
+    design: 'Design',
     preview: 'Preview',
+  },
+  actionBar: {
+    template: 'Template',
+    design: 'Design',
+    language: 'Language',
+    saveDraft: 'Save Draft',
+    downloadPdf: 'Download PDF',
   },
   startModes: {
     label: 'Start Mode',
@@ -291,6 +307,7 @@ const EN_PACK: CustomCvLocalePack = {
       'zh-CN': 'Simplified Chinese (简体中文)',
       ja: 'Japanese (日本語)',
       ko: 'Korean (한국어)',
+      ru: 'Russian (Русский)',
     },
     translateActionBtn: 'Translate CV',
     scopeLabel: 'Translation Scope',
@@ -349,7 +366,15 @@ const ID_PACK: CustomCvLocalePack = {
   },
   mobileTabs: {
     form: 'Edit',
+    design: 'Desain',
     preview: 'Pratinjau',
+  },
+  actionBar: {
+    template: 'Template',
+    design: 'Desain',
+    language: 'Bahasa',
+    saveDraft: 'Simpan Draf',
+    downloadPdf: 'Unduh PDF',
   },
   startModes: {
     label: 'Mode Awal',
@@ -466,6 +491,7 @@ const ID_PACK: CustomCvLocalePack = {
       'zh-CN': 'Mandarin Sederhana (简体中文)',
       ja: 'Jepang (日本語)',
       ko: 'Korea (한국어)',
+      ru: 'Rusia (Русский)',
     },
     translateActionBtn: 'Terjemahkan CV',
     scopeLabel: 'Cakupan Terjemahan',
@@ -518,7 +544,14 @@ const ZH_PACK: CustomCvLocalePack = {
   studioTitle: 'CV Studio 简历工作台',
   studioLead: '分离简历内容与模板设计，支持自定义模块、可选照片裁剪、多语言独立版本编辑以及 A4 PDF 导出。',
   steps: { template: '选择模板', form: '编辑与设计', preview: '预览与下载' },
-  mobileTabs: { form: '编辑', preview: '预览' },
+  mobileTabs: { form: '编辑', design: '设计', preview: '预览' },
+  actionBar: {
+    template: '模板',
+    design: '设计设置',
+    language: '语言',
+    saveDraft: '保存草稿',
+    downloadPdf: '下载 PDF',
+  },
   nextStep: '继续编辑',
   prevStep: '返回',
   downloadPdf: '下载 PDF',
@@ -543,7 +576,14 @@ const JA_PACK: CustomCvLocalePack = {
   studioTitle: 'CV Studio',
   studioLead: 'データとデザインを分離し、自由なセクション編集、写真トリミング、複数言語バージョン管理、A4 PDF出力に対応。',
   steps: { template: 'テンプレート選択', form: '編集・デザイン', preview: 'プレビュー・PDF' },
-  mobileTabs: { form: '編集', preview: 'プレビュー' },
+  mobileTabs: { form: '編集', design: 'デザイン', preview: 'プレビュー' },
+  actionBar: {
+    template: 'テンプレート',
+    design: 'デザイン設定',
+    language: '言語',
+    saveDraft: '下書き保存',
+    downloadPdf: 'PDF出力',
+  },
   nextStep: 'エディタへ進む',
   prevStep: '戻る',
   downloadPdf: 'PDFをダウンロード',
@@ -568,7 +608,14 @@ const KO_PACK: CustomCvLocalePack = {
   studioTitle: 'CV Studio',
   studioLead: '이력서 데이터와 템플릿을 분리해 자유롭게 섹션을 구성하고, 사진 자르기 및 다국어 버전을 편집해 A4 PDF로 저장하세요.',
   steps: { template: '템플릿 선택', form: '편집 및 디자인', preview: '미리보기 및 PDF' },
-  mobileTabs: { form: '편집', preview: '미리보기' },
+  mobileTabs: { form: '편집', design: '디자인', preview: '미리보기' },
+  actionBar: {
+    template: '템플릿',
+    design: '디자인 설정',
+    language: '언어',
+    saveDraft: '임시저장',
+    downloadPdf: 'PDF 다운로드',
+  },
   nextStep: '편집으로 계속',
   prevStep: '이전',
   downloadPdf: 'PDF 다운로드',
@@ -593,7 +640,14 @@ const RU_PACK: CustomCvLocalePack = {
   studioTitle: 'CV Studio',
   studioLead: 'Разделяйте данные и дизайн, добавляйте свои разделы, редактируйте языковые версии и экспортируйте резюме в PDF формата A4.',
   steps: { template: 'Выбор шаблона', form: 'Редактор', preview: 'Просмотр и PDF' },
-  mobileTabs: { form: 'Редактор', preview: 'Просмотр' },
+  mobileTabs: { form: 'Редактор', design: 'Дизайн', preview: 'Просмотр' },
+  actionBar: {
+    template: 'Шаблон',
+    design: 'Дизайн',
+    language: 'Язык',
+    saveDraft: 'Сохранить',
+    downloadPdf: 'Скачать PDF',
+  },
   nextStep: 'Перейти к редактированию',
   prevStep: 'Назад',
   downloadPdf: 'Скачать PDF',

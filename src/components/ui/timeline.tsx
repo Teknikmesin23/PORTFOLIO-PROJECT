@@ -175,10 +175,10 @@ function TimelineCard({
       <div className="relative -translate-y-1/2">
         <div
           className={cn(
-            "relative overflow-hidden rounded-3xl border bg-card transition-colors duration-300",
+            "relative overflow-hidden rounded-[24px]",
             active
-              ? "border-[#ff4829]/55 shadow-[0_24px_48px_-24px_rgba(23,20,18,0.28)]"
-              : "border-border shadow-[0_12px_24px_-18px_rgba(23,20,18,0.18)]",
+              ? "liquid-glass-card-accent"
+              : "liquid-glass-card",
           )}
         >
           <div className="px-4 pt-3.5 pb-2.5">
@@ -199,7 +199,7 @@ function TimelineCard({
             </h3>
           </div>
           <div className="px-2.5">
-            <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-background">
+            <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--border-line)] bg-[var(--bg-page)]">
               {event.media}
             </div>
           </div>
@@ -212,7 +212,7 @@ function TimelineCard({
           )}
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-background"
+            className="pointer-events-none absolute inset-0 rounded-[24px] bg-background"
             style={{ opacity: veilOpacity }}
           />
         </div>
@@ -224,7 +224,7 @@ function TimelineCard({
           aria-labelledby={`${id}-date ${id}-title`}
           onClick={() => onSelect(index)}
           onKeyDown={(e) => onKeyDown(e, index)}
-          className="absolute inset-0 cursor-pointer rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-[#ff4829]"
+          className="absolute inset-0 cursor-pointer rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-[#ff4829]"
         />
       </div>
     </motion.li>
@@ -383,6 +383,9 @@ export function Timeline({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [inView, setInView] = useState(true);
+  const [docHidden, setDocHidden] = useState(
+    typeof document !== "undefined" ? document.hidden : false,
+  );
   const activeId = value ?? innerValue;
   const found = events.findIndex((e) => e.id === activeId);
   const activeIndex = found === -1 ? 0 : found;
@@ -398,6 +401,13 @@ export function Timeline({
     );
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVis = () => setDocHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
   useEffect(() => {
@@ -502,7 +512,7 @@ export function Timeline({
 
   // Smooth autonomous timeline gliding when enabled and unobstructed
   useEffect(() => {
-    if (!autoPlay || reduce || hovered || focused || !inView || count < 2) {
+    if (!autoPlay || reduce || hovered || focused || !inView || docHidden || count < 2) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -511,7 +521,7 @@ export function Timeline({
       glideTo(next, 0);
     }, autoPlayIntervalMs);
     return () => window.clearInterval(timer);
-  }, [autoPlay, autoPlayIntervalMs, count, focused, glideTo, hovered, inView, reduce]);
+  }, [autoPlay, autoPlayIntervalMs, count, docHidden, focused, glideTo, hovered, inView, reduce]);
 
   const select = useCallback(
     (index: number, focus = false) => {

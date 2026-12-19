@@ -46,7 +46,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] lg:py-24"
     >
       <div className="ea-section-wrap">
         <div className="flex flex-col gap-6 border-b border-[var(--border-line)] pb-8 lg:flex-row lg:items-end lg:justify-between">
@@ -69,7 +69,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
               </span>
 
               <div
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)]/75 px-2.5 py-1.5 backdrop-blur-xl"
+                className="liquid-glass-well inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5"
                 aria-hidden="true"
               >
                 {localizedArtworks.map((item, idx) => {
@@ -80,7 +80,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
                       type="button"
                       tabIndex={-1}
                       onClick={() => focusPlate(idx)}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-150 ${
                         active
                           ? "w-5 bg-[var(--accent)]"
                           : "w-1.5 bg-[var(--text-muted)]/40 hover:bg-[var(--text-ink)]/65"
@@ -107,12 +107,12 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
             </p>
 
             {/* Frosted iOS liquid glass outer toolbar (kept outside WebGL canvas) */}
-            <div className="mt-1 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/78 p-1 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+            <div className="liquid-glass-well mt-1 inline-flex flex-wrap items-center gap-1.5 rounded-full p-1">
               <button
                 type="button"
                 aria-label={t.gallery.previousButton}
                 onClick={() => focusPlate(safeIndex - 1)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-all duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] sm:h-8.5 sm:w-8.5"
+                className="grid h-10 w-10 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] sm:h-8.5 sm:w-8.5"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -120,7 +120,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
                 type="button"
                 aria-label={t.gallery.nextButton}
                 onClick={() => focusPlate(safeIndex + 1)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-all duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] sm:h-8.5 sm:w-8.5"
+                className="grid h-10 w-10 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] sm:h-8.5 sm:w-8.5"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -129,7 +129,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
                 type="button"
                 data-testid="gallery-inspect-active"
                 onClick={() => onSelectPlate(safeIndex)}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-[10.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-all duration-200 hover:bg-[var(--accent)] hover:text-white sm:h-8.5"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-[10.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white sm:h-8.5"
               >
                 <Expand className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t.gallery.inspectButton}</span>
@@ -139,7 +139,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
         </div>
 
         <div
-          className={`mt-10 overflow-hidden rounded-[22px] border transition-colors duration-300 ${
+          className={`mt-10 overflow-hidden rounded-[22px] border ${
             theme === "dark"
               ? "border-white/12 shadow-[0_32px_72px_-24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.14)]"
               : "border-black/10 shadow-[0_28px_64px_-26px_rgba(20,18,16,0.22),inset_0_1px_0_rgba(255,255,255,0.9)]"

@@ -10,7 +10,7 @@ import {
 
 export const CUSTOM_CV_DRAFT_STORAGE_KEY = 'daffa_portfolio_custom_cv_draft_v1';
 
-export const CV_CONTENT_LANGUAGES = ['id', 'en', 'zh-CN', 'ja', 'ko'] as const;
+export const CV_CONTENT_LANGUAGES = ['id', 'en', 'zh-CN', 'ja', 'ko', 'ru'] as const;
 export type CvContentLanguage = (typeof CV_CONTENT_LANGUAGES)[number];
 
 export type CvSectionFormat = 'paragraph' | 'bullets' | 'skills' | 'entries';
@@ -130,13 +130,13 @@ export const DEFAULT_SECTION_TITLES: Record<
     languages: 'Languages',
   },
   id: {
-    summary: 'Professional Summary',
-    experience: 'Experience',
-    education: 'Education',
-    skills: 'Skills',
-    projects: 'Projects',
-    certifications: 'Certifications',
-    languages: 'Languages',
+    summary: 'Ringkasan Profesional',
+    experience: 'Pengalaman',
+    education: 'Pendidikan',
+    skills: 'Keahlian',
+    projects: 'Proyek',
+    certifications: 'Sertifikasi',
+    languages: 'Bahasa',
   },
   'zh-CN': {
     summary: '个人简介',
@@ -165,7 +165,70 @@ export const DEFAULT_SECTION_TITLES: Record<
     certifications: '자격증',
     languages: '언어',
   },
+  ru: {
+    summary: 'О себе',
+    experience: 'Опыт работы',
+    education: 'Образование',
+    skills: 'Навыки',
+    projects: 'Проекты',
+    certifications: 'Сертификаты',
+    languages: 'Языки',
+  },
 };
+
+const ALL_DEFAULT_SECTION_TITLES_BY_KIND: Record<CvBuiltInSectionKind, Set<string>> = (
+  Object.keys(DEFAULT_SECTION_TITLES.en) as CvBuiltInSectionKind[]
+).reduce(
+  (acc, kind) => {
+    const titles = new Set<string>();
+    for (const lang of CV_CONTENT_LANGUAGES) {
+      titles.add(DEFAULT_SECTION_TITLES[lang][kind].trim().toLowerCase());
+    }
+    acc[kind] = titles;
+    return acc;
+  },
+  {} as Record<CvBuiltInSectionKind, Set<string>>
+);
+
+/**
+ * Automatically updates the CV template language and any untouched built-in
+ * starter section headings to match the active website language while leaving
+ * user-written content and custom renamed headings untouched.
+ */
+export function syncStarterSectionTitlesForLanguage(
+  draft: CustomCvDraft,
+  nextLanguage: CvContentLanguage
+): CustomCvDraft {
+  let sectionChanged = false;
+  const nextSections = draft.sections.map((section) => {
+    if (section.kind === 'custom') return section;
+    const targetTitle = DEFAULT_SECTION_TITLES[nextLanguage][section.kind];
+    const currentNormalized = section.title.trim().toLowerCase();
+    const isDefaultTitle =
+      currentNormalized.length === 0 ||
+      ALL_DEFAULT_SECTION_TITLES_BY_KIND[section.kind].has(currentNormalized);
+    if (isDefaultTitle && section.title !== targetTitle) {
+      sectionChanged = true;
+      return { ...section, title: targetTitle };
+    }
+    return section;
+  });
+
+  if (
+    !sectionChanged &&
+    draft.sourceLanguage === nextLanguage &&
+    draft.cvLanguage === nextLanguage
+  ) {
+    return draft;
+  }
+
+  return {
+    ...draft,
+    sourceLanguage: nextLanguage,
+    cvLanguage: nextLanguage,
+    sections: sectionChanged ? nextSections : draft.sections,
+  };
+}
 
 export function createEntryId(prefix = 'item'): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -813,7 +876,8 @@ function isValidContentLanguage(val: unknown): val is CvContentLanguage {
     val === 'en' ||
     val === 'zh-CN' ||
     val === 'ja' ||
-    val === 'ko'
+    val === 'ko' ||
+    val === 'ru'
   );
 }
 

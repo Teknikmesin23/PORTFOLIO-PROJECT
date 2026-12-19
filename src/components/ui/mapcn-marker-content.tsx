@@ -2,7 +2,7 @@
 
 import * as MapLibreGL from "maplibre-gl";
 import type { MarkerOptions, PopupOptions } from "maplibre-gl";
-import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   createContext,
@@ -31,6 +31,30 @@ const defaultStyles = {
   light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
 };
 
+const styleSpecCache: Record<string, MapLibreGL.StyleSpecification | undefined> = {};
+const styleFetchInFlight: Record<string, Promise<MapLibreGL.StyleSpecification | null> | undefined> = {};
+
+function resolveMapStyle(style: MapStyleOption): Promise<MapStyleOption> {
+  if (typeof style !== "string") return Promise.resolve(style);
+  const cached = styleSpecCache[style];
+  if (cached) return Promise.resolve(cached);
+  let req = styleFetchInFlight[style];
+  if (!req) {
+    req = fetch(style)
+      .then((res) => (res.ok ? (res.json() as Promise<MapLibreGL.StyleSpecification>) : null))
+      .then((spec) => {
+        if (spec) styleSpecCache[style] = spec;
+        return spec;
+      })
+      .catch(() => null)
+      .finally(() => {
+        delete styleFetchInFlight[style];
+      });
+    styleFetchInFlight[style] = req;
+  }
+  return req.then((spec: MapLibreGL.StyleSpecification | null) => spec ?? style);
+}
+
 type Theme = "light" | "dark";
 
 type MapViewport = {
@@ -52,6 +76,8 @@ const MapContext = createContext<MapContextValue | null>(null);
 
 function getDocumentTheme(): Theme | null {
   if (typeof document === "undefined") return null;
+  const docTheme = document.documentElement.dataset.theme;
+  if (docTheme === "dark" || docTheme === "light") return docTheme;
   if (document.documentElement.classList.contains("dark")) return "dark";
   if (document.documentElement.classList.contains("light")) return "light";
   return null;
@@ -71,7 +97,7 @@ function useResolvedTheme(themeProp?: Theme): Theme {
       const docTheme = getDocumentTheme();
       if (docTheme) setDetectedTheme(docTheme);
     });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleSystemChange = (event: MediaQueryListEvent) => {
@@ -106,7 +132,7 @@ type MapProps = {
 
 function DefaultLoader() {
   return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50 backdrop-blur-xs">
+    <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--bg-surface)]/85">
       <div className="flex gap-1.5">
         <span className="size-1.5 animate-pulse rounded-full bg-accent" />
         <span className="size-1.5 animate-pulse rounded-full bg-accent [animation-delay:150ms]" />
@@ -210,12 +236,18 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     if (!mapInstance) return;
     const nextStyle = resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
     if (appliedStyleRef.current === nextStyle) return;
-    appliedStyleRef.current = nextStyle;
-    const rafId = requestAnimationFrame(() => {
-      setIsStyleLoaded(false);
-      mapInstance.setStyle(nextStyle);
-    });
-    return () => cancelAnimationFrame(rafId);
+    let cancelled = false;
+    const timerId = window.setTimeout(() => {
+      void resolveMapStyle(nextStyle).then((resolvedSpec) => {
+        if (cancelled) return;
+        appliedStyleRef.current = nextStyle;
+        mapInstance.setStyle(resolvedSpec);
+      });
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
   }, [resolvedTheme, mapStyles, mapInstance]);
 
   useEffect(() => {

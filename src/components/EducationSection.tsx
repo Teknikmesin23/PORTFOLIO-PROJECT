@@ -3,7 +3,7 @@ import { ArrowUpRight, Info, MapPin } from "lucide-react";
 import { motion, useScroll, useTransform } from "motion/react";
 import Timeline, { type TimelineEvent } from "@/src/components/ui/timeline";
 import { LocaleProvider } from "@/src/components/ui/timeline-utils/i18n";
-import { usePreferences } from "@/src/context/PreferencesContext";
+import { useLocale } from "@/src/context/PreferencesContext";
 import { EDUCATION_MILESTONES } from "@/src/data/portfolioData";
 import type { EducationMilestone } from "@/src/utils/portfolio";
 import { optimizeCloudinaryImage } from "@/src/utils/cloudinary";
@@ -25,7 +25,7 @@ function SchoolLogoCrest({
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-[18px] border border-white/95 bg-white/95 ${imgPadding} shadow-[inset_0_1px_0_rgba(255,255,255,1),0_10px_24px_-12px_rgba(23,20,18,0.22),0_0_0_1px_rgba(20,18,16,0.06)] transition-transform duration-300 ${sizeClass}`}
+      className={`flex shrink-0 items-center justify-center rounded-[18px] border border-white/95 bg-white/95 ${imgPadding} shadow-[inset_0_1px_0_rgba(255,255,255,1),0_10px_24px_-12px_rgba(23,20,18,0.22),0_0_0_1px_rgba(20,18,16,0.06)] transition-transform duration-150 ${sizeClass}`}
     >
       {!failed ? (
         <img
@@ -82,7 +82,7 @@ function MilestoneCrestStage({ milestone }: { milestone: EducationMilestone }) {
 const VERTICAL_CHRONOLOGY_IDS = ["edu-cgu", "edu-umy", "edu-sma", "edu-smp", "edu-sdn"] as const;
 
 export default function EducationSection({ onSelectMilestone }: EducationSectionProps) {
-  const { language, t } = usePreferences();
+  const { language, t } = useLocale();
   const [activeId, setActiveId] = useState(EDUCATION_MILESTONES[3].id);
   const chronicleRef = useRef<HTMLDivElement | null>(null);
 
@@ -130,7 +130,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
     <section
       id="education"
       aria-labelledby="education-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-20 text-[var(--text-ink)] lg:py-24"
     >
       <div className="ea-section-wrap">
         <div className="flex flex-col gap-6 border-b border-[var(--border-line)] pb-8 md:flex-row md:items-end md:justify-between">
@@ -176,7 +176,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
               type="button"
               onClick={() => handleOpenDetails(activeMilestone)}
               aria-label={`${t.education.viewSchoolDetail}: ${activeMilestone.institution}`}
-              className="group relative shrink-0 self-start rounded-2xl transition-transform duration-300 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="group relative shrink-0 self-start rounded-2xl transition-transform duration-150 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <SchoolLogoCrest
                 milestone={activeMilestone}
@@ -223,7 +223,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
               href={activeMilestone.locationUrl}
               target="_blank"
               rel="noreferrer"
-              className="liquid-glass-pill-btn font-ea-mono inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3.5 text-[11px] font-medium whitespace-nowrap text-[var(--text-ink)] transition-all hover:text-[var(--accent)]"
+              className="liquid-glass-pill-btn font-ea-mono inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3.5 text-[11px] font-medium whitespace-nowrap text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)]"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
               <span className="truncate">{activeOverride?.locationLabel ?? activeMilestone.location}</span>
@@ -297,7 +297,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                     {/* Precision aligned circular node */}
                     <span
                       aria-hidden="true"
-                      className={`absolute top-1/2 -left-7 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 transition-all duration-300 sm:-left-11 ${
+                      className={`absolute top-1/2 -left-7 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 transition-[transform,border-color,background-color] duration-150 sm:-left-11 ${
                         isSelected
                           ? "scale-110 border-[var(--accent)] bg-[var(--accent)] shadow-[0_0_0_5px_rgba(255,72,41,0.16)]"
                           : "border-[var(--border-strong)] bg-[var(--bg-surface)]"
@@ -311,7 +311,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                     </span>
 
                     <article
-                      className={`group relative overflow-hidden rounded-[22px] p-4 transition-all duration-300 hover:-translate-y-0.5 sm:p-6 ${
+                      className={`group relative overflow-hidden rounded-[22px] p-4 transition-transform duration-150 hover:-translate-y-0.5 sm:p-6 ${
                         isSelected
                           ? "liquid-glass-card-accent"
                           : "liquid-glass-card"
@@ -320,7 +320,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                       {/* Crisp vertical left accent bar when selected or hovered */}
                       <span
                         aria-hidden="true"
-                        className={`absolute top-4 bottom-4 left-0 w-[3px] rounded-r-full transition-opacity duration-300 ${
+                        className={`absolute top-4 bottom-4 left-0 w-[3px] rounded-r-full transition-opacity duration-150 ${
                           isSelected
                             ? "bg-[var(--accent)] opacity-100"
                             : "bg-[var(--accent)] opacity-0 group-hover:opacity-65"
@@ -336,7 +336,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                             data-testid={`edu-crest-btn-${milestone.id}`}
                             onClick={() => handleOpenDetails(milestone)}
                             aria-label={`${t.education.viewSchoolDetail}: ${milestone.institution}`}
-                            className="shrink-0 rounded-2xl transition-transform duration-300 group-hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                            className="shrink-0 rounded-2xl transition-transform duration-150 group-hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                           >
                             <SchoolLogoCrest
                               milestone={milestone}
@@ -394,7 +394,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                             type="button"
                             data-testid={`edu-detail-btn-${milestone.id}`}
                             onClick={() => handleOpenDetails(milestone)}
-                            className="liquid-glass-pill-btn inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-center text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-all hover:text-[var(--accent)]"
+                            className="liquid-glass-pill-btn inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-center text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)]"
                           >
                             <Info className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                             <span>{t.education.viewSchoolDetail}</span>

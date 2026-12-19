@@ -11,7 +11,7 @@ import AdminLoginDialog from '@/src/components/ui/AdminLoginDialog';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
 import PushpinTearFooter from '@/src/components/ui/pushpin-tear-footer';
 import SterlingGateKineticNavigation from '@/src/components/ui/sterling-gate-kinetic-navigation';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import { AUTHOR_PROFILE, PORTFOLIO_WORKS } from '@/src/data/portfolioData';
 import { getArchiveStrings } from '@/src/data/readingArchive';
@@ -23,6 +23,16 @@ import {
   type AdminShortcutState,
 } from '@/src/utils/adminTriggers';
 import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
+import {
+  deleteExperienceRecordInSupabase,
+  fetchExperienceRecordsFromSupabase,
+  loadLocalExperienceStore,
+  mergeExperienceRecords,
+  saveLocalExperienceStore,
+  upsertExperienceRecordInSupabase,
+  type ExperienceRecordStore,
+} from '@/src/utils/experienceRecords';
+import type { WorkItem } from '@/src/utils/portfolio';
 import { signOutAdmin } from '@/src/utils/supabaseComments';
 
 const CvPage = lazy(() => import('@/src/components/CvPage'));
@@ -42,7 +52,7 @@ const isCvRoute = () =>
   typeof window !== 'undefined' && /^\/cv\/?$/i.test(window.location.pathname);
 
 export default function App() {
-  const { theme, language, t } = usePreferences();
+  const { language, t } = useLocale();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const commentsLocale = useMemo(() => getCommentsLocalePack(language), [language]);
   const [capture] = useState(isCaptureMode);
@@ -53,6 +63,55 @@ export default function App() {
   const [statsOpen, setStatsOpen] = useState(false);
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
   const [isAdminVerified, setIsAdminVerified] = useState(false);
+  const [experienceStore, setExperienceStore] = useState<ExperienceRecordStore>(() =>
+    loadLocalExperienceStore()
+  );
+
+  useEffect(() => {
+    if (showCvPage) return;
+    let cancelled = false;
+    void fetchExperienceRecordsFromSupabase().then((remote) => {
+      if (cancelled || !remote) return;
+      if (Object.keys(remote.overrides).length > 0 || remote.deletedIds.length > 0) {
+        setExperienceStore(remote);
+        saveLocalExperienceStore(remote);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [showCvPage]);
+
+  const { merged: experienceWorks, overriddenIds: overriddenExperienceIds } = useMemo(
+    () => mergeExperienceRecords(PORTFOLIO_WORKS, experienceStore),
+    [experienceStore]
+  );
+
+  const handleSaveExperienceWork = useCallback(async (work: WorkItem): Promise<'synced' | 'local-only'> => {
+    setExperienceStore((prev) => {
+      const next: ExperienceRecordStore = {
+        overrides: { ...prev.overrides, [work.id]: work },
+        deletedIds: prev.deletedIds.filter((id) => id !== work.id),
+      };
+      saveLocalExperienceStore(next);
+      return next;
+    });
+    return upsertExperienceRecordInSupabase(work);
+  }, []);
+
+  const handleDeleteExperienceWork = useCallback(async (id: string) => {
+    setExperienceStore((prev) => {
+      const nextOverrides = { ...prev.overrides };
+      delete nextOverrides[id];
+      const next: ExperienceRecordStore = {
+        overrides: nextOverrides,
+        deletedIds: prev.deletedIds.includes(id) ? prev.deletedIds : [...prev.deletedIds, id],
+      };
+      saveLocalExperienceStore(next);
+      return next;
+    });
+    await deleteExperienceRecordInSupabase(id);
+  }, []);
 
   const optimizedPortraitSrc = useMemo(
     () => optimizeCloudinaryImage(PORTRAIT_SRC, 1280),
@@ -199,7 +258,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors duration-300">
+    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)]">
       <style>{FONT_CSS}</style>
 
       {/* Sterling Gate GSAP Kinetic Fullscreen Navigation Drawer */}
@@ -272,6 +331,11 @@ export default function App() {
         <BooksSection
           onSelectWork={(work) => setModal({ type: 'work', work })}
           onSelectProject={(project) => setModal({ type: 'project', project })}
+          experienceWorks={experienceWorks}
+          overriddenExperienceIds={overriddenExperienceIds}
+          isAdminVerified={isAdminVerified}
+          onSaveExperienceWork={handleSaveExperienceWork}
+          onDeleteExperienceWork={handleDeleteExperienceWork}
         />
         <CertificatesSection
           onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })}
@@ -324,10 +388,7 @@ export default function App() {
             DAFFA ZAIN
           </span>
         }
-        sheet={theme === 'dark' ? '#e5492c' : '#ff4829'}
-        paper={theme === 'dark' ? '#16181d' : '#f6f4ef'}
-        sheetInk="#ffffff"
-        paperInk={theme === 'dark' ? '#f3f1ed' : '#141210'}
+        autoTheme
         seed={23}
         height="clamp(660px, 88svh, 820px)"
         fontSans="'Figtree', ui-sans-serif, system-ui, sans-serif"
@@ -409,6 +470,7 @@ export default function App() {
           <ReaderModal
             modal={modal}
             onClose={() => setModal(null)}
+            overriddenExperienceIds={overriddenExperienceIds}
             onNavigateGallery={(nextIndex) => setModal({ type: 'gallery', index: nextIndex })}
             onNavigateBerkshire={(nextLetter) => setModal({ type: 'berkshire', letter: nextLetter })}
             onNavigateCertificate={(nextCertificate) =>

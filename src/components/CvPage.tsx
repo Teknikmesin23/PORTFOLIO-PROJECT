@@ -349,13 +349,13 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)] transition-colors duration-150">
+    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)]">
       {/* Top Action Bar */}
       <header
         data-testid="cv-topbar"
-        className={`cv-print-hide sticky top-0 z-40 border-b border-[var(--border-line)] backdrop-blur-xl transition-colors duration-150 ${
+        className={`cv-print-hide sticky top-0 z-40 border-b border-[var(--border-line)] backdrop-blur-md ${
           builderMode === 'custom'
-            ? 'bg-[var(--bg-page)]/76'
+            ? 'bg-[var(--bg-page)]/80'
             : 'bg-[var(--bg-page)]/92'
         }`}
       >
@@ -368,7 +368,7 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
             type="button"
             data-testid="cv-back-button"
             onClick={onBackToPortfolio}
-            className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 sm:text-[11px] sm:tracking-[0.12em]"
+            className="liquid-glass-pill-btn inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] sm:gap-2 sm:px-4 sm:text-[11px] sm:tracking-[0.12em]"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[var(--accent)]" />
             {t.cv.backToPortfolio}
@@ -385,7 +385,7 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
                 aria-expanded={langMenuOpen}
                 title={activeLanguageOption.nativeName}
                 onClick={() => setLangMenuOpen((prev) => !prev)}
-                className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] sm:px-3"
+                className="liquid-glass-pill-btn inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] sm:px-3"
               >
                 <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                 <FlagIcon code={language} />
@@ -404,11 +404,7 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
                 <div
                   role="listbox"
                   aria-label={t.controls.languageLabel}
-                  className={`absolute right-0 z-50 mt-2 grid w-[224px] grid-cols-2 gap-1.5 rounded-2xl border p-2 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.45)] ${
-                    theme === 'dark'
-                      ? 'border-white/18 bg-[#1b1e26]'
-                      : 'border-black/14 bg-[#fdfcfa]'
-                  }`}
+                  className="liquid-glass-card absolute right-0 z-50 mt-2 grid w-[224px] grid-cols-2 gap-1.5 rounded-2xl p-2"
                 >
                   {LANGUAGE_OPTIONS.map((opt) => {
                     const active = opt.code === language;
@@ -467,7 +463,7 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
                 type="button"
                 data-testid="cv-back-to-owner-cv"
                 onClick={() => setBuilderMode('owner')}
-                className="inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-3.5 sm:text-[11px]"
+                className="liquid-glass-pill-btn inline-flex h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] sm:gap-2 sm:px-3.5 sm:text-[11px]"
               >
                 <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
                 <span>{customCvCopy.ownerCvButton}</span>
@@ -526,10 +522,10 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
                   aria-checked={active}
                   data-testid={`cv-template-${tplId}`}
                   onClick={() => setTemplate(tplId)}
-                  className={`group flex items-start justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-all duration-200 ${
+                  className={`group flex items-start justify-between gap-3 rounded-[16px] px-3.5 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-150 ${
                     active
-                      ? 'border-[var(--accent)] bg-[var(--bg-page)] shadow-[0_8px_22px_-12px_rgba(255,72,41,0.45)]'
-                      : 'border-[var(--border-line)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
+                      ? 'liquid-glass-card-accent'
+                      : 'liquid-glass-subcard'
                   }`}
                 >
                   <div className="min-w-0">

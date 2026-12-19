@@ -49,7 +49,20 @@ import {
   getCvSectionOrder
 } from '../data/cvBuilder';
 import { generateCvPdf } from './cvPdf';
-import { FAV_SONGS_TRACKS } from '../data/favSongs';
+import {
+  SPOTIFY_ICON_URL,
+  SPOTIFY_PLAYLIST_ID,
+  formatDurationMs,
+  formatTotalDurationMs,
+  isValidSpotifyId,
+  normalizeSpotifyOEmbedPayload,
+  normalizeSpotifyPlaylistPayload,
+  parseSpotifyEmbedPlaybackUpdate,
+  resolveTrackByUri,
+  sanitizeHttpsUrl,
+  sanitizeSpotifyOpenUrl,
+  shouldPollMetadata,
+} from './spotifyPlaylist';
 import { PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '../styles/editorialAssets';
 import {
   ADMIN_AVATAR_URL,
@@ -114,10 +127,20 @@ import {
   reorderArrayItem,
   sanitizeExternalHref,
   saveCustomCvDraftToStorage,
+  DEFAULT_SECTION_TITLES,
   switchStudioTemplate,
+  syncStarterSectionTitlesForLanguage,
   updateEditableSectionInDraft,
   type CustomCvDraft,
 } from '../data/customCv';
+import {
+  buildWorkItemFromInput,
+  getExperienceAdminLabels,
+  mergeExperienceRecords,
+  sanitizeBookExternalUrl,
+  validateExperienceRecordInput,
+  workItemToEditorInput,
+} from './experienceRecords';
 import {
   CV_STUDIO_CATEGORIES,
   CV_STUDIO_TEMPLATES,
@@ -1840,19 +1863,7 @@ test('CV Studio provides 13 templates in 3 categories, decoupled sections/templa
   );
 });
 
-test('FAV_SONGS_TRACKS data stays valid while AboutSection uses wide minimalist Bio and redesigned Core Practice without companion or gear boxes', async () => {
-  assert.equal(FAV_SONGS_TRACKS.length, 2);
-  assert.equal(FAV_SONGS_TRACKS[0].title, 'Starboy');
-  assert.equal(FAV_SONGS_TRACKS[1].title, 'Get Lucky');
-
-  for (const track of FAV_SONGS_TRACKS) {
-    assert.ok(track.src.startsWith('data:audio/mp4;base64,'), `Expected mp4 data URI for ${track.title}`);
-    assert.ok(track.src.length > 50_000, `Expected full audio payload for ${track.title}`);
-    assert.ok(track.artwork.startsWith('data:image/webp;base64,'), `Expected webp artwork for ${track.title}`);
-    assert.ok(track.artwork.length > 4_000, `Expected full artwork payload for ${track.title}`);
-    assert.ok(track.spotifyUrl.startsWith('https://open.spotify.com/'), `Expected Spotify link for ${track.title}`);
-  }
-
+test('AboutSection uses wide minimalist Bio and redesigned Core Practice without companion or gear boxes', async () => {
   const aboutSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/AboutSection.tsx'), 'utf8');
   assert.ok(aboutSource.includes('data-testid="about-bio"'), 'AboutSection must render bio monograph');
   assert.ok(aboutSource.includes('data-testid="core-practice"'), 'AboutSection must render redesigned Core Practice');
@@ -1867,25 +1878,204 @@ test('FAV_SONGS_TRACKS data stays valid while AboutSection uses wide minimalist 
   assert.ok(!aboutSource.includes('publicationUrl'), 'Removed external publicationUrl link must not return inside bio');
 });
 
-test('PlaylistSection renders official ZAIN TRADE FX Spotify embed at 352px without external Open in Spotify button', async () => {
-  const playlistSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/PlaylistSection.tsx'), 'utf8');
-  const appSource = await fs.readFile(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+test('spotifyPlaylist helpers validate URLs/IDs, format durations, normalize live renames/reorders, parse playback events, and guard polling', () => {
+  assert.equal(isValidSpotifyId(SPOTIFY_PLAYLIST_ID), true);
+  assert.equal(isValidSpotifyId('short'), false);
+  assert.equal(sanitizeHttpsUrl('javascript:alert(1)'), null);
+  assert.equal(sanitizeHttpsUrl('http://insecure.example.com/a.jpg'), null);
+  assert.equal(sanitizeHttpsUrl('https://i.scdn.co/image/abc'), 'https://i.scdn.co/image/abc');
+  assert.equal(sanitizeSpotifyOpenUrl('https://evil.example.com/playlist/123'), null);
+  assert.equal(
+    sanitizeSpotifyOpenUrl('https://open.spotify.com/playlist/3DQEQis2vFIQQRT4VLHa3r'),
+    'https://open.spotify.com/playlist/3DQEQis2vFIQQRT4VLHa3r'
+  );
 
-  assert.ok(
-    playlistSource.includes('https://open.spotify.com/embed/playlist/3DQEQis2vFIQQRT4VLHa3r'),
-    'PlaylistSection must use exact official ZAIN TRADE FX Spotify embed URL'
-  );
-  assert.ok(playlistSource.includes('height="352"'), 'Spotify embed iframe must set height="352"');
-  assert.ok(playlistSource.includes("height: '352px'"), 'Spotify embed iframe style must lock height to 352px');
-  assert.ok(!playlistSource.includes('<a '), 'PlaylistSection must NOT render any extra anchor/Open in Spotify link');
-  assert.ok(
-    !/buka di spotify|open in spotify/i.test(playlistSource),
-    'PlaylistSection must NOT contain Buka di Spotify or Open in Spotify button copy'
-  );
-  assert.ok(
-    appSource.indexOf('<PlaylistSection') > appSource.indexOf('<CommentsSection'),
-    'PlaylistSection must be placed at the bottom of the portfolio below CommentsSection'
-  );
+  assert.equal(formatDurationMs(0), '0:00');
+  assert.equal(formatDurationMs(185_000), '3:05');
+  assert.equal(formatDurationMs(3_725_000), '1:02:05');
+
+  const apiPayload = normalizeSpotifyPlaylistPayload({
+    mode: 'api',
+    playlistId: SPOTIFY_PLAYLIST_ID,
+    name: 'Renamed Dynamic Mix',
+    coverUrl: 'https://i.scdn.co/image/cover1',
+    owner: { displayName: 'Real Owner', avatarUrl: 'https://i.scdn.co/image/avatar1', profileUrl: 'https://open.spotify.com/user/test' },
+    totalTracks: 2,
+    tracks: [
+      { id: 'trackA', uri: 'spotify:track:trackA', index: 0, title: 'First Track', artists: 'Artist A', albumName: 'Album A', albumCoverUrl: 'https://i.scdn.co/image/a', durationMs: 210_000, spotifyUrl: 'https://open.spotify.com/track/trackA', previewUrl: null },
+      { id: 'trackB', uri: 'spotify:track:trackB', index: 1, title: 'Second Track', artists: 'Artist B', albumName: 'Album B', albumCoverUrl: 'https://i.scdn.co/image/b', durationMs: 180_000, spotifyUrl: 'https://open.spotify.com/track/trackB', previewUrl: null },
+    ],
+  });
+  assert.ok(apiPayload);
+  assert.equal(apiPayload.mode, 'api');
+  assert.equal(apiPayload.name, 'Renamed Dynamic Mix');
+  assert.equal(apiPayload.owner?.displayName, 'Real Owner');
+  assert.equal(apiPayload.tracks[0].title, 'First Track');
+  assert.equal(formatTotalDurationMs(apiPayload.tracks), '7 min');
+  assert.equal(resolveTrackByUri(apiPayload.tracks, 'spotify:track:trackB')?.title, 'Second Track');
+
+  const oembedPayload = normalizeSpotifyOEmbedPayload({
+    title: 'Dynamic OEmbed Title',
+    thumbnail_url: 'https://image-cdn-ak.spotifycdn.com/image/sample',
+  });
+  assert.equal(oembedPayload.mode, 'embed');
+  assert.equal(oembedPayload.name, 'Dynamic OEmbed Title');
+  assert.equal(oembedPayload.tracks.length, 0);
+
+  const pb = parseSpotifyEmbedPlaybackUpdate({
+    data: { isPaused: false, isBuffering: false, position: 12_000, duration: 30_000, playingURI: 'spotify:track:trackB' },
+  });
+  assert.deepEqual(pb, {
+    isPaused: false,
+    isBuffering: false,
+    positionMs: 12_000,
+    durationMs: 30_000,
+    playingUri: 'spotify:track:trackB',
+  });
+
+  assert.equal(shouldPollMetadata({ isVisible: false, isTabActive: true, lastFetchedAt: 0, now: 1000, minIntervalMs: 60_000 }), false);
+  assert.equal(shouldPollMetadata({ isVisible: true, isTabActive: false, lastFetchedAt: 0, now: 1000, minIntervalMs: 60_000 }), false);
+  assert.equal(shouldPollMetadata({ isVisible: true, isTabActive: true, lastFetchedAt: 1000, now: 30_000, minIntervalMs: 60_000 }), false);
+  assert.equal(shouldPollMetadata({ isVisible: true, isTabActive: true, lastFetchedAt: 1000, now: 65_000, minIntervalMs: 60_000 }), true);
 });
 
+test('PlaylistSection uses a single unified Spotify panel without demo audio, bottom duplicate box, or hardcoded names', async () => {
+  const playlistSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/PlaylistSection.tsx'), 'utf8');
+  const appSource = await fs.readFile(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  const fnSource = await fs.readFile(path.resolve(process.cwd(), 'netlify/functions/spotify-playlist.mjs'), 'utf8');
+
+  assert.ok(playlistSource.includes('SPOTIFY_PLAYLIST_ID'), 'PlaylistSection must derive playlist URLs from SPOTIFY_PLAYLIST_ID');
+  assert.ok(playlistSource.includes('SPOTIFY_ICON_URL'), 'PlaylistSection must use requested Spotify SVG icon constant');
+  assert.equal(SPOTIFY_ICON_URL, 'https://thesvg.org/icons/spotify/default.svg');
+  assert.ok(playlistSource.includes('/api/spotify-playlist'), 'PlaylistSection must sync metadata via /api/spotify-playlist');
+  assert.ok(playlistSource.includes('data-testid="spotify-playlist-panel"'), 'PlaylistSection must expose single unified panel');
+  assert.ok(!playlistSource.includes('zain-trade-fx-embed-frame'), 'Separate bottom Spotify box must be removed');
+  assert.ok(!playlistSource.includes('favSongs'), 'Demo favSongs module must be removed');
+  assert.ok(!playlistSource.includes('<audio'), 'Legacy local <audio> demo playback must be removed');
+  assert.ok(!/ZAIN TRADE FX|MY FAV SONGS|Curated by Daffa Zain|DAFFA ZAIN|Starboy|Get Lucky|Black Hole/i.test(playlistSource), 'PlaylistSection must NOT hardcode playlist, owner, or demo track names');
+  assert.ok(!/buka di spotify|open in spotify/i.test(playlistSource), 'PlaylistSection must NOT render standalone Open in Spotify button copy');
+  assert.ok(!/VITE_SPOTIFY/i.test(fnSource) && !/VITE_SPOTIFY/i.test(playlistSource), 'Spotify client credentials must stay strictly server-side without VITE_ prefix');
+  assert.ok(appSource.indexOf('<PlaylistSection') > appSource.indexOf('<CommentsSection'), 'PlaylistSection must remain placed below CommentsSection');
+});
+
+test('CUSTOM_CV_TRANSLATIONS provides compact actionBar and 3 mobile tabs across all 6 languages', () => {
+  for (const lang of ALL_LANGUAGES) {
+    const pack = CUSTOM_CV_TRANSLATIONS[lang];
+    assert.ok(pack.mobileTabs.form.length > 0, `Missing mobileTabs.form in ${lang}`);
+    assert.ok(pack.mobileTabs.design.length > 0, `Missing mobileTabs.design in ${lang}`);
+    assert.ok(pack.mobileTabs.preview.length > 0, `Missing mobileTabs.preview in ${lang}`);
+    assert.ok(pack.actionBar.template.length > 0, `Missing actionBar.template in ${lang}`);
+    assert.ok(pack.actionBar.design.length > 0, `Missing actionBar.design in ${lang}`);
+    assert.ok(pack.actionBar.language.length > 0, `Missing actionBar.language in ${lang}`);
+    assert.ok(pack.actionBar.saveDraft.length > 0, `Missing actionBar.saveDraft in ${lang}`);
+    assert.ok(pack.actionBar.downloadPdf.length > 0, `Missing actionBar.downloadPdf in ${lang}`);
+  }
+});
+
+test('CV Studio removes standalone language menu and auto-syncs starter headings to active website language', async () => {
+  const builderSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/cv/CustomCvBuilder.tsx'), 'utf8');
+  assert.ok(!builderSource.includes('cv-studio-translation-panel'), 'Translation panel must be removed from CustomCvBuilder');
+  assert.ok(!builderSource.includes('custom-cv-action-language'), 'Language action bar button must be removed');
+  assert.ok(!builderSource.includes('id: \'translation\''), 'Translation dock item must be removed');
+  assert.ok(builderSource.includes('syncStarterSectionTitlesForLanguage'), 'CustomCvBuilder must auto-sync headings with site language');
+
+  // DEFAULT_SECTION_TITLES must be properly localized in Indonesian and Russian
+  assert.equal(DEFAULT_SECTION_TITLES.id.summary, 'Ringkasan Profesional');
+  assert.equal(DEFAULT_SECTION_TITLES.id.experience, 'Pengalaman');
+  assert.equal(DEFAULT_SECTION_TITLES.ru.summary, 'О себе');
+  assert.equal(DEFAULT_SECTION_TITLES.ru.experience, 'Опыт работы');
+
+  let draft = createEmptyCustomCvDraft('editorial', 'starter', 'en');
+  // Rename one heading manually — auto-sync must preserve user-renamed headings!
+  draft = {
+    ...draft,
+    sections: draft.sections.map((s) =>
+      s.kind === 'projects' ? { ...s, title: 'My Custom Portfolio Works' } : s
+    ),
+  };
+
+  const idSynced = syncStarterSectionTitlesForLanguage(draft, 'id');
+  assert.equal(idSynced.cvLanguage, 'id');
+  assert.equal(idSynced.sections.find((s) => s.kind === 'summary')?.title, 'Ringkasan Profesional');
+  assert.equal(idSynced.sections.find((s) => s.kind === 'projects')?.title, 'My Custom Portfolio Works');
+
+  const ruSynced = syncStarterSectionTitlesForLanguage(idSynced, 'ru');
+  assert.equal(ruSynced.cvLanguage, 'ru');
+  assert.equal(ruSynced.sections.find((s) => s.kind === 'education')?.title, 'Образование');
+  assert.equal(ruSynced.sections.find((s) => s.kind === 'projects')?.title, 'My Custom Portfolio Works');
+});
+
+test('Experience Records use plain hardcover books, support CRUD merge/validation, and ship 6-language admin labels', async () => {
+  const booksSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/BooksSection.tsx'), 'utf8');
+  assert.ok(booksSource.includes('plain-book-cover-'), 'Experience Records must render plain luxury hardcover');
+  assert.ok(booksSource.includes('rotateY(-26deg)'), 'Experience Records must include smooth read-book hover swing');
+  assert.ok(booksSource.includes('experience-add-book-btn'), 'Verified admin Add Book button must exist');
+  assert.ok(booksSource.includes('work-edit-btn-'), 'Verified admin Edit button must exist');
+
+  assert.equal(sanitizeBookExternalUrl('javascript:alert(1)'), undefined);
+  assert.equal(sanitizeBookExternalUrl('https://example.com/report'), 'https://example.com/report');
+
+  const invalid = validateExperienceRecordInput({
+    ...workItemToEditorInput(null),
+    title: 'A',
+    subtitle: '',
+  });
+  assert.equal(invalid.valid, false);
+
+  const created = buildWorkItemFromInput({
+    ...workItemToEditorInput(null),
+    title: 'Refinery Valve Audit',
+    publisher: 'PT Pertamina RU V',
+    subtitle: 'Comprehensive shutdown audit of steam control valves.',
+    coverLinesText: 'REFINERY\nVALVE\nAUDIT',
+    topicsText: 'Valves, Steam, Maintenance',
+    excerptText: 'First paragraph.\n\nSecond paragraph.',
+    takeawaysText: 'Zero leak rate\nUpdated isometric tags',
+    externalUrl: 'https://example.com/valve-audit',
+  });
+  assert.equal(created.coverLines.length, 3);
+  assert.equal(created.topics.length, 3);
+  assert.equal(created.extendedExcerpt.length, 1);
+
+  const baseExp = PORTFOLIO_WORKS.filter((w) => w.category === 'Monographs' || w.category === 'Essays');
+  const firstId = baseExp[0].id;
+  const merged = mergeExperienceRecords(PORTFOLIO_WORKS, {
+    overrides: { [created.id]: created },
+    deletedIds: [firstId],
+  });
+  assert.ok(merged.merged.some((w) => w.id === created.id));
+  assert.ok(!merged.merged.some((w) => w.id === firstId));
+  assert.ok(merged.overriddenIds.has(created.id));
+
+  for (const lang of ALL_LANGUAGES) {
+    const labels = getExperienceAdminLabels(lang);
+    assert.ok(labels.addBook.length > 0);
+    assert.ok(labels.editBook.length > 0);
+    assert.ok(labels.filterAriaLabel.length > 0);
+  }
+});
+
+test('Berkshire proxy allowlists official years, sanitizes HTML safely, and ReaderModal prevents overlap', async () => {
+  const mod = await import('../../netlify/functions/berkshire-letter.mjs');
+  assert.equal(mod.resolveBerkshireEntry('1977')?.url, 'https://www.berkshirehathaway.com/letters/1977.html');
+  assert.equal(mod.resolveBerkshireEntry('2024')?.type, 'pdf');
+  assert.equal(mod.resolveBerkshireEntry('1999', 'pdf')?.url, 'https://www.berkshirehathaway.com/letters/final1999pdf.pdf');
+  assert.equal(mod.resolveBerkshireEntry('1977/../../etc/passwd'), null);
+  assert.equal(mod.resolveBerkshireEntry('2099'), null);
+  assert.equal(mod.resolveBerkshireEntry('http://evil.com'), null);
+
+  const dirty = '<html><body><script>alert(1)</script><p onclick="evil()">Safe text</p><a href="javascript:alert(2)">Bad</a><a href="1978.html">Next</a><img src="chart.gif" /></body></html>';
+  const cleanDark = mod.sanitizeBerkshireHtml(dirty, 'https://www.berkshirehathaway.com/letters/1977.html', 'dark', '1977');
+  assert.ok(!cleanDark.includes('<script'));
+  assert.ok(!cleanDark.includes('onclick='));
+  assert.ok(!cleanDark.includes('javascript:'));
+  assert.ok(cleanDark.includes('href="https://www.berkshirehathaway.com/letters/1978.html"'));
+  assert.ok(cleanDark.includes('src="https://www.berkshirehathaway.com/letters/chart.gif"'));
+  assert.ok(cleanDark.includes('#141519'), 'Dark mode reader CSS must apply dark canvas');
+
+  const readerSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/ReaderModal.tsx'), 'utf8');
+  assert.ok(readerSource.includes('/api/berkshire-letter?year='), 'ReaderModal must proxy Berkshire letters through /api/berkshire-letter');
+  assert.ok(readerSource.includes('archive.berkshireAuthorLabel'), 'ReaderModal must localize Author label');
+  assert.ok(!readerSource.includes('min-h-[55vh] h-[64vh]'), 'Conflicting fixed frame height that caused footer overlap must be removed');
+});
 

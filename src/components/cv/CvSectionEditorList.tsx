@@ -131,7 +131,7 @@ export default function CvSectionEditorList({
           type="button"
           data-testid="custom-cv-open-add-section"
           onClick={() => setAddOpen((prev) => !prev)}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[var(--accent)]/12 px-3.5 text-[12px] font-semibold text-[var(--accent)] ring-1 ring-[var(--accent)]/35 transition-all hover:bg-[var(--accent)] hover:text-white"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--accent)]/12 px-3.5 text-[12px] font-semibold text-[var(--accent)] ring-1 ring-[var(--accent)]/35 transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>{labels.addSectionBtn}</span>
@@ -171,7 +171,7 @@ export default function CvSectionEditorList({
                   type="button"
                   data-testid={`custom-cv-new-section-format-${fmt}`}
                   onClick={() => setNewFormat(fmt)}
-                  className={`min-h-[36px] rounded-xl px-3 text-left text-[12px] font-semibold transition-all ${
+                  className={`min-h-[38px] rounded-xl px-3 text-left text-[12px] font-semibold transition-colors duration-150 ${
                     newFormat === fmt
                       ? 'bg-[var(--accent)] text-white shadow-sm'
                       : 'border border-black/8 bg-white/75 text-[var(--text-ink)] hover:bg-white dark:border-white/10 dark:bg-white/6 dark:hover:bg-white/12'
@@ -227,7 +227,7 @@ export default function CvSectionEditorList({
               setDragIndex(null);
               setDragOverIndex(null);
             }}
-            className={`rounded-2xl transition-all duration-150 ${
+            className={`rounded-2xl transition-[border-color,background-color,box-shadow] duration-150 ${
               isDragTarget
                 ? 'border border-[var(--accent)] bg-[var(--accent)]/8 shadow-sm'
                 : sec.visible
@@ -280,7 +280,7 @@ export default function CvSectionEditorList({
                   data-testid={`section-move-up-${sec.id}`}
                   aria-label={`${commonLabels.moveUp} ${sec.title}`}
                   title={commonLabels.moveUp}
-                  className="grid h-9 w-9 place-items-center rounded-md border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 sm:h-8 sm:w-8"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-white/75 text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8 sm:rounded-lg"
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
@@ -291,7 +291,7 @@ export default function CvSectionEditorList({
                   data-testid={`section-move-down-${sec.id}`}
                   aria-label={`${commonLabels.moveDown} ${sec.title}`}
                   title={commonLabels.moveDown}
-                  className="grid h-9 w-9 place-items-center rounded-md border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 sm:h-8 sm:w-8"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-white/75 text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8 sm:rounded-lg"
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
@@ -305,7 +305,7 @@ export default function CvSectionEditorList({
                       : `${labels.showSection} ${sec.title}`
                   }
                   title={sec.visible ? labels.hideSection : labels.showSection}
-                  className="grid h-9 w-9 place-items-center rounded-md border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] sm:h-8 sm:w-8"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-white/75 text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8 sm:rounded-lg"
                 >
                   {sec.visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                 </button>
@@ -315,7 +315,7 @@ export default function CvSectionEditorList({
                   data-testid={`section-duplicate-${sec.id}`}
                   aria-label={`${labels.duplicateSection} ${sec.title}`}
                   title={labels.duplicateSection}
-                  className="grid h-9 w-9 place-items-center rounded-md border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] sm:h-8 sm:w-8"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-white/75 text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8 sm:rounded-lg"
                 >
                   <Copy className="h-3.5 w-3.5" />
                 </button>
@@ -325,7 +325,7 @@ export default function CvSectionEditorList({
                   data-testid={`section-delete-${sec.id}`}
                   aria-label={`${labels.deleteSection} ${sec.title}`}
                   title={labels.deleteSection}
-                  className="grid h-9 w-9 place-items-center rounded-md border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:border-red-500/60 hover:text-red-500 sm:h-8 sm:w-8"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-white/75 text-[var(--text-muted)] transition-colors duration-150 hover:border-red-500/60 hover:text-red-500 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8 sm:rounded-lg"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -335,7 +335,7 @@ export default function CvSectionEditorList({
                   data-testid={`section-expand-${sec.id}`}
                   aria-expanded={isExpanded}
                   aria-label={`Toggle ${sec.title}`}
-                  className="grid h-9 w-9 place-items-center rounded-md border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-ink)] sm:h-8 sm:w-8"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-white/75 text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--accent)] dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8 sm:rounded-lg"
                 >
                   {isExpanded ? (
                     <ChevronUp className="h-4 w-4" />
@@ -399,7 +399,7 @@ export default function CvSectionEditorList({
                             }))
                           }
                           aria-label={commonLabels.moveUp}
-                          className="grid h-9 w-8 shrink-0 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] disabled:opacity-30"
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-black/10 bg-white/75 disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                         >
                           <ArrowUp className="h-3 w-3" />
                         </button>
@@ -413,7 +413,7 @@ export default function CvSectionEditorList({
                             }))
                           }
                           aria-label={commonLabels.moveDown}
-                          className="grid h-9 w-8 shrink-0 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] disabled:opacity-30"
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-black/10 bg-white/75 disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                         >
                           <ArrowDown className="h-3 w-3" />
                         </button>
@@ -426,7 +426,7 @@ export default function CvSectionEditorList({
                             }))
                           }
                           aria-label={commonLabels.removeItem}
-                          className="grid h-9 w-8 shrink-0 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:text-red-500"
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-black/10 bg-white/75 text-[var(--text-muted)] hover:text-red-500 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -472,7 +472,7 @@ export default function CvSectionEditorList({
                                 }))
                               }
                               aria-label={commonLabels.moveUp}
-                              className="grid h-7 w-7 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] disabled:opacity-30"
+                              className="grid h-10 w-10 place-items-center rounded-lg border border-black/10 bg-white/75 disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                             >
                               <ArrowUp className="h-3 w-3" />
                             </button>
@@ -486,7 +486,7 @@ export default function CvSectionEditorList({
                                 }))
                               }
                               aria-label={commonLabels.moveDown}
-                              className="grid h-7 w-7 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] disabled:opacity-30"
+                              className="grid h-10 w-10 place-items-center rounded-lg border border-black/10 bg-white/75 disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                             >
                               <ArrowDown className="h-3 w-3" />
                             </button>
@@ -499,7 +499,7 @@ export default function CvSectionEditorList({
                                 }))
                               }
                               aria-label={commonLabels.removeItem}
-                              className="grid h-7 w-7 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:text-red-500"
+                              className="grid h-10 w-10 place-items-center rounded-lg border border-black/10 bg-white/75 text-[var(--text-muted)] hover:text-red-500 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -581,7 +581,7 @@ export default function CvSectionEditorList({
                                 }))
                               }
                               aria-label={commonLabels.moveUp}
-                              className="grid h-7 w-7 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] disabled:opacity-30"
+                              className="grid h-10 w-10 place-items-center rounded-lg border border-black/10 bg-white/75 disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                             >
                               <ArrowUp className="h-3 w-3" />
                             </button>
@@ -595,7 +595,7 @@ export default function CvSectionEditorList({
                                 }))
                               }
                               aria-label={commonLabels.moveDown}
-                              className="grid h-7 w-7 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] disabled:opacity-30"
+                              className="grid h-10 w-10 place-items-center rounded-lg border border-black/10 bg-white/75 disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                             >
                               <ArrowDown className="h-3 w-3" />
                             </button>
@@ -608,7 +608,7 @@ export default function CvSectionEditorList({
                                 }))
                               }
                               aria-label={commonLabels.removeItem}
-                              className="grid h-7 w-7 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:text-red-500"
+                              className="grid h-10 w-10 place-items-center rounded-lg border border-black/10 bg-white/75 text-[var(--text-muted)] hover:text-red-500 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -780,7 +780,7 @@ export default function CvSectionEditorList({
                                   }))
                                 }
                                 aria-label={commonLabels.moveUp}
-                                className="grid h-8 w-7 shrink-0 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] disabled:opacity-30"
+                                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-black/10 bg-white/75 disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                               >
                                 <ArrowUp className="h-3 w-3" />
                               </button>
@@ -801,7 +801,7 @@ export default function CvSectionEditorList({
                                   }))
                                 }
                                 aria-label={commonLabels.moveDown}
-                                className="grid h-8 w-7 shrink-0 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] disabled:opacity-30"
+                                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-black/10 bg-white/75 disabled:opacity-30 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                               >
                                 <ArrowDown className="h-3 w-3" />
                               </button>
@@ -821,7 +821,7 @@ export default function CvSectionEditorList({
                                   }))
                                 }
                                 aria-label={commonLabels.removeItem}
-                                className="grid h-8 w-7 shrink-0 place-items-center rounded border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:text-red-500"
+                                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-black/10 bg-white/75 text-[var(--text-muted)] hover:text-red-500 dark:border-white/12 dark:bg-white/[0.06] sm:h-8 sm:w-8"
                               >
                                 <Trash2 className="h-3 w-3" />
                               </button>

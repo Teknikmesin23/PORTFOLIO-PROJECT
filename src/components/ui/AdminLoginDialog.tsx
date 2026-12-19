@@ -111,8 +111,8 @@ export default function AdminLoginDialog({
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
       />
 
-      <div className="relative z-10 w-full max-w-[390px] overflow-hidden rounded-[20px] border border-[var(--border-line)] bg-[var(--bg-elevated)] text-[var(--text-ink)] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.45)]">
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-line)] bg-[var(--bg-muted)]/60 px-5 py-3.5">
+      <div className="liquid-glass-card relative z-10 w-full max-w-[390px] overflow-hidden rounded-[24px] text-[var(--text-ink)]">
+        <div className="liquid-glass-chrome flex items-center justify-between gap-3 px-5 py-3.5">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#f59e0b]/40 bg-[var(--accent-soft)] text-[var(--accent)]">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -161,7 +161,7 @@ export default function AdminLoginDialog({
                   if (errorText) setErrorText(null);
                 }}
                 placeholder={copy.adminPasswordPlaceholder}
-                className="font-ea-sans w-full rounded-[13px] border border-[var(--border-line)] bg-[var(--bg-page)]/80 py-2.5 pr-11 pl-3.5 text-[14.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-all focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
+                className="liquid-glass-well font-ea-sans w-full rounded-[13px] py-2.5 pr-11 pl-3.5 text-[14.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-[border-color,box-shadow] duration-150 focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
               />
               <button
                 type="button"
@@ -199,7 +199,7 @@ export default function AdminLoginDialog({
             <button
               type="button"
               onClick={handleClose}
-              className="rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-2 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-ink)]"
+              className="liquid-glass-pill-btn rounded-full px-4 py-2 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-ink)]"
             >
               {copy.adminCloseBtn}
             </button>
@@ -207,7 +207,7 @@ export default function AdminLoginDialog({
               type="submit"
               data-testid="admin-login-submit-btn"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-5 py-2 text-[12.5px] font-semibold text-[var(--bg-page)] transition-all hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-5 py-2 text-[12.5px] font-semibold text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               {submitting && (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

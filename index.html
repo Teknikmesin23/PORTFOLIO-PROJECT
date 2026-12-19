@@ -28,6 +28,19 @@
         } catch (_) {}
       })();
     </script>
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('daffa_portfolio_theme');
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          var root = document.documentElement;
+          root.dataset.theme = theme;
+          root.classList.toggle('dark', theme === 'dark');
+          root.classList.toggle('light', theme === 'light');
+          root.style.colorScheme = theme;
+        } catch (_) {}
+      })();
+    </script>
     <title>Ananda Nur Daffa Zain</title>
     <link
       rel="icon"

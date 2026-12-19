@@ -1027,3 +1027,42 @@ end $$;
 -- where email = 'zaindaffa2005@gmail.com'
 -- on conflict (user_id) do update set display_name = excluded.display_name;
 
+-- 11. Experience Records Books (Public Read, Strict Verified-Admin Write)
+create table if not exists public.experience_records (
+  id text primary key,
+  is_deleted boolean not null default false,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  constraint experience_records_id_length check (char_length(btrim(id)) between 1 and 120)
+);
+
+alter table public.experience_records enable row level security;
+
+drop policy if exists "Public can read experience records" on public.experience_records;
+create policy "Public can read experience records"
+  on public.experience_records
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Verified admin can insert experience records" on public.experience_records;
+create policy "Verified admin can insert experience records"
+  on public.experience_records
+  for insert
+  to authenticated
+  with check (public.is_verified_admin());
+
+drop policy if exists "Verified admin can update experience records" on public.experience_records;
+create policy "Verified admin can update experience records"
+  on public.experience_records
+  for update
+  to authenticated
+  using (public.is_verified_admin())
+  with check (public.is_verified_admin());
+
+drop policy if exists "Verified admin can delete experience records" on public.experience_records;
+create policy "Verified admin can delete experience records"
+  on public.experience_records
+  for delete
+  to authenticated
+  using (public.is_verified_admin());

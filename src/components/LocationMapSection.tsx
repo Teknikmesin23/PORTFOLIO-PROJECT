@@ -241,11 +241,34 @@ export default function LocationMapSection() {
   const [selectedRegionId, setSelectedRegionId] = useState<LocationRegionId>(
     DEFAULT_SELECTED_REGION_ID
   );
+  const [shouldMountMap, setShouldMountMap] = useState(() =>
+    typeof window !== 'undefined' && window.location.hash === '#location'
+  );
 
   const isCompactInitial =
     typeof window !== 'undefined' && window.innerWidth < 640;
 
   const hasUserInteractedRef = useRef(false);
+
+  useEffect(() => {
+    if (shouldMountMap) return;
+    const node = mapContainerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setShouldMountMap(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldMountMap(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '320px 0px' }
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [shouldMountMap]);
 
   const fitBothRegions = useCallback((duration = 650) => {
     const map = mapRef.current;
@@ -355,7 +378,7 @@ export default function LocationMapSection() {
                 hasUserInteractedRef.current = false;
                 fitBothRegions(650);
               }}
-              className="liquid-glass-pill-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-[var(--text-ink)] uppercase transition-all duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="liquid-glass-pill-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <Compass className="h-3.5 w-3.5 text-[var(--accent)]" />
               {t.map.recenterMap}
@@ -371,20 +394,21 @@ export default function LocationMapSection() {
             data-selected-region={selectedRegionId}
             className="liquid-glass-card relative h-[320px] overflow-hidden rounded-[24px] sm:h-[360px] lg:col-span-7 lg:h-full lg:min-h-[380px]"
           >
-            <Map
-              ref={mapRef}
-              theme={theme}
-              center={DUAL_REGION_VIEWPORT.center}
-              zoom={
-                isCompactInitial
-                  ? DUAL_REGION_VIEWPORT.mobileZoom
-                  : DUAL_REGION_VIEWPORT.desktopZoom
-              }
-              pitch={0}
-              bearing={0}
-              scrollZoom={false}
-              className="h-full w-full"
-            >
+            {shouldMountMap ? (
+              <Map
+                ref={mapRef}
+                theme={theme}
+                center={DUAL_REGION_VIEWPORT.center}
+                zoom={
+                  isCompactInitial
+                    ? DUAL_REGION_VIEWPORT.mobileZoom
+                    : DUAL_REGION_VIEWPORT.desktopZoom
+                }
+                pitch={0}
+                bearing={0}
+                scrollZoom={false}
+                className="h-full w-full"
+              >
               <RegionBoundaryOverlay
                 selectedRegionId={selectedRegionId}
                 theme={theme}
@@ -427,10 +451,10 @@ export default function LocationMapSection() {
                                 borderColor: colors.stroke,
                               }
                         }
-                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-bold tracking-[0.08em] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(0,0,0,0.28)] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-bold tracking-[0.08em] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-6px_rgba(0,0,0,0.28)] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           isSelected
                             ? 'scale-105 text-white shadow-lg'
-                            : 'bg-[var(--bg-surface)]/92 text-[var(--text-ink)] backdrop-blur-xs hover:scale-105'
+                            : 'bg-[var(--bg-surface)]/92 text-[var(--text-ink)] hover:scale-105'
                         }`}
                       >
                         <span
@@ -450,7 +474,14 @@ export default function LocationMapSection() {
                   </MapMarker>
                 );
               })}
-            </Map>
+              </Map>
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-[var(--bg-muted)]/60">
+                <p className="font-ea-mono text-xs tracking-widest text-[var(--text-muted)] uppercase">
+                  Cilacap · D.I. Yogyakarta
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Location Card (right on desktop, below map on mobile) */}

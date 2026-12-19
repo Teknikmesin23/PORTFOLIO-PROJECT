@@ -114,7 +114,7 @@ export default function CvPhotoCropModal({
       aria-modal="true"
       aria-label={labels.cropModalTitle}
       data-testid="custom-cv-photo-crop-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
     >
       <div className="cv-liquid-window w-full max-w-md rounded-3xl p-5 text-[var(--text-ink)]">
         <div className="flex items-center justify-between border-b border-black/8 pb-3 dark:border-white/10">
@@ -210,7 +210,7 @@ export default function CvPhotoCropModal({
                   key={s}
                   type="button"
                   onClick={() => setShape(s)}
-                  className={`h-8 rounded-lg text-[12px] font-semibold transition-all duration-150 ${
+                  className={`h-8 rounded-lg text-[12px] font-semibold transition-colors duration-150 ${
                     shape === s
                       ? 'bg-white text-[#111] shadow-sm dark:bg-white/18 dark:text-white'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -236,7 +236,7 @@ export default function CvPhotoCropModal({
             data-testid="custom-cv-photo-apply"
             disabled={!loaded}
             onClick={handleApplyCrop}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4.5 text-[12px] font-bold text-white shadow-sm transition-all hover:brightness-110 disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4.5 text-[12px] font-bold text-white shadow-sm transition-[filter,opacity] duration-150 hover:brightness-110 disabled:opacity-50"
           >
             <Check className="h-3.5 w-3.5" />
             <span>{labels.applyCropBtn}</span>

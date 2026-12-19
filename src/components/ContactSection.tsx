@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FileText, Mail, MessageCircle, Search, X } from 'lucide-react';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import {
   filterCountryOptions,
   getCountryDisplayName,
@@ -47,7 +47,7 @@ export default function ContactSection({
   preselectedScope,
   onViewCv
 }: ContactSectionProps) {
-  const { language, t } = usePreferences();
+  const { language, t } = useLocale();
   const [name, setName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [countryCode, setCountryCode] = useState('');
@@ -424,7 +424,7 @@ export default function ContactSection({
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-muted)]/65 py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-muted)]/65 py-20 text-[var(--text-ink)] lg:py-24"
     >
       <div className="ea-section-wrap">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-stretch lg:gap-16">
@@ -460,7 +460,7 @@ export default function ContactSection({
                         key={track.id}
                         type="button"
                         onClick={() => handleTrackPick(track.id, track.label)}
-                        className={`flex h-full flex-col justify-between rounded-[16px] p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                        className={`flex h-full flex-col justify-between rounded-[16px] p-3.5 text-left transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                           selected
                             ? 'liquid-glass-card-accent'
                             : 'liquid-glass-subcard'
@@ -547,10 +547,10 @@ export default function ContactSection({
                     role="status"
                     aria-live="polite"
                     data-testid="direct-copy-toast"
-                    className={`font-ea-mono inline-flex items-center rounded-sm border px-2.5 py-0.5 text-[11px] font-medium ${
+                    className={`font-ea-mono inline-flex items-center rounded-full border px-3 py-0.5 text-[11px] font-medium ${
                       toast.isError
                         ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
-                        : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-ink)]'
+                        : 'liquid-glass-pill-btn text-[var(--text-ink)]'
                     }`}
                   >
                     {toast.text}
@@ -674,7 +674,7 @@ export default function ContactSection({
                     <button
                       type="button"
                       onClick={() => setPreviewOpen(false)}
-                      className="inline-flex items-center gap-2 border border-[var(--border-strong)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors hover:border-[var(--text-ink)] hover:bg-[var(--text-ink)] hover:text-[var(--bg-page)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      className="liquid-glass-pill-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" />
                       {t.contact.editForm}
@@ -684,7 +684,7 @@ export default function ContactSection({
                       <a
                         href={buildMailtoUrl(email, draftSubject, draftEmailBody)}
                         data-testid="preview-open-email"
-                        className="inline-flex items-center gap-2 border border-[var(--text-ink)] bg-[var(--text-ink)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--text-ink)] bg-[var(--text-ink)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <Mail className="h-3.5 w-3.5" />
                         {t.contact.openEmailApp}
@@ -696,7 +696,7 @@ export default function ContactSection({
                         target="_blank"
                         rel="noreferrer"
                         data-testid="preview-open-whatsapp"
-                        className="inline-flex items-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-white uppercase shadow-[0_10px_24px_-12px_rgba(255,72,41,0.65)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
                         {t.contact.openWhatsAppApp}
@@ -920,7 +920,7 @@ export default function ContactSection({
                               key={item}
                               type="button"
                               onClick={() => setTopicIndex(idx)}
-                              className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                                 selected
                                   ? 'bg-[var(--text-ink)] text-[var(--bg-page)] shadow-[0_8px_18px_-10px_rgba(20,18,16,0.45)]'
                                   : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'

@@ -110,10 +110,10 @@ export default function ReplyComposerPanel({
       onSubmit={handleSubmit}
       noValidate
       data-testid="reply-composer-form"
-      className="mt-3 overflow-hidden rounded-[16px] border border-[var(--border-line)] bg-[var(--bg-page)]/90 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.22)] backdrop-blur-md"
+      className="liquid-glass-card mt-3 overflow-hidden rounded-[20px]"
     >
       {/* macOS / iOS sheet reply bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-line)] bg-[var(--bg-muted)]/75 px-4 py-2.5">
+      <div className="liquid-glass-chrome flex items-center justify-between gap-2 px-4 py-2.5">
         <p className="font-ea-sans truncate text-[12px] font-medium text-[var(--text-ink)]">
           {copy.replyingToPrefix}{' '}
           <span className="font-semibold text-[var(--accent)]">@{targetAuthor}</span>
@@ -172,7 +172,7 @@ export default function ReplyComposerPanel({
                   }}
                   placeholder={copy.namePlaceholder}
                   aria-label={copy.nameLabel}
-                  className="font-ea-sans w-full rounded-[12px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-3.5 py-2 text-[13.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-all focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
+                  className="liquid-glass-well font-ea-sans w-full rounded-[12px] px-3.5 py-2 text-[13.5px] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 transition-[border-color,box-shadow] duration-150 focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent)]/15 focus:outline-none"
                 />
               </div>
             </div>
@@ -195,7 +195,7 @@ export default function ReplyComposerPanel({
           </div>
         )}
 
-        <div className="overflow-hidden rounded-[14px] border border-[var(--border-line)] bg-[var(--bg-surface)] transition-all focus-within:border-[var(--accent)] focus-within:ring-[3px] focus-within:ring-[var(--accent)]/15">
+        <div className="liquid-glass-well overflow-hidden rounded-[14px] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--accent)] focus-within:ring-[3px] focus-within:ring-[var(--accent)]/15">
           <textarea
             ref={bodyRef}
             data-testid="reply-body-input"
@@ -232,7 +232,7 @@ export default function ReplyComposerPanel({
                     e.preventDefault();
                     syncSelection();
                   }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)] px-3 text-[12px] font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  className="liquid-glass-pill-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-[var(--text-ink)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <Smile className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                   <span>Emoji</span>
@@ -244,7 +244,7 @@ export default function ReplyComposerPanel({
                   align="start"
                   sideOffset={8}
                   collisionPadding={{ top: 96, bottom: 16, left: 12, right: 12 }}
-                  className="z-[90] rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-elevated)]/95 p-1.5 text-[var(--text-ink)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+                  className="z-[90] rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-elevated)]/95 p-1.5 text-[var(--text-ink)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.34)] backdrop-blur-md"
                 >
                   <IosEmojiPicker
                     onSelectEmoji={handleEmoji}
@@ -259,7 +259,7 @@ export default function ReplyComposerPanel({
               <button
                 type="button"
                 onClick={onCancel}
-                className="rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-ink)]"
+                className="liquid-glass-pill-btn rounded-full px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-ink)]"
               >
                 {copy.cancelBtn}
               </button>
@@ -267,7 +267,7 @@ export default function ReplyComposerPanel({
                 type="submit"
                 data-testid="reply-submit-btn"
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-4 py-1.5 text-[11.5px] font-semibold text-[var(--bg-page)] transition-all hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-4 py-1.5 text-[11.5px] font-semibold text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

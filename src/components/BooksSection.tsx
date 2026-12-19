@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, Eye, FolderCode } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Eye, FolderCode, Pencil, Plus } from 'lucide-react';
+import ExperienceRecordEditorModal from '@/src/components/ExperienceRecordEditorModal';
 import LiveProjectFrame from '@/src/components/LiveProjectFrame';
 import {
   AuthorCoverDays,
@@ -7,9 +8,10 @@ import {
   AuthorCoverPath,
   AuthorCoverSunrise,
 } from '@/src/components/ui/elias-author-hero';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import { PORTFOLIO_WORKS, PROJECT_DEVELOPMENTS } from '@/src/data/portfolioData';
 import { getArchiveStrings } from '@/src/data/readingArchive';
+import { getExperienceAdminLabels } from '@/src/utils/experienceRecords';
 import {
   isValidExternalUrl,
   type ProjectDevelopmentItem,
@@ -38,25 +40,71 @@ function getDisplayHost(url: string): string {
 interface BooksSectionProps {
   onSelectWork: (work: WorkItem) => void;
   onSelectProject?: (project: ProjectDevelopmentItem) => void;
+  experienceWorks?: WorkItem[];
+  overriddenExperienceIds?: Set<string>;
+  isAdminVerified?: boolean;
+  onSaveExperienceWork?: (work: WorkItem) => Promise<'synced' | 'local-only'>;
+  onDeleteExperienceWork?: (id: string) => Promise<void>;
 }
 
-export default function BooksSection({ onSelectWork, onSelectProject }: BooksSectionProps) {
-  const { language, t } = usePreferences();
+export default function BooksSection({
+  onSelectWork,
+  onSelectProject,
+  experienceWorks: externalExperienceWorks,
+  overriddenExperienceIds,
+  isAdminVerified = false,
+  onSaveExperienceWork,
+  onDeleteExperienceWork,
+}: BooksSectionProps) {
+  const { language, t } = useLocale();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
+  const adminLabels = useMemo(() => getExperienceAdminLabels(language), [language]);
   const [category, setCategory] = useState<Section03Filter>('All');
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingWork, setEditingWork] = useState<WorkItem | null>(null);
+  const [adminToast, setAdminToast] = useState<string | null>(null);
 
   const publicationWorks = PORTFOLIO_WORKS.filter((w) => w.category === 'Publications');
-  const experienceWorks = PORTFOLIO_WORKS.filter(
-    (w) => w.category === 'Monographs' || w.category === 'Essays'
+  const defaultExperienceWorks = useMemo(
+    () => PORTFOLIO_WORKS.filter((w) => w.category === 'Monographs' || w.category === 'Essays'),
+    []
   );
+  const experienceWorks = externalExperienceWorks ?? defaultExperienceWorks;
 
   const showPublications = category === 'All' || category === 'Publications';
   const showExperience = category === 'All' || category === 'Experience';
   const showProjects = category === 'All' || category === 'Projects';
 
+  const handleOpenAdd = () => {
+    setEditingWork(null);
+    setEditorOpen(true);
+  };
+
+  const handleOpenEdit = (work: WorkItem) => {
+    setEditingWork(work);
+    setEditorOpen(true);
+  };
+
+  const handleSaveBook = async (work: WorkItem): Promise<'synced' | 'local-only'> => {
+    if (!onSaveExperienceWork) return 'local-only';
+    const outcome = await onSaveExperienceWork(work);
+    setAdminToast(outcome === 'synced' ? adminLabels.savedSynced : adminLabels.savedLocal);
+    window.setTimeout(() => setAdminToast(null), 3200);
+    return outcome;
+  };
+
+  const handleDeleteBook = async (id: string) => {
+    if (!onDeleteExperienceWork) return;
+    await onDeleteExperienceWork(id);
+    setAdminToast(adminLabels.deletedNotice);
+    window.setTimeout(() => setAdminToast(null), 3200);
+  };
+
   const renderWorkCard = (work: WorkItem) => {
+    const isExperience = work.category !== 'Publications';
+    const isOverridden = isExperience && Boolean(overriddenExperienceIds?.has(work.id));
     const CoverArt = COVER_MAP[work.art];
-    const localized = t.books.items[work.id];
+    const localized = isOverridden ? undefined : t.books.items[work.id];
     const catLabel =
       work.category === 'Publications'
         ? t.books.categories.Publications
@@ -66,6 +114,19 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
     const coverLines = localized?.coverLines ?? work.coverLines;
     const topics = localized?.topics ?? work.topics;
     const publisher = localized?.publisher ?? work.publisher;
+    const authorMark =
+      isOverridden && work.chapter && work.chapter.length <= 28 ? work.chapter : 'Daffa Zain';
+
+    const effectiveWork: WorkItem = isOverridden
+      ? work
+      : {
+          ...work,
+          title,
+          subtitle,
+          coverLines,
+          topics,
+          publisher,
+        };
 
     return (
       <article
@@ -73,82 +134,176 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
         data-testid={`work-card-${work.id}`}
         className="liquid-glass-card group grid h-full grid-cols-1 overflow-hidden rounded-[24px] sm:grid-cols-[210px_1fr]"
       >
-        {/* Left Clothbound Dark Linen Book Stage */}
+        {/* Left Hardcover Book Stage */}
         <button
           type="button"
-          onClick={() => onSelectWork(work)}
+          onClick={() => onSelectWork(effectiveWork)}
           aria-label={`${t.books.readExcerpt}: ${title}`}
           className="relative flex flex-col items-center justify-center overflow-hidden border-b border-[var(--border-line)]/80 bg-[var(--bg-muted)]/45 px-5 py-8 text-left sm:border-r sm:border-b-0"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-40"
+            className="pointer-events-none absolute inset-0 opacity-35"
             style={{
-              backgroundImage:
-                'radial-gradient(circle at 50% 42%, rgba(255, 92, 61, 0.11), transparent 68%), linear-gradient(to right, var(--border-line) 1px, transparent 1px), linear-gradient(to bottom, var(--border-line) 1px, transparent 1px)',
-              backgroundSize: '100% 100%, 22px 22px, 22px 22px',
+              backgroundImage: isExperience
+                ? 'radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.08), transparent 68%)'
+                : 'radial-gradient(circle at 50% 42%, rgba(255, 92, 61, 0.11), transparent 68%), linear-gradient(to right, var(--border-line) 1px, transparent 1px), linear-gradient(to bottom, var(--border-line) 1px, transparent 1px)',
+              backgroundSize: isExperience ? '100% 100%' : '100% 100%, 22px 22px, 22px 22px',
             }}
           />
 
           <div className="relative z-10 flex flex-col items-center">
-            <div
-              className="relative aspect-[100/140] w-[142px] overflow-hidden rounded-[2px_7px_7px_2px] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:rotate-[-1.6deg]"
-              style={{
-                backgroundColor: work.colors.cover,
-                backgroundImage:
-                  'repeating-linear-gradient(90deg, rgba(255,255,255,0.022) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 1px, transparent 1px 3px), linear-gradient(145deg, rgba(255,255,255,0.11) 0%, transparent 45%, rgba(0,0,0,0.38) 100%)',
-                borderLeft: `8px solid ${work.colors.spine}`,
-                boxShadow:
-                  '4px 0 0 var(--book-paper, #ebe5da), 6px 0 0 var(--book-paper-edge, #cfc6b5), 0 22px 34px -14px rgba(0,0,0,0.62)',
-              }}
-            >
-              <CoverArt className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.22] mix-blend-screen" />
-
-              {/* Debossed cloth hinge groove */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-[6px] bg-gradient-to-r from-black/50 via-white/18 to-transparent"
-              />
-
-              {/* Hairline embossed foil border */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-[7px] left-[9px] rounded-[1px_3px_3px_1px] border border-[#f5f1ea]/22"
-              />
-
+            {isExperience ? (
+              /* Plain Luxury Matte Hardcover with smooth 3D "read book" cover opening animation */
               <div
-                className="relative z-10 flex h-full flex-col justify-between p-4 pl-[17px]"
-                style={{ color: work.colors.type }}
+                data-testid={`plain-book-cover-${work.id}`}
+                style={{ perspective: '980px' }}
+                className="relative aspect-[100/140] w-[142px] transition-transform duration-300 ease-out group-hover:-translate-y-1 motion-reduce:transform-none"
               >
-                <div className="min-w-0">
-                  <span className="font-ea-mono block truncate text-[6.5px] font-semibold tracking-[0.2em] uppercase opacity-70">
-                    {work.year ?? localized?.label ?? work.label}
-                  </span>
-                  <p className="font-ea-display mt-2 flex flex-col gap-[2px] text-[11px] leading-[1.02] font-black tracking-[-0.02em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-                    {coverLines.map((line) => (
-                      <span key={line} className="block truncate whitespace-nowrap">
-                        {line}
+                {/* Inner Cream Flyleaf & Stacked Pages (revealed as cover opens) */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 overflow-hidden rounded-[2px_7px_7px_2px] border border-black/15"
+                  style={{
+                    backgroundColor: '#f6f1e6',
+                    boxShadow:
+                      '4px 0 0 var(--book-paper, #ebe5da), 6px 0 0 var(--book-paper-edge, #cfc6b5), 0 22px 34px -14px rgba(0,0,0,0.58)',
+                  }}
+                >
+                  <div className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/20 via-black/6 to-transparent" />
+                  <div className="flex h-full flex-col justify-between p-4 pl-5 text-[#2d2822]">
+                    <div className="space-y-2 pt-2">
+                      <span className="font-ea-mono block text-[5.5px] font-semibold tracking-[0.2em] uppercase opacity-55">
+                        {work.year ?? localized?.label ?? work.label}
                       </span>
-                    ))}
-                  </p>
+                      <div className="h-[1px] w-9 bg-[#2d2822]/25" />
+                      <div className="space-y-1.5 pt-1 opacity-40">
+                        <div className="h-[2px] w-full rounded-full bg-[#2d2822]/45" />
+                        <div className="h-[2px] w-11/12 rounded-full bg-[#2d2822]/35" />
+                        <div className="h-[2px] w-4/5 rounded-full bg-[#2d2822]/35" />
+                        <div className="h-[2px] w-full rounded-full bg-[#2d2822]/25" />
+                        <div className="h-[2px] w-3/4 rounded-full bg-[#2d2822]/25" />
+                      </div>
+                    </div>
+                    <span className="font-ea-mono text-[5.5px] tracking-[0.18em] uppercase opacity-50">
+                      {t.books.readExcerpt}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#f5f1ea]/22 pt-1.5">
-                  <span className="font-ea-mono text-[6px] font-semibold tracking-[0.18em] uppercase opacity-80">
-                    Daffa Zain
-                  </span>
+                {/* Hinged Plain Hardcover Front Board */}
+                <div
+                  className="absolute inset-0 origin-left overflow-hidden rounded-[2px_7px_7px_2px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [backface-visibility:hidden] group-hover:[transform:rotateY(-26deg)] group-focus-visible:[transform:rotateY(-26deg)] motion-reduce:transform-none"
+                  style={{
+                    backgroundColor: work.colors.cover,
+                    backgroundImage:
+                      'repeating-linear-gradient(90deg, rgba(255,255,255,0.016) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 3px), linear-gradient(148deg, rgba(255,255,255,0.085) 0%, transparent 46%, rgba(0,0,0,0.32) 100%)',
+                    borderLeft: `8px solid ${work.colors.spine}`,
+                    boxShadow: 'inset -1px 0 0 rgba(255,255,255,0.08), 2px 6px 14px -8px rgba(0,0,0,0.45)',
+                  }}
+                >
+                  {/* Debossed cloth hinge groove */}
                   <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: work.colors.spine }}
                     aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-[6px] bg-gradient-to-r from-black/52 via-white/16 to-transparent"
                   />
+
+                  {/* Ultra-minimal embossed foil border */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[8px] left-[10px] rounded-[1px_3px_3px_1px] border border-[#f5f1ea]/24"
+                  />
+
+                  <div
+                    className="relative z-10 flex h-full flex-col justify-between p-4 pl-[18px]"
+                    style={{ color: work.colors.type }}
+                  >
+                    <div className="min-w-0 pt-0.5">
+                      <span className="font-ea-mono block line-clamp-2 text-[5.5px] leading-[1.3] font-semibold tracking-[0.14em] uppercase opacity-72">
+                        {work.year ?? localized?.label ?? work.label}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 block h-[1px] w-7 opacity-35"
+                        style={{ backgroundColor: work.colors.type }}
+                      />
+                      <p className="font-ea-display mt-3 flex flex-col gap-[2.5px] text-[11px] leading-[1.08] font-black tracking-[-0.015em] uppercase">
+                        {coverLines.slice(0, 4).map((line, i) => (
+                          <span key={`${line}-${i}`} className="block truncate whitespace-nowrap">
+                            {line}
+                          </span>
+                        ))}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-[#f5f1ea]/22 pt-2">
+                      <span className="font-ea-mono truncate text-[6px] font-semibold tracking-[0.18em] uppercase opacity-80">
+                        {authorMark}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div
+                className="relative aspect-[100/140] w-[142px] overflow-hidden rounded-[2px_7px_7px_2px] transition-transform duration-200 ease-out group-hover:-translate-y-1.5 group-hover:rotate-[-1.6deg]"
+                style={{
+                  backgroundColor: work.colors.cover,
+                  backgroundImage:
+                    'repeating-linear-gradient(90deg, rgba(255,255,255,0.022) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 1px, transparent 1px 3px), linear-gradient(145deg, rgba(255,255,255,0.11) 0%, transparent 45%, rgba(0,0,0,0.38) 100%)',
+                  borderLeft: `8px solid ${work.colors.spine}`,
+                  boxShadow:
+                    '4px 0 0 var(--book-paper, #ebe5da), 6px 0 0 var(--book-paper-edge, #cfc6b5), 0 22px 34px -14px rgba(0,0,0,0.62)',
+                }}
+              >
+                <CoverArt className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.22] mix-blend-screen" />
+
+                {/* Debossed cloth hinge groove */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-[6px] bg-gradient-to-r from-black/50 via-white/18 to-transparent"
+                />
+
+                {/* Hairline embossed foil border */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-[7px] left-[9px] rounded-[1px_3px_3px_1px] border border-[#f5f1ea]/22"
+                />
+
+                <div
+                  className="relative z-10 flex h-full flex-col justify-between p-4 pl-[17px]"
+                  style={{ color: work.colors.type }}
+                >
+                  <div className="min-w-0">
+                    <span className="font-ea-mono block truncate text-[6.5px] font-semibold tracking-[0.2em] uppercase opacity-70">
+                      {work.year ?? localized?.label ?? work.label}
+                    </span>
+                    <p className="font-ea-display mt-2 flex flex-col gap-[2px] text-[11px] leading-[1.02] font-black tracking-[-0.02em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
+                      {coverLines.map((line) => (
+                        <span key={line} className="block truncate whitespace-nowrap">
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-[#f5f1ea]/22 pt-1.5">
+                    <span className="font-ea-mono text-[6px] font-semibold tracking-[0.18em] uppercase opacity-80">
+                      Daffa Zain
+                    </span>
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: work.colors.spine }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
 
             <span
               aria-hidden="true"
-              className="mt-3 h-2.5 w-28 rounded-full bg-black/35 blur-[6px] transition-all duration-500 group-hover:w-24 group-hover:opacity-75"
+              className="mt-3 h-2.5 w-28 rounded-full bg-black/32 blur-[6px] transition-[width,opacity] duration-300 group-hover:w-24 group-hover:opacity-70"
             />
           </div>
         </button>
@@ -168,9 +323,11 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
               )}
             </div>
 
-            <p className="mt-1.5 text-[12px] leading-snug font-medium text-[var(--text-muted)]">
-              {publisher}
-            </p>
+            {publisher && (
+              <p className="mt-1.5 text-[12px] leading-snug font-medium text-[var(--text-muted)]">
+                {publisher}
+              </p>
+            )}
 
             <h4 className="font-ea-display mt-3 text-lg leading-[1.18] font-black tracking-[-0.02em] text-balance text-[var(--text-ink)] uppercase sm:text-[19px]">
               {title}
@@ -182,25 +339,41 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
           </div>
 
           <div className="mt-6 flex flex-col gap-3.5 border-t border-[var(--border-line)] pt-4">
-            <p className="font-ea-mono text-[11.5px] leading-[1.5] text-[var(--text-muted)]">
-              {topics.map((topic, tIdx) => (
-                <span key={topic}>
-                  {tIdx > 0 && <span className="mx-1.5 text-[var(--accent)]">·</span>}
-                  {topic}
-                </span>
-              ))}
-            </p>
+            {topics.length > 0 && (
+              <p className="font-ea-mono text-[11.5px] leading-[1.5] text-[var(--text-muted)]">
+                {topics.map((topic, tIdx) => (
+                  <span key={`${topic}-${tIdx}`}>
+                    {tIdx > 0 && <span className="mx-1.5 text-[var(--accent)]">·</span>}
+                    {topic}
+                  </span>
+                ))}
+              </p>
+            )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                data-testid={`work-detail-btn-${work.id}`}
-                onClick={() => onSelectWork(work)}
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white"
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.books.readExcerpt}</span>
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid={`work-detail-btn-${work.id}`}
+                  onClick={() => onSelectWork(effectiveWork)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white"
+                >
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t.books.readExcerpt}</span>
+                </button>
+
+                {isExperience && isAdminVerified && onSaveExperienceWork && (
+                  <button
+                    type="button"
+                    data-testid={`work-edit-btn-${work.id}`}
+                    onClick={() => handleOpenEdit(effectiveWork)}
+                    className="liquid-glass-pill-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{adminLabels.editBook}</span>
+                  </button>
+                )}
+              </div>
 
               {work.externalUrl && (
                 <a
@@ -224,7 +397,7 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
     <section
       id="books"
       aria-labelledby="books-heading"
-      className="border-t border-[var(--border-line)] bg-[var(--bg-muted)]/45 py-20 text-[var(--text-ink)] transition-colors duration-300 lg:py-24"
+      className="border-t border-[var(--border-line)] bg-[var(--bg-muted)]/45 py-20 text-[var(--text-ink)] lg:py-24"
     >
       <div className="ea-section-wrap">
         <div className="flex flex-col gap-6 border-b border-[var(--border-line)] pb-8 md:flex-row md:items-end md:justify-between">
@@ -242,7 +415,7 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
 
           <div
             role="group"
-            aria-label="Filter publications, experience, and project development by group"
+            aria-label={adminLabels.filterAriaLabel}
             className="flex flex-wrap items-center gap-2"
           >
             {FILTER_OPTIONS.map((item) => {
@@ -254,7 +427,7 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
                   data-testid={`works-filter-${item.toLowerCase()}`}
                   aria-pressed={active}
                   onClick={() => setCategory(item)}
-                  className={`rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold tracking-[0.1em] uppercase transition-all sm:px-4 sm:py-2 sm:text-[11.5px] sm:tracking-[0.11em] ${
+                  className={`rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold tracking-[0.1em] uppercase transition-colors duration-150 sm:px-4 sm:py-2 sm:text-[11.5px] sm:tracking-[0.11em] ${
                     active
                       ? 'bg-[var(--text-ink)] text-[var(--bg-page)] shadow-[0_10px_22px_-12px_rgba(20,18,16,0.45)]'
                       : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -284,10 +457,34 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
 
           {showExperience && (
             <div id="experience-records" data-testid="group-experience-records">
-              <div className="mb-6 border-b border-[var(--border-line)] pb-3.5">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)] pb-3.5">
                 <h3 className="font-ea-display text-2xl font-black tracking-[-0.025em] text-[var(--text-ink)] uppercase sm:text-[28px]">
                   {t.books.groups.experienceTitle}
                 </h3>
+
+                <div className="flex items-center gap-2.5">
+                  {adminToast && (
+                    <span
+                      role="status"
+                      data-testid="experience-admin-toast"
+                      className="font-ea-mono text-[11px] font-semibold text-[var(--accent)]"
+                    >
+                      {adminToast}
+                    </span>
+                  )}
+
+                  {isAdminVerified && onSaveExperienceWork && (
+                    <button
+                      type="button"
+                      data-testid="experience-add-book-btn"
+                      onClick={handleOpenAdd}
+                      className="liquid-glass-pill-btn inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      <span>{adminLabels.addBook}</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-7 lg:grid-cols-2 lg:auto-rows-fr">
@@ -328,7 +525,7 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
                             <LiveProjectFrame
                               url={project.url}
                               title={project.title}
-                              className="transition-transform duration-500 ease-out group-hover:-translate-y-0.5"
+                              className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
                             />
                           </button>
                         )}
@@ -356,7 +553,7 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
                             type="button"
                             data-testid={`project-inspect-${project.id}`}
                             onClick={() => onSelectProject(project)}
-                            className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.11em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-all hover:text-[var(--accent)]"
+                            className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.11em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)]"
                           >
                             <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{archive.projectModal.inspectLive}</span>
@@ -388,6 +585,17 @@ export default function BooksSection({ onSelectWork, onSelectProject }: BooksSec
           )}
         </div>
       </div>
+
+      {isAdminVerified && onSaveExperienceWork && (
+        <ExperienceRecordEditorModal
+          isOpen={editorOpen}
+          editingWork={editingWork}
+          language={language}
+          onClose={() => setEditorOpen(false)}
+          onSave={handleSaveBook}
+          onDelete={onDeleteExperienceWork ? handleDeleteBook : undefined}
+        />
+      )}
     </section>
   );
 }

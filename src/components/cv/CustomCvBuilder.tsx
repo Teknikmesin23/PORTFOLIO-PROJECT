@@ -1,4 +1,5 @@
 import {
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -7,7 +8,6 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Camera,
@@ -16,8 +16,6 @@ import {
   Eye,
   EyeOff,
   FilePenLine,
-  Globe,
-  Languages,
   Layers,
   LayoutGrid,
   Palette,
@@ -31,7 +29,7 @@ import {
 import CustomCvSheet from '@/src/components/cv/CustomCvSheet';
 import CvPhotoCropModal from '@/src/components/cv/CvPhotoCropModal';
 import CvSectionEditorList from '@/src/components/cv/CvSectionEditorList';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale } from '@/src/context/PreferencesContext';
 import {
   ACCENT_SWATCHES,
   CV_STUDIO_CATEGORIES,
@@ -47,7 +45,6 @@ import {
   type StudioTemplateId,
 } from '@/src/data/cvStudioTemplates';
 import {
-  CV_CONTENT_LANGUAGES,
   buildCustomCvDocument,
   clearCustomCvDraftFromStorage,
   createEmptyCustomCvDraft,
@@ -56,110 +53,112 @@ import {
   loadCustomCvDraftFromStorage,
   saveCustomCvDraftToStorage,
   switchStudioTemplate,
+  syncStarterSectionTitlesForLanguage,
   updateEditableIdentityFieldInDraft,
   updateEditableSectionInDraft,
   type CustomCvDraft,
-  type CvContentLanguage,
 } from '@/src/data/customCv';
 import { CUSTOM_CV_TRANSLATIONS } from '@/src/data/customCvTranslations';
 import { downloadCustomCvPdf } from '@/src/utils/customCvPdf';
-import {
-  createManualLanguageVersion,
-  translateCvContent,
-  type TranslationAttemptResult,
-} from '@/src/utils/cvTranslation';
 import type { SupportedLanguage } from '@/src/utils/portfolio';
 
 type BuilderStep = 1 | 2 | 3;
-type ToolDockTab = 'all' | 'identity' | 'sections' | 'style' | 'photo' | 'translation';
+type ToolDockTab = 'all' | 'design' | 'identity' | 'sections' | 'style' | 'photo';
 type TemplateCategoryFilter = 'all' | CvStudioCategoryId;
 
 const STUDIO_DOCK_LABELS: Record<
   SupportedLanguage,
   {
     allTools: string;
+    dockDesign: string;
     dockIdentity: string;
     dockSections: string;
     dockStyle: string;
     dockPhoto: string;
-    dockTranslation: string;
     allTemplates: string;
     templatesCountSuffix: string;
     sectionsCountSuffix: string;
     workspaceLabel: string;
+    monochromeHint: string;
   }
 > = {
   en: {
     allTools: 'All Tools',
+    dockDesign: 'Design',
     dockIdentity: 'Identity',
     dockSections: 'CV Sections',
     dockStyle: 'Style & Layout',
     dockPhoto: 'Profile Photo',
-    dockTranslation: 'Languages',
     allTemplates: 'All Templates',
     templatesCountSuffix: 'templates',
     sectionsCountSuffix: 'active sections',
     workspaceLabel: 'Studio Workspace',
+    monochromeHint: 'Monochrome ATS',
   },
   id: {
     allTools: 'Semua Alat',
+    dockDesign: 'Desain',
     dockIdentity: 'Identitas',
     dockSections: 'Bagian CV',
     dockStyle: 'Tampilan',
     dockPhoto: 'Foto Profil',
-    dockTranslation: 'Bahasa CV',
     allTemplates: 'Semua Template',
     templatesCountSuffix: 'template',
     sectionsCountSuffix: 'bagian aktif',
     workspaceLabel: 'Ruang Kerja Studio',
+    monochromeHint: 'ATS Monokrom',
   },
   'zh-CN': {
     allTools: '全部工具',
+    dockDesign: '设计',
     dockIdentity: '基本信息',
     dockSections: '简历模块',
     dockStyle: '版式样式',
     dockPhoto: '个人照片',
-    dockTranslation: '多语言',
     allTemplates: '全部模板',
     templatesCountSuffix: '款模板',
     sectionsCountSuffix: '个已启用模块',
     workspaceLabel: '工作台',
+    monochromeHint: '单色 ATS',
   },
   ja: {
     allTools: 'すべて表示',
+    dockDesign: 'デザイン',
     dockIdentity: '基本情報',
     dockSections: 'セクション',
     dockStyle: 'デザイン設定',
     dockPhoto: '証明写真',
-    dockTranslation: '言語と翻訳',
     allTemplates: '全テンプレート',
     templatesCountSuffix: '種類',
     sectionsCountSuffix: '有効セクション',
     workspaceLabel: 'スタジオ',
+    monochromeHint: 'モノクロ ATS',
   },
   ko: {
     allTools: '전체 도구',
+    dockDesign: '디자인',
     dockIdentity: '기본 정보',
     dockSections: '항목 구성',
     dockStyle: '디자인 설정',
     dockPhoto: '프로필 사진',
-    dockTranslation: '언어 설정',
     allTemplates: '전체 템플릿',
     templatesCountSuffix: '개 템플릿',
     sectionsCountSuffix: '개 활성 섹션',
     workspaceLabel: '스튜디오',
+    monochromeHint: '모노크롬 ATS',
   },
   ru: {
     allTools: 'Все инструменты',
+    dockDesign: 'Дизайн',
     dockIdentity: 'Профиль',
     dockSections: 'Разделы',
     dockStyle: 'Оформление',
     dockPhoto: 'Фото',
-    dockTranslation: 'Языки',
     allTemplates: 'Все шаблоны',
     templatesCountSuffix: 'шабл.',
     sectionsCountSuffix: 'активных разделов',
     workspaceLabel: 'Инструменты',
+    monochromeHint: 'Ч/б ATS',
   },
 };
 
@@ -344,18 +343,22 @@ function PanelCard({
 }
 
 export default function CustomCvBuilder() {
-  const { language } = usePreferences();
+  const { language } = useLocale();
   const copy = CUSTOM_CV_TRANSLATIONS[language];
   const dockCopy = STUDIO_DOCK_LABELS[language];
 
   const [step, setStep] = useState<BuilderStep>(1);
   const [categoryFilter, setCategoryFilter] = useState<TemplateCategoryFilter>('all');
   const [toolFilter, setToolFilter] = useState<ToolDockTab>('all');
-  const [mobilePane, setMobilePane] = useState<'form' | 'preview'>('form');
+  const [mobilePane, setMobilePane] = useState<'form' | 'design' | 'preview'>('form');
   const [draft, setDraft] = useState<CustomCvDraft>(() => {
     const loaded = loadCustomCvDraftFromStorage();
-    return loaded ? loaded.draft : createEmptyCustomCvDraft('editorial', 'starter', 'en');
+    if (loaded) {
+      return syncStarterSectionTitlesForLanguage(loaded.draft, language);
+    }
+    return createEmptyCustomCvDraft('editorial', 'starter', language);
   });
+  const deferredDraft = useDeferredValue(draft);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -365,44 +368,25 @@ export default function CustomCvBuilder() {
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [cropSourceImage, setCropSourceImage] = useState<string | null>(null);
 
-  // Translation state
-  const [translateTargetLang, setTranslateTargetLang] = useState<CvContentLanguage>(() =>
-    draft.sourceLanguage === 'en' ? 'id' : 'en'
-  );
-  const [translateScope, setTranslateScope] = useState<'all' | 'single'>('all');
-  const [translateSectionId, setTranslateSectionId] = useState<string>(
-    () => draft.sections[0]?.id ?? ''
-  );
-  const [translating, setTranslating] = useState(false);
-  const [consentInfo, setConsentInfo] = useState<{
-    onDeviceReason: 'unsupported' | 'pair-unavailable';
-    segmentsCount: number;
-    previewItems: string[];
-    externalConfigured: boolean;
-  } | null>(null);
-  const [unconnectedAlert, setUnconnectedAlert] = useState(false);
-  const [translationFeedback, setTranslationFeedback] = useState<string | null>(null);
-
   useEffect(() => {
     if (!statusMessage) return;
     const timer = window.setTimeout(() => setStatusMessage(null), 3200);
     return () => window.clearTimeout(timer);
   }, [statusMessage]);
 
+  // Automatically align untouched CV template headings with the active website language
   useEffect(() => {
-    if (draft.sections.length > 0 && !draft.sections.some((s) => s.id === translateSectionId)) {
-      setTranslateSectionId(draft.sections[0].id);
-    }
-  }, [draft.sections, translateSectionId]);
+    setDraft((prev) => syncStarterSectionTitlesForLanguage(prev, language));
+  }, [language]);
 
   const activePreset = getStudioTemplatePreset(draft.template);
   const editableContent = useMemo(
-    () => getEditableContentForLanguage(draft, draft.cvLanguage),
-    [draft]
+    () => getEditableContentForLanguage(draft, language),
+    [draft, language]
   );
   const cvDoc = useMemo(
-    () => buildCustomCvDocument(draft, language),
-    [draft, language]
+    () => buildCustomCvDocument(deferredDraft, language),
+    [deferredDraft, language]
   );
 
   const visibleSectionsCount = useMemo(
@@ -437,11 +421,8 @@ export default function CustomCvBuilder() {
 
   const handleConfirmDeleteDraft = () => {
     clearCustomCvDraftFromStorage();
-    setDraft((prev) => createEmptyCustomCvDraft(prev.template, 'starter', prev.sourceLanguage));
+    setDraft((prev) => createEmptyCustomCvDraft(prev.template, 'starter', language));
     setConfirmDeleteOpen(false);
-    setConsentInfo(null);
-    setUnconnectedAlert(false);
-    setTranslationFeedback(null);
     setStatusMessage(copy.draftDeletedLabel);
   };
 
@@ -450,7 +431,8 @@ export default function CustomCvBuilder() {
     setDownloading(true);
     setDownloadError(null);
     try {
-      await downloadCustomCvPdf(cvDoc);
+      const immediateDoc = buildCustomCvDocument(draft, language);
+      await downloadCustomCvPdf(immediateDoc);
     } catch (err) {
       setDownloadError(
         err instanceof Error ? err.message : 'Could not generate PDF. Please try again.'
@@ -473,90 +455,50 @@ export default function CustomCvBuilder() {
     reader.readAsDataURL(file);
   };
 
-  const handleRunTranslation = async (consentExternal = false) => {
-    if (translating) return;
-    setTranslating(true);
-    setTranslationFeedback(null);
-    setUnconnectedAlert(false);
-
-    const scopeArg =
-      translateScope === 'single' && translateSectionId ? translateSectionId : 'all';
-
-    const res: TranslationAttemptResult = await translateCvContent(draft, {
-      targetLanguage: translateTargetLang,
-      scopeSectionId: scopeArg,
-      consentExternal,
-    });
-
-    setTranslating(false);
-
-    if (res.status === 'same-language') {
-      return;
-    }
-    if (res.status === 'needs-external-consent') {
-      setConsentInfo({
-        onDeviceReason: res.onDeviceReason,
-        segmentsCount: res.segmentsCount,
-        previewItems: res.previewItems,
-        externalConfigured: res.externalConfigured,
-      });
-      return;
-    }
-    if (res.status === 'external-unconnected') {
-      setConsentInfo(null);
-      setUnconnectedAlert(true);
-      return;
-    }
-    if (res.status === 'error') {
-      setConsentInfo(null);
-      setTranslationFeedback(res.message);
-      return;
-    }
-
-    if (res.status === 'success') {
-      setConsentInfo(null);
-      setUnconnectedAlert(false);
-      setDraft(res.nextDraft);
-      setTranslationFeedback(
-        res.method === 'on-device'
-          ? copy.translationPanel.statusOnDeviceSuccess
-          : copy.translationPanel.statusExternalSuccess
-      );
-    }
-  };
-
-  const handleOpenManualLanguageCopy = (lang: CvContentLanguage) => {
-    setDraft((prev) => createManualLanguageVersion(prev, lang));
-    setConsentInfo(null);
-    setUnconnectedAlert(false);
-    setTranslationFeedback(copy.translationPanel.statusManualCreated);
-  };
-
-  const handleSwitchContentLanguage = (nextLang: CvContentLanguage) => {
-    setConsentInfo(null);
-    setUnconnectedAlert(false);
-    setTranslationFeedback(null);
-    if (nextLang !== draft.sourceLanguage) {
-      setTranslateTargetLang(nextLang);
-    }
-    setDraft((prev) => {
-      if (nextLang === prev.sourceLanguage || prev.translations[nextLang]) {
-        return { ...prev, cvLanguage: nextLang };
-      }
-      return createManualLanguageVersion(prev, nextLang);
-    });
-  };
-
   const inputClass =
     'w-full rounded-xl border border-black/10 bg-white/80 px-3.5 py-2 text-[13.5px] text-[var(--text-ink)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] placeholder:text-[var(--text-muted)]/60 transition-colors focus:border-[var(--accent)] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-black/30 dark:focus:bg-black/45';
   const labelClass = 'mb-1.5 block text-[11.5px] font-semibold text-[var(--text-muted)]';
 
   const glassButtonClass =
-    'inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 bg-white/75 px-3.5 text-[11.5px] font-semibold text-[var(--text-ink)] whitespace-nowrap shrink-0 transition-all hover:border-[var(--accent)]/60 hover:bg-white dark:border-white/14 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] sm:text-[12px]';
+    'inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 bg-white/75 px-3 text-[11.5px] font-semibold text-[var(--text-ink)] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[var(--accent)]/60 hover:bg-white dark:border-white/14 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] sm:px-3.5 sm:text-[12px]';
+
+  const openDesignWorkspace = () => {
+    setStep(2);
+    setToolFilter('design');
+    setMobilePane('design');
+  };
 
   const renderDraftActionBar = (includeDownload = false) => (
-    <div className="cv-liquid-card flex flex-wrap items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 sm:px-4.5 sm:py-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <div
+      data-testid="custom-cv-action-bar"
+      className="cv-liquid-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3"
+    >
+      {/* Compact Action Strip: Template, Design, Save Draft, Restore, Delete (+ Download on right) */}
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          data-testid="custom-cv-action-template"
+          onClick={() => setStep(1)}
+          className={glassButtonClass}
+        >
+          <LayoutGrid className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span>{copy.actionBar.template}</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="custom-cv-action-design"
+          onClick={openDesignWorkspace}
+          className={`${glassButtonClass} ${
+            step === 2 && (toolFilter === 'design' || mobilePane === 'design')
+              ? 'border-[var(--accent)]/65 bg-[var(--accent)]/12 text-[var(--accent)]'
+              : ''
+          }`}
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span>{copy.actionBar.design}</span>
+        </button>
+
         <button
           type="button"
           data-testid="custom-cv-save-draft"
@@ -564,7 +506,7 @@ export default function CustomCvBuilder() {
           className={glassButtonClass}
         >
           <Save className="h-3.5 w-3.5 text-[var(--accent)]" />
-          <span>{copy.saveDraft}</span>
+          <span>{copy.actionBar.saveDraft}</span>
         </button>
 
         <button
@@ -582,7 +524,7 @@ export default function CustomCvBuilder() {
             type="button"
             data-testid="custom-cv-delete-draft"
             onClick={() => setConfirmDeleteOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 bg-white/60 px-3.5 text-[11.5px] font-semibold text-[var(--text-muted)] whitespace-nowrap shrink-0 transition-all hover:border-red-500/50 hover:text-red-500 dark:border-white/12 dark:bg-white/[0.05] sm:text-[12px]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 bg-white/60 px-3 text-[11.5px] font-semibold text-[var(--text-muted)] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-red-500/50 hover:text-red-500 dark:border-white/12 dark:bg-white/[0.05] sm:text-[12px]"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>{copy.deleteDraft}</span>
@@ -590,7 +532,7 @@ export default function CustomCvBuilder() {
         ) : (
           <div
             data-testid="custom-cv-delete-confirm"
-            className="flex flex-wrap items-center gap-2 rounded-full border border-red-500/35 bg-red-500/10 px-3.5 py-1.5 backdrop-blur-sm"
+            className="flex flex-wrap items-center gap-2 rounded-full border border-red-500/35 bg-red-500/10 px-3.5 py-1.5"
           >
             <span className="text-[11.5px] font-medium text-[var(--text-ink)]">
               {copy.deleteConfirmTitle}
@@ -599,7 +541,7 @@ export default function CustomCvBuilder() {
               type="button"
               data-testid="custom-cv-delete-confirm-yes"
               onClick={handleConfirmDeleteDraft}
-              className="rounded-full bg-red-600 px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-red-700"
+              className="rounded-full bg-red-600 px-3 py-1 text-[11px] font-semibold text-white transition-colors duration-150 hover:bg-red-700"
             >
               {copy.deleteConfirmYes}
             </button>
@@ -615,7 +557,7 @@ export default function CustomCvBuilder() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         {statusMessage && (
           <span
             role="status"
@@ -632,10 +574,10 @@ export default function CustomCvBuilder() {
             data-testid="custom-cv-download-pdf"
             disabled={downloading}
             onClick={handleDownloadPdf}
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-[var(--accent)] px-4.5 text-[12px] font-bold tracking-[0.04em] text-white whitespace-nowrap shrink-0 shadow-[0_8px_20px_-6px_rgba(255,72,41,0.55)] transition-all hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-[12px] font-bold tracking-[0.03em] text-white whitespace-nowrap shrink-0 shadow-[0_8px_20px_-6px_rgba(255,72,41,0.55)] transition-[filter,opacity] duration-150 hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>{downloading ? copy.generatingPdf : copy.downloadPdf}</span>
+            <span>{downloading ? copy.generatingPdf : copy.actionBar.downloadPdf}</span>
           </button>
         )}
       </div>
@@ -798,10 +740,8 @@ export default function CustomCvBuilder() {
       <CvSectionEditorList
         sections={editableContent.sections}
         allSourceSections={draft.sections}
-        isTranslatedView={editableContent.isTranslatedView}
-        manuallyEditedSectionIds={
-          editableContent.translationMeta?.manuallyEditedSectionIds ?? []
-        }
+        isTranslatedView={false}
+        manuallyEditedSectionIds={[]}
         labels={copy.sectionEditor}
         commonLabels={{
           moveUp: copy.moveUp,
@@ -873,7 +813,7 @@ export default function CustomCvBuilder() {
                 onClick={() =>
                   setDraft((p) => ({ ...p, style: { ...p.style, fontScale: fs } }))
                 }
-                className={`h-7.5 rounded-lg text-[11px] font-semibold transition-all ${
+                className={`h-7.5 rounded-lg text-[11px] font-semibold transition-colors duration-150 ${
                   draft.style.fontScale === fs
                     ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -896,7 +836,7 @@ export default function CustomCvBuilder() {
                 onClick={() =>
                   setDraft((p) => ({ ...p, style: { ...p.style, spacingScale: sp } }))
                 }
-                className={`h-7.5 rounded-lg text-[11px] font-semibold transition-all ${
+                className={`h-7.5 rounded-lg text-[11px] font-semibold transition-colors duration-150 ${
                   draft.style.spacingScale === sp
                     ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -919,7 +859,7 @@ export default function CustomCvBuilder() {
                 onClick={() =>
                   setDraft((p) => ({ ...p, style: { ...p.style, marginPreset: mg } }))
                 }
-                className={`h-7.5 rounded-lg text-[11px] font-semibold transition-all ${
+                className={`h-7.5 rounded-lg text-[11px] font-semibold transition-colors duration-150 ${
                   draft.style.marginPreset === mg
                     ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -939,7 +879,7 @@ export default function CustomCvBuilder() {
             {copy.stylePanel.accent}
           </span>
           {!activePreset.supportsAccent && (
-            <span className="text-[11px] text-[var(--text-muted)]">Monochrome ATS</span>
+            <span className="text-[11px] text-[var(--text-muted)]">{dockCopy.monochromeHint}</span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -949,7 +889,7 @@ export default function CustomCvBuilder() {
             onClick={() =>
               setDraft((p) => ({ ...p, style: { ...p.style, accentColor: null } }))
             }
-            className={`h-8 rounded-full border px-3 text-[11px] font-semibold transition-all disabled:opacity-45 ${
+            className={`h-8 rounded-full border px-3 text-[11px] font-semibold transition-colors duration-150 disabled:opacity-45 ${
               draft.style.accentColor === null
                 ? 'border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--accent)]'
                 : 'border-black/10 bg-white/70 text-[var(--text-muted)] dark:border-white/12 dark:bg-white/[0.06]'
@@ -1102,250 +1042,6 @@ export default function CustomCvBuilder() {
     </PanelCard>
   );
 
-  const renderTranslationPanel = () => (
-    <PanelCard testId="cv-studio-translation-panel">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/8 pb-3 dark:border-white/10">
-        <div>
-          <h3 className="flex items-center gap-2 text-[14.5px] font-bold text-[var(--text-ink)]">
-            <Languages className="h-4 w-4 text-[var(--accent)]" />
-            <span>{copy.translationPanel.title}</span>
-          </h3>
-          <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
-            {copy.translationPanel.uiLanguageNote}
-          </p>
-        </div>
-
-        <span
-          data-testid="custom-cv-manuscript-badge"
-          className={`font-ea-mono text-[11px] font-semibold ${
-            editableContent.isTranslatedView
-              ? 'text-[var(--accent)]'
-              : 'text-[var(--text-muted)]'
-          }`}
-        >
-          {editableContent.isTranslatedView
-            ? copy.translationPanel.translatedVersionTag
-            : copy.translationPanel.sourceManuscriptTag}
-        </span>
-      </div>
-
-      {/* Active Content Language Switcher */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="cv-content-language" className={labelClass}>
-            {copy.translationPanel.contentLanguageLabel}
-          </label>
-          <select
-            id="cv-content-language"
-            data-testid="custom-cv-content-language"
-            value={draft.cvLanguage}
-            onChange={(e) => handleSwitchContentLanguage(e.target.value as CvContentLanguage)}
-            className={inputClass}
-          >
-            {CV_CONTENT_LANGUAGES.map((langCode) => {
-              const hasVersion =
-                langCode === draft.sourceLanguage || Boolean(draft.translations[langCode]);
-              return (
-                <option key={langCode} value={langCode}>
-                  {copy.translationPanel.languageNames[langCode]}
-                  {langCode === draft.sourceLanguage
-                    ? ` (${copy.translationPanel.sourceManuscriptTag})`
-                    : hasVersion
-                      ? ' ✓'
-                      : ''}
-                </option>
-              );
-            })}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="cv-translate-target" className={labelClass}>
-            {copy.translationPanel.translateActionBtn} →
-          </label>
-          <select
-            id="cv-translate-target"
-            data-testid="custom-cv-translate-target"
-            value={translateTargetLang}
-            onChange={(e) => setTranslateTargetLang(e.target.value as CvContentLanguage)}
-            className={inputClass}
-          >
-            {CV_CONTENT_LANGUAGES.filter((l) => l !== draft.sourceLanguage).map((l) => (
-              <option key={l} value={l}>
-                {copy.translationPanel.languageNames[l]}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Scope Selection + Action Button */}
-      <div className="flex flex-wrap items-end gap-2.5">
-        <div className="min-w-[180px] flex-1">
-          <p className={labelClass}>{copy.translationPanel.scopeLabel}</p>
-          <div className="cv-liquid-subtle grid grid-cols-2 gap-1 rounded-xl p-1">
-            <button
-              type="button"
-              data-testid="custom-cv-translate-scope-all"
-              onClick={() => setTranslateScope('all')}
-              className={`h-7.5 rounded-lg text-[11px] font-semibold transition-all ${
-                translateScope === 'all'
-                  ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
-                  : 'text-[var(--text-muted)]'
-              }`}
-            >
-              {copy.translationPanel.scopeAll}
-            </button>
-            <button
-              type="button"
-              data-testid="custom-cv-translate-scope-single"
-              onClick={() => setTranslateScope('single')}
-              className={`h-7.5 rounded-lg text-[11px] font-semibold transition-all ${
-                translateScope === 'single'
-                  ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
-                  : 'text-[var(--text-muted)]'
-              }`}
-            >
-              {copy.translationPanel.scopeSingle}
-            </button>
-          </div>
-        </div>
-
-        {translateScope === 'single' && draft.sections.length > 0 && (
-          <div className="min-w-[170px] flex-1">
-            <label htmlFor="cv-translate-section-select" className={labelClass}>
-              {copy.translationPanel.targetSectionSelectLabel}
-            </label>
-            <select
-              id="cv-translate-section-select"
-              data-testid="custom-cv-translate-section-select"
-              value={translateSectionId}
-              onChange={(e) => setTranslateSectionId(e.target.value)}
-              className={inputClass}
-            >
-              {draft.sections.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        <button
-          type="button"
-          data-testid="custom-cv-translate-btn"
-          disabled={translating || translateTargetLang === draft.sourceLanguage}
-          onClick={() => handleRunTranslation(false)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-[12px] font-bold text-white whitespace-nowrap shadow-[0_6px_16px_-4px_rgba(255,72,41,0.45)] transition-all hover:brightness-110 disabled:opacity-50"
-        >
-          <Globe className="h-3.5 w-3.5" />
-          <span>
-            {translateScope === 'single'
-              ? copy.translationPanel.translateSelectedNow
-              : copy.translationPanel.translateAllNow}
-          </span>
-        </button>
-
-        {editableContent.isTranslatedView && (
-          <button
-            type="button"
-            data-testid="custom-cv-back-to-source"
-            onClick={() => handleSwitchContentLanguage(draft.sourceLanguage)}
-            className={glassButtonClass}
-          >
-            <span>{copy.translationPanel.backToSourceBtn}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Explicit Consent Gate before sending text externally */}
-      {consentInfo && (
-        <div
-          data-testid="custom-cv-translation-consent"
-          className="cv-liquid-subtle space-y-2.5 rounded-2xl border-amber-500/40 bg-amber-500/8 p-3.5 text-[12px]"
-        >
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-            <div className="space-y-1">
-              <p className="font-bold text-[var(--text-ink)]">
-                {copy.translationPanel.consentTitle}
-              </p>
-              <p className="leading-[1.45] text-[var(--text-muted)]">
-                {copy.translationPanel.consentBody}
-              </p>
-              {consentInfo.previewItems.length > 0 && (
-                <p className="font-medium text-[var(--text-ink)]">
-                  {copy.translationPanel.consentPayloadLabel}{' '}
-                  {consentInfo.previewItems.join(', ')} ({consentInfo.segmentsCount})
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              data-testid="custom-cv-consent-approve"
-              onClick={() => handleRunTranslation(true)}
-              className="h-8 rounded-full bg-[var(--accent)] px-3.5 text-[11.5px] font-bold text-white transition-all hover:brightness-110"
-            >
-              {copy.translationPanel.consentApproveBtn}
-            </button>
-            <button
-              type="button"
-              data-testid="custom-cv-consent-manual"
-              onClick={() => handleOpenManualLanguageCopy(translateTargetLang)}
-              className="h-8 rounded-full border border-black/15 bg-white/85 px-3.5 text-[11.5px] font-semibold text-[var(--text-ink)] hover:border-[var(--accent)] dark:border-white/15 dark:bg-white/10"
-            >
-              {copy.translationPanel.consentManualBtn}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConsentInfo(null)}
-              className="h-8 rounded-full px-3 text-[11.5px] font-medium text-[var(--text-muted)] hover:text-[var(--text-ink)]"
-            >
-              {copy.translationPanel.consentCancelBtn}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Honest Unconnected Translation Alert — NEVER Fake / Simulate Translations */}
-      {unconnectedAlert && (
-        <div
-          data-testid="custom-cv-translation-unconnected"
-          className="cv-liquid-subtle space-y-2.5 rounded-2xl border-[var(--accent)]/40 bg-[var(--accent)]/8 p-3.5 text-[12px]"
-        >
-          <p className="font-bold text-[var(--text-ink)]">
-            {copy.translationPanel.unconnectedTitle}
-          </p>
-          <p className="leading-[1.45] text-[var(--text-muted)]">
-            {copy.translationPanel.unconnectedBody}
-          </p>
-          <button
-            type="button"
-            data-testid="custom-cv-open-manual-copy"
-            onClick={() => handleOpenManualLanguageCopy(translateTargetLang)}
-            className={glassButtonClass}
-          >
-            <FilePenLine className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span>{copy.translationPanel.openManualCopyBtn}</span>
-          </button>
-        </div>
-      )}
-
-      {translationFeedback && (
-        <p
-          role="status"
-          data-testid="custom-cv-translation-feedback"
-          className="cv-liquid-subtle rounded-xl px-3.5 py-2.5 text-[12px] font-medium text-[var(--text-ink)]"
-        >
-          {translationFeedback}
-        </p>
-      )}
-    </PanelCard>
-  );
-
   const stepsMeta: Array<{ num: BuilderStep; label: string }> = [
     { num: 1, label: copy.steps.template },
     { num: 2, label: copy.steps.form },
@@ -1359,6 +1055,11 @@ export default function CustomCvBuilder() {
     meta?: string;
   }> = [
     { id: 'all', label: dockCopy.allTools, icon: <LayoutGrid className="h-4 w-4" /> },
+    {
+      id: 'design',
+      label: dockCopy.dockDesign,
+      icon: <Palette className="h-4 w-4" />,
+    },
     { id: 'identity', label: dockCopy.dockIdentity, icon: <UserRound className="h-4 w-4" /> },
     {
       id: 'sections',
@@ -1377,12 +1078,6 @@ export default function CustomCvBuilder() {
       icon: <Camera className="h-4 w-4" />,
       meta: draft.photo ? 'ON' : undefined,
     },
-    {
-      id: 'translation',
-      label: dockCopy.dockTranslation,
-      icon: <Languages className="h-4 w-4" />,
-      meta: draft.cvLanguage.toUpperCase(),
-    },
   ];
 
   return (
@@ -1393,7 +1088,7 @@ export default function CustomCvBuilder() {
       {/* MacBook / macOS Tahoe + iOS 26 Liquid Glass Window */}
       <div className="cv-liquid-window mx-auto max-w-[1460px] overflow-x-clip rounded-[26px]">
         {/* Authentic macOS Window Titlebar + Frosted Segmented Stepper */}
-        <header className="flex flex-col gap-3 border-b border-black/8 bg-white/45 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.03] sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <header className="flex flex-col gap-3 rounded-t-[25px] border-b border-black/8 bg-white/45 px-4 py-3 dark:border-white/10 dark:bg-white/[0.03] sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           {/* Left: Traffic Lights & Studio Window Title */}
           <div className="flex items-center justify-between gap-4 lg:min-w-[260px] lg:justify-start">
             <div className="flex items-center gap-3">
@@ -1432,7 +1127,7 @@ export default function CustomCvBuilder() {
                   data-testid={`custom-cv-step-${s.num}`}
                   aria-current={active ? 'step' : undefined}
                   onClick={() => setStep(s.num)}
-                  className={`inline-flex min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition-all sm:h-8 sm:gap-1.5 sm:rounded-full sm:px-3.5 sm:py-0 sm:text-[12px] ${
+                  className={`inline-flex min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition-colors duration-150 sm:h-8 sm:gap-1.5 sm:rounded-full sm:px-3.5 sm:py-0 sm:text-[12px] ${
                     active
                       ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
                       : completed
@@ -1498,7 +1193,7 @@ export default function CustomCvBuilder() {
                         }));
                         setStatusMessage(copy.startModes.starterConfirm);
                       }}
-                      className={`h-8 rounded-full px-3.5 text-[11.5px] font-semibold whitespace-nowrap transition-all ${
+                      className={`h-8 rounded-full px-3.5 text-[11.5px] font-semibold whitespace-nowrap transition-colors duration-150 ${
                         draft.sections.length > 0
                           ? 'bg-white text-[var(--accent)] shadow-sm dark:bg-white/18'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -1513,7 +1208,7 @@ export default function CustomCvBuilder() {
                         setDraft((p) => ({ ...p, sections: [] }));
                         setStatusMessage(copy.startModes.blankConfirm);
                       }}
-                      className={`h-8 rounded-full px-3.5 text-[11.5px] font-semibold whitespace-nowrap transition-all ${
+                      className={`h-8 rounded-full px-3.5 text-[11.5px] font-semibold whitespace-nowrap transition-colors duration-150 ${
                         draft.sections.length === 0
                           ? 'bg-white text-[var(--accent)] shadow-sm dark:bg-white/18'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -1538,7 +1233,7 @@ export default function CustomCvBuilder() {
                     aria-selected={categoryFilter === 'all'}
                     data-testid="custom-cv-cat-filter-all"
                     onClick={() => setCategoryFilter('all')}
-                    className={`h-8 rounded-full px-3.5 text-[12px] font-semibold whitespace-nowrap transition-all ${
+                    className={`h-8 rounded-full px-3.5 text-[12px] font-semibold whitespace-nowrap transition-colors duration-150 ${
                       categoryFilter === 'all'
                         ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -1557,7 +1252,7 @@ export default function CustomCvBuilder() {
                         aria-selected={active}
                         data-testid={`custom-cv-cat-filter-${catId}`}
                         onClick={() => setCategoryFilter(catId)}
-                        className={`h-8 rounded-full px-3.5 text-[12px] font-semibold whitespace-nowrap transition-all ${
+                        className={`h-8 rounded-full px-3.5 text-[12px] font-semibold whitespace-nowrap transition-colors duration-150 ${
                           active
                             ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
@@ -1625,7 +1320,7 @@ export default function CustomCvBuilder() {
                               aria-checked={active}
                               data-testid={`custom-cv-template-${preset.id}`}
                               onClick={() => setDraft((p) => switchStudioTemplate(p, preset.id))}
-                              className={`cv-liquid-card flex flex-col justify-between rounded-2xl p-3.5 text-left transition-all duration-150 ${
+                              className={`cv-liquid-card flex flex-col justify-between rounded-2xl p-3.5 text-left transition-[transform,border-color,box-shadow] duration-150 ${
                                 active
                                   ? 'border-[var(--accent)]/60 ring-2 ring-[var(--accent)] shadow-[0_14px_34px_-16px_rgba(255,72,41,0.45)]'
                                   : 'hover:-translate-y-0.5 hover:border-black/20 dark:hover:border-white/25'
@@ -1677,7 +1372,7 @@ export default function CustomCvBuilder() {
                   type="button"
                   data-testid="custom-cv-to-step-2"
                   onClick={() => setStep(2)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-[12px] font-bold tracking-[0.06em] text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,72,41,0.55)] transition-all hover:brightness-110"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-[12px] font-bold tracking-[0.06em] text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,72,41,0.55)] transition-[filter] duration-150 hover:brightness-110"
                 >
                   <span>{copy.nextStep}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -1691,19 +1386,22 @@ export default function CustomCvBuilder() {
             <div data-testid="custom-cv-step-pane-2" className="space-y-5">
               {renderDraftActionBar(true)}
 
-              {/* Mobile Tab Switcher: Edit vs Pratinjau */}
+              {/* Mobile 3-Tab Switcher: Edit vs Design vs Preview */}
               <div
                 role="tablist"
                 aria-label={copy.steps.form}
-                className="cv-liquid-subtle grid grid-cols-2 gap-1 rounded-full p-1 lg:hidden"
+                className="cv-liquid-subtle grid grid-cols-3 gap-1 rounded-full p-1 lg:hidden"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={mobilePane === 'form'}
                   data-testid="custom-cv-mobile-tab-form"
-                  onClick={() => setMobilePane('form')}
-                  className={`inline-flex h-9 items-center justify-center gap-2 rounded-full text-[12.5px] font-semibold transition-all ${
+                  onClick={() => {
+                    setMobilePane('form');
+                    if (toolFilter === 'design') setToolFilter('all');
+                  }}
+                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full text-[12px] font-semibold transition-colors duration-150 ${
                     mobilePane === 'form'
                       ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
                       : 'text-[var(--text-muted)]'
@@ -1715,10 +1413,25 @@ export default function CustomCvBuilder() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={mobilePane === 'design'}
+                  data-testid="custom-cv-mobile-tab-design"
+                  onClick={() => setMobilePane('design')}
+                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full text-[12px] font-semibold transition-colors duration-150 ${
+                    mobilePane === 'design'
+                      ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
+                      : 'text-[var(--text-muted)]'
+                  }`}
+                >
+                  <Palette className="h-3.5 w-3.5" />
+                  <span>{copy.mobileTabs.design}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={mobilePane === 'preview'}
                   data-testid="custom-cv-mobile-tab-preview"
                   onClick={() => setMobilePane('preview')}
-                  className={`inline-flex h-9 items-center justify-center gap-2 rounded-full text-[12.5px] font-semibold transition-all ${
+                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full text-[12px] font-semibold transition-colors duration-150 ${
                     mobilePane === 'preview'
                       ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/18 dark:text-white'
                       : 'text-[var(--text-muted)]'
@@ -1730,18 +1443,16 @@ export default function CustomCvBuilder() {
               </div>
 
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-                {/* Left Frosted Tool Dock Rail */}
+                {/* Left Frosted Tool Dock Rail (Desktop) */}
                 <aside
                   aria-label={dockCopy.workspaceLabel}
-                  className={`lg:sticky lg:top-20 lg:col-span-2 ${
-                    mobilePane === 'form' ? 'block' : 'hidden lg:block'
-                  }`}
+                  className="hidden lg:sticky lg:top-20 lg:col-span-2 lg:block"
                 >
                   <div className="cv-liquid-card rounded-2xl p-2">
-                    <p className="mb-1.5 hidden px-2.5 pt-1 text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)] uppercase lg:block">
+                    <p className="mb-1.5 px-2.5 pt-1 text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                       {dockCopy.workspaceLabel}
                     </p>
-                    <div className="cv-no-scrollbar flex gap-1 overflow-x-auto lg:flex-col">
+                    <div className="flex flex-col gap-1">
                       {toolDockItems.map((item) => {
                         const active = toolFilter === item.id;
                         return (
@@ -1750,7 +1461,7 @@ export default function CustomCvBuilder() {
                             type="button"
                             data-testid={`custom-cv-dock-${item.id}`}
                             onClick={() => setToolFilter(item.id)}
-                            className={`flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[12px] font-semibold whitespace-nowrap transition-all lg:w-full ${
+                            className={`flex w-full shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[12px] font-semibold whitespace-nowrap transition-colors duration-150 ${
                               active
                                 ? 'bg-white text-[var(--text-ink)] shadow-sm dark:bg-white/16 dark:text-white'
                                 : 'text-[var(--text-muted)] hover:bg-white/45 hover:text-[var(--text-ink)] dark:hover:bg-white/[0.06]'
@@ -1774,18 +1485,75 @@ export default function CustomCvBuilder() {
                   </div>
                 </aside>
 
-                {/* Center Frosted Inspector Stack */}
+                {/* Center Frosted Inspector Stack (Responsive Mobile Tabs + Desktop Tool Filter) */}
                 <div
                   className={`space-y-4 lg:col-span-5 ${
-                    mobilePane === 'form' ? 'block' : 'hidden lg:block'
+                    mobilePane === 'preview' ? 'hidden lg:block' : 'block'
                   }`}
                 >
-                  {(toolFilter === 'all' || toolFilter === 'identity') && renderIdentityPanel()}
-                  {(toolFilter === 'all' || toolFilter === 'sections') && renderSectionsPanel()}
-                  {(toolFilter === 'all' || toolFilter === 'style') && renderStylePanel()}
-                  {(toolFilter === 'all' || toolFilter === 'photo') && renderPhotoPanel()}
-                  {(toolFilter === 'all' || toolFilter === 'translation') &&
-                    renderTranslationPanel()}
+                  {(mobilePane === 'form' || toolFilter === 'all' || toolFilter === 'identity') && (
+                    <div
+                      className={
+                        mobilePane === 'form'
+                          ? toolFilter === 'all' || toolFilter === 'identity'
+                            ? 'block'
+                            : 'block lg:hidden'
+                          : toolFilter === 'all' || toolFilter === 'identity'
+                            ? 'hidden lg:block'
+                            : 'hidden'
+                      }
+                    >
+                      {renderIdentityPanel()}
+                    </div>
+                  )}
+
+                  {(mobilePane === 'form' || toolFilter === 'all' || toolFilter === 'sections') && (
+                    <div
+                      className={
+                        mobilePane === 'form'
+                          ? toolFilter === 'all' || toolFilter === 'sections'
+                            ? 'block'
+                            : 'block lg:hidden'
+                          : toolFilter === 'all' || toolFilter === 'sections'
+                            ? 'hidden lg:block'
+                            : 'hidden'
+                      }
+                    >
+                      {renderSectionsPanel()}
+                    </div>
+                  )}
+
+                  {(mobilePane === 'design' || toolFilter === 'all' || toolFilter === 'design' || toolFilter === 'style') && (
+                    <div
+                      className={
+                        mobilePane === 'design'
+                          ? toolFilter === 'all' || toolFilter === 'design' || toolFilter === 'style'
+                            ? 'block'
+                            : 'block lg:hidden'
+                          : toolFilter === 'all' || toolFilter === 'design' || toolFilter === 'style'
+                            ? 'hidden lg:block'
+                            : 'hidden'
+                      }
+                    >
+                      {renderStylePanel()}
+                    </div>
+                  )}
+
+                  {(mobilePane === 'design' || toolFilter === 'all' || toolFilter === 'design' || toolFilter === 'photo') && (
+                    <div
+                      className={
+                        mobilePane === 'design'
+                          ? toolFilter === 'all' || toolFilter === 'design' || toolFilter === 'photo'
+                            ? 'block'
+                            : 'block lg:hidden'
+                          : toolFilter === 'all' || toolFilter === 'design' || toolFilter === 'photo'
+                            ? 'hidden lg:block'
+                            : 'hidden'
+                      }
+                    >
+                      {renderPhotoPanel()}
+                    </div>
+                  )}
                 </div>
 
                 {/* Right Sticky Recessed Document Preview Desk */}
@@ -1817,7 +1585,7 @@ export default function CustomCvBuilder() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-black/12 bg-white/80 px-4.5 text-[12px] font-semibold text-[var(--text-ink)] shadow-sm transition-all hover:border-[var(--accent)] dark:border-white/15 dark:bg-white/[0.08]"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-black/12 bg-white/80 px-4.5 text-[12px] font-semibold text-[var(--text-ink)] shadow-sm transition-colors duration-150 hover:border-[var(--accent)] dark:border-white/15 dark:bg-white/[0.08]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>{copy.prevStep}</span>
@@ -1826,7 +1594,7 @@ export default function CustomCvBuilder() {
                   type="button"
                   data-testid="custom-cv-to-step-3"
                   onClick={() => setStep(3)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-[12px] font-bold tracking-[0.06em] text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,72,41,0.55)] transition-all hover:brightness-110"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-[12px] font-bold tracking-[0.06em] text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,72,41,0.55)] transition-[filter] duration-150 hover:brightness-110"
                 >
                   <span>{copy.steps.preview}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -1863,7 +1631,7 @@ export default function CustomCvBuilder() {
                         type="button"
                         data-testid={`custom-cv-step3-template-${tplId}`}
                         onClick={() => setDraft((p) => switchStudioTemplate(p, tplId))}
-                        className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all ${
+                        className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors duration-150 ${
                           active
                             ? 'border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm'
                             : 'border-black/10 bg-white/70 text-[var(--text-ink)] hover:border-black/25 dark:border-white/12 dark:bg-white/[0.06] dark:hover:border-white/25'
@@ -1897,7 +1665,7 @@ export default function CustomCvBuilder() {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-black/12 bg-white/80 px-4.5 text-[12px] font-semibold text-[var(--text-ink)] shadow-sm transition-all hover:border-[var(--accent)] dark:border-white/15 dark:bg-white/[0.08]"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-black/12 bg-white/80 px-4.5 text-[12px] font-semibold text-[var(--text-ink)] shadow-sm transition-colors duration-150 hover:border-[var(--accent)] dark:border-white/15 dark:bg-white/[0.08]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>{copy.prevStep}</span>
@@ -1906,7 +1674,7 @@ export default function CustomCvBuilder() {
                   type="button"
                   disabled={downloading}
                   onClick={handleDownloadPdf}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-[12px] font-bold tracking-[0.06em] text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,72,41,0.55)] transition-all hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-[12px] font-bold tracking-[0.06em] text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,72,41,0.55)] transition-[filter,opacity] duration-150 hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
                 >
                   <Download className="h-4 w-4" />
                   <span>{downloading ? copy.generatingPdf : copy.downloadPdf}</span>

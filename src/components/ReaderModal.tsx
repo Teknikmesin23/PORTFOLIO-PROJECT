@@ -19,7 +19,7 @@ import {
   ZoomIn,
   ZoomOut
 } from 'lucide-react';
-import { usePreferences } from '@/src/context/PreferencesContext';
+import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
 import { BERKSHIRE_LETTERS } from '@/src/data/berkshireLetters';
 import {
   AUTHOR_PROFILE,
@@ -62,6 +62,7 @@ type PreviewViewport = 'desktop' | 'tablet' | 'mobile';
 interface ReaderModalProps {
   modal: ModalState;
   onClose: () => void;
+  overriddenExperienceIds?: Set<string>;
   onNavigateGallery?: (nextIndex: number) => void;
   onNavigateBerkshire?: (nextLetter: BerkshireLetterEntry) => void;
   onNavigateCertificate?: (nextCertificate: CertificateItem) => void;
@@ -73,21 +74,25 @@ const CERT_ZOOM_LEVELS = [75, 100, 125, 150, 200] as const;
 export default function ReaderModal({
   modal,
   onClose,
+  overriddenExperienceIds,
   onNavigateGallery,
   onNavigateBerkshire,
   onNavigateCertificate,
   onNavigateProject
 }: ReaderModalProps) {
-  const { language, t } = usePreferences();
+  const { language, t } = useLocale();
+  const { theme } = useThemeMode();
   const archive = getArchiveStrings(language);
   const [logoFailed, setLogoFailed] = useState(false);
   const [certZoom, setCertZoom] = useState<number>(100);
   const [projectViewport, setProjectViewport] = useState<PreviewViewport>('desktop');
+  const [berkshireState, setBerkshireState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
     setLogoFailed(false);
     setCertZoom(100);
     setProjectViewport('desktop');
+    setBerkshireState('loading');
   }, [modal]);
 
   // Lock background page scroll while modal is open
@@ -101,6 +106,8 @@ export default function ReaderModal({
   }, [modal]);
 
   const currentBerkshireYear = modal?.type === 'berkshire' ? modal.letter.fiscalYear : null;
+  const currentBerkshireIsPdf =
+    modal?.type === 'berkshire' && modal.letter.documentFormat === 'pdf';
   const currentBerkshireIdx =
     currentBerkshireYear !== null
       ? BERKSHIRE_LETTERS.findIndex((item) => item.fiscalYear === currentBerkshireYear)
@@ -112,6 +119,27 @@ export default function ReaderModal({
     currentBerkshireIdx >= 0 && currentBerkshireIdx < BERKSHIRE_LETTERS.length - 1
       ? BERKSHIRE_LETTERS[currentBerkshireIdx + 1]
       : null;
+
+  // Verify the same-origin Berkshire proxy responds cleanly (avoids broken browser error frames on offline/static hosts)
+  useEffect(() => {
+    if (currentBerkshireYear === null) return;
+    let cancelled = false;
+    setBerkshireState('loading');
+    const proxyCheckUrl = `/api/berkshire-letter?year=${currentBerkshireYear}&theme=${theme}`;
+    fetch(proxyCheckUrl, { method: 'HEAD' })
+      .then((res) => {
+        if (cancelled) return;
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        const valid = res.ok && (currentBerkshireIsPdf ? ct.includes('pdf') : ct.includes('html'));
+        setBerkshireState(valid ? 'ready' : 'error');
+      })
+      .catch(() => {
+        if (!cancelled) setBerkshireState('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentBerkshireYear, currentBerkshireIsPdf, theme]);
 
   useEffect(() => {
     if (!modal) return;
@@ -190,13 +218,13 @@ export default function ReaderModal({
       onClick={onClose}
     >
       <div
-        className={`relative w-full rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-ink)] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.72)] ${
+        className={`liquid-glass-card relative w-full rounded-[24px] text-[var(--text-ink)] ${
           isGalleryModal
             ? 'max-h-[90svh] max-w-5xl overflow-y-auto p-0'
             : isCredentialModal || isProjectModal
               ? 'flex max-h-[92svh] max-w-6xl flex-col overflow-hidden p-0'
               : isBerkshireModal
-                ? 'flex max-h-[92svh] max-w-5xl flex-col overflow-hidden p-0'
+                ? 'flex h-[90svh] max-h-[92svh] max-w-5xl flex-col overflow-hidden p-0'
                 : 'max-h-[90svh] max-w-2xl overflow-y-auto p-6 sm:p-10'
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -206,10 +234,8 @@ export default function ReaderModal({
             type="button"
             onClick={onClose}
             aria-label={t.nav.close}
-            className={`absolute top-4 right-4 z-20 grid h-9 w-9 place-items-center rounded-full border border-[var(--border-strong)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white ${
-              isGalleryModal
-                ? 'bg-[var(--bg-surface)]/95 text-[var(--text-ink)] shadow-md sm:top-5 sm:right-5'
-                : 'bg-[var(--bg-surface)] text-[var(--text-ink)] sm:top-5 sm:right-5'
+            className={`liquid-glass-pill-btn absolute top-4 right-4 z-20 grid h-9 w-9 place-items-center rounded-full text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white sm:top-5 sm:right-5 ${
+              isGalleryModal ? 'shadow-md' : ''
             }`}
           >
             <X className="h-4 w-4" />
@@ -227,7 +253,7 @@ export default function ReaderModal({
           return (
             <>
               {/* Official Berkshire Hathaway Letter Header */}
-              <header className="shrink-0 border-b border-[var(--border-line)] bg-[var(--bg-surface)] px-5 pt-4 pb-4 sm:px-7 sm:pt-5">
+              <header className="liquid-glass-chrome shrink-0 px-5 pt-4 pb-4 sm:px-7 sm:pt-5">
                 <p
                   data-testid="berkshire-modal-meta"
                   className="font-ea-mono pr-12 text-[11px] font-medium tracking-[0.18em] text-[var(--accent)] uppercase"
@@ -243,7 +269,7 @@ export default function ReaderModal({
                 </h2>
 
                 {/* Official Metadata Grid */}
-                <dl className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2 rounded-[8px] border border-[var(--border-line)] bg-[var(--bg-muted)]/55 px-3.5 py-2.5 sm:grid-cols-5">
+                <dl className="liquid-glass-subcard mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2 rounded-[14px] px-3.5 py-2.5 sm:grid-cols-5">
                   <div>
                     <dt className="font-ea-mono text-[9.5px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
                       {archive.berkshireFiscalYear}
@@ -254,7 +280,7 @@ export default function ReaderModal({
                   </div>
                   <div className="col-span-1">
                     <dt className="font-ea-mono text-[9.5px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                      Author
+                      {archive.berkshireAuthorLabel}
                     </dt>
                     <dd className="mt-0.5 truncate text-[12px] font-medium text-[var(--text-ink)]">
                       {letter.author}
@@ -326,34 +352,136 @@ export default function ReaderModal({
                 </div>
               </header>
 
-              {/* Scrollable Official Source Reader Frame */}
-              <div className="flex min-h-0 flex-1 flex-col bg-[var(--bg-muted)]/60 p-3 sm:p-4">
-                <div className="relative min-h-[55vh] h-[64vh] w-full flex-1 overflow-hidden rounded-[8px] border border-[var(--border-line)] bg-white shadow-inner">
-                  <iframe
-                    key={letter.sourceUrl}
-                    src={letter.sourceUrl}
-                    title={displayTitle}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    sandbox="allow-same-origin allow-scripts allow-popups"
-                    data-testid="berkshire-official-iframe"
-                    className="h-full w-full border-0 bg-white"
-                  />
+              {/* Scrollable Same-Origin Berkshire Reader Frame (strict flex bounds — zero footer overlap) */}
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-muted)]/55 px-3 pt-3 pb-2.5 sm:px-5 sm:pt-4 sm:pb-3">
+                <div className="relative flex min-h-[260px] flex-1 overflow-hidden rounded-[14px] border border-[var(--border-line)] bg-[var(--bg-page)] shadow-inner">
+                  {berkshireState === 'loading' && (
+                    <div
+                      data-testid="berkshire-loading-state"
+                      className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--accent)]"
+                      />
+                      <p className="font-ea-mono text-[11.5px] text-[var(--text-muted)]">
+                        {archive.berkshireLoading}
+                      </p>
+                    </div>
+                  )}
+
+                  {berkshireState === 'error' && (
+                    <div
+                      data-testid="berkshire-fallback-state"
+                      className="flex h-full w-full flex-col items-center justify-center gap-3.5 p-6 text-center"
+                    >
+                      <p className="font-ea-display text-base font-black tracking-[-0.02em] text-[var(--text-ink)] uppercase sm:text-lg">
+                        {archive.berkshireFallbackTitle}
+                      </p>
+                      <p className="max-w-md text-[13.5px] leading-[1.6] text-[var(--text-muted)]">
+                        {archive.berkshireFallbackBody}
+                      </p>
+                      <a
+                        href={letter.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ backgroundColor: '#ff4829', color: '#ffffff' }}
+                        className="font-ea-mono mt-1 inline-flex h-9 items-center gap-1.5 rounded-full px-5 text-[11px] font-semibold tracking-[0.1em] uppercase transition-opacity hover:opacity-90"
+                      >
+                        <span>{archive.berkshireReadOriginal}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                    </div>
+                  )}
+
+                  {berkshireState === 'ready' && (() => {
+                    const proxySrc = `/api/berkshire-letter?year=${letter.fiscalYear}&theme=${theme}`;
+                    const isPdf = letter.documentFormat === 'pdf';
+                    if (isPdf) {
+                      return (
+                        <object
+                          key={`${proxySrc}-pdf`}
+                          data={proxySrc}
+                          type="application/pdf"
+                          aria-label={displayTitle}
+                          data-testid="berkshire-official-iframe"
+                          className="h-full w-full flex-1 bg-white"
+                        >
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-3.5 bg-[var(--bg-page)] p-6 text-center">
+                            <p className="font-ea-display text-base font-black tracking-[-0.02em] text-[var(--text-ink)] uppercase sm:text-lg">
+                              {archive.berkshireFallbackTitle}
+                            </p>
+                            <p className="max-w-md text-[13.5px] leading-[1.6] text-[var(--text-muted)]">
+                              {archive.berkshireFallbackBody}
+                            </p>
+                            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                              <a
+                                href={proxySrc}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ backgroundColor: '#ff4829', color: '#ffffff' }}
+                                className="font-ea-mono inline-flex h-9 items-center gap-1.5 rounded-full px-5 text-[11px] font-semibold tracking-[0.1em] uppercase transition-opacity hover:opacity-90"
+                              >
+                                <FileDown className="h-3.5 w-3.5 shrink-0" />
+                                <span>{archive.berkshireOfficialPdf}</span>
+                              </a>
+                              <a
+                                href={letter.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-ea-mono inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] px-4 text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                              >
+                                <span>{archive.berkshireReadOriginal}</span>
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                              </a>
+                            </div>
+                          </div>
+                        </object>
+                      );
+                    }
+                    return (
+                      <iframe
+                        key={`${proxySrc}-html`}
+                        src={proxySrc}
+                        title={displayTitle}
+                        referrerPolicy="no-referrer"
+                        sandbox="allow-popups allow-popups-to-escape-sandbox"
+                        data-testid="berkshire-official-iframe"
+                        className={`h-full w-full flex-1 border-0 ${
+                          theme === 'dark' ? 'bg-[#141519]' : 'bg-white'
+                        }`}
+                      />
+                    );
+                  })()}
                 </div>
-                <p className="font-ea-mono mt-2.5 text-center text-[10.5px] leading-[1.45] text-[var(--text-muted)]">
-                  {archive.berkshireEmbedNote}
-                </p>
+
+                <div className="mt-2 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-1">
+                  <p className="font-ea-mono text-center text-[10px] leading-[1.4] text-[var(--text-muted)] sm:text-[10.5px]">
+                    {archive.berkshireEmbedNote}
+                  </p>
+                  {letter.documentFormat === 'pdf' && (
+                    <a
+                      href={letter.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-ea-mono inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.06em] text-[var(--accent)] uppercase underline underline-offset-2 sm:hidden"
+                    >
+                      <span>{archive.berkshireOpenPdfMobile}</span>
+                      <ArrowUpRight className="h-3 w-3 shrink-0" />
+                    </a>
+                  )}
+                </div>
               </div>
 
               {/* Dynamic Previous / Next Year Navigation */}
               {onNavigateBerkshire && (
-                <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3 sm:gap-3 sm:px-7">
+                <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border-line)] bg-[var(--bg-page)]/90 px-4 py-3 sm:gap-3 sm:px-7">
                   <button
                     type="button"
                     data-testid="berkshire-prev-letter"
                     disabled={!olderLetter}
                     onClick={() => olderLetter && onNavigateBerkshire(olderLetter)}
-                    className="font-ea-mono inline-flex h-8.5 items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.1em]"
+                    className="liquid-glass-pill-btn font-ea-mono inline-flex h-8.5 items-center gap-1.5 rounded-full px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.1em]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                     <span>
@@ -371,7 +499,7 @@ export default function ReaderModal({
                     data-testid="berkshire-next-letter"
                     disabled={!newerLetter}
                     onClick={() => newerLetter && onNavigateBerkshire(newerLetter)}
-                    className="font-ea-mono inline-flex h-8.5 items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.1em]"
+                    className="liquid-glass-pill-btn font-ea-mono inline-flex h-8.5 items-center gap-1.5 rounded-full px-3 text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.1em]"
                   >
                     <span>
                       {archive.berkshireNext}
@@ -419,7 +547,7 @@ export default function ReaderModal({
               className="flex min-h-0 flex-1 flex-col overflow-hidden"
             >
               {/* Live Project Inspector Toolbar */}
-              <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2.5 border-b border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3.5">
+              <header className="liquid-glass-chrome grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2.5 px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3.5">
                 <div className="min-w-0 sm:order-1 sm:flex-1">
                   <p className="font-ea-mono truncate text-[10px] font-semibold tracking-[0.18em] text-[var(--accent)] uppercase">
                     {archive.projectModal.modalKicker}
@@ -438,7 +566,7 @@ export default function ReaderModal({
                   data-testid="project-modal-close"
                   onClick={onClose}
                   aria-label={t.nav.close}
-                  className="grid h-9 w-9 shrink-0 place-items-center justify-self-end rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white sm:order-3"
+                  className="liquid-glass-pill-btn grid h-9 w-9 shrink-0 place-items-center justify-self-end rounded-full text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white sm:order-3"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -448,7 +576,7 @@ export default function ReaderModal({
                   <div
                     role="group"
                     aria-label="Preview viewport"
-                    className="inline-flex h-9 items-center gap-0.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] p-0.5"
+                    className="liquid-glass-well inline-flex h-9 items-center gap-0.5 rounded-full p-0.5"
                   >
                     {viewportButtons.map(({ id, label, icon: IconComp }) => {
                       const active = projectViewport === id;
@@ -495,7 +623,7 @@ export default function ReaderModal({
                 <div
                   data-testid="project-modal-frame-shell"
                   style={{ width: frameWidth, maxWidth: '100%' }}
-                  className="flex h-[64vh] min-h-[400px] flex-col overflow-hidden rounded-[10px] border border-white/15 bg-white shadow-[0_28px_70px_-20px_rgba(0,0,0,0.8)] transition-[width] duration-300 ease-out"
+                  className="flex h-[64vh] min-h-[400px] flex-col overflow-hidden rounded-[10px] border border-white/15 bg-white shadow-[0_28px_70px_-20px_rgba(0,0,0,0.8)] transition-[width] duration-150 ease-out"
                 >
                   <div className="flex h-8 shrink-0 items-center gap-2 border-b border-black/10 bg-[#f2f0ec] px-3">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
@@ -522,7 +650,7 @@ export default function ReaderModal({
               </div>
 
               {/* Project Footer Summary & Prev/Next Switcher */}
-              <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3 sm:px-6">
+              <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border-line)] px-4 py-3 sm:px-6">
                 <p className="min-w-0 flex-1 truncate text-[12.5px] text-[var(--text-muted)]">
                   <span className="font-ea-mono mr-2.5 text-[11px] font-semibold text-[var(--text-ink)] tabular-nums">
                     {formatCounter(projIdx, totalProjects)}
@@ -536,7 +664,7 @@ export default function ReaderModal({
                       type="button"
                       data-testid="project-modal-prev"
                       onClick={() => onNavigateProject(prevProject)}
-                      className="font-ea-mono inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3 text-[10.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                      className="liquid-glass-pill-btn font-ea-mono inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[10.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)]"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" />
                       <span>{archive.projectModal.previous}</span>
@@ -545,7 +673,7 @@ export default function ReaderModal({
                       type="button"
                       data-testid="project-modal-next"
                       onClick={() => onNavigateProject(nextProject)}
-                      className="font-ea-mono inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3 text-[10.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                      className="liquid-glass-pill-btn font-ea-mono inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[10.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)]"
                     >
                       <span>{archive.projectModal.next}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -559,7 +687,8 @@ export default function ReaderModal({
 
         {modal.type === 'work' && (() => {
           const work = modal.work;
-          const localized = t.books.items[work.id];
+          const isOverridden = Boolean(overriddenExperienceIds?.has(work.id));
+          const localized = isOverridden ? undefined : t.books.items[work.id];
           const catLabel =
             work.category === 'Publications' ||
             work.category === 'Monographs' ||
@@ -717,9 +846,9 @@ export default function ReaderModal({
               className="flex min-h-0 flex-1 flex-col overflow-hidden"
             >
               {/* Top Document Viewer Toolbar */}
-              <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2.5 border-b border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3.5">
+              <header className="liquid-glass-chrome grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2.5 px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3.5">
                 <div className="flex min-w-0 items-center gap-2.5 sm:order-1 sm:flex-1 sm:gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-muted)] text-[var(--accent)]">
+                  <div className="liquid-glass-well grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-[var(--accent)]">
                     {cert.category === 'accreditation' ? (
                       <FileCheck2 className="h-4 w-4" aria-hidden="true" />
                     ) : (
@@ -745,7 +874,7 @@ export default function ReaderModal({
                   data-testid="certificate-modal-close"
                   onClick={onClose}
                   aria-label={t.nav.close}
-                  className="grid h-9 w-9 shrink-0 place-items-center justify-self-end rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white sm:order-3"
+                  className="liquid-glass-pill-btn grid h-9 w-9 shrink-0 place-items-center justify-self-end rounded-full text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white sm:order-3"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -755,7 +884,7 @@ export default function ReaderModal({
                   <div
                     role="group"
                     aria-label="Zoom controls"
-                    className="inline-flex h-9 items-center rounded-full border border-[var(--border-line)] bg-[var(--bg-page)] px-1"
+                    className="liquid-glass-well inline-flex h-9 items-center rounded-full px-1"
                   >
                     <button
                       type="button"
@@ -860,7 +989,7 @@ export default function ReaderModal({
               </div>
 
               {/* Bottom Exhibition Status & Navigation Bar */}
-              <footer className="font-ea-mono flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border-line)] bg-[var(--bg-surface)] px-4 py-2.5 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase sm:px-6">
+              <footer className="font-ea-mono flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border-line)] px-4 py-2.5 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase sm:px-6">
                 <div className="flex items-center gap-3 tabular-nums">
                   <span className="font-semibold text-[var(--text-ink)]">
                     {formatCounter(certIdx, totalCerts)}
@@ -969,7 +1098,7 @@ export default function ReaderModal({
                   {summary}
                 </p>
 
-                <div className="grid grid-cols-1 gap-4 rounded-[8px] border border-[var(--border-line)] bg-[var(--bg-muted)]/60 p-4 sm:grid-cols-2">
+                <div className="liquid-glass-subcard grid grid-cols-1 gap-4 rounded-[14px] p-4 sm:grid-cols-2">
                   <div>
                     <p className="font-ea-mono text-[10px] tracking-[0.16em] text-[var(--text-muted)] uppercase">
                       {t.education.focusLabel}
@@ -1052,7 +1181,7 @@ export default function ReaderModal({
                     {title}
                   </h2>
 
-                  <div className="inline-flex items-start gap-2 rounded-[8px] border border-[var(--border-line)] bg-[var(--bg-muted)]/60 px-3 py-2 text-[12.5px] font-medium text-[var(--text-ink)]/90">
+                  <div className="liquid-glass-subcard inline-flex items-start gap-2 rounded-[12px] px-3 py-2 text-[12.5px] font-medium text-[var(--text-ink)]/90">
                     {metaType === 'location' ? (
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
                     ) : (
@@ -1072,7 +1201,7 @@ export default function ReaderModal({
                       type="button"
                       data-testid="gallery-modal-prev"
                       onClick={() => onNavigateGallery((idx - 1 + total) % total)}
-                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] px-2 text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-3 sm:text-[11px] sm:tracking-[0.1em]"
+                      className="liquid-glass-pill-btn inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-2 text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] sm:gap-2 sm:px-3 sm:text-[11px] sm:tracking-[0.1em]"
                     >
                       <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                       <span>{t.gallery.previousButton}</span>
@@ -1081,7 +1210,7 @@ export default function ReaderModal({
                       type="button"
                       data-testid="gallery-modal-next"
                       onClick={() => onNavigateGallery((idx + 1) % total)}
-                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] px-2 text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-3 sm:text-[11px] sm:tracking-[0.1em]"
+                      className="liquid-glass-pill-btn inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-2 text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)] sm:gap-2 sm:px-3 sm:text-[11px] sm:tracking-[0.1em]"
                     >
                       <span>{t.gallery.nextButton}</span>
                       <ArrowRight className="h-3.5 w-3.5 shrink-0" />
