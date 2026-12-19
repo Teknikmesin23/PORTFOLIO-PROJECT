@@ -353,6 +353,7 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
       {/* Top Action Bar */}
       <header
         data-testid="cv-topbar"
+        data-theme-ripple-host="true"
         className={`cv-print-hide sticky top-0 z-40 border-b border-[var(--border-line)] backdrop-blur-md ${
           builderMode === 'custom'
             ? 'bg-[var(--bg-page)]/80'
@@ -360,7 +361,12 @@ export default function CvPage({ onBackToPortfolio }: CvPageProps) {
         }`}
       >
         <div
-          className={`mx-auto flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-3 ${
+          data-theme-ripple-layer="true"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        />
+        <div
+          className={`relative z-10 mx-auto flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-3 ${
             builderMode === 'custom' ? 'max-w-[1460px]' : 'max-w-[1040px]'
           }`}
         >

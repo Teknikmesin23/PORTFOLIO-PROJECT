@@ -11,7 +11,8 @@ import AdminLoginDialog from '@/src/components/ui/AdminLoginDialog';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
 import PushpinTearFooter from '@/src/components/ui/pushpin-tear-footer';
 import SterlingGateKineticNavigation from '@/src/components/ui/sterling-gate-kinetic-navigation';
-import { useLocale } from '@/src/context/PreferencesContext';
+import { getSignalLostCopy, SignalLostErrorBoundary } from '@/src/components/SignalLostBoundary';
+import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
 import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import { AUTHOR_PROFILE, PORTFOLIO_WORKS } from '@/src/data/portfolioData';
 import { getArchiveStrings } from '@/src/data/readingArchive';
@@ -41,6 +42,7 @@ const LocationMapSection = lazy(() => import('@/src/components/LocationMapSectio
 const CommentsSection = lazy(() => import('@/src/components/CommentsSection'));
 const PlaylistSection = lazy(() => import('@/src/components/PlaylistSection'));
 const ReaderModal = lazy(() => import('@/src/components/ReaderModal'));
+const PhosphorCrt404 = lazy(() => import('@/src/components/ui/phosphor-crt-404'));
 
 const shouldSkipSplash = () =>
   typeof window !== 'undefined' && /[?&](capture|autostart)=1/.test(window.location.search);
@@ -51,13 +53,27 @@ const isCaptureMode = () =>
 const isCvRoute = () =>
   typeof window !== 'undefined' && /^\/cv\/?$/i.test(window.location.pathname);
 
+const isNotFoundRoute = () => {
+  if (typeof window === 'undefined') return false;
+  const p = window.location.pathname || '/';
+  return !(p === '/' || /^\/index\.html$/i.test(p) || /^\/cv\/?$/i.test(p));
+};
+
 export default function App() {
   const { language, t } = useLocale();
+  const { theme } = useThemeMode();
+  const signalCopy = useMemo(() => getSignalLostCopy(language), [language]);
+  const phosphorColor = theme === 'dark' ? '#ff5c3d' : '#ff4829';
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const commentsLocale = useMemo(() => getCommentsLocalePack(language), [language]);
   const [capture] = useState(isCaptureMode);
   const [skipSplash] = useState(shouldSkipSplash);
   const [showCvPage, setShowCvPage] = useState(isCvRoute);
+  const [showNotFound, setShowNotFound] = useState(isNotFoundRoute);
+  const [isOffline, setIsOffline] = useState(() =>
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
+  const [offlineDismissed, setOfflineDismissed] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
@@ -140,9 +156,27 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       setShowCvPage(isCvRoute());
+      setShowNotFound(isNotFoundRoute());
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const onOffline = () => {
+      setIsOffline(true);
+      setOfflineDismissed(false);
+    };
+    const onOnline = () => {
+      setIsOffline(false);
+      setOfflineDismissed(false);
+    };
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
   }, []);
 
   // Hidden desktop admin trigger: hold Shift and press D -> Z within 3 seconds
@@ -246,20 +280,81 @@ export default function App() {
     }
   };
 
+  const handleReturnHomeFromCrt = useCallback((event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    if (typeof window !== 'undefined') {
+      window.history.pushState({ view: 'portfolio' }, '', '/');
+    }
+    setShowNotFound(false);
+    setShowCvPage(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const offlineOverlay = isOffline && !offlineDismissed ? (
+    <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label={signalCopy.eyebrowOffline}>
+      <Suspense fallback={<div className="min-h-screen bg-[#0c0d11]" />}>
+        <PhosphorCrt404
+          code="OFF"
+          eyebrow={signalCopy.eyebrowOffline}
+          messages={signalCopy.messagesOffline}
+          homeLabel={signalCopy.retryLabel}
+          homeHref="/"
+          phosphor={phosphorColor}
+          brand="ZAIN TELEMETRY"
+          hint={signalCopy.hint}
+          dismissLabel={signalCopy.dismissLabel}
+          onDismiss={() => setOfflineDismissed(true)}
+          onHome={(e) => {
+            e.preventDefault();
+            if (typeof navigator !== 'undefined' && navigator.onLine) {
+              setIsOffline(false);
+              setOfflineDismissed(false);
+            } else if (typeof window !== 'undefined') {
+              window.location.reload();
+            }
+          }}
+        />
+      </Suspense>
+    </div>
+  ) : null;
+
+  if (showNotFound) {
+    return (
+      <SignalLostErrorBoundary phosphor={phosphorColor}>
+        <Suspense fallback={<div className="min-h-screen bg-[#0c0d11]" />}>
+          <PhosphorCrt404
+            code="404"
+            eyebrow={signalCopy.eyebrow404}
+            messages={signalCopy.messages404}
+            homeLabel={signalCopy.homeLabel}
+            homeHref="/"
+            phosphor={phosphorColor}
+            brand="ZAIN TELEMETRY"
+            hint={signalCopy.hint}
+            onHome={handleReturnHomeFromCrt}
+          />
+        </Suspense>
+      </SignalLostErrorBoundary>
+    );
+  }
+
   if (showCvPage) {
     return (
-      <>
+      <SignalLostErrorBoundary phosphor={phosphorColor}>
         <style>{FONT_CSS}</style>
+        {offlineOverlay}
         <Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]" />}>
           <CvPage onBackToPortfolio={handleBackToPortfolio} />
         </Suspense>
-      </>
+      </SignalLostErrorBoundary>
     );
   }
 
   return (
+    <SignalLostErrorBoundary phosphor={phosphorColor}>
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)]">
       <style>{FONT_CSS}</style>
+      {offlineOverlay}
 
       {/* Sterling Gate GSAP Kinetic Fullscreen Navigation Drawer */}
       <SterlingGateKineticNavigation
@@ -371,7 +466,7 @@ export default function App() {
       </main>
 
       <PushpinTearFooter
-        brand="ZainProject."
+        brand="zainproject."
         name={AUTHOR_PROFILE.fullName.toLowerCase()}
         logoHref="#top"
         logo={
@@ -481,5 +576,6 @@ export default function App() {
         </Suspense>
       )}
     </div>
+    </SignalLostErrorBoundary>
   );
 }

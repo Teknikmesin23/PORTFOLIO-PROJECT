@@ -14,6 +14,10 @@ import {
   type SupportedLanguage
 } from '@/src/data/translations';
 import { resolveLanguage } from '@/src/utils/portfolio';
+import {
+  resolveSystemPreferredTheme,
+  runLocalThemeRipple,
+} from '@/src/utils/themeTransition';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -76,7 +80,7 @@ function readInitialTheme(): ThemeMode {
   } catch {
     // ignore storage errors
   }
-  return 'light';
+  return resolveSystemPreferredTheme();
 }
 
 function readInitialLanguage(): SupportedLanguage {
@@ -110,15 +114,23 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((next: ThemeMode) => {
     applyRootTheme(next);
+    persistTheme(next);
     setThemeState(next);
   }, []);
 
-  const toggleTheme = useCallback(() => {
+  const toggleTheme = useCallback((e?: MouseEvent<HTMLElement>) => {
     const isCurrentlyDark =
       typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark';
     const next: ThemeMode = isCurrentlyDark ? 'light' : 'dark';
-    applyRootTheme(next);
-    setThemeState(next);
+    runLocalThemeRipple({
+      event: e,
+      nextTheme: next,
+      applyTheme: () => {
+        applyRootTheme(next);
+        persistTheme(next);
+        setThemeState(next);
+      },
+    });
   }, []);
 
   const setLanguage = useCallback((lang: SupportedLanguage) => {

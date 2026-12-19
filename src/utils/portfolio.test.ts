@@ -571,11 +571,17 @@ test('direct contact URL builders, phone normalization, Cilacap address, and 5-l
   assert.ok(LOCATION_BOUNDARY_SOURCE.includes('geoBoundaries'));
   assert.equal(getLocationRegionById('cilacap').pinLabel, 'Cilacap');
   assert.equal(getLocationRegionById('yogyakarta').pinLabel, 'D.I. Yogyakarta');
-  assert.equal(getLocationRegionById('cilacap').mapsUrl, 'https://maps.app.goo.gl/Zj8vAzMcWgjwiVZD8');
+  assert.equal(getLocationRegionById('cilacap').mapsUrl, 'https://maps.app.goo.gl/biJfEmqCoL2NFZCC7');
   assert.equal(
     getLocationRegionById('yogyakarta').mapsUrl,
-    'https://www.google.com/maps/place/Special+Region+of+Yogyakarta,+Indonesia'
+    'https://maps.app.goo.gl/uruBH2PaYnoFYKgN6'
   );
+  assert.equal(getLocationRegionById('cilacap').landmark.name, 'Titik Nol Cilacap');
+  assert.equal(getLocationRegionById('yogyakarta').landmark.name, 'Tugu Yogyakarta');
+  assert.deepEqual(getLocationRegionById('cilacap').landmark.coordinates, [109.00941689899318, -7.740902773101695]);
+  assert.deepEqual(getLocationRegionById('yogyakarta').landmark.coordinates, [110.36708225347915, -7.782747312087866]);
+  assert.equal(getLocationRegionById('cilacap').landmark.mapsUrl, 'https://maps.app.goo.gl/biJfEmqCoL2NFZCC7');
+  assert.equal(getLocationRegionById('yogyakarta').landmark.mapsUrl, 'https://maps.app.goo.gl/uruBH2PaYnoFYKgN6');
   assert.equal(getLocationRegionById('cilacap').geometry.type, 'Polygon');
   assert.equal(getLocationRegionById('yogyakarta').geometry.type, 'Polygon');
   assert.ok(getLocationRegionById('cilacap').geometry.coordinates[0].length > 100);
@@ -1951,10 +1957,16 @@ test('PlaylistSection uses a single unified Spotify panel without demo audio, bo
   assert.ok(playlistSource.includes('data-testid="spotify-playlist-panel"'), 'PlaylistSection must expose single unified panel');
   assert.ok(!playlistSource.includes('zain-trade-fx-embed-frame'), 'Separate bottom Spotify box must be removed');
   assert.ok(!playlistSource.includes('favSongs'), 'Demo favSongs module must be removed');
-  assert.ok(!playlistSource.includes('<audio'), 'Legacy local <audio> demo playback must be removed');
+  assert.ok(!/\.mp3|\/audio\//i.test(playlistSource), 'Legacy local demo audio files must remain removed');
+  assert.ok(!playlistSource.includes('audio.src = track.previewUrl'), 'HTML5 preview_url playback fallback must be completely removed');
+  assert.ok(!/<audio\b/i.test(playlistSource), 'HTML5 <audio> preview element must be removed');
+  assert.ok(!/30s Preview|30S PREVIEW|Cuplikan 30 dtk|CUPLIKAN 30 DTK/i.test(playlistSource), 'All 30s preview labels must be removed');
+  assert.ok(playlistSource.includes('PORTFOLIO_LOGO_pn7hho.png'), 'Header avatar must use the requested portfolio logo URL');
+  assert.ok(playlistSource.includes('object-contain'), 'Header logo must render with object-fit: contain');
+  assert.ok(playlistSource.includes('encrypted-media'), 'Spotify Embed fallback iframe must include encrypted-media permission');
   assert.ok(!/ZAIN TRADE FX|MY FAV SONGS|Curated by Daffa Zain|DAFFA ZAIN|Starboy|Get Lucky|Black Hole/i.test(playlistSource), 'PlaylistSection must NOT hardcode playlist, owner, or demo track names');
   assert.ok(!/buka di spotify|open in spotify/i.test(playlistSource), 'PlaylistSection must NOT render standalone Open in Spotify button copy');
-  assert.ok(!/VITE_SPOTIFY/i.test(fnSource) && !/VITE_SPOTIFY/i.test(playlistSource), 'Spotify client credentials must stay strictly server-side without VITE_ prefix');
+  assert.ok(!/VITE_SPOTIFY_CLIENT_SECRET/i.test(fnSource) && !/VITE_SPOTIFY_CLIENT_SECRET/i.test(playlistSource), 'Spotify client secret must stay strictly server-side without VITE_ prefix');
   assert.ok(appSource.indexOf('<PlaylistSection') > appSource.indexOf('<CommentsSection'), 'PlaylistSection must remain placed below CommentsSection');
 });
 
@@ -2079,3 +2091,181 @@ test('Berkshire proxy allowlists official years, sanitizes HTML safely, and Read
   assert.ok(!readerSource.includes('min-h-[55vh] h-[64vh]'), 'Conflicting fixed frame height that caused footer overlap must be removed');
 });
 
+test('footer brand uses lowercase zainproject. and Apple Maps style helpers cover light, dark, satellite, and 6 languages', async () => {
+  const appSource = await fs.readFile(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(appSource.includes('brand="zainproject."'), 'Footer brand must be lowercase zainproject.');
+  assert.ok(!appSource.includes('brand="ZainProject."'));
+
+  const {
+    buildSatelliteHybridStyle,
+    formatRegionCoordinates,
+    getAppleMapControlLabels,
+    transformLibertyToAppleMapsStyle,
+  } = await import('./appleMapStyles');
+
+  const sampleSpec = {
+    version: 8 as const,
+    sources: {},
+    layers: [
+      { id: 'background', type: 'background' as const, paint: { 'background-color': '#ffffff' } },
+      { id: 'water', type: 'fill' as const, source: 's', paint: { 'fill-color': '#0000ff' } },
+      { id: 'park', type: 'fill' as const, source: 's', paint: { 'fill-color': '#00ff00' } },
+      {
+        id: 'place_city',
+        type: 'symbol' as const,
+        source: 's',
+        layout: { 'text-field': '{name}' },
+        paint: { 'text-color': '#333' },
+      },
+    ],
+  };
+
+  const light = transformLibertyToAppleMapsStyle(sampleSpec, 'light');
+  const dark = transformLibertyToAppleMapsStyle(sampleSpec, 'dark');
+  assert.equal((light.layers.find((l) => l.id === 'water')?.paint as Record<string, unknown>)['fill-color'], '#a5d6ff');
+  assert.equal((dark.layers.find((l) => l.id === 'water')?.paint as Record<string, unknown>)['fill-color'], '#15283e');
+  assert.equal((sampleSpec.layers.find((l) => l.id === 'water')?.paint as Record<string, unknown>)['fill-color'], '#0000ff', 'Must not mutate source spec');
+
+  const sat = buildSatelliteHybridStyle();
+  assert.equal(sat.layers.length, 3);
+  assert.ok(sat.sources['esri-imagery']);
+  assert.ok(sat.sources['esri-labels']);
+
+  assert.equal(formatRegionCoordinates([109.005, -7.73]), '7.73° S, 109.00° E');
+
+  for (const lang of ALL_LANGUAGES) {
+    const labels = getAppleMapControlLabels(lang);
+    assert.ok(labels.standard.length > 0);
+    assert.ok(labels.satellite.length > 0);
+    assert.ok(labels.recenter.length > 0);
+  }
+});
+
+test('localized menu-header theme ripple computes icon origins cleanly and preserves fast theme switching', async () => {
+  const {
+    computeLocalRippleGeometry,
+    computeMaxRevealRadius,
+    THEME_HEADER_RIPPLE_DURATION_MS,
+  } = await import('./themeTransition');
+  assert.ok(THEME_HEADER_RIPPLE_DURATION_MS >= 240 && THEME_HEADER_RIPPLE_DURATION_MS <= 300);
+
+  assert.equal(computeMaxRevealRadius(0, 0, 300, 400), 500);
+  const host = { left: 880, top: 0, width: 560, height: 132 };
+  const btn = { left: 1020, top: 76, width: 74, height: 40 };
+  const darkRipple = computeLocalRippleGeometry(host, btn, { detail: 0 }, 'dark');
+  const lightRipple = computeLocalRippleGeometry(host, btn, { detail: 0 }, 'light');
+  assert.ok(darkRipple.x < lightRipple.x, 'Dark mode ripple originates from left moon slot; light mode from right sun slot');
+  assert.ok(darkRipple.radius > 0 && lightRipple.radius > 0);
+
+  const indexHtml = await fs.readFile(path.resolve(process.cwd(), 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes('prefers-color-scheme: dark'), 'index.html must respect system theme before first paint');
+  assert.ok(indexHtml.includes('daffa_portfolio_theme'));
+
+  const navSource = await fs.readFile(
+    path.resolve(process.cwd(), 'src/components/ui/sterling-gate-kinetic-navigation.tsx'),
+    'utf8'
+  );
+  assert.ok(navSource.includes('data-theme-ripple-host="true"'), 'Menu header must host localized theme ripple');
+  assert.ok(navSource.includes('data-theme-ripple-layer="true"'), 'Menu header must clip ripple behind controls');
+
+  const css = await fs.readFile(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+  assert.ok(css.includes('.theme-ripple-circle'), 'CSS must define lightweight .theme-ripple-circle');
+  assert.ok(css.includes('prefers-reduced-motion: reduce'));
+  assert.ok(!css.includes('transition: all'), 'Avoid transition: all on theme transitions');
+});
+
+test('Spotify music panel removes volume UI, integrates Web Playback SDK full playback, adds unified profile header, and keeps PhosphorCrt404 engineering theme', async () => {
+  const { SPOTIFY_FIXED_LOCAL_VOLUME, computeEffectivePlayableDurationMs } = await import(
+    './spotifyWebPlayback'
+  );
+  assert.equal(SPOTIFY_FIXED_LOCAL_VOLUME, 1, 'Internal local player volume must stay fixed at 100% (1.0)');
+  assert.equal(
+    computeEffectivePlayableDurationMs({
+      isSdkActive: true,
+      reportedDurationMs: 247_614,
+      trackDurationMs: 247_614,
+    }),
+    247_614,
+    'SDK active playback must expose full track duration (4:07)'
+  );
+  assert.equal(
+    computeEffectivePlayableDurationMs({
+      isSdkActive: false,
+      reportedDurationMs: 0,
+      trackDurationMs: 331_000,
+    }),
+    331_000,
+    'Inactive SDK state must keep honest full track metadata duration (never faked 30_000 preview cap)'
+  );
+
+  const playlistSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/PlaylistSection.tsx'), 'utf8');
+  assert.ok(!playlistSource.includes('spotify-volume-slider'), 'Volume slider must be removed from panel');
+  assert.ok(!playlistSource.includes('spotify-volume-control'), 'Volume box must be removed from panel');
+  assert.ok(!playlistSource.includes('spotify-mute-btn'), 'Mute button must be removed from panel');
+  assert.ok(playlistSource.includes('spotify-profile-header'), 'Unified Spotify profile header must be rendered');
+  assert.ok(playlistSource.includes('SpotifyOwnerAvatar'), 'Profile header must separate owner avatar from playlist cover');
+  assert.ok(playlistSource.includes('spotify-full-playback-notice'), 'Concise full-playback status notice must appear when SDK is unavailable');
+  assert.ok(!playlistSource.includes('getOwnerInitials'), 'DZ initials box fallback must be removed in favor of portfolio logo');
+  assert.ok(
+    playlistSource.includes(
+      'Musik menemani saya saat bekerja, mengerjakan proyek, dan bersantai. Di playlist ini, saya mengumpulkan lagu-lagu favorit yang sering saya putar kembali.'
+    ),
+    'Indonesian profile header description must match requested copy verbatim'
+  );
+  assert.ok(playlistSource.includes('TrackArtworkThumb'), 'Every track row must render a resilient artwork thumbnail');
+  assert.ok(playlistSource.includes('spotify-ios-shell'), 'Music panel must use luxury iOS glass shell class');
+
+  const fnSource = await fs.readFile(path.resolve(process.cwd(), 'netlify/functions/spotify-playlist.mjs'), 'utf8');
+  assert.ok(fnSource.includes('fetchEmbedHydratedPlaylist'), 'Netlify function must hydrate real Spotify embed tracks when API creds are absent');
+  assert.ok(!fnSource.includes('avatarUrl: playlistCover'), 'Owner avatar must NEVER reuse playlist cover');
+
+  const mapSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/LocationMapSection.tsx'), 'utf8');
+  assert.ok(mapSource.includes('const [selectedRegion, setSelectedRegion]'), 'LocationMapSection must keep selectedRegion state');
+  assert.ok(mapSource.includes('const [activePopup, setActivePopup]'), 'LocationMapSection must keep separate activePopup state');
+  assert.ok(mapSource.includes('const [mapView, setMapView]'), 'LocationMapSection must keep separate mapView state');
+  assert.ok(mapSource.includes('map.stop()'), 'LocationMapSection must cancel active camera animation before starting a new one');
+  assert.ok(!mapSource.includes('MarkerTooltip'), 'Hover MarkerTooltip must be removed to prevent flicker and stacked boxes');
+  const selectAddressBlock = mapSource.slice(
+    mapSource.indexOf('const handleSelectAddress'),
+    mapSource.indexOf('const handleTogglePinPopup')
+  );
+  assert.ok(selectAddressBlock.includes('closePopup()'), 'Address selection must close any open card');
+  assert.ok(!selectAddressBlock.includes('setActivePopup('), 'Address selection must NEVER open a landmark popup');
+
+  const { computeClampedCardPosition, getLocationRegionById } = await import('../data/locationRegions');
+  const pos = computeClampedCardPosition({
+    anchorX: 500,
+    anchorY: 220,
+    containerWidth: 740,
+    containerHeight: 470,
+    cardWidth: 272,
+    cardHeight: 332,
+  });
+  assert.ok(pos.left >= 12 && pos.left + 272 <= 728, 'Floating landmark card must clamp horizontally inside map');
+  assert.ok(pos.top >= 56 && pos.top + 332 <= 434, 'Floating landmark card must stay clear of top controls and bottom attribution');
+  assert.ok(
+    getLocationRegionById('yogyakarta').landmark.history.id.includes('3 Oktober 1889'),
+    'Tugu Yogyakarta history must preserve exact verified Indonesian text'
+  );
+  assert.ok(
+    getLocationRegionById('cilacap').landmark.history.id.includes('31 Desember 2025'),
+    'Titik Nol Cilacap history must preserve exact verified Indonesian text'
+  );
+
+  const crt = await import('../components/ui/phosphor-crt-404');
+  const [cols, rows] = crt.gridSize(1440, 900);
+  assert.ok(cols >= 200 && rows === 150, 'Desktop CRT grid should widen cleanly at 150 rows');
+  const ramp = crt.toneRamp('#ff5c3d');
+  assert.equal(ramp.tones.length, 5);
+  assert.equal(crt.osdLabel(4), 'CH 04');
+  assert.equal(crt.normalizeText('sinyal hilang!', 24), 'SINYAL HILANG!');
+
+  const crtSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/ui/phosphor-crt-404.tsx'), 'utf8');
+  assert.ok(!/HEART|CLEF|drawPalm|drawClouds/.test(crtSource), 'CRT screen must replace pink heart/palm/music sprites with engineering motifs');
+  assert.ok(crtSource.includes('drawTower') && crtSource.includes('drawTurbine') && crtSource.includes('GEAR_LG'), 'CRT screen must render engineering towers, turbines, and gears');
+
+  const appSource = await fs.readFile(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(appSource.includes('SignalLostErrorBoundary'), 'App must wrap root in SignalLostErrorBoundary');
+  assert.ok(appSource.includes('isNotFoundRoute'), 'App must render CRT 404 on unknown routes');
+  assert.ok(appSource.includes("addEventListener('offline'"), 'App must show CRT Signal Lost screen when browser goes offline');
+});

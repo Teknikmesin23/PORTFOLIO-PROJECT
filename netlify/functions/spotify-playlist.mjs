@@ -131,6 +131,183 @@ async function getSpotifyAccessToken(clientId, clientSecret) {
   return accessToken;
 }
 
+const COVER_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_COVER_CACHE_SIZE = 500;
+const trackCoverCache = new Map();
+
+function normalizeWhitespace(value) {
+  return typeof value === 'string'
+    ? value.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()
+    : '';
+}
+
+function getCachedTrackCover(trackId) {
+  const entry = trackCoverCache.get(trackId);
+  if (!entry) return undefined;
+  if (Date.now() > entry.expiresAt) {
+    trackCoverCache.delete(trackId);
+    return undefined;
+  }
+  return entry.url;
+}
+
+function setCachedTrackCover(trackId, url) {
+  if (trackCoverCache.size >= MAX_COVER_CACHE_SIZE) {
+    const oldestKey = trackCoverCache.keys().next().value;
+    if (oldestKey) trackCoverCache.delete(oldestKey);
+  }
+  trackCoverCache.set(trackId, { url, expiresAt: Date.now() + COVER_CACHE_TTL_MS });
+}
+
+async function fetchTrackCoverViaOEmbed(trackId) {
+  const cached = getCachedTrackCover(trackId);
+  if (cached !== undefined) return cached;
+
+  try {
+    const trackUrl = `https://open.spotify.com/track/${encodeURIComponent(trackId)}`;
+    const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(trackUrl)}`;
+    const res = await fetchWithTimeout(
+      oembedUrl,
+      { headers: { Accept: 'application/json' } },
+      4_500
+    );
+    if (!res.ok) {
+      if (res.status === 404) setCachedTrackCover(trackId, null);
+      return null;
+    }
+    const json = await res.json();
+    const coverUrl = sanitizeHttpsUrl(json?.thumbnail_url);
+    setCachedTrackCover(trackId, coverUrl);
+    return coverUrl;
+  } catch {
+    return null;
+  }
+}
+
+async function hydrateTrackCovers(tracks, concurrency = 10) {
+  const results = new Array(tracks.length).fill(null);
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < tracks.length) {
+      const idx = cursor;
+      cursor += 1;
+      const track = tracks[idx];
+      if (!track || track.albumCoverUrl || !PLAYLIST_ID_RE.test(track.id)) continue;
+      const coverUrl = await fetchTrackCoverViaOEmbed(track.id);
+      if (coverUrl) {
+        results[idx] = coverUrl;
+      }
+    }
+  }
+
+  const workerCount = Math.min(concurrency, tracks.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+  return tracks.map((track, idx) =>
+    track.albumCoverUrl || !results[idx]
+      ? track
+      : { ...track, albumCoverUrl: results[idx] }
+  );
+}
+
+async function fetchEmbedHydratedPlaylist(playlistId) {
+  const playlistUrl = `https://open.spotify.com/playlist/${playlistId}`;
+  const embedUrl = `https://open.spotify.com/embed/playlist/${playlistId}`;
+
+  const res = await fetchWithTimeout(
+    embedUrl,
+    {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; PortfolioSpotifySync/1.0)',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+    },
+    FETCH_TIMEOUT_MS
+  );
+  if (!res.ok) {
+    throw new Error(`Spotify embed fetch failed (${res.status})`);
+  }
+
+  const html = await res.text();
+  const match = html.match(/<script id="__NEXT_DATA__" type="application\/json">([^<]+)<\/script>/);
+  if (!match || !match[1]) {
+    throw new Error('Spotify embed missing __NEXT_DATA__ payload');
+  }
+
+  const parsed = JSON.parse(match[1]);
+  const entity = parsed?.props?.pageProps?.state?.data?.entity;
+  if (!entity || !Array.isArray(entity.trackList) || entity.trackList.length === 0) {
+    throw new Error('Spotify embed payload missing trackList');
+  }
+
+  const coverSources = Array.isArray(entity.coverArt?.sources) ? entity.coverArt.sources : [];
+  const playlistCover = pickBestImage(coverSources);
+  const name = normalizeWhitespace(entity.name || entity.title);
+  const ownerName = normalizeWhitespace(entity.subtitle);
+
+  const rawTracks = [];
+  for (const item of entity.trackList) {
+    if (!item || typeof item !== 'object') continue;
+    const uri = typeof item.uri === 'string' && item.uri.startsWith('spotify:track:')
+      ? item.uri
+      : null;
+    const title = normalizeWhitespace(item.title);
+    if (!uri || !title) continue;
+    const id = uri.split(':')[2] || `idx-${rawTracks.length}`;
+    const artists = normalizeWhitespace(item.subtitle);
+    const durationMs = typeof item.duration === 'number' && Number.isFinite(item.duration) && item.duration > 0
+      ? Math.round(item.duration)
+      : 0;
+    const previewUrl = sanitizeHttpsUrl(item.audioPreview?.url);
+    const spotifyUrl = PLAYLIST_ID_RE.test(id)
+      ? `https://open.spotify.com/track/${id}`
+      : null;
+
+    rawTracks.push({
+      id,
+      uri,
+      index: rawTracks.length,
+      title,
+      artists,
+      albumName: '',
+      albumCoverUrl: null,
+      durationMs,
+      spotifyUrl,
+      previewUrl,
+    });
+  }
+
+  if (rawTracks.length === 0) {
+    throw new Error('Spotify embed returned zero valid tracks');
+  }
+
+  const tracks = await hydrateTrackCovers(rawTracks, 10);
+
+  return {
+    mode: 'api',
+    source: 'embed_hydration',
+    reason: null,
+    playlistId,
+    playlistUrl,
+    embedUrl,
+    name,
+    description: '',
+    coverUrl: playlistCover,
+    owner: ownerName
+      ? {
+          displayName: ownerName,
+          avatarUrl: null,
+          profileUrl: null,
+        }
+      : null,
+    totalTracks: tracks.length,
+    tracks,
+    fetchedAt: new Date().toISOString(),
+    retryAfterSec: 120,
+  };
+}
+
 async function fetchOEmbedFallback(playlistId, reason, retryAfterSec = 60) {
   const playlistUrl = `https://open.spotify.com/playlist/${playlistId}`;
   const embedUrl = `https://open.spotify.com/embed/playlist/${playlistId}`;
@@ -305,12 +482,13 @@ async function fetchFullPlaylist(playlistId, accessToken) {
 
   return {
     mode: 'api',
+    source: 'web_api',
     reason: null,
     playlistId,
     playlistUrl,
     embedUrl,
-    name: typeof playlistJson?.name === 'string' ? playlistJson.name.trim() : '',
-    description: typeof playlistJson?.description === 'string' ? playlistJson.description.trim() : '',
+    name: typeof playlistJson?.name === 'string' ? normalizeWhitespace(playlistJson.name) : '',
+    description: typeof playlistJson?.description === 'string' ? normalizeWhitespace(playlistJson.description) : '',
     coverUrl: pickBestImage(playlistJson?.images),
     owner: ownerDisplayName
       ? {
@@ -343,7 +521,7 @@ export default async function handler(request) {
   const clientSecret = typeof process.env.SPOTIFY_CLIENT_SECRET === 'string'
     ? process.env.SPOTIFY_CLIENT_SECRET.trim()
     : '';
-  const cacheKey = `${playlistId}:${clientId && clientSecret ? 'api' : 'embed'}`;
+  const cacheKey = `${playlistId}:${clientId && clientSecret ? 'api' : 'hydrated'}`;
   const now = Date.now();
 
   if (responseCache.key === cacheKey && responseCache.payload && now < responseCache.expiresAt) {
@@ -361,16 +539,29 @@ export default async function handler(request) {
   }
 
   if (!clientId || !clientSecret) {
-    const fallback = await fetchOEmbedFallback(playlistId, 'not_configured', 90);
-    responseCache = {
-      key: cacheKey,
-      expiresAt: now + OEMBED_CACHE_TTL_MS,
-      payload: fallback,
-    };
-    return new Response(JSON.stringify(fallback), {
-      status: 200,
-      headers: getCacheHeaders(60),
-    });
+    try {
+      const hydrated = await fetchEmbedHydratedPlaylist(playlistId);
+      responseCache = {
+        key: cacheKey,
+        expiresAt: now + API_CACHE_TTL_MS * 2,
+        payload: hydrated,
+      };
+      return new Response(JSON.stringify(hydrated), {
+        status: 200,
+        headers: getCacheHeaders(120),
+      });
+    } catch {
+      const fallback = await fetchOEmbedFallback(playlistId, 'not_configured', 90);
+      responseCache = {
+        key: cacheKey,
+        expiresAt: now + OEMBED_CACHE_TTL_MS,
+        payload: fallback,
+      };
+      return new Response(JSON.stringify(fallback), {
+        status: 200,
+        headers: getCacheHeaders(60),
+      });
+    }
   }
 
   try {
@@ -391,20 +582,33 @@ export default async function handler(request) {
     if (status === 429) {
       rateLimitUntil = Date.now() + retrySec * 1000;
     }
-    const reason = status === 429
-      ? 'rate_limited'
-      : status === 401 || status === 403
-        ? 'unauthorized'
-        : 'api_error';
-    const fallback = await fetchOEmbedFallback(playlistId, reason, retrySec);
-    responseCache = {
-      key: cacheKey,
-      expiresAt: now + Math.min(retrySec * 1000, OEMBED_CACHE_TTL_MS),
-      payload: fallback,
-    };
-    return new Response(JSON.stringify(fallback), {
-      status: 200,
-      headers: getCacheHeaders(30),
-    });
+    try {
+      const hydrated = await fetchEmbedHydratedPlaylist(playlistId);
+      responseCache = {
+        key: cacheKey,
+        expiresAt: now + Math.max(API_CACHE_TTL_MS, retrySec * 1000),
+        payload: hydrated,
+      };
+      return new Response(JSON.stringify(hydrated), {
+        status: 200,
+        headers: getCacheHeaders(120),
+      });
+    } catch {
+      const reason = status === 429
+        ? 'rate_limited'
+        : status === 401 || status === 403
+          ? 'unauthorized'
+          : 'api_error';
+      const fallback = await fetchOEmbedFallback(playlistId, reason, retrySec);
+      responseCache = {
+        key: cacheKey,
+        expiresAt: now + Math.min(retrySec * 1000, OEMBED_CACHE_TTL_MS),
+        payload: fallback,
+      };
+      return new Response(JSON.stringify(fallback), {
+        status: 200,
+        headers: getCacheHeaders(30),
+      });
+    }
   }
 }

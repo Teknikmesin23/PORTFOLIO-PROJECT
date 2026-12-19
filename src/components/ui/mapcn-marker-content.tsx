@@ -396,26 +396,36 @@ function MarkerTooltip({ children, className, ...popupOptions }: MarkerTooltipPr
   const container = useMemo(() => document.createElement("div"), []);
   const prevTooltipOptions = useRef(popupOptions);
   const tooltip = useMemo(() => {
-    return new MapLibreGL.Popup({ offset: 18, ...popupOptions, closeOnClick: true, closeButton: false }).setMaxWidth("none");
+    return new MapLibreGL.Popup({ offset: 14, ...popupOptions, closeOnClick: false, closeButton: false }).setMaxWidth("none");
   }, []);
 
   useEffect(() => {
     if (!map) return;
     tooltip.setDOMContent(container);
-    const handleMouseEnter = () => tooltip.setLngLat(marker.getLngLat()).addTo(map);
+    const applyNonInteractive = () => {
+      const popupEl = tooltip.getElement();
+      if (popupEl) {
+        popupEl.style.pointerEvents = "none";
+      }
+    };
+    const handleMouseEnter = () => {
+      tooltip.setLngLat(marker.getLngLat()).addTo(map);
+      applyNonInteractive();
+    };
     const handleMouseLeave = () => tooltip.remove();
-    marker.getElement()?.addEventListener("mouseenter", handleMouseEnter);
-    marker.getElement()?.addEventListener("mouseleave", handleMouseLeave);
+    const el = marker.getElement();
+    el?.addEventListener("mouseenter", handleMouseEnter);
+    el?.addEventListener("mouseleave", handleMouseLeave);
     return () => {
-      marker.getElement()?.removeEventListener("mouseenter", handleMouseEnter);
-      marker.getElement()?.removeEventListener("mouseleave", handleMouseLeave);
+      el?.removeEventListener("mouseenter", handleMouseEnter);
+      el?.removeEventListener("mouseleave", handleMouseLeave);
       tooltip.remove();
     };
   }, [container, map, marker, tooltip]);
 
   if (tooltip.isOpen()) {
     const prev = prevTooltipOptions.current;
-    if (prev.offset !== popupOptions.offset) tooltip.setOffset(popupOptions.offset ?? 18);
+    if (prev.offset !== popupOptions.offset) tooltip.setOffset(popupOptions.offset ?? 14);
     if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) tooltip.setMaxWidth(popupOptions.maxWidth ?? "none");
     prevTooltipOptions.current = popupOptions;
   }

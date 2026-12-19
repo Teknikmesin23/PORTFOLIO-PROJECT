@@ -624,4 +624,433 @@ body {
   }
 }
 
+/* iOS / macOS Apple Maps compact glass attribution capsule */
+.apple-maps-shell .maplibregl-ctrl-bottom-right {
+  right: 12px;
+  bottom: 12px;
+}
+
+.apple-maps-shell .maplibregl-ctrl-attrib {
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 6px 18px -10px rgba(0, 0, 0, 0.25);
+  color: rgba(29, 29, 31, 0.76) !important;
+  font-size: 9.5px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  line-height: 1.25;
+}
+
+.apple-maps-shell .maplibregl-ctrl-attrib a {
+  color: inherit !important;
+}
+
+.apple-maps-shell .maplibregl-ctrl-attrib.maplibregl-compact {
+  min-height: 24px;
+  padding: 2px 26px 2px 9px !important;
+}
+
+.apple-maps-shell .maplibregl-ctrl-attrib.maplibregl-compact::after {
+  width: 22px;
+  height: 22px;
+}
+
+.apple-maps-shell .maplibregl-ctrl-attrib-button {
+  width: 24px !important;
+  height: 24px !important;
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .apple-maps-shell .maplibregl-ctrl-attrib,
+.dark .apple-maps-shell .maplibregl-ctrl-attrib {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(24, 26, 32, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 20px -10px rgba(0, 0, 0, 0.55);
+  color: rgba(242, 244, 247, 0.78) !important;
+}
+
+[data-theme="dark"] .apple-maps-shell .maplibregl-ctrl-attrib-button,
+.dark .apple-maps-shell .maplibregl-ctrl-attrib-button {
+  filter: invert(1) brightness(1.05);
+}
+
+.apple-maps-glass-pill {
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 10px 26px -10px rgba(15, 23, 42, 0.26);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+}
+
+[data-theme="dark"] .apple-maps-glass-pill,
+.dark .apple-maps-glass-pill {
+  background: rgba(26, 29, 36, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 28px -10px rgba(0, 0, 0, 0.58);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .apple-maps-glass-pill,
+  .apple-maps-shell .maplibregl-ctrl-attrib {
+    background: var(--bg-surface) !important;
+  }
+}
+
+/* Force MapLibre hover tooltips non-interactive so cursor never flickers */
+.apple-maps-shell .maplibregl-popup,
+.apple-maps-shell .maplibregl-popup-content,
+.apple-maps-shell .maplibregl-popup-tip {
+  pointer-events: none !important;
+}
+
+.apple-maps-shell .maplibregl-popup-content {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.apple-maps-shell .maplibregl-popup-tip {
+  display: none !important;
+}
+
+.apple-maps-landmark-card {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 20px 44px -18px rgba(15, 23, 42, 0.34),
+    0 0 0 1px rgba(20, 18, 16, 0.08);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+}
+
+[data-theme="dark"] .apple-maps-landmark-card,
+.dark .apple-maps-landmark-card {
+  background: rgba(22, 25, 31, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 52px -16px rgba(0, 0, 0, 0.72);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .apple-maps-landmark-card {
+    background: var(--bg-surface);
+  }
+}
+
+.apple-maps-landmark-card-enter {
+  animation: appleMapsCardEnter 270ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.apple-maps-landmark-card-exit {
+  animation: appleMapsCardExit 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes appleMapsCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes appleMapsCardExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+.apple-maps-region-capsule {
+  transform: scale(1);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.apple-maps-region-trigger:hover .apple-maps-region-capsule,
+.apple-maps-region-trigger:focus-visible .apple-maps-region-capsule,
+.apple-maps-region-trigger[data-hovered="true"] .apple-maps-region-capsule {
+  transform: scale(1.04);
+}
+
+.apple-maps-region-trigger[data-region="cilacap"]:hover .apple-maps-region-capsule,
+.apple-maps-region-trigger[data-region="cilacap"]:focus-visible .apple-maps-region-capsule,
+.apple-maps-region-trigger[data-region="cilacap"][data-hovered="true"] .apple-maps-region-capsule {
+  background: rgba(255, 247, 244, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(255, 79, 51, 0.45),
+    0 8px 22px -6px rgba(255, 79, 51, 0.34);
+}
+
+[data-theme="dark"] .apple-maps-region-trigger[data-region="cilacap"]:hover .apple-maps-region-capsule,
+.dark .apple-maps-region-trigger[data-region="cilacap"]:hover .apple-maps-region-capsule,
+[data-theme="dark"] .apple-maps-region-trigger[data-region="cilacap"][data-hovered="true"] .apple-maps-region-capsule,
+.dark .apple-maps-region-trigger[data-region="cilacap"][data-hovered="true"] .apple-maps-region-capsule {
+  background: rgba(46, 31, 29, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 0 1px rgba(255, 104, 77, 0.55),
+    0 10px 24px -6px rgba(255, 92, 61, 0.38);
+}
+
+.apple-maps-region-trigger[data-region="yogyakarta"]:hover .apple-maps-region-capsule,
+.apple-maps-region-trigger[data-region="yogyakarta"]:focus-visible .apple-maps-region-capsule,
+.apple-maps-region-trigger[data-region="yogyakarta"][data-hovered="true"] .apple-maps-region-capsule {
+  background: rgba(240, 253, 252, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(10, 155, 150, 0.45),
+    0 8px 22px -6px rgba(10, 155, 150, 0.32);
+}
+
+[data-theme="dark"] .apple-maps-region-trigger[data-region="yogyakarta"]:hover .apple-maps-region-capsule,
+.dark .apple-maps-region-trigger[data-region="yogyakarta"]:hover .apple-maps-region-capsule,
+[data-theme="dark"] .apple-maps-region-trigger[data-region="yogyakarta"][data-hovered="true"] .apple-maps-region-capsule,
+.dark .apple-maps-region-trigger[data-region="yogyakarta"][data-hovered="true"] .apple-maps-region-capsule {
+  background: rgba(21, 39, 41, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 0 1px rgba(45, 212, 191, 0.55),
+    0 10px 24px -6px rgba(45, 212, 191, 0.34);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-maps-landmark-card-enter,
+  .apple-maps-landmark-card-exit {
+    animation: none !important;
+  }
+  .apple-maps-region-capsule {
+    transition: none !important;
+  }
+  .apple-maps-region-trigger:hover .apple-maps-region-capsule,
+  .apple-maps-region-trigger:focus-visible .apple-maps-region-capsule,
+  .apple-maps-region-trigger[data-hovered="true"] .apple-maps-region-capsule {
+    transform: none !important;
+  }
+}
+
+/* Localized soft circle inside menu header / topbar (transform + opacity only) */
+.theme-ripple-circle {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: scale(0);
+  opacity: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-ripple-circle {
+    display: none !important;
+  }
+}
+
+/* =====================================================
+ * Luxury iOS / macOS Liquid Glass — Spotify Audio Panel
+ * ===================================================== */
+.spotify-ios-shell {
+  position: relative;
+  background:
+    radial-gradient(620px 380px at 14% 16%, rgba(29, 185, 84, 0.11), transparent 62%),
+    radial-gradient(520px 360px at 88% 82%, rgba(56, 189, 248, 0.08), transparent 64%),
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(251, 250, 247, 0.82) 56%,
+      rgba(242, 240, 234, 0.88) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(20, 18, 16, 0.045),
+    0 28px 64px -26px rgba(20, 18, 16, 0.2),
+    0 6px 18px -8px rgba(20, 18, 16, 0.08),
+    0 0 0 1px rgba(20, 18, 16, 0.075);
+}
+
+[data-theme="dark"] .spotify-ios-shell,
+.dark .spotify-ios-shell {
+  background:
+    radial-gradient(640px 400px at 16% 18%, rgba(29, 185, 84, 0.16), transparent 62%),
+    radial-gradient(520px 360px at 86% 84%, rgba(59, 130, 246, 0.1), transparent 65%),
+    linear-gradient(
+      155deg,
+      rgba(30, 34, 42, 0.92) 0%,
+      rgba(20, 23, 29, 0.9) 56%,
+      rgba(15, 17, 22, 0.95) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 32px 72px -24px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.spotify-ios-pane {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(248, 246, 241, 0.68) 100%
+  );
+  border: 1px solid rgba(20, 18, 16, 0.075);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 12px 28px -18px rgba(20, 18, 16, 0.16);
+}
+
+[data-theme="dark"] .spotify-ios-pane,
+.dark .spotify-ios-pane {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 16px 34px -20px rgba(0, 0, 0, 0.65);
+}
+
+.spotify-ios-row-active {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(235, 250, 240, 0.88) 100%
+  );
+  border: 1px solid rgba(29, 185, 84, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 26px -14px rgba(29, 185, 84, 0.36);
+}
+
+[data-theme="dark"] .spotify-ios-row-active,
+.dark .spotify-ios-row-active {
+  background: linear-gradient(
+    145deg,
+    rgba(29, 185, 84, 0.18) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border: 1px solid rgba(30, 215, 96, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 28px -16px rgba(29, 185, 84, 0.45);
+}
+
+.spotify-ios-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  cursor: pointer;
+  outline: none;
+}
+
+.spotify-ios-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1.5px solid #1DB954;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.24),
+    0 0 0 2px rgba(29, 185, 84, 0.14);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotify-ios-slider:hover::-webkit-slider-thumb,
+.spotify-ios-slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+
+.spotify-ios-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1.5px solid #1DB954;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.24),
+    0 0 0 2px rgba(29, 185, 84, 0.14);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes spotify-eq-bar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.spotify-eq-bar {
+  transform-origin: bottom center;
+  animation: spotify-eq-bar 0.85s ease-in-out infinite;
+}
+
+.spotify-eq-bar:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.spotify-eq-bar:nth-child(3) {
+  animation-delay: 0.34s;
+}
+
+.spotify-tracklist-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 120, 128, 0.35) transparent;
+}
+
+.spotify-tracklist-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.spotify-tracklist-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.spotify-tracklist-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(120, 120, 128, 0.35);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotify-eq-bar {
+    animation: none;
+    transform: scaleY(0.75);
+  }
+}
+
+
+
+
 

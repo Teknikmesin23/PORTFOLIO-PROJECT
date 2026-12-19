@@ -32,7 +32,10 @@
       (function () {
         try {
           var saved = window.localStorage.getItem('daffa_portfolio_theme');
-          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme =
+            saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
           var root = document.documentElement;
           root.dataset.theme = theme;
           root.classList.toggle('dark', theme === 'dark');

@@ -34,8 +34,14 @@ export interface SpotifyOwnerProfile {
   profileUrl: string | null;
 }
 
+export type SpotifySyncSource = 'web_api' | 'embed_hydration';
+
+export const DEFAULT_PLAYLIST_VOLUME = 1;
+export const PLAYLIST_VOLUME_STORAGE_KEY = 'daffa_playlist_volume';
+
 export interface SpotifyPlaylistPayload {
   mode: SpotifySyncMode;
+  source?: SpotifySyncSource;
   reason: SpotifyFallbackReason;
   playlistId: string;
   playlistUrl: string;
@@ -56,6 +62,11 @@ export interface SpotifyPlaybackState {
   positionMs: number;
   durationMs: number;
   playingUri: string | null;
+}
+
+export function clampVolume(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_PLAYLIST_VOLUME;
+  return Math.max(0, Math.min(1, value));
 }
 
 export function isValidSpotifyId(id: string): boolean {
@@ -184,8 +195,13 @@ export function normalizeSpotifyPlaylistPayload(raw: unknown): SpotifyPlaylistPa
 
   const resolvedMode: SpotifySyncMode = mode === 'api' && tracks.length > 0 ? 'api' : 'embed';
 
+  const source = record.source === 'web_api' || record.source === 'embed_hydration'
+    ? record.source
+    : undefined;
+
   return {
     mode: resolvedMode,
+    ...(source ? { source } : {}),
     reason: resolvedMode === 'api' ? null : reason ?? 'not_configured',
     playlistId,
     playlistUrl: sanitizeSpotifyOpenUrl(record.playlistUrl) || `https://open.spotify.com/playlist/${playlistId}`,

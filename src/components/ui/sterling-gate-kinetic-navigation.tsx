@@ -278,10 +278,20 @@ export function SterlingGateKineticNavigation({
             }`}
           >
             {/* Two-row panel header */}
-            <header className="shrink-0">
+            <header
+              data-theme-ripple-host="true"
+              className="relative shrink-0"
+            >
+              {/* Localized soft theme circle layer (strictly behind controls & clipped to header) */}
+              <div
+                data-theme-ripple-layer="true"
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-5 -top-5 bottom-0 z-0 overflow-hidden sm:-inset-x-8 sm:-top-6"
+              />
+
               {/* Row 1: Full name link back to top (left) + Close X button (right) */}
               <div
-                className={`flex items-center justify-between gap-4 border-b pb-4 ${
+                className={`relative z-10 flex items-center justify-between gap-4 border-b pb-4 ${
                   isDark ? "border-white/12" : "border-black/12"
                 }`}
               >
@@ -313,7 +323,7 @@ export function SterlingGateKineticNavigation({
               {/* Row 2: Compact language picker (globe + SVG flag + 2-letter code), Theme toggle, Primary orange View CV CTA */}
               <div
                 data-menu-fade
-                className={`flex flex-wrap items-center gap-2.5 border-b py-3.5 sm:flex-nowrap ${
+                className={`relative z-10 flex flex-wrap items-center gap-2.5 border-b py-3.5 sm:flex-nowrap ${
                   isDark ? "border-white/12" : "border-black/12"
                 }`}
               >
