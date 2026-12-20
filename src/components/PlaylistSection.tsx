@@ -464,13 +464,13 @@ function SpotifyOwnerAvatar({
   return (
     <div
       data-testid="spotify-profile-avatar"
-      className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[22px] border border-black/10 bg-white/88 p-2 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.65)] sm:h-24 sm:w-24 sm:rounded-[26px] sm:p-2.5 dark:border-white/16 dark:bg-[#14171d]/90 dark:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.16)]"
+      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[17px] border border-black/10 bg-white/88 p-1.5 shadow-[0_12px_26px_-14px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.65)] sm:h-24 sm:w-24 sm:rounded-[26px] sm:p-2.5 dark:border-white/16 dark:bg-[#14171d]/90 dark:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.16)]"
     >
       <img
         src={PORTFOLIO_HEADER_LOGO_URL}
         alt={displayName || 'Portfolio'}
         referrerPolicy="no-referrer"
-        className="h-full w-full object-contain"
+        className="h-full w-full object-contain dark:invert"
       />
     </div>
   );
@@ -918,7 +918,7 @@ export default function PlaylistSection() {
           {
             uri: `spotify:playlist:${SPOTIFY_PLAYLIST_ID}`,
             width: '100%',
-            height: 420,
+            height: typeof window !== 'undefined' && window.innerWidth < 640 ? 448 : 420,
           },
           (controller) => {
             if (cancelled || !isMountedRef.current) {
@@ -1082,7 +1082,7 @@ export default function PlaylistSection() {
       aria-labelledby="playlist-heading"
       data-testid="spotify-playlist-section"
       data-sync-mode={isApiMode ? 'api' : 'embed'}
-      className="border-t border-[var(--border-line)] bg-[var(--bg-page)] py-16 text-[var(--text-ink)] lg:py-20"
+      className="scroll-mt-24 border-t border-[var(--border-line)] bg-[var(--bg-page)] py-16 text-[var(--text-ink)] sm:scroll-mt-28 lg:py-20"
     >
       <div className="ea-section-wrap">
         <div className="flex flex-col gap-5 border-b border-[var(--border-line)] pb-7 lg:flex-row lg:items-end lg:justify-between">
@@ -1129,14 +1129,14 @@ export default function PlaylistSection() {
         {/* Single Unified Luxury iOS Liquid Glass Music Panel */}
         <div
           data-testid="spotify-playlist-panel"
-          className="spotify-ios-shell mt-7 overflow-hidden rounded-[28px] p-3.5 sm:rounded-[32px] sm:p-5 lg:p-6"
+          className="spotify-ios-shell mt-7 overflow-hidden rounded-[24px] p-2.5 sm:rounded-[32px] sm:p-5 lg:p-6"
         >
           {/* Full-width Spotify Profile Header inside the same Liquid Glass frame */}
           <header
             data-testid="spotify-profile-header"
-            className="mb-4 flex flex-col gap-4 border-b border-black/[0.08] px-1.5 pt-1 pb-5 sm:mb-5 sm:flex-row sm:items-center sm:gap-5 sm:px-2 sm:pb-6 dark:border-white/[0.1]"
+            className="mb-3.5 flex flex-col gap-3 border-b border-black/[0.08] px-1.5 pt-1.5 pb-4 sm:mb-5 sm:flex-row sm:items-center sm:gap-5 sm:px-2 sm:pt-1 sm:pb-6 dark:border-white/[0.1]"
           >
-            <div className="flex items-center gap-4 sm:gap-5">
+            <div className="flex items-center gap-3 sm:gap-5">
               {owner?.profileUrl ? (
                 <a
                   href={owner.profileUrl}
@@ -1151,23 +1151,26 @@ export default function PlaylistSection() {
                 <SpotifyOwnerAvatar displayName={owner?.displayName ?? null} />
               )}
 
-              <div className="min-w-0 sm:hidden">
-                <div className="flex items-center gap-1.5">
+              <div className="min-w-0 flex-1 sm:hidden">
+                <div className="flex min-w-0 items-center gap-1.5">
                   <img
                     src={SPOTIFY_ICON_URL}
                     alt="Spotify"
-                    width={15}
-                    height={15}
+                    width={14}
+                    height={14}
                     className="h-3.5 w-3.5 shrink-0 object-contain"
                   />
                   <span
                     data-testid="spotify-header-owner-mobile"
-                    className="font-ea-display truncate text-[16px] font-bold tracking-[-0.02em] text-[var(--text-ink)]"
+                    className="font-ea-display truncate text-[15.5px] leading-tight font-bold tracking-[-0.02em] text-[var(--text-ink)]"
                   >
                     {owner?.displayName || copy.fallbackHeading}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-[12.5px] font-medium text-[#15803d] dark:text-[#1ed760]">
+                <p
+                  data-testid="spotify-header-playlist-name-mobile"
+                  className="mt-0.5 text-[12.5px] leading-snug font-semibold text-[#15803d] text-balance dark:text-[#1ed760]"
+                >
                   {playlistTitle}
                 </p>
               </div>
@@ -1211,7 +1214,7 @@ export default function PlaylistSection() {
 
               <p
                 data-testid="spotify-profile-description"
-                className="text-[13.5px] leading-[1.6] text-[var(--text-muted)] sm:mt-1.5 sm:max-w-3xl sm:text-[14px]"
+                className="text-[13px] leading-[1.58] text-[var(--text-muted)] sm:mt-1.5 sm:max-w-3xl sm:text-[14px] sm:leading-[1.6]"
               >
                 {copy.profileDescription}
               </p>
@@ -1238,7 +1241,7 @@ export default function PlaylistSection() {
               {/* Left Column: Now Playing Luxury iOS Card */}
               <div
                 data-testid="spotify-now-playing-card"
-                className="spotify-ios-pane relative flex flex-col justify-between overflow-hidden rounded-[24px] p-5 sm:p-6 lg:col-span-5"
+                className="spotify-ios-pane relative flex flex-col justify-between overflow-hidden rounded-[20px] p-4 sm:rounded-[24px] sm:p-6 lg:col-span-5"
               >
                 {/* Soft blurred ambient album aura behind artwork */}
                 {(activeTrack?.albumCoverUrl || playlistCover) && (
@@ -1561,7 +1564,7 @@ export default function PlaylistSection() {
                   </span>
                 </div>
 
-                <div className="spotify-tracklist-scroll max-h-[540px] flex-1 space-y-1.5 overflow-y-auto p-3 sm:p-4">
+                <div className="spotify-tracklist-scroll max-h-[540px] flex-1 space-y-1.5 overflow-y-auto overscroll-y-auto p-2 sm:p-4">
                   {tracks.map((track, idx) => {
                     const isActive = activeTrack?.uri === track.uri;
                     return (
@@ -1571,7 +1574,7 @@ export default function PlaylistSection() {
                         data-testid={`spotify-track-row-${idx}`}
                         aria-current={isActive ? 'true' : undefined}
                         onClick={() => handleTrackRowClick(track)}
-                        className={`group flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition-colors duration-150 sm:gap-3.5 sm:px-3.5 ${
+                        className={`group flex min-h-[58px] w-full items-center gap-2.5 rounded-[14px] px-2.5 py-2.5 text-left transition-colors duration-150 sm:gap-3.5 sm:rounded-[16px] sm:px-3.5 ${
                           isActive
                             ? 'spotify-ios-row-active'
                             : 'border border-transparent hover:border-black/[0.06] hover:bg-white/60 dark:hover:border-white/[0.08] dark:hover:bg-white/[0.055]'
@@ -1629,7 +1632,7 @@ export default function PlaylistSection() {
                         {/* Title & Artist */}
                         <div className="min-w-0 flex-1">
                           <p
-                            className={`truncate text-[14px] font-semibold tracking-[-0.01em] ${
+                            className={`line-clamp-2 text-[13.5px] leading-[1.32] font-semibold tracking-[-0.01em] sm:line-clamp-1 sm:text-[14px] ${
                               isActive
                                 ? 'text-[#15803d] dark:text-[#1ed760]'
                                 : 'text-[var(--text-ink)]'
@@ -1637,13 +1640,13 @@ export default function PlaylistSection() {
                           >
                             {track.title}
                           </p>
-                          <p className="mt-0.5 truncate text-[12.5px] text-[var(--text-muted)]">
+                          <p className="mt-0.5 truncate text-[12px] text-[var(--text-muted)] sm:text-[12.5px]">
                             {track.artists}
                           </p>
                         </div>
 
                         {/* Duration */}
-                        <span className="font-ea-mono shrink-0 text-[12px] font-medium text-[var(--text-muted)] tabular-nums">
+                        <span className="font-ea-mono shrink-0 whitespace-nowrap text-[11.5px] font-medium text-[var(--text-muted)] tabular-nums sm:text-[12px]">
                           {track.durationMs > 0 ? formatDurationMs(track.durationMs) : '--:--'}
                         </span>
                       </button>
@@ -1672,22 +1675,25 @@ export default function PlaylistSection() {
                                     ? copy.fullUnavailableNoApp
                                     : copy.readyStatus}
                   </span>
-                  <span className="font-ea-mono shrink-0 text-[10.5px] font-semibold tracking-[0.14em] uppercase">
-                    {isSdkActive ? copy.fullPlaybackTag : copy.manualPlayTag}
+                  <span
+                    data-testid="spotify-mode-badge"
+                    className="font-ea-mono shrink-0 text-[10.5px] font-semibold tracking-[0.14em] uppercase"
+                  >
+                    {isSdkActive ? copy.manualPlayTag : 'SPOTIFY'}
                   </span>
                 </div>
               </div>
             </div>
           ) : (
-            /* Single Unified Panel Fallback (only if Spotify API + embed hydration are completely blocked) */
-            <div data-testid="spotify-embed-panel" className="space-y-3">
-              <div className="flex items-center justify-between gap-3 px-1.5 pt-0.5">
+            /* Single Unified Panel Fallback (official Spotify Embed when API hydration is unavailable) */
+            <div data-testid="spotify-embed-panel" className="space-y-2.5 sm:space-y-3">
+              <div className="flex items-center justify-between gap-2.5 px-1.5 pt-0.5 sm:px-2">
                 <a
                   href={playlistUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={copy.playlistLinkAria}
-                  className="inline-flex min-w-0 items-center gap-2.5 text-[12px] font-medium text-[var(--text-muted)] transition-colors duration-150 hover:text-[#15803d] dark:hover:text-[#1ed760]"
+                  className="inline-flex min-w-0 items-center gap-2 text-[12px] font-medium text-[var(--text-muted)] transition-colors duration-150 hover:text-[#15803d] sm:gap-2.5 dark:hover:text-[#1ed760]"
                 >
                   <img
                     src={SPOTIFY_ICON_URL}
@@ -1696,7 +1702,7 @@ export default function PlaylistSection() {
                     height={18}
                     className="h-4.5 w-4.5 shrink-0 object-contain"
                   />
-                  <span className="truncate font-semibold tracking-[-0.01em] text-[var(--text-ink)]">
+                  <span className="shrink-0 font-semibold tracking-[-0.01em] text-[var(--text-ink)]">
                     Spotify
                   </span>
                   {playlistCover && (
@@ -1709,24 +1715,27 @@ export default function PlaylistSection() {
                   )}
                 </a>
 
-                <span className="font-ea-mono shrink-0 text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
-                  {copy.manualPlayTag}
+                <span
+                  data-testid="spotify-embed-badge"
+                  className="font-ea-mono shrink-0 text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase"
+                >
+                  {isSdkActive ? copy.manualPlayTag : 'SPOTIFY EMBED'}
                 </span>
               </div>
 
-              <div className="overflow-hidden rounded-[18px] border border-[var(--border-line)] bg-[#121212] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.45)]">
-                <div ref={embedMountRef} data-testid="spotify-embed-mount" />
+              <div className="w-full overflow-hidden rounded-[18px] border border-[var(--border-line)] bg-[#121212] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.45)]">
+                <div ref={embedMountRef} data-testid="spotify-embed-mount" className="w-full" />
                 {iframeApiFailed && (
                   <iframe
                     data-testid="spotify-embed-iframe"
                     title={playlistTitle}
                     src={SPOTIFY_PLAYLIST_EMBED_URL}
                     width="100%"
-                    height="420"
+                    height="448"
                     frameBorder="0"
                     allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                     loading="lazy"
-                    className="block h-[380px] w-full border-0 sm:h-[420px]"
+                    className="block h-[448px] w-full border-0 sm:h-[420px]"
                   />
                 )}
               </div>

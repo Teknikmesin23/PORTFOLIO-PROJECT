@@ -836,6 +836,7 @@ export default function LocationMapSection() {
                   pitch={0}
                   bearing={0}
                   scrollZoom={false}
+                  attributionControl={false}
                   className="h-full w-full"
                 >
                   <RegionBoundaryOverlay
@@ -1111,7 +1112,7 @@ export default function LocationMapSection() {
 
               {/* Bottom-left compact Apple Maps active region pill (hidden while landmark card is open) */}
               <div
-                className={`apple-maps-glass-pill absolute bottom-3 left-3 z-20 max-w-[calc(100%-84px)] items-center gap-2.5 rounded-[16px] py-1.5 pr-1.5 pl-3 ${
+                className={`apple-maps-glass-pill absolute bottom-3 left-3 z-20 max-w-[calc(100%-24px)] items-center gap-2.5 rounded-[16px] py-1.5 pr-1.5 pl-3 sm:max-w-[calc(100%-84px)] ${
                   activeCardRegion ? 'hidden' : 'flex'
                 }`}
               >
@@ -1217,15 +1218,16 @@ export default function LocationMapSection() {
                       </span>
 
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span
-                            className="font-ea-mono text-[10px] font-semibold tracking-[0.14em] uppercase"
+                            className="font-ea-mono whitespace-nowrap text-[10px] font-semibold tracking-[0.14em] uppercase"
                             style={{ color: isSelected ? colors.stroke : 'var(--text-muted)' }}
                           >
                             {row.label}
                           </span>
-                          <span className="font-ea-mono text-[9.5px] text-[var(--text-muted)]/80 tabular-nums">
-                            · {row.coords}
+                          <span className="font-ea-mono whitespace-nowrap text-[9.5px] text-[var(--text-muted)]/80 tabular-nums">
+                            <span className="hidden sm:inline">· </span>
+                            {row.coords}
                           </span>
                         </span>
                         <span

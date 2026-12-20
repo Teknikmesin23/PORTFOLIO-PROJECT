@@ -204,7 +204,7 @@ begin
 
   clean_profile := btrim(coalesce(p_profile_id, ''));
   if char_length(clean_profile) < 8 or char_length(clean_profile) > 128 then
-    clean_profile := encode(gen_random_bytes(16), 'hex');
+    clean_profile := encode(extensions.gen_random_bytes(16), 'hex');
   end if;
 
   if p_parent_id is not null then
@@ -249,13 +249,13 @@ begin
   )
   returning * into inserted_row;
 
-  raw_token := encode(gen_random_bytes(24), 'hex');
+  raw_token := encode(extensions.gen_random_bytes(24), 'hex');
 
   insert into public.comment_ownership (comment_id, profile_id, owner_token_hash)
   values (
     inserted_row.id,
     clean_profile,
-    encode(digest(raw_token, 'sha256'), 'hex')
+    encode(extensions.digest(raw_token, 'sha256'), 'hex')
   );
 
   return jsonb_build_object(
@@ -330,7 +330,7 @@ begin
 
   clean_profile := btrim(coalesce(p_profile_id, ''));
   if char_length(clean_profile) < 8 or char_length(clean_profile) > 128 then
-    clean_profile := encode(gen_random_bytes(16), 'hex');
+    clean_profile := encode(extensions.gen_random_bytes(16), 'hex');
   end if;
 
   if p_parent_id is not null then
@@ -377,13 +377,13 @@ begin
   )
   returning * into inserted_row;
 
-  raw_token := encode(gen_random_bytes(24), 'hex');
+  raw_token := encode(extensions.gen_random_bytes(24), 'hex');
 
   insert into public.comment_ownership (comment_id, profile_id, owner_token_hash)
   values (
     inserted_row.id,
     clean_profile,
-    encode(digest(raw_token, 'sha256'), 'hex')
+    encode(extensions.digest(raw_token, 'sha256'), 'hex')
   );
 
   return jsonb_build_object(
@@ -441,7 +441,7 @@ begin
     raise exception 'Ownership verification failed';
   end if;
 
-  expected_hash := encode(digest(btrim(p_owner_token), 'sha256'), 'hex');
+  expected_hash := encode(extensions.digest(btrim(p_owner_token), 'sha256'), 'hex');
   if own_row.profile_id <> btrim(p_profile_id) or own_row.owner_token_hash <> expected_hash then
     raise exception 'Forbidden: not comment owner';
   end if;

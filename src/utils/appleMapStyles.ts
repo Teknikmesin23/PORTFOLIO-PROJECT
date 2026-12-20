@@ -1,5 +1,5 @@
 import type { StyleSpecification } from 'maplibre-gl';
-import type { SupportedSupportedLanguage } from '@/src/data/translations';
+import type { SupportedLanguage } from '@/src/data/translations';
 
 export type AppleMapMode = 'standard' | 'satellite';
 
@@ -275,7 +275,7 @@ export interface AppleMapControlLabels {
   mapModeAria: string;
 }
 
-const APPLE_MAP_LABELS: Record<Language, AppleMapControlLabels> = {
+const APPLE_MAP_LABELS: Record<SupportedLanguage, AppleMapControlLabels> = {
   en: {
     standard: 'Map',
     satellite: 'Satellite',

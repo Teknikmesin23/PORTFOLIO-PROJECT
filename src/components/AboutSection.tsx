@@ -83,9 +83,9 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
         </div>
 
         {/* Band 2: Spacious, Minimalist Full-Width Editorial Monograph + Redesigned Core Practice */}
-        <article className="liquid-glass-card mt-10 rounded-[24px] p-7 sm:p-10 lg:p-12">
+        <article className="liquid-glass-card mt-10 rounded-[24px] p-5 sm:p-10 lg:p-12">
           {/* Identity & Architectural Metrics Header */}
-          <div className="flex flex-col items-center gap-7 text-center sm:flex-row sm:items-center sm:text-left md:gap-10">
+          <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:gap-7 sm:text-left md:gap-10">
             <div className="relative flex h-28 w-28 shrink-0 items-end justify-center overflow-hidden rounded-full border border-white/85 bg-[radial-gradient(circle_at_50%_28%,var(--bg-elevated)_0%,var(--bg-muted)_100%)] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.9),0_14px_32px_-16px_rgba(0,0,0,0.28)] ring-1 ring-[var(--border-line)] dark:border-white/15 sm:h-32 sm:w-32">
               {portraitLoadFailed ? (
                 <div className="font-ea-display flex h-full w-full items-center justify-center text-2xl font-black tracking-tight text-[var(--text-muted)]">
@@ -104,13 +104,32 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
             </div>
 
             <div className="w-full min-w-0 flex-1">
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-[var(--border-line)] pb-5 sm:justify-between">
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <span className="h-[2px] w-7 shrink-0 bg-[var(--accent)]" aria-hidden="true" />
-                  <h3 className="font-ea-display text-xl leading-[1.12] font-black tracking-[-0.015em] text-[var(--text-ink)] uppercase sm:text-[26px]">
-                    {AUTHOR_PROFILE.fullName}
+              <div className="flex flex-col items-center gap-3 border-b border-[var(--border-line)] pb-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2 sm:pb-5">
+                <div className="flex min-w-0 flex-col items-center sm:flex-row sm:items-center sm:gap-3.5">
+                  <span
+                    className="hidden h-[2px] w-7 shrink-0 bg-[var(--accent)] sm:block"
+                    aria-hidden="true"
+                  />
+                  <h3
+                    data-testid="about-profile-name"
+                    className="font-ea-display text-center text-[clamp(1.18rem,5.4vw,1.45rem)] leading-[1.16] font-black tracking-[-0.015em] text-[var(--text-ink)] uppercase sm:text-left sm:text-[26px] sm:leading-[1.12]"
+                  >
+                    {AUTHOR_PROFILE.fullName.toLowerCase() === 'ananda nur daffa zain' ? (
+                      <>
+                        <span className="block whitespace-nowrap sm:inline">Ananda Nur</span>
+                        <span className="hidden sm:inline"> </span>
+                        <span className="block whitespace-nowrap sm:inline">Daffa Zain</span>
+                      </>
+                    ) : (
+                      AUTHOR_PROFILE.fullName
+                    )}
                   </h3>
                 </div>
+
+                <span
+                  aria-hidden="true"
+                  className="h-[2.5px] w-9 rounded-full bg-[var(--accent)] sm:hidden"
+                />
 
                 <span className="font-ea-mono shrink-0 text-[11px] font-medium tracking-[0.18em] text-[var(--text-muted)] uppercase tabular-nums">
                   UMY · CGU
@@ -118,17 +137,17 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               </div>
 
               {/* Clean Full-Span 4-Metric Ledger */}
-              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 text-left sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-[var(--border-line)]">
+              <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 text-left sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-[var(--border-line)]">
                 {t.about.stats.map((stat, idx) => (
                   <div
                     key={stat.label}
-                    className="flex flex-col justify-between sm:px-6 sm:first:pl-0 sm:last:pr-0"
+                    className="flex min-w-0 flex-col justify-between sm:px-6 sm:first:pl-0 sm:last:pr-0"
                   >
-                    <dt className="font-ea-mono flex items-start gap-2 text-[10px] leading-[1.4] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+                    <dt className="font-ea-mono flex items-start gap-1.5 text-[9.5px] leading-[1.4] tracking-[0.1em] text-[var(--text-muted)] uppercase sm:gap-2 sm:text-[10px] sm:tracking-[0.12em]">
                       <span className="shrink-0 font-semibold text-[var(--accent)] tabular-nums">
                         0{idx + 1}
                       </span>
-                      <span>{stat.label}</span>
+                      <span className="min-w-0 break-words">{stat.label}</span>
                     </dt>
                     <dd className="font-ea-display mt-1.5 text-2xl font-black tracking-[-0.03em] text-[var(--text-ink)] tabular-nums sm:text-[28px]">
                       {stat.value}
@@ -140,10 +159,10 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
           </div>
 
           {/* Spacious Full-Width Biography Prose */}
-          <div className="mt-9 border-t border-[var(--border-line)] pt-8">
+          <div className="mt-7 border-t border-[var(--border-line)] pt-7 sm:mt-9 sm:pt-8">
             <p
               data-testid="about-bio"
-              className="text-[16px] leading-[1.82] font-normal text-[var(--text-ink)]/88 text-pretty sm:text-[17px]"
+              className="text-[15.5px] leading-[1.78] font-normal text-[var(--text-ink)]/88 text-pretty sm:text-[17px] sm:leading-[1.82]"
             >
               {t.about.bio}
             </p>
