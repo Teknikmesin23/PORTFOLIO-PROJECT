@@ -35,7 +35,7 @@ export function AdminAvatar({
               alt={alt}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-contain object-center p-[2px]"
             />
           )}
         </span>

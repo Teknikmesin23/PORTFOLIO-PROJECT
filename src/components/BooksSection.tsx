@@ -138,7 +138,6 @@ export default function BooksSection({
         <button
           type="button"
           onClick={() => onSelectWork(effectiveWork)}
-          aria-label={`${t.books.readExcerpt}: ${title}`}
           className="relative flex flex-col items-center justify-center overflow-hidden border-b border-[var(--border-line)]/80 bg-[var(--bg-muted)]/45 px-5 py-8 text-left sm:border-r sm:border-b-0"
         >
           <div
@@ -311,7 +310,7 @@ export default function BooksSection({
         {/* Right Editorial Details Column */}
         <div className="flex min-w-0 flex-col justify-between p-6 sm:p-7">
           <div className="min-w-0">
-            <div className="font-ea-mono flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase tabular-nums">
+            <div className="font-ea-mono flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] tracking-[0.12em] text-[var(--accent-text)] uppercase tabular-nums">
               <span className="font-semibold">{catLabel}</span>
               {work.year && (
                 <>
@@ -356,7 +355,7 @@ export default function BooksSection({
                   type="button"
                   data-testid={`work-detail-btn-${work.id}`}
                   onClick={() => onSelectWork(effectiveWork)}
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent-btn)] hover:text-white"
                 >
                   <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{t.books.readExcerpt}</span>
@@ -380,7 +379,7 @@ export default function BooksSection({
                   href={work.externalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-ea-mono inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--accent)] uppercase underline underline-offset-4 transition-opacity hover:opacity-80"
+                  className="font-ea-mono inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--accent-text)] uppercase underline underline-offset-4 transition-opacity hover:opacity-80"
                 >
                   <span>{t.books.viewPublication}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -519,7 +518,7 @@ export default function BooksSection({
                           <button
                             type="button"
                             onClick={() => onSelectProject?.(project)}
-                            aria-label={`${archive.projectModal.inspectLive}: ${project.title}`}
+                            aria-label={`${project.title} — ${archive.projectModal.inspectLive}`}
                             className="relative block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                           >
                             <LiveProjectFrame
@@ -531,7 +530,7 @@ export default function BooksSection({
                         )}
 
                         <div className="font-ea-mono mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] tracking-[0.12em] uppercase">
-                          <span className="inline-flex items-center gap-2 font-semibold whitespace-nowrap text-[var(--accent)]">
+                          <span className="inline-flex items-center gap-2 font-semibold whitespace-nowrap text-[var(--accent-text)]">
                             <FolderCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{t.books.groups.projectsTitle}</span>
                           </span>
@@ -570,7 +569,7 @@ export default function BooksSection({
                             target="_blank"
                             rel="noopener noreferrer"
                             data-testid={`project-link-${project.id}`}
-                            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.11em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.11em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent-btn)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                           >
                             <span>{t.books.groups.viewProjectLink}</span>
                             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

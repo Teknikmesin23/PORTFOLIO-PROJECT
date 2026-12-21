@@ -1066,3 +1066,156 @@ create policy "Verified admin can delete experience records"
   for delete
   to authenticated
   using (public.is_verified_admin());
+
+-- 12. Managed Spotify Playlists (Public Read, Strict Verified-Admin Write, Cross-Device Sync)
+create table if not exists public.managed_playlists (
+  id uuid primary key default gen_random_uuid(),
+  spotify_playlist_id text not null unique,
+  spotify_url text not null,
+  title text not null,
+  cover_url text,
+  owner_name text,
+  track_count integer not null default 0,
+  sort_order integer not null default 0,
+  is_default boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint managed_playlists_spotify_id_format check (
+    spotify_playlist_id ~ '^[A-Za-z0-9]{15,30}$'
+  ),
+  constraint managed_playlists_spotify_url_check check (
+    spotify_url ~* '^https://open\.spotify\.com/playlist/[A-Za-z0-9]{15,30}(\?.*)?$'
+  ),
+  constraint managed_playlists_title_length check (
+    char_length(btrim(title)) between 1 and 160
+  ),
+  constraint managed_playlists_cover_url_check check (
+    cover_url is null or cover_url ~* '^https://'
+  ),
+  constraint managed_playlists_track_count_check check (
+    track_count >= 0 and track_count <= 20000
+  )
+);
+
+-- Enforce strictly at most ONE default playlist at the database level
+create unique index if not exists managed_playlists_single_default_idx
+  on public.managed_playlists (is_default)
+  where is_default = true;
+
+create index if not exists managed_playlists_sort_order_idx
+  on public.managed_playlists (sort_order asc, created_at asc);
+
+-- Seed the portfolio's existing playlist as initial default only if table is empty
+insert into public.managed_playlists (
+  spotify_playlist_id,
+  spotify_url,
+  title,
+  owner_name,
+  sort_order,
+  is_default
+)
+select
+  '3DQEQis2vFIQQRT4VLHa3r',
+  'https://open.spotify.com/playlist/3DQEQis2vFIQQRT4VLHa3r',
+  'MY FAV SONGS',
+  'Daffa Zain',
+  0,
+  true
+where not exists (select 1 from public.managed_playlists);
+
+alter table public.managed_playlists enable row level security;
+
+drop policy if exists "Public can read managed playlists" on public.managed_playlists;
+create policy "Public can read managed playlists"
+  on public.managed_playlists
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Verified admin can insert managed playlists" on public.managed_playlists;
+create policy "Verified admin can insert managed playlists"
+  on public.managed_playlists
+  for insert
+  to authenticated
+  with check (public.is_verified_admin());
+
+drop policy if exists "Verified admin can update managed playlists" on public.managed_playlists;
+create policy "Verified admin can update managed playlists"
+  on public.managed_playlists
+  for update
+  to authenticated
+  using (public.is_verified_admin())
+  with check (public.is_verified_admin());
+
+drop policy if exists "Verified admin can delete managed playlists" on public.managed_playlists;
+create policy "Verified admin can delete managed playlists"
+  on public.managed_playlists
+  for delete
+  to authenticated
+  using (public.is_verified_admin());
+
+-- Atomic RPC so changing the Default playlist never violates the single-default unique index
+create or replace function public.admin_set_default_playlist(p_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target_row public.managed_playlists;
+begin
+  if not public.is_verified_admin() then
+    raise exception 'Forbidden: admin verification required';
+  end if;
+
+  if p_id is null then
+    raise exception 'Missing playlist id';
+  end if;
+
+  select *
+    into target_row
+    from public.managed_playlists
+   where id = p_id
+   for update;
+
+  if not found then
+    raise exception 'Playlist not found';
+  end if;
+
+  update public.managed_playlists
+     set is_default = false,
+         updated_at = now()
+   where is_default = true
+     and id <> p_id;
+
+  update public.managed_playlists
+     set is_default = true,
+         updated_at = now()
+   where id = p_id
+   returning * into target_row;
+
+  return jsonb_build_object(
+    'playlist', to_jsonb(target_row),
+    'server_now', now()
+  );
+end;
+$$;
+
+revoke all on function public.admin_set_default_playlist(uuid) from public;
+grant execute on function public.admin_set_default_playlist(uuid) to authenticated;
+
+-- Enable Realtime sync for managed playlists across visitor sessions & devices
+alter table public.managed_playlists replica identity full;
+
+do $$
+begin
+  if not exists (
+    select 1
+      from pg_publication_tables
+     where pubname = 'supabase_realtime'
+       and schemaname = 'public'
+       and tablename = 'managed_playlists'
+  ) then
+    alter publication supabase_realtime add table public.managed_playlists;
+  end if;
+end $$;

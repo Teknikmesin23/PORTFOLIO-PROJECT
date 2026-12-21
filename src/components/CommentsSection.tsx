@@ -1,4 +1,6 @@
 import React, {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -27,8 +29,9 @@ import {
   AdminRoleBadge,
 } from '@/src/components/ui/AdminIdentityBadge';
 import CleanTestimonial from '@/src/components/ui/clean-testimonial';
-import IosEmojiPicker from '@/src/components/ui/IosEmojiPicker';
 import ReplyComposerPanel from '@/src/components/ui/ReplyComposerPanel';
+
+const IosEmojiPicker = lazy(() => import('@/src/components/ui/IosEmojiPicker'));
 import {
   AVATAR_ACCEPT_ATTRIBUTE,
   VisitorAvatarButton,
@@ -130,17 +133,13 @@ export default function CommentsSection({
   const [isProcessingAvatar, setIsProcessingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [message, setMessage] = useState('');
-  const [isComposerFocused, setIsComposerFocused] = useState(false);
   const [formErrors, setFormErrors] = useState<CommentValidationErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Reply state
-  const [replyTarget, setReplyTarget] = useState<{
-    parentId: string;
-    authorName: string;
-  } | null>(null);
+  // Reply state — stores the exact selected comment snapshot so carousel rotations never lose target/text
+  const [replyTarget, setReplyTarget] = useState<VisitorComment | null>(null);
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const [replyError, setReplyError] = useState<string | null>(null);
 
@@ -268,6 +267,17 @@ export default function CommentsSection({
 
   const threads = useMemo(() => buildCommentThreads(comments), [comments]);
   const totalActiveComments = useMemo(() => countActiveComments(comments), [comments]);
+
+  // Keep the currently viewed comment locked across Supabase Realtime inserts/updates
+  useEffect(() => {
+    setActiveThreadId((current) => {
+      if (threads.length === 0) return null;
+      if (current && threads.some((t) => t.root.id === current)) {
+        return current;
+      }
+      return threads[0].root.id;
+    });
+  }, [threads]);
 
   const summaryStats = useMemo(() => {
     let commentsCount = 0;
@@ -635,7 +645,10 @@ export default function CommentsSection({
     [configured, copy.errorReactionFailed]
   );
 
-  const renderReactionsForComment = (item: VisitorComment) => {
+  const renderReactionsForComment = (
+    item: VisitorComment,
+    onPickerOpenChange?: (open: boolean) => void
+  ) => {
     const viewerChoice = viewerReactions[item.id] ?? {};
     const reactionList: Reaction[] = REACTION_KEYS.map((key) => ({
       id: key,
@@ -653,6 +666,7 @@ export default function CommentsSection({
         reactionSingular={copy.reactionSingular}
         reactionPlural={copy.reactionPlural}
         includingYoursLabel={copy.includingYoursLabel}
+        onOpenChange={onPickerOpenChange}
         onValueChange={(_, change) => {
           void handleReactionChange(item, change);
         }}
@@ -714,8 +728,8 @@ export default function CommentsSection({
         </div>
 
         <div className="mt-8 space-y-6">
-          {/* Top Block: Refined MacBook / iOS Window Composer ("Tulis Komentar" — Emoji Only) */}
-          <div className="liquid-glass-card overflow-hidden rounded-[24px]">
+          {/* Top Block: Refined MacBook / iOS 27 Window Composer ("Tulis Komentar" — Emoji Only) */}
+          <div className="liquid-glass-card comments-liquid-glass-frame overflow-hidden rounded-[26px] sm:rounded-[28px]">
             {/* macOS Titlebar with authentic traffic lights */}
             <div className="liquid-glass-chrome flex items-center justify-between gap-3 px-5 py-3.5">
               <div className="flex items-center gap-2" aria-hidden="true">
@@ -752,12 +766,6 @@ export default function CommentsSection({
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                onFocusCapture={() => setIsComposerFocused(true)}
-                onBlurCapture={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                    setIsComposerFocused(false);
-                  }
-                }}
                 className="space-y-5"
               >
                 {isAdminVerified ? (
@@ -969,11 +977,13 @@ export default function CommentsSection({
                               collisionPadding={{ top: 96, bottom: 16, left: 12, right: 12 }}
                               className="z-[90] rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-elevated)]/95 p-1.5 text-[var(--text-ink)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.34)] backdrop-blur-md"
                             >
-                              <IosEmojiPicker
-                                onSelectEmoji={handleInsertEmoji}
-                                searchPlaceholder={copy.emojiSearchPlaceholder}
-                                height={380}
-                              />
+                              <Suspense fallback={<div className="flex h-[380px] w-[min(352px,calc(100vw-24px))] items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" /></div>}>
+                                <IosEmojiPicker
+                                  onSelectEmoji={handleInsertEmoji}
+                                  searchPlaceholder={copy.emojiSearchPlaceholder}
+                                  height={380}
+                                />
+                              </Suspense>
                             </PopoverPrimitive.Content>
                           </PopoverPrimitive.Portal>
                         </PopoverPrimitive.Root>
@@ -1081,12 +1091,12 @@ export default function CommentsSection({
             {/* Original Summary & Reaction Breakdown Bar Card */}
             <div
               data-testid="comments-summary-bar"
-              className="liquid-glass-card w-full rounded-[20px] px-5 py-4 sm:px-7"
+              className="liquid-glass-card comments-liquid-glass-frame w-full rounded-[22px] px-5 py-4 sm:px-7"
             >
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex flex-wrap items-center gap-5 sm:gap-7">
-                  <div>
-                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="grid grid-cols-3 divide-x divide-[var(--border-line)] sm:flex sm:items-center sm:gap-7 sm:divide-x-0">
+                  <div className="pr-3 sm:pr-0">
+                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase sm:tracking-[0.16em]">
                       {copy.summaryCommentsLabel}
                     </p>
                     <p
@@ -1099,11 +1109,11 @@ export default function CommentsSection({
 
                   <span
                     aria-hidden="true"
-                    className="h-8 w-px bg-[var(--border-line)]"
+                    className="hidden h-8 w-px bg-[var(--border-line)] sm:block"
                   />
 
-                  <div>
-                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+                  <div className="px-3 sm:px-0">
+                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase sm:tracking-[0.16em]">
                       {copy.summaryRepliesLabel}
                     </p>
                     <p
@@ -1116,11 +1126,11 @@ export default function CommentsSection({
 
                   <span
                     aria-hidden="true"
-                    className="h-8 w-px bg-[var(--border-line)]"
+                    className="hidden h-8 w-px bg-[var(--border-line)] sm:block"
                   />
 
-                  <div>
-                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+                  <div className="pl-3 sm:pl-0">
+                    <p className="font-ea-mono text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase sm:tracking-[0.16em]">
                       {copy.summaryReactionsLabel}
                     </p>
                     <p
@@ -1132,7 +1142,7 @@ export default function CommentsSection({
                   </div>
                 </div>
 
-                <div className="w-full max-w-md md:ml-auto">
+                <div className="w-full max-w-md lg:ml-auto">
                   <div className="flex items-center justify-between gap-4">
                     <span className="font-ea-mono text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
                       {copy.reactionBreakdownLabel}
@@ -1190,7 +1200,7 @@ export default function CommentsSection({
             {isLoading ? (
               <div
                 data-testid="comments-loading"
-                className="liquid-glass-card flex min-h-[220px] items-center justify-center rounded-[20px] p-8 text-[var(--text-muted)]"
+                className="liquid-glass-card comments-liquid-glass-frame flex min-h-[240px] items-center justify-center rounded-[26px] p-8 text-[var(--text-muted)]"
               >
                 <div className="flex items-center gap-3 font-ea-mono text-[13px]">
                   <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
@@ -1198,96 +1208,94 @@ export default function CommentsSection({
                 </div>
               </div>
             ) : (
-              <CleanTestimonial
-                threads={threads}
-                activeId={activeThreadId}
-                onActiveIdChange={setActiveThreadId}
-                locale={localeTag}
-                labels={{
-                  clickHint: copy.clickHint,
-                  previousLabel: copy.previousLabel,
-                  nextLabel: copy.nextLabel,
-                  emptyTitle: copy.emptyTitle,
-                  emptySubtitle: copy.emptySubtitle,
-                  justNowLabel: copy.justNowLabel,
-                  visitorRoleLabel: copy.visitorRoleLabel,
-                  adminRoleLabel: copy.adminRoleLabel,
-                  adminPinnedBadge: copy.adminPinnedBadge,
-                  adminMenuLabel: copy.adminMenuLabel,
-                  adminPinAction: copy.adminPinAction,
-                  adminUnpinAction: copy.adminUnpinAction,
-                  adminDeleteAction: copy.adminDeleteAction,
-                  noRepliesYetLabel: copy.noRepliesYetLabel,
-                  replyBtn: copy.replyBtn,
-                  deleteBtn: copy.deleteBtn,
-                  deleteConfirmTitle: copy.deleteConfirmTitle,
-                  deleteConfirmCancel: copy.deleteConfirmCancel,
-                  deleteConfirmAction: copy.deleteConfirmAction,
-                  deletingBtn: copy.deletingBtn,
-                  deletedTombstone: copy.deletedTombstone,
-                  deletedReplyHint: copy.deletedReplyHint,
-                }}
-                renderReactions={renderReactionsForComment}
-                canDeleteComment={canDeleteCheck}
-                isAdminVerified={isAdminVerified}
-                pinningId={pinningId}
-                onAdminPinToggle={(item) => {
-                  void handleAdminPinToggle(item);
-                }}
-                confirmDeleteId={confirmDeleteId}
-                deletingId={deletingId}
-                onRequestDelete={(item) => {
-                  setDeleteError(null);
-                  setConfirmDeleteId(item.id);
-                }}
-                onCancelDelete={() => setConfirmDeleteId(null)}
-                onConfirmDelete={(item) => {
-                  void handleConfirmDelete(item);
-                }}
-                replyTargetParentId={replyTarget?.parentId ?? null}
-                onToggleReply={(item) => {
-                  setReplyError(null);
-                  setReplyTarget((prev) =>
-                    prev?.parentId === item.id
-                      ? null
-                      : { parentId: item.id, authorName: item.authorName }
-                  );
-                }}
-                pauseAutoAdvance={
-                  isComposerFocused ||
-                  message.length > 0 ||
-                  emojiOpen ||
-                  adminLoginOpen ||
-                  isSubmitting ||
-                  isSubmittingReply ||
-                  Boolean(deletingId) ||
-                  Boolean(pinningId)
-                }
-                renderReplyComposer={(target) => (
-                  <ReplyComposerPanel
-                    targetAuthor={target.authorName}
-                    initialName={authorName}
-                    isAdminVerified={isAdminVerified}
-                    visitorAvatarUrl={visitorAvatarUrl}
-                    isProcessingAvatar={isProcessingAvatar}
-                    avatarError={avatarError}
-                    onSelectAvatarFile={(file) => {
-                      void handleAvatarFileSelect(file);
-                    }}
-                    onRemoveAvatar={handleRemoveAvatar}
-                    copy={copy}
-                    isSubmitting={isSubmittingReply}
-                    errorText={replyError}
-                    onCancel={() => {
-                      setReplyTarget(null);
-                      setReplyError(null);
-                    }}
-                    onSubmit={(replyAuthor, replyBody) =>
-                      handleReplySubmit(target, replyAuthor, replyBody)
-                    }
-                  />
+              <div className="space-y-4">
+                <CleanTestimonial
+                  threads={threads}
+                  activeId={activeThreadId}
+                  onActiveIdChange={setActiveThreadId}
+                  locale={localeTag}
+                  labels={{
+                    emptyTitle: copy.emptyTitle,
+                    emptySubtitle: copy.emptySubtitle,
+                    justNowLabel: copy.justNowLabel,
+                    visitorRoleLabel: copy.visitorRoleLabel,
+                    adminRoleLabel: copy.adminRoleLabel,
+                    adminPinnedBadge: copy.adminPinnedBadge,
+                    adminMenuLabel: copy.adminMenuLabel,
+                    adminPinAction: copy.adminPinAction,
+                    adminUnpinAction: copy.adminUnpinAction,
+                    adminDeleteAction: copy.adminDeleteAction,
+                    noRepliesYetLabel: copy.noRepliesYetLabel,
+                    replyBtn: copy.replyBtn,
+                    deleteBtn: copy.deleteBtn,
+                    deleteConfirmTitle: copy.deleteConfirmTitle,
+                    deleteConfirmCancel: copy.deleteConfirmCancel,
+                    deleteConfirmAction: copy.deleteConfirmAction,
+                    deletingBtn: copy.deletingBtn,
+                    deletedTombstone: copy.deletedTombstone,
+                    deletedReplyHint: copy.deletedReplyHint,
+                  }}
+                  renderReactions={renderReactionsForComment}
+                  canDeleteComment={canDeleteCheck}
+                  isAdminVerified={isAdminVerified}
+                  pinningId={pinningId}
+                  onAdminPinToggle={(item) => {
+                    void handleAdminPinToggle(item);
+                  }}
+                  confirmDeleteId={confirmDeleteId}
+                  deletingId={deletingId}
+                  onRequestDelete={(item) => {
+                    setDeleteError(null);
+                    setConfirmDeleteId(item.id);
+                  }}
+                  onCancelDelete={() => setConfirmDeleteId(null)}
+                  onConfirmDelete={(item) => {
+                    void handleConfirmDelete(item);
+                  }}
+                  onToggleReply={(item) => {
+                    setReplyError(null);
+                    setReplyTarget((prev) =>
+                      prev?.id === item.id ? null : item
+                    );
+                  }}
+                  pauseAutoAdvance={
+                    adminLoginOpen ||
+                    Boolean(deletingId) ||
+                    Boolean(pinningId)
+                  }
+                />
+
+                {replyTarget && (
+                  <div
+                    data-testid="persistent-reply-anchor"
+                    data-reply-target-id={replyTarget.id}
+                  >
+                    <ReplyComposerPanel
+                      key={replyTarget.id}
+                      targetAuthor={replyTarget.authorName}
+                      initialName={authorName}
+                      isAdminVerified={isAdminVerified}
+                      visitorAvatarUrl={visitorAvatarUrl}
+                      isProcessingAvatar={isProcessingAvatar}
+                      avatarError={avatarError}
+                      onSelectAvatarFile={(file) => {
+                        void handleAvatarFileSelect(file);
+                      }}
+                      onRemoveAvatar={handleRemoveAvatar}
+                      copy={copy}
+                      isSubmitting={isSubmittingReply}
+                      errorText={replyError}
+                      onCancel={() => {
+                        setReplyTarget(null);
+                        setReplyError(null);
+                      }}
+                      onSubmit={(replyAuthor, replyBody) =>
+                        handleReplySubmit(replyTarget, replyAuthor, replyBody)
+                      }
+                    />
+                  </div>
                 )}
-              />
+              </div>
             )}
           </div>
         </div>

@@ -106,81 +106,6 @@ const BIG: Record<string, string[]> = {
   F: ['1111111', '1111111', '1100000', '1111110', '1111110', '1100000', '1100000', '1100000', '1100000'],
 };
 
-// Mechanical Engineering Bitmap Sprites
-const GEAR_LG = [
-  '00010101000',
-  '01011111010',
-  '01110001110',
-  '11100000111',
-  '01000100010',
-  '11001110011',
-  '01000100010',
-  '11100000111',
-  '01110001110',
-  '01011111010',
-  '00010101000',
-];
-
-const GEAR_SM = [
-  '0101010',
-  '1111111',
-  '0100010',
-  '1101011',
-  '0100010',
-  '1111111',
-  '0101010',
-];
-
-const HEX_BOLT = [
-  '00111100',
-  '01111110',
-  '11100111',
-  '11000011',
-  '11000011',
-  '11100111',
-  '01111110',
-  '00111100',
-];
-
-const CROSSHAIR = [
-  '000010000',
-  '000010000',
-  '000111000',
-  '001000100',
-  '111010111',
-  '001000100',
-  '000111000',
-  '000010000',
-  '000010000',
-];
-
-const WAVE_PULSE = [
-  '0000100000',
-  '0001010000',
-  '0001010000',
-  '1110001011',
-  '0000001010',
-  '0000000100',
-];
-
-const DIAMOND_LG = [
-  '0001000',
-  '0011100',
-  '0110110',
-  '1101011',
-  '0110110',
-  '0011100',
-  '0001000',
-];
-
-const DIAMOND_SM = [
-  '00100',
-  '01110',
-  '11011',
-  '01110',
-  '00100',
-];
-
 const ARROW_R = ['100', '110', '111', '110', '100'];
 const ARROW_L = ['001', '011', '111', '011', '001'];
 
@@ -219,7 +144,7 @@ export function textWidth(s: string): number {
 export function hexToRgb(hex: string): number[] {
   let h = String(hex || '').trim().replace(/^#/, '');
   if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-  if (!/^[0-9a-f]{6}$/i.test(h)) return [255, 92, 61];
+  if (!/^[0-9a-f]{6}$/i.test(h)) return [59, 130, 246];
   const n = parseInt(h, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
@@ -229,19 +154,19 @@ function mix(a: number[], b: number[], t: number): number[] {
 }
 
 /**
- * Five phosphor tones plus gunmetal obsidian CRT backing tuned to the
- * portfolio's accent palette. Tone 0 is unlit phosphor glass; tone 4 runs hot.
+ * Five phosphor tones plus cool midnight-navy CRT backing tuned to the
+ * simplified blue diagnostic palette. Tone 0 is unlit glass; tone 4 runs crisp icy blue.
  */
 export function toneRamp(phosphor: string): { tones: number[][]; glass: number[] } {
   const p = hexToRgb(phosphor);
-  const dark = [11, 12, 16];
+  const dark = [8, 12, 22];
   return {
     tones: [
-      mix(dark, p, 0.08),
-      mix(dark, p, 0.30),
-      mix(dark, p, 0.56),
-      mix(dark, p, 0.85),
-      mix(p, [255, 248, 240], 0.36),
+      mix(dark, p, 0.06),
+      mix(dark, p, 0.24),
+      mix(dark, p, 0.50),
+      mix(dark, p, 0.84),
+      mix(p, [232, 244, 255], 0.52),
     ],
     glass: mix(dark, p, 0.04),
   };
@@ -260,18 +185,15 @@ export type SceneLayout = {
 };
 
 const LABEL_Y = 120;
-const MOUNTAIN_TOP = 98;
-const MOUNTAIN_BASE = 148;
+const BUTTON_TOP = 109;
+const BUTTON_BOTTOM = 136;
 
 export function layoutScene(label: string, cols = COLS, rows = ROWS): SceneLayout {
   const cx = Math.round(cols / 2);
   const by = Math.max(0, rows - ROWS);
-  const dy = Math.round(by * 0.5);
+  const dy = Math.round(by * 0.48);
   const w = textWidth(label);
-  const baseW = Math.min(cols - 4, Math.max(150, w + 62));
-  const frac = (LABEL_Y + 3 - MOUNTAIN_TOP) / (MOUNTAIN_BASE - MOUNTAIN_TOP);
-  const need = w + 20;
-  const topW = Math.max(32, Math.min(baseW - 22, Math.ceil((need - baseW * frac) / (1 - frac))));
+  const boxW = Math.min(cols - 16, Math.max(96, w + 34));
   const lx = Math.round(cx - w / 2);
   return {
     cols,
@@ -279,9 +201,14 @@ export function layoutScene(label: string, cols = COLS, rows = ROWS): SceneLayou
     cx,
     dy,
     by,
-    mountain: { topY: MOUNTAIN_TOP + by, baseY: MOUNTAIN_BASE + by, topW, baseW },
+    mountain: { topY: BUTTON_TOP + by, baseY: BUTTON_BOTTOM + by, topW: boxW, baseW: boxW },
     label: { x: lx, y: LABEL_Y + by, w, h: 7, text: label },
-    hit: { x: Math.round(cx - baseW / 2), y: MOUNTAIN_TOP + by - 2, w: baseW, h: ROWS - MOUNTAIN_TOP + 2 },
+    hit: {
+      x: Math.round(cx - boxW / 2),
+      y: BUTTON_TOP + by,
+      w: boxW,
+      h: BUTTON_BOTTOM - BUTTON_TOP + 1,
+    },
   };
 }
 
@@ -334,14 +261,6 @@ function drawText(buf: Uint8Array, s: string, x: number, y: number, tone: number
 function drawSprite(buf: Uint8Array, rows: string[], x: number, y: number, tone: number) {
   for (let r = 0; r < rows.length; r++) {
     for (let c = 0; c < rows[r].length; c++) if (rows[r][c] === '1') plot(buf, x + c, y + r, tone);
-  }
-}
-
-function fillDisc(buf: Uint8Array, cx: number, cy: number, r: number, tone: number) {
-  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
-    for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r + r * 0.5) plot(buf, x, y, tone);
-    }
   }
 }
 
@@ -409,303 +328,139 @@ function drawCode(buf: Uint8Array, code: string, cx: number, y: number) {
   });
 }
 
-/** Industrial steel trapezoid pedestal (interactive return/reconnect link). */
+/** Minimal clean rectangular button pedestal (Home / Reconnect). */
 function drawPedestal(buf: Uint8Array, L: SceneLayout, hover: number, ox: number, oy: number) {
-  const { topY, baseY, topW, baseW } = L.mountain;
-  const H = baseY - topY;
-  for (let y = topY; y <= baseY + 2; y++) {
-    const f = Math.min(1, (y - topY) / H);
-    const half = (topW + (baseW - topW) * f) / 2;
-    const left = L.cx - half;
-    for (let x = Math.floor(left); x <= Math.ceil(L.cx + half); x++) {
-      const u = (x - left) / (half * 2);
-      // Angular machined shading + subtle panel seam lines
-      let v = 3.05 - 1.5 * u + 0.35 * (1 - f) + hover * 1.15;
-      if (y === topY || y === topY + 1) v = 4;
-      if (u < 0.035) v = 4;
-      if (y === topY + 10 || y === baseY - 8) v -= 0.45;
-      // Subtle vertical truss accent ribs
-      if (Math.abs(u - 0.16) < 0.015 || Math.abs(u - 0.84) < 0.015) v -= 0.4;
-      plot(buf, x + ox, y + oy, ditherTone(v, x, y));
-    }
-  }
-  // Corner rivets on the pedestal plate
-  const rLeft = Math.round(L.cx - topW * 0.38) + ox;
-  const rRight = Math.round(L.cx + topW * 0.38) + ox;
-  fillDisc(buf, rLeft, topY + 5 + oy, 1.1, 0);
-  fillDisc(buf, rRight, topY + 5 + oy, 1.1, 0);
-  fillDisc(buf, L.cx - baseW * 0.4 + ox, baseY - 4 + oy, 1.1, 0);
-  fillDisc(buf, L.cx + baseW * 0.4 + ox, baseY - 4 + oy, 1.1, 0);
+  const { topY, baseY, topW } = L.mountain;
+  const x0 = Math.round(L.cx - topW / 2);
+  const x1 = Math.round(L.cx + topW / 2);
+  const radius = 3;
 
-  drawText(buf, L.label.text, L.label.x + ox, L.label.y + oy, 0);
-}
-
-/** Lattice radio / transmission tower with X-bracing & aircraft warning beacon. */
-function drawTower(buf: Uint8Array, bx: number, by: number, h: number, baseHalfW: number, t: number, phase: number) {
-  const topY = by - h;
-  const tiers = Math.max(4, Math.round(h / 9));
-
-  // Main angled truss legs
-  drawLine(buf, bx - baseHalfW, by, bx - 1.5, topY, 3);
-  drawLine(buf, bx + baseHalfW, by, bx + 1.5, topY, 3);
-  // Subtle highlight on left leg
-  drawLine(buf, bx - baseHalfW + 1, by, bx - 0.5, topY, 4);
-
-  // Horizontal & X-bracing tiers
-  for (let i = 0; i < tiers; i++) {
-    const f0 = i / tiers;
-    const f1 = (i + 1) / tiers;
-    const y0 = Math.round(by - f0 * h);
-    const y1 = Math.round(by - f1 * h);
-    const hw0 = baseHalfW * (1 - f0) + 1.5 * f0;
-    const hw1 = baseHalfW * (1 - f1) + 1.5 * f1;
-    drawLine(buf, bx - hw1, y1, bx + hw1, y1, 2);
-    drawLine(buf, bx - hw0, y0, bx + hw1, y1, 2);
-    drawLine(buf, bx + hw0, y0, bx - hw1, y1, 1);
-  }
-
-  // Signal antenna crossbars & top mast
-  const crossY = topY + 6;
-  drawLine(buf, bx - 9, crossY, bx + 9, crossY, 3);
-  drawLine(buf, bx - 9, crossY, bx - 9, crossY + 2, 2);
-  drawLine(buf, bx + 9, crossY, bx + 9, crossY + 2, 2);
-  drawLine(buf, bx, topY, bx, topY - 9, 3);
-
-  // Blinking warning beacon & faint radio arcs
-  const pulse = Math.sin(t * 3.4 + phase) > 0.15;
-  fillDisc(buf, bx, topY - 9, pulse ? 1.8 : 1.1, pulse ? 4 : 2);
-  if (pulse) {
-    for (const r of [5, 9]) {
-      for (let a = -55; a <= 55; a += 18) {
-        const rad = ((a - 90) * Math.PI) / 180;
-        plot(buf, bx + Math.cos(rad) * r, topY - 9 + Math.sin(rad) * r, r === 5 ? 3 : 1);
+  for (let y = topY; y <= baseY; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = Math.max(0, x0 + radius - x, x - (x1 - radius));
+      const dy = Math.max(0, topY + radius - y, y - (baseY - radius));
+      if (dx * dx + dy * dy > radius * radius + 0.5) continue;
+      const isBorder =
+        y === topY ||
+        y === baseY ||
+        x === x0 ||
+        x === x1 ||
+        dx * dx + dy * dy > (radius - 0.95) * (radius - 0.95);
+      if (hover > 0.35) {
+        plot(buf, x + ox, y + oy, isBorder ? 4 : 3);
+      } else {
+        plot(buf, x + ox, y + oy, isBorder ? 3 : 1);
       }
     }
   }
+
+  // Crisp high-contrast text: dark ink when filled on hover, icy white-blue when quiet outline
+  drawText(buf, L.label.text, L.label.x + ox, L.label.y + oy, hover > 0.35 ? 0 : 4);
 }
 
-/** Rotating 3-blade mechanical wind turbine for industrial skyline depth. */
-function drawTurbine(buf: Uint8Array, bx: number, by: number, h: number, t: number, phase: number) {
-  const topY = by - h;
-  drawLine(buf, bx - 1.5, by, bx - 0.5, topY, 2);
-  drawLine(buf, bx + 1.5, by, bx + 0.5, topY, 3);
-  drawLine(buf, bx, by, bx, topY, 3);
-
-  // Rotating 3 blades
-  const bladeLen = h * 0.48;
-  for (let b = 0; b < 3; b++) {
-    const angle = t * 1.15 + phase + (b * Math.PI * 2) / 3;
-    const tx = bx + Math.cos(angle) * bladeLen;
-    const ty = topY + Math.sin(angle) * bladeLen;
-    drawLine(buf, bx, topY, tx, ty, b === 0 ? 4 : 3);
+/** Quiet minimal horizon line and subtle blueprint floor grid. */
+function drawHorizon(buf: Uint8Array, L: SceneLayout, ox: number) {
+  const horizonY = L.rows - 10;
+  for (let x = 12; x < L.cols - 12; x += 2) {
+    brighten(buf, x, horizonY, 1);
   }
-  fillDisc(buf, bx, topY, 1.8, 4);
-}
-
-/** Angular drafted steel ridge & perspective blueprint floor along bottom edge. */
-function drawTerrain(buf: Uint8Array, L: SceneLayout, ox: number, oy: number) {
-  const horizonY = L.rows - 14;
-  // Perspective grid lines extending outward along bottom floor
-  for (let y = horizonY; y < L.rows; y += 4) {
-    for (let x = 0; x < L.cols; x += 2) {
-      brighten(buf, x, y, y === horizonY ? 2 : 1);
-    }
-  }
-  const spokeCount = Math.max(10, Math.round(L.cols / 20));
+  const spokeCount = Math.max(6, Math.round(L.cols / 36));
   for (let i = -spokeCount; i <= spokeCount; i++) {
-    const topX = L.cx + i * 11;
-    const botX = L.cx + i * 24;
-    drawLine(buf, topX + Math.round(ox * 0.4), horizonY, botX + ox, L.rows, 1);
+    const topX = L.cx + i * 18;
+    const botX = L.cx + i * 32;
+    drawLine(buf, topX + Math.round(ox * 0.25), horizonY, botX + ox, L.rows, 1);
   }
-
-  // Left & right angular industrial ridges flanking the pedestal
-  const leftRidge: [number, number][] = [
-    [-4, L.rows],
-    [16, L.rows - 18],
-    [34, L.rows - 12],
-    [54, L.rows - 24],
-    [76, L.rows],
-  ];
-  const fillPolyBand = (pts: [number, number][], mirror: boolean) => {
-    for (let s = 0; s < pts.length - 1; s++) {
-      const [x0, y0] = pts[s];
-      const [x1, y1] = pts[s + 1];
-      const steps = Math.max(Math.abs(x1 - x0), 1);
-      for (let i = 0; i <= steps; i++) {
-        const f = i / steps;
-        const px = Math.round(x0 + (x1 - x0) * f);
-        const py = Math.round(y0 + (y1 - y0) * f);
-        const gx = mirror ? L.cols - px : px;
-        for (let y = py; y < L.rows; y++) {
-          const depth = (y - py) / Math.max(1, L.rows - py);
-          plot(buf, gx + ox, y + oy, y === py ? 3 : ditherTone(2.1 - depth * 1.1, gx, y));
-        }
-      }
-    }
-  };
-  fillPolyBand(leftRidge, false);
-  fillPolyBand(leftRidge, true);
 }
 
 const PINGS = (() => {
   const rnd = mulberry32(404);
   const out: number[][] = [];
-  for (let i = 0; i < 84; i++) out.push([rnd(), rnd(), rnd() * 6.28]);
+  for (let i = 0; i < 36; i++) out.push([rnd(), rnd(), rnd() * 6.28]);
   return out;
 })();
-
-/** Technical calibration sun / radar hemisphere on tall portrait viewports. */
-function drawRadarSun(buf: Uint8Array, cx: number, cy: number, r: number, t: number) {
-  for (let y = Math.floor(cy - r); y <= cy; y++) {
-    const f = (y - (cy - r)) / r;
-    const half = Math.sqrt(Math.max(0, r * r - (cy - y) * (cy - y)));
-    const cut = f > 0.42 && ((((y - t * 3) % 8) + 8) % 8) < (f - 0.42) * 7;
-    if (cut) continue;
-    for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) {
-      plot(buf, x, y, ditherTone(3.4 - f * 1.35, x, y));
-    }
-  }
-}
 
 export function composeScene(buf: Uint8Array, scene: Scene, L: SceneLayout) {
   G.w = L.cols;
   G.h = L.rows;
   buf.fill(0);
   const { t, px, py } = scene;
-  const off = (k: number, down = L.dy) => [Math.round(px * k), Math.round(py * k * 0.5) + down];
-  const skyRows = L.mountain.topY - 4;
+  const off = (k: number, down = L.dy) => [Math.round(px * k), Math.round(py * k * 0.45) + down];
+  const skyRows = L.mountain.topY - 8;
 
-  // Drafted oscilloscope corner reticles & calibrated border ticks
-  for (let i = 0; i < 8; i++) {
-    plot(buf, 4 + i, 4, 2);
-    plot(buf, 4, 4 + i, 2);
-    plot(buf, L.cols - 5 - i, 4, 2);
-    plot(buf, L.cols - 5, 4 + i, 2);
-    plot(buf, 4 + i, L.rows - 5, 1);
-    plot(buf, 4, L.rows - 5 - i, 1);
-    plot(buf, L.cols - 5 - i, L.rows - 5, 1);
-    plot(buf, L.cols - 5, L.rows - 5 - i, 1);
-  }
-  for (let x = 20; x < L.cols - 20; x += 16) {
-    brighten(buf, x, 3, 1);
-    brighten(buf, x, 4, 1);
+  // Clean subtle corner reticles
+  for (let i = 0; i < 7; i++) {
+    plot(buf, 5 + i, 5, 2);
+    plot(buf, 5, 5 + i, 2);
+    plot(buf, L.cols - 6 - i, 5, 2);
+    plot(buf, L.cols - 6, 5 + i, 2);
+    plot(buf, 5 + i, L.rows - 6, 1);
+    plot(buf, 5, L.rows - 6 - i, 1);
+    plot(buf, L.cols - 6 - i, L.rows - 6, 1);
+    plot(buf, L.cols - 6, L.rows - 6 - i, 1);
   }
 
-  // Subtle radar grid pings in sky
+  // Sparse calm ambient dots in sky
   {
-    const [ox, oy] = off(0.5, 0);
-    const n = Math.min(PINGS.length, Math.round((L.cols * skyRows) / 960));
+    const [ox, oy] = off(0.35, 0);
+    const n = Math.min(PINGS.length, Math.round((L.cols * skyRows) / 2200));
     for (let i = 0; i < n; i++) {
       const [u, v, ph] = PINGS[i];
-      const x = Math.round(6 + u * (L.cols - 12));
-      const y = Math.round(6 + v * (skyRows - 6));
-      if (Math.abs(x - L.cx) < 84 && y > L.dy + 8 && y < L.dy + 92) continue;
-      const tw = Math.sin(t * 1.9 + ph * 3);
-      if (tw > 0.78) {
-        plot(buf, x + ox, y + oy, 4);
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) plot(buf, x + ox + dx, y + oy + dy, 2);
-      } else plot(buf, x + ox, y + oy, tw > 0.05 ? 2 : 1);
+      const x = Math.round(10 + u * (L.cols - 20));
+      const y = Math.round(10 + v * (skyRows - 10));
+      if (Math.abs(x - L.cx) < 88 && y > L.dy + 6 && y < L.dy + 96) continue;
+      const tw = Math.sin(t * 1.4 + ph * 3);
+      plot(buf, x + ox, y + oy, tw > 0.45 ? 2 : 1);
     }
   }
 
-  // Eyebrow between double calibrated rules
+  // Eyebrow with clean single flanking rules
   if (scene.eyebrow) {
-    const [ox, oy] = off(2);
+    const [ox, oy] = off(1.2);
     const w = textWidth(scene.eyebrow);
     const x = Math.round(L.cx - w / 2) + ox;
-    const y = 12 + oy;
+    const y = 16 + oy;
     drawText(buf, scene.eyebrow, x, y, 4);
-    for (let i = 0; i < 12; i++) {
-      for (const ry of [2, 4]) {
-        plot(buf, x - 5 - i, y + ry, 3);
-        plot(buf, x + w + 4 + i, y + ry, 3);
-      }
+    for (let i = 0; i < 10; i++) {
+      plot(buf, x - 5 - i, y + 3, 2);
+      plot(buf, x + w + 4 + i, y + 3, 2);
     }
   }
 
-  // Mechanical engineering sprites orbiting the extruded code
+  // Crisp extruded full error code (e.g. ERROR, 404, OFF)
   {
-    const [ox, oy] = off(3.1);
-    const parts: [string[], number, number][] = [
-      [GEAR_LG, -68, 26],
-      [CROSSHAIR, -84, 50],
-      [HEX_BOLT, -70, 68],
-      [GEAR_SM, 62, 24],
-      [WAVE_PULSE, 66, 46],
-      [GEAR_LG, 58, 62],
-    ];
-    parts.forEach(([sprite, x, y], i) => {
-      const bob = Math.round(Math.sin(t * 1.9 + i * 1.2) * 1.4);
-      const lit = Math.sin(t * 1.5 + i * 2.0) > 0.45 ? 4 : 3;
-      drawSprite(buf, sprite, L.cx + x + ox, y + oy + bob, lit);
-    });
+    const [ox, oy] = off(1.8);
+    drawCode(buf, scene.code, L.cx + ox, 34 + oy);
   }
 
-  // Chunky extruded error code
-  {
-    const [ox, oy] = off(2.5);
-    drawCode(buf, scene.code, L.cx + ox, 27 + oy);
-  }
-
-  // Message flanked by pulsing precision crosshair diamonds
+  // Quiet single-line diagnostic message
   if (scene.message) {
-    const [ox, oy] = off(1.6);
+    const [ox, oy] = off(1.1);
     const w = textWidth(scene.message);
     const x = Math.round(L.cx - w / 2) + ox;
-    const y = 81 + oy;
-    drawText(buf, scene.message, x, y, 4);
-    const pulse = (t * 1.4) % 1 < 0.22;
-    const mark = pulse ? DIAMOND_LG : DIAMOND_SM;
-    const mw = mark[0].length;
-    const my = y + 3 - Math.floor(mark.length / 2);
-    drawSprite(buf, mark, x - 7 - Math.ceil(mw / 2) - 2, my, 4);
-    drawSprite(buf, mark, x + w + 7 - Math.floor(mw / 2) + 2, my, 4);
+    const y = 86 + oy;
+    drawText(buf, scene.message, x, y, 3);
   }
 
-  // Tall portrait screen radar hemisphere sun
+  // Subtle floor grid horizon
   {
-    const room = L.mountain.topY - (L.dy + 92);
-    if (room >= 34) {
-      const [ox, oy] = off(0.8, 0);
-      drawRadarSun(buf, L.cx + ox, L.mountain.topY + 8 + oy, Math.min(L.cols * 0.34, room + 4), t);
-    }
+    const [ox] = off(1.0, 0);
+    drawHorizon(buf, L, ox);
   }
 
-  // Ground terrain ridges + perspective blueprint grid
+  // Clean simple central action button
   {
-    const [ox, oy] = off(1.8, 0);
-    drawTerrain(buf, L, ox, oy);
-  }
-
-  // Industrial transmission towers & rotating wind turbines flanking pedestal
-  {
-    const [ox, oy] = off(2.3, 0);
-    drawTower(buf, L.cx - 66 + ox, L.rows - 1 + oy, 48, 9, t, 0);
-    drawTurbine(buf, L.cx - 86 + ox, L.rows - 1 + oy, 30, t, 0.7);
-    drawTower(buf, L.cx + 66 + ox, L.rows - 1 + oy, 48, 9, t, 1.4);
-    drawTurbine(buf, L.cx + 86 + ox, L.rows - 1 + oy, 30, t, 2.2);
-
-    // Extra side towers on wide ultrawide displays
-    for (let d = 122; L.cx - d >= 10; d += 44) {
-      drawTower(buf, L.cx - d + ox, L.rows - 1 + oy, d % 2 ? 34 : 28, 7, t, d * 0.1);
-      drawTower(buf, L.cx + d + ox, L.rows - 1 + oy, d % 2 ? 34 : 28, 7, t, d * 0.15);
-    }
-  }
-
-  // Interactive central steel pedestal (Home / Reconnect)
-  {
-    const [ox, oy] = off(1, 0);
+    const [ox, oy] = off(0.7, 0);
     drawPedestal(buf, L, scene.hover, ox, oy);
-    if (scene.hover > 0.5 && (t * 2.4) % 1 < 0.62) {
-      drawSprite(buf, ARROW_R, L.label.x - 7 + ox, L.label.y + 1 + oy, 0);
-      drawSprite(buf, ARROW_L, L.label.x + L.label.w + 4 + ox, L.label.y + 1 + oy, 0);
+    if (scene.hover > 0.5 && (t * 2.4) % 1 < 0.68) {
+      drawSprite(buf, ARROW_R, L.label.x - 8 + ox, L.label.y + 1 + oy, 0);
+      drawSprite(buf, ARROW_L, L.label.x + L.label.w + 5 + ox, L.label.y + 1 + oy, 0);
     }
   }
 
   // Top-left CRT channel readout (e.g. CH 04)
   if (scene.osd) {
-    drawText(buf, scene.osd, 9, 8, 4);
-    for (let i = 0; i < textWidth(scene.osd); i++) brighten(buf, 9 + i, 16, 2);
+    drawText(buf, scene.osd, 12, 10, 3);
+    for (let i = 0; i < textWidth(scene.osd); i++) brighten(buf, 12 + i, 18, 2);
   }
 }
 
@@ -763,7 +518,7 @@ const BOOT_SECONDS = 0.9;
 const OSD_SECONDS = 2.4;
 
 const CSS =
-  '.p4c-root{--p4c-glow:#ff5c3d}' +
+  '.p4c-root{--p4c-glow:#3b82f6}' +
   '.p4c-pic{transform-origin:50% 50%}' +
   '.p4c-pic[data-power=on]{animation:p4c-on .9s cubic-bezier(.2,.7,.2,1) both}' +
   '.p4c-pic[data-power=off]{animation:p4c-off .55s cubic-bezier(.6,0,.9,.4) both}' +
@@ -852,7 +607,7 @@ export default function PhosphorCrt404({
   onHome,
   onDismiss,
   onRetune,
-  phosphor = '#ff5c3d',
+  phosphor = '#3b82f6',
   channel = 4,
   brand = 'ZAIN TELEMETRY',
   hint = 'Click the screen to change the channel',
@@ -1237,13 +992,12 @@ export default function PhosphorCrt404({
             onBlur={() => {
               st.current.hoverTarget = 0;
             }}
-            className="p4c-link absolute block rounded-sm"
+            className="p4c-link absolute block rounded-md"
             style={{
               left: `${(hit.x / cols) * 100}%`,
               top: `${(hit.y / rows) * 100}%`,
               width: `${(hit.w / cols) * 100}%`,
               height: `${(hit.h / rows) * 100}%`,
-              clipPath: `polygon(${50 - (layout.mountain.topW / hit.w) * 50}% 0, ${50 + (layout.mountain.topW / hit.w) * 50}% 0, 100% 100%, 0 100%)`,
             }}
           >
             <span className="sr-only">{homeLabel}</span>

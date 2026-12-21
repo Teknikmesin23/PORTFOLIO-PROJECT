@@ -106,9 +106,7 @@ export const ARCHIVE_CATEGORY_ORDER: ArchiveCategory[] = [
   'books',
   'journal',
   'berkshire',
-  'essays',
   'notes',
-  'documents',
 ];
 
 export const ESSAY_ARCHIVE_CATEGORY: Record<string, 'essays' | 'notes'> = {
@@ -144,39 +142,6 @@ export const ARCHIVE_STATIC_DOCUMENTS: ArchiveStaticDocument[] = [
     url: 'https://doi.org/10.32497/jrm.v20i2.6709',
     formatLabel: 'DOI',
   },
-  {
-    id: 'doc-jrm-sinta3-pdf',
-    code: 'REF-01',
-    year: '2025',
-    category: 'documents',
-    title: 'Jurnal Rekayasa Mesin — SINTA 3 Publication Record',
-    source: 'Politeknik Negeri Semarang',
-    fileName: 'Sinta_3_JRM_b2a57d2d.pdf',
-    url: '/assets/aistudio/Sinta_3_JRM_b2a57d2d.pdf',
-    formatLabel: 'PDF',
-  },
-  {
-    id: 'doc-umy-grace-pub',
-    code: 'REF-02',
-    year: '2024',
-    category: 'documents',
-    title: 'Pendampingan Publikasi UMY Grace — Ananda Nur Daffa Zain',
-    source: 'Universitas Muhammadiyah Yogyakarta',
-    fileName: 'Pendampingan_Publikasi_UMY_Grace_-_Ananda_Nur_Daffa_Zain_7096b662.pdf',
-    url: '/assets/aistudio/Pendampingan_Publikasi_UMY_Grace_-_Ananda_Nur_Daffa_Zain_7096b662.pdf',
-    formatLabel: 'PDF',
-  },
-  {
-    id: 'doc-materials-cert',
-    code: 'REF-03',
-    year: '2024',
-    category: 'documents',
-    title: 'Structure and Properties of Materials — Certificate Record',
-    source: 'Mechanical Engineering, Universitas Muhammadiyah Yogyakarta',
-    fileName: 'Sertifikat-Ananda_Nur_Daffa_Zain__890c2af5.pdf',
-    url: '/assets/aistudio/Sertifikat-Ananda_Nur_Daffa_Zain__890c2af5.pdf',
-    formatLabel: 'PDF',
-  },
 ];
 
 const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
@@ -192,7 +157,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · Curated Index & Source Shelf',
     sectionTitle: 'Reading & Notes Archive',
     sectionSubtitle:
-      'Static client-side archive of published articles, official Berkshire Hathaway shareholder letters, engineering essays, personal notes, and reference documents.',
+      'Curated archive featuring Ceritaku Belum Selesai, published journal articles, official Berkshire Hathaway shareholder letters, and 15 personal reflections.',
     searchPlaceholder: 'Search titles, authors, years, filenames...',
     clearSearch: 'Clear',
     emptyTitle: 'No archive entries match your current filter.',
@@ -281,7 +246,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · Indeks Bacaan & Sumber Resmi',
     sectionTitle: 'Arsip Bacaan & Catatan',
     sectionSubtitle:
-      'Arsip statis di browser yang memuat artikel jurnal, surat pemegang saham Berkshire Hathaway resmi, artikel & esai, catatan pribadi, serta dokumen referensi.',
+      'Arsip pilihan yang memuat buku Ceritaku Belum Selesai, artikel jurnal ilmiah, surat resmi pemegang saham Berkshire Hathaway, serta 15 catatan pribadi.',
     searchPlaceholder: 'Cari judul, penulis, tahun, nama file...',
     clearSearch: 'Hapus',
     emptyTitle: 'Tidak ada entri arsip yang cocok dengan filter saat ini.',
@@ -370,7 +335,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · 阅读索引与官方资料',
     sectionTitle: '阅读与笔记档案',
     sectionSubtitle:
-      '纯浏览器端静态档案，收录学术论文、伯克希尔·哈撒韦官方致股东信、工程文章与随笔、个人笔记及参考文档。',
+      '精选档案收录《Ceritaku Belum Selesai》、已发表期刊论文、伯克希尔·哈撒韦官方致股东信以及 15 篇个人随笔笔记。',
     searchPlaceholder: '搜索标题、作者、年份、文件名...',
     clearSearch: '清除',
     emptyTitle: '当前筛选条件下没有匹配的档案条目。',
@@ -459,7 +424,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · 資料索引・公式アーカイブ',
     sectionTitle: '読書・ノートアーカイブ',
     sectionSubtitle:
-      '学術論文、バークシャー・ハサウェイ公式株主書簡、技術エッセイ、個人メモ、参考資料をブラウザ上で静的に検索・絞り込みできます。',
+      '『Ceritaku Belum Selesai』、学術論文、バークシャー・ハサウェイ公式株主書簡、そして 15 編の個人メモを収録したアーカイブです。',
     searchPlaceholder: 'タイトル、著者、年、ファイル名を検索...',
     clearSearch: 'クリア',
     emptyTitle: '現在の条件に一致する項目はありません。',
@@ -548,7 +513,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · 큐레이션 인덱스 & 공식 자료',
     sectionTitle: '독서 및 노트 아카이브',
     sectionSubtitle:
-      '학술 논문, 버크셔 해서웨이 공식 주주서한, 공학 에세이, 개인 노트, 참고 문서를 브라우저에서 바로 검색·필터링할 수 있는 정적 아카이브입니다.',
+      '《Ceritaku Belum Selesai》, 학술 논문, 버크셔 해서웨이 공식 주주서한, 그리고 15편의 개인 노트를 담은 아카이브입니다.',
     searchPlaceholder: '제목, 저자, 연도, 파일명 검색...',
     clearSearch: '지우기',
     emptyTitle: '현재 필터 조건에 일치하는 아카이브 항목이 없습니다.',
@@ -637,7 +602,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · Индекс чтения и первоисточники',
     sectionTitle: 'Архив чтения и заметок',
     sectionSubtitle:
-      'Статический архив в браузере: научные публикации, официальные письма акционерам Berkshire Hathaway, статьи и эссе, личные заметки и справочные документы.',
+      'Избранный архив: книга Ceritaku Belum Selesai, научные публикации, официальные письма акционерам Berkshire Hathaway и 15 личных заметок.',
     searchPlaceholder: 'Поиск по названию, автору, году, файлу...',
     clearSearch: 'Сбросить',
     emptyTitle: 'Нет записей, соответствующих выбранному фильтру.',

@@ -6,8 +6,7 @@ import ContactSection from '@/src/components/ContactSection';
 import EducationSection from '@/src/components/EducationSection';
 import JournalSection from '@/src/components/JournalSection';
 import type { ModalState } from '@/src/components/ReaderModal';
-import VisitorStatsPanel from '@/src/components/VisitorStatsPanel';
-import AdminLoginDialog from '@/src/components/ui/AdminLoginDialog';
+import DeferredSection from '@/src/components/ui/DeferredSection';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
 import PushpinTearFooter from '@/src/components/ui/pushpin-tear-footer';
 import SterlingGateKineticNavigation from '@/src/components/ui/sterling-gate-kinetic-navigation';
@@ -16,14 +15,14 @@ import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
 import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import { AUTHOR_PROFILE, PORTFOLIO_WORKS } from '@/src/data/portfolioData';
 import { getArchiveStrings } from '@/src/data/readingArchive';
-import { FONT_CSS, PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '@/src/styles/editorialAssets';
+import { PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '@/src/styles/editorialAssets';
 import {
   INITIAL_ADMIN_SHORTCUT_STATE,
   advanceAdminShortcut,
   isEditableEventTarget,
   type AdminShortcutState,
 } from '@/src/utils/adminTriggers';
-import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
+import { buildCloudinarySrcSet, optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 import {
   deleteExperienceRecordInSupabase,
   fetchExperienceRecordsFromSupabase,
@@ -33,19 +32,22 @@ import {
   upsertExperienceRecordInSupabase,
   type ExperienceRecordStore,
 } from '@/src/utils/experienceRecords';
+import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBook';
 import type { WorkItem } from '@/src/utils/portfolio';
-import { signOutAdmin } from '@/src/utils/supabaseComments';
 
 const CvPage = lazy(() => import('@/src/components/CvPage'));
+const BookReaderPage = lazy(() => import('@/src/components/BookReaderPage'));
 const GallerySection = lazy(() => import('@/src/components/GallerySection'));
 const LocationMapSection = lazy(() => import('@/src/components/LocationMapSection'));
 const CommentsSection = lazy(() => import('@/src/components/CommentsSection'));
 const PlaylistSection = lazy(() => import('@/src/components/PlaylistSection'));
 const ReaderModal = lazy(() => import('@/src/components/ReaderModal'));
+const VisitorStatsPanel = lazy(() => import('@/src/components/VisitorStatsPanel'));
+const AdminLoginDialog = lazy(() => import('@/src/components/ui/AdminLoginDialog'));
 const PhosphorCrt404 = lazy(() => import('@/src/components/ui/phosphor-crt-404'));
 
-const shouldSkipSplash = () =>
-  typeof window !== 'undefined' && /[?&](capture|autostart)=1/.test(window.location.search);
+const HERO_PORTRAIT_WIDTHS = [480, 640, 768, 960, 1280] as const;
+const HERO_PORTRAIT_SIZES = '(max-width: 639px) 84vw, (max-width: 1023px) 58vw, 40vw';
 
 const isCaptureMode = () =>
   typeof window !== 'undefined' && /[?&]capture=1/.test(window.location.search);
@@ -53,22 +55,37 @@ const isCaptureMode = () =>
 const isCvRoute = () =>
   typeof window !== 'undefined' && /^\/cv\/?$/i.test(window.location.pathname);
 
+const isBookRoute = () =>
+  typeof window !== 'undefined' && isCeritakuBookPath(window.location.pathname);
+
+const readInitialChapterHash = (): string | null => {
+  if (typeof window === 'undefined' || !isBookRoute()) return null;
+  const h = window.location.hash.replace(/^#/, '').trim();
+  return h || null;
+};
+
 const isNotFoundRoute = () => {
   if (typeof window === 'undefined') return false;
   const p = window.location.pathname || '/';
-  return !(p === '/' || /^\/index\.html$/i.test(p) || /^\/cv\/?$/i.test(p));
+  return !(
+    p === '/' ||
+    /^\/index\.html$/i.test(p) ||
+    /^\/cv\/?$/i.test(p) ||
+    isCeritakuBookPath(p)
+  );
 };
 
 export default function App() {
   const { language, t } = useLocale();
   const { theme } = useThemeMode();
   const signalCopy = useMemo(() => getSignalLostCopy(language), [language]);
-  const phosphorColor = theme === 'dark' ? '#ff5c3d' : '#ff4829';
+  const phosphorColor = theme === 'dark' ? '#60a5fa' : '#2563eb';
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const commentsLocale = useMemo(() => getCommentsLocalePack(language), [language]);
   const [capture] = useState(isCaptureMode);
-  const [skipSplash] = useState(shouldSkipSplash);
   const [showCvPage, setShowCvPage] = useState(isCvRoute);
+  const [showBookPage, setShowBookPage] = useState(isBookRoute);
+  const [bookChapterSlug, setBookChapterSlug] = useState<string | null>(readInitialChapterHash);
   const [showNotFound, setShowNotFound] = useState(isNotFoundRoute);
   const [isOffline, setIsOffline] = useState(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false
@@ -83,18 +100,35 @@ export default function App() {
     loadLocalExperienceStore()
   );
 
+  // Defer remote experience-record sync until idle so Supabase stays out of initial paint
   useEffect(() => {
     if (showCvPage) return;
     let cancelled = false;
-    void fetchExperienceRecordsFromSupabase().then((remote) => {
-      if (cancelled || !remote) return;
-      if (Object.keys(remote.overrides).length > 0 || remote.deletedIds.length > 0) {
-        setExperienceStore(remote);
-        saveLocalExperienceStore(remote);
-      }
-    });
+    const runFetch = () => {
+      if (cancelled) return;
+      void fetchExperienceRecordsFromSupabase().then((remote) => {
+        if (cancelled || !remote) return;
+        if (Object.keys(remote.overrides).length > 0 || remote.deletedIds.length > 0) {
+          setExperienceStore(remote);
+          saveLocalExperienceStore(remote);
+        }
+      });
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const handle =
+      typeof w.requestIdleCallback === 'function'
+        ? { type: 'idle' as const, id: w.requestIdleCallback(runFetch, { timeout: 2600 }) }
+        : { type: 'timeout' as const, id: window.setTimeout(runFetch, 2000) };
     return () => {
       cancelled = true;
+      if (handle.type === 'idle' && typeof w.cancelIdleCallback === 'function') {
+        w.cancelIdleCallback(handle.id);
+      } else {
+        window.clearTimeout(handle.id);
+      }
     };
   }, [showCvPage]);
 
@@ -130,7 +164,11 @@ export default function App() {
   }, []);
 
   const optimizedPortraitSrc = useMemo(
-    () => optimizeCloudinaryImage(PORTRAIT_SRC, 1280),
+    () => optimizeCloudinaryImage(PORTRAIT_SRC, 960),
+    []
+  );
+  const optimizedPortraitSrcSet = useMemo(
+    () => buildCloudinarySrcSet(PORTRAIT_SRC, HERO_PORTRAIT_WIDTHS),
     []
   );
 
@@ -156,6 +194,8 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       setShowCvPage(isCvRoute());
+      setShowBookPage(isBookRoute());
+      setBookChapterSlug(readInitialChapterHash());
       setShowNotFound(isNotFoundRoute());
     };
     window.addEventListener('popstate', onPopState);
@@ -228,7 +268,7 @@ export default function App() {
 
   const handleAdminSignOut = useCallback(() => {
     setIsAdminVerified(false);
-    void signOutAdmin();
+    void import('@/src/utils/supabaseComments').then((m) => m.signOutAdmin());
   }, []);
 
   const handleViewCv = useCallback(() => {
@@ -248,7 +288,35 @@ export default function App() {
       window.history.pushState({ view: 'portfolio' }, '', `/${search}`);
     }
     setShowCvPage(false);
+    setShowBookPage(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleOpenBook = useCallback((chapterSlug?: string | null) => {
+    const hash = chapterSlug ? `#${chapterSlug}` : '';
+    if (typeof window !== 'undefined') {
+      window.history.pushState({ view: 'book', chapter: chapterSlug ?? null }, '', `${CERITAKU_BOOK_ROUTE}${hash}`);
+    }
+    setMenuOpen(false);
+    setModal(null);
+    setShowCvPage(false);
+    setShowNotFound(false);
+    setBookChapterSlug(chapterSlug ?? null);
+    setShowBookPage(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleBackToArchive = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({ view: 'portfolio' }, '', '/#journal');
+    }
+    setShowBookPage(false);
+    setBookChapterSlug(null);
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        document.getElementById('journal')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }, 40);
+    });
   }, []);
 
   const handleScrollToContact = () => {
@@ -287,12 +355,13 @@ export default function App() {
     }
     setShowNotFound(false);
     setShowCvPage(false);
+    setShowBookPage(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const offlineOverlay = isOffline && !offlineDismissed ? (
     <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label={signalCopy.eyebrowOffline}>
-      <Suspense fallback={<div className="min-h-screen bg-[#0c0d11]" />}>
+      <Suspense fallback={<div className="min-h-screen bg-[#080c16]" />}>
         <PhosphorCrt404
           code="OFF"
           eyebrow={signalCopy.eyebrowOffline}
@@ -321,7 +390,7 @@ export default function App() {
   if (showNotFound) {
     return (
       <SignalLostErrorBoundary phosphor={phosphorColor}>
-        <Suspense fallback={<div className="min-h-screen bg-[#0c0d11]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-[#080c16]" />}>
           <PhosphorCrt404
             code="404"
             eyebrow={signalCopy.eyebrow404}
@@ -341,7 +410,6 @@ export default function App() {
   if (showCvPage) {
     return (
       <SignalLostErrorBoundary phosphor={phosphorColor}>
-        <style>{FONT_CSS}</style>
         {offlineOverlay}
         <Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]" />}>
           <CvPage onBackToPortfolio={handleBackToPortfolio} />
@@ -350,10 +418,23 @@ export default function App() {
     );
   }
 
+  if (showBookPage) {
+    return (
+      <SignalLostErrorBoundary phosphor={phosphorColor}>
+        {offlineOverlay}
+        <Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]" />}>
+          <BookReaderPage
+            initialChapterSlug={bookChapterSlug}
+            onBackToArchive={handleBackToArchive}
+          />
+        </Suspense>
+      </SignalLostErrorBoundary>
+    );
+  }
+
   return (
     <SignalLostErrorBoundary phosphor={phosphorColor}>
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)]">
-      <style>{FONT_CSS}</style>
       {offlineOverlay}
 
       {/* Sterling Gate GSAP Kinetic Fullscreen Navigation Drawer */}
@@ -369,7 +450,7 @@ export default function App() {
       <main id="top">
         <Elias
           reducedMotion={capture ? true : undefined}
-          skipSplash={skipSplash}
+          skipSplash={true}
           menuOpen={menuOpen}
           onMenuOpen={() => setMenuOpen((prev) => !prev)}
           brand={{ name: AUTHOR_PROFILE.firstName, href: '#top' }}
@@ -393,6 +474,8 @@ export default function App() {
           }}
           portrait={{
             src: optimizedPortraitSrc,
+            srcSet: optimizedPortraitSrcSet,
+            sizes: HERO_PORTRAIT_SIZES,
             width: PORTRAIT_DIMENSIONS.width,
             height: PORTRAIT_DIMENSIONS.height,
             alt: t.hero.portraitAlt,
@@ -435,34 +518,43 @@ export default function App() {
         <CertificatesSection
           onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })}
         />
-        <Suspense fallback={<div className="min-h-[380px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
-          <GallerySection
-            isModalOpen={modal?.type === 'gallery'}
-            onSelectPlate={(index) => setModal({ type: 'gallery', index })}
-          />
-        </Suspense>
+        <DeferredSection anchorId="gallery" minHeightClass="min-h-[380px]">
+          <Suspense fallback={<div className="min-h-[380px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+            <GallerySection
+              isModalOpen={modal?.type === 'gallery'}
+              onSelectPlate={(index) => setModal({ type: 'gallery', index })}
+            />
+          </Suspense>
+        </DeferredSection>
         <JournalSection
           onSelectEssay={(essay) => setModal({ type: 'essay', essay })}
           onSelectBerkshire={(letter) => setModal({ type: 'berkshire', letter })}
+          onOpenBook={handleOpenBook}
         />
-        <Suspense fallback={<div className="min-h-[320px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
-          <LocationMapSection />
-        </Suspense>
+        <DeferredSection anchorId="location" minHeightClass="min-h-[320px]">
+          <Suspense fallback={<div className="min-h-[320px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+            <LocationMapSection />
+          </Suspense>
+        </DeferredSection>
         <ContactSection
           email={AUTHOR_PROFILE.email}
           phone={AUTHOR_PROFILE.phone}
           onViewCv={handleViewCv}
         />
-        <Suspense fallback={<div className="min-h-[280px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
-          <CommentsSection
-            isAdminVerified={isAdminVerified}
-            adminLoginOpen={adminLoginOpen}
-            onAdminSignOut={handleAdminSignOut}
-          />
-        </Suspense>
-        <Suspense fallback={<div className="min-h-[420px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
-          <PlaylistSection />
-        </Suspense>
+        <DeferredSection anchorId="comments" minHeightClass="min-h-[280px]">
+          <Suspense fallback={<div className="min-h-[280px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+            <CommentsSection
+              isAdminVerified={isAdminVerified}
+              adminLoginOpen={adminLoginOpen}
+              onAdminSignOut={handleAdminSignOut}
+            />
+          </Suspense>
+        </DeferredSection>
+        <DeferredSection anchorId="playlist" minHeightClass="min-h-[420px]">
+          <Suspense fallback={<div className="min-h-[420px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+            <PlaylistSection isAdminVerified={isAdminVerified} />
+          </Suspense>
+        </DeferredSection>
       </main>
 
       <PushpinTearFooter
@@ -548,17 +640,25 @@ export default function App() {
         onLinkAction={handleFooterAction}
       />
 
-      <VisitorStatsPanel
-        isOpen={statsOpen}
-        onClose={() => setStatsOpen(false)}
-      />
+      {statsOpen && (
+        <Suspense fallback={null}>
+          <VisitorStatsPanel
+            isOpen={statsOpen}
+            onClose={() => setStatsOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <AdminLoginDialog
-        isOpen={adminLoginOpen}
-        copy={commentsLocale}
-        onClose={() => setAdminLoginOpen(false)}
-        onSuccess={() => setIsAdminVerified(true)}
-      />
+      {adminLoginOpen && (
+        <Suspense fallback={null}>
+          <AdminLoginDialog
+            isOpen={adminLoginOpen}
+            copy={commentsLocale}
+            onClose={() => setAdminLoginOpen(false)}
+            onSuccess={() => setIsAdminVerified(true)}
+          />
+        </Suspense>
+      )}
 
       {modal && (
         <Suspense fallback={null}>

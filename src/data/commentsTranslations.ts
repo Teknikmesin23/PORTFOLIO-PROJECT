@@ -81,6 +81,10 @@ export interface CommentsLocalePack {
   previousLabel: string;
   nextLabel: string;
   cursorNextLabel: string;
+  autoplayPauseLabel: string;
+  autoplayPlayLabel: string;
+  autoplayPauseAria: string;
+  autoplayPlayAria: string;
   adminRoleLabel: string;
   adminModeBadge: string;
   adminLogoutBtn: string;
@@ -213,6 +217,10 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     previousLabel: 'Komentar sebelumnya',
     nextLabel: 'Komentar berikutnya',
     cursorNextLabel: 'Lanjut',
+    autoplayPauseLabel: 'Jeda',
+    autoplayPlayLabel: 'Putar',
+    autoplayPauseAria: 'Jeda putar otomatis komentar',
+    autoplayPlayAria: 'Putar otomatis komentar',
     adminRoleLabel: 'ADMIN',
     adminModeBadge: 'Mode Admin',
     adminLogoutBtn: 'Keluar',
@@ -343,6 +351,10 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     previousLabel: 'Previous comment',
     nextLabel: 'Next comment',
     cursorNextLabel: 'Next',
+    autoplayPauseLabel: 'Pause',
+    autoplayPlayLabel: 'Play',
+    autoplayPauseAria: 'Pause automatic comment rotation',
+    autoplayPlayAria: 'Play automatic comment rotation',
     adminRoleLabel: 'ADMIN',
     adminModeBadge: 'Admin Mode',
     adminLogoutBtn: 'Sign Out',
@@ -470,6 +482,10 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     previousLabel: '上一条留言',
     nextLabel: '下一条留言',
     cursorNextLabel: '下一条',
+    autoplayPauseLabel: '暂停',
+    autoplayPlayLabel: '播放',
+    autoplayPauseAria: '暂停留言自动轮播',
+    autoplayPlayAria: '开启留言自动轮播',
     adminRoleLabel: 'ADMIN',
     adminModeBadge: '管理员模式',
     adminLogoutBtn: '退出',
@@ -597,6 +613,10 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     previousLabel: '前のコメント',
     nextLabel: '次のコメント',
     cursorNextLabel: '次へ',
+    autoplayPauseLabel: '一時停止',
+    autoplayPlayLabel: '再生',
+    autoplayPauseAria: 'コメントの自動切替を一時停止',
+    autoplayPlayAria: 'コメントの自動切替を再生',
     adminRoleLabel: 'ADMIN',
     adminModeBadge: '管理モード',
     adminLogoutBtn: 'ログアウト',
@@ -724,6 +744,10 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     previousLabel: '이전 댓글',
     nextLabel: '다음 댓글',
     cursorNextLabel: '다음',
+    autoplayPauseLabel: '일시정지',
+    autoplayPlayLabel: '재생',
+    autoplayPauseAria: '댓글 자동 전환 일시정지',
+    autoplayPlayAria: '댓글 자동 전환 재생',
     adminRoleLabel: 'ADMIN',
     adminModeBadge: '관리자 모드',
     adminLogoutBtn: '로그아웃',
@@ -854,6 +878,10 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     previousLabel: 'Предыдущий комментарий',
     nextLabel: 'Следующий комментарий',
     cursorNextLabel: 'Далее',
+    autoplayPauseLabel: 'Пауза',
+    autoplayPlayLabel: 'Старт',
+    autoplayPauseAria: 'Приостановить автопрокрутку комментариев',
+    autoplayPlayAria: 'Запустить автопрокрутку комментариев',
     adminRoleLabel: 'ADMIN',
     adminModeBadge: 'Режим администратора',
     adminLogoutBtn: 'Выйти',

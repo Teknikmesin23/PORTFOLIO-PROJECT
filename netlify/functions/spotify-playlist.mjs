@@ -10,13 +10,31 @@ let tokenCache = {
   expiresAt: 0,
 };
 
-let responseCache = {
-  key: '',
-  expiresAt: 0,
-  payload: null,
-};
+const MAX_RESPONSE_CACHE_SIZE = 30;
+const responseCache = new Map();
 
 let rateLimitUntil = 0;
+
+function getCachedResponse(key) {
+  const entry = responseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() >= entry.expiresAt) {
+    responseCache.delete(key);
+    return null;
+  }
+  return entry;
+}
+
+function setCachedResponse(key, payload, ttlMs) {
+  if (responseCache.size >= MAX_RESPONSE_CACHE_SIZE) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey) responseCache.delete(oldestKey);
+  }
+  responseCache.set(key, {
+    payload,
+    expiresAt: Date.now() + ttlMs,
+  });
+}
 
 function sanitizeHttpsUrl(raw) {
   if (typeof raw !== 'string') return null;
@@ -226,7 +244,9 @@ async function fetchEmbedHydratedPlaylist(playlistId) {
     FETCH_TIMEOUT_MS
   );
   if (!res.ok) {
-    throw new Error(`Spotify embed fetch failed (${res.status})`);
+    const err = new Error(`Spotify embed fetch failed (${res.status})`);
+    err.status = res.status;
+    throw err;
   }
 
   const html = await res.text();
@@ -237,14 +257,42 @@ async function fetchEmbedHydratedPlaylist(playlistId) {
 
   const parsed = JSON.parse(match[1]);
   const entity = parsed?.props?.pageProps?.state?.data?.entity;
-  if (!entity || !Array.isArray(entity.trackList) || entity.trackList.length === 0) {
-    throw new Error('Spotify embed payload missing trackList');
+  if (!entity || typeof entity !== 'object') {
+    const err = new Error('Spotify embed payload missing entity');
+    err.status = 502;
+    throw err;
   }
+  const hasTrackList = Array.isArray(entity.trackList) && entity.trackList.length > 0;
 
   const coverSources = Array.isArray(entity.coverArt?.sources) ? entity.coverArt.sources : [];
   const playlistCover = pickBestImage(coverSources);
   const name = normalizeWhitespace(entity.name || entity.title);
   const ownerName = normalizeWhitespace(entity.subtitle);
+
+  if (!hasTrackList) {
+    return {
+      mode: 'embed',
+      source: 'embed_hydration',
+      reason: null,
+      playlistId,
+      playlistUrl,
+      embedUrl,
+      name,
+      description: '',
+      coverUrl: playlistCover,
+      owner: ownerName
+        ? {
+            displayName: ownerName,
+            avatarUrl: null,
+            profileUrl: null,
+          }
+        : null,
+      totalTracks: 0,
+      tracks: [],
+      fetchedAt: new Date().toISOString(),
+      retryAfterSec: 90,
+    };
+  }
 
   const rawTracks = [];
   for (const item of entity.trackList) {
@@ -279,7 +327,28 @@ async function fetchEmbedHydratedPlaylist(playlistId) {
   }
 
   if (rawTracks.length === 0) {
-    throw new Error('Spotify embed returned zero valid tracks');
+    return {
+      mode: 'embed',
+      source: 'embed_hydration',
+      reason: null,
+      playlistId,
+      playlistUrl,
+      embedUrl,
+      name,
+      description: '',
+      coverUrl: playlistCover,
+      owner: ownerName
+        ? {
+            displayName: ownerName,
+            avatarUrl: null,
+            profileUrl: null,
+          }
+        : null,
+      totalTracks: 0,
+      tracks: [],
+      fetchedAt: new Date().toISOString(),
+      retryAfterSec: 90,
+    };
   }
 
   const tracks = await hydrateTrackCovers(rawTracks, 10);
@@ -506,6 +575,82 @@ async function fetchFullPlaylist(playlistId, accessToken) {
   };
 }
 
+async function fetchEmbedHydratedWithRetry(playlistId) {
+  try {
+    return await fetchEmbedHydratedPlaylist(playlistId);
+  } catch (firstErr) {
+    const st = typeof firstErr?.status === 'number' ? firstErr.status : 0;
+    if (st === 404 || st === 401 || st === 403) throw firstErr;
+    return await fetchEmbedHydratedPlaylist(playlistId);
+  }
+}
+
+async function fetchOEmbedPreviewMeta(playlistId) {
+  const playlistUrl = `https://open.spotify.com/playlist/${playlistId}`;
+  const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(playlistUrl)}`;
+  let res;
+  try {
+    res = await fetchWithTimeout(oembedUrl, { headers: { Accept: 'application/json' } });
+  } catch (networkErr) {
+    const err = new Error('Spotify oEmbed request failed');
+    err.status = networkErr?.name === 'AbortError' ? 504 : 502;
+    throw err;
+  }
+  if (!res.ok) {
+    const err = new Error(`Spotify oEmbed request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  const json = await res.json();
+  const title = typeof json?.title === 'string' ? normalizeWhitespace(json.title) : '';
+  const coverUrl = sanitizeHttpsUrl(json?.thumbnail_url);
+  if (!title) {
+    const err = new Error('Spotify playlist metadata unavailable');
+    err.status = 502;
+    throw err;
+  }
+  return {
+    mode: 'embed',
+    source: 'oembed',
+    reason: null,
+    playlistId,
+    playlistUrl,
+    embedUrl: `https://open.spotify.com/embed/playlist/${playlistId}`,
+    name: title,
+    description: '',
+    coverUrl,
+    owner: null,
+    totalTracks: 0,
+    tracks: [],
+    fetchedAt: new Date().toISOString(),
+    retryAfterSec: 90,
+  };
+}
+
+function jsonError(status, errorCode, message) {
+  return new Response(
+    JSON.stringify({
+      error: message,
+      errorCode,
+    }),
+    {
+      status,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      },
+    }
+  );
+}
+
+function mapSpotifyErrorCode(status) {
+  if (status === 404) return { httpStatus: 404, errorCode: 'not_found', message: 'Playlist tidak ditemukan atau bersifat privat.' };
+  if (status === 401 || status === 403) return { httpStatus: 403, errorCode: 'private_or_forbidden', message: 'Playlist tidak dapat diakses (mungkin privat atau dibatasi).' };
+  if (status === 429) return { httpStatus: 429, errorCode: 'rate_limited', message: 'Terlalu banyak permintaan ke Spotify. Coba lagi sebentar.' };
+  if (status === 408 || status === 504) return { httpStatus: 504, errorCode: 'spotify_timeout', message: 'Koneksi ke Spotify terlalu lama. Silakan coba klik Pratinjau lagi.' };
+  return { httpStatus: 502, errorCode: 'spotify_unavailable', message: 'Metadata playlist Spotify sedang tidak dapat dimuat. Silakan coba lagi.' };
+}
+
 export default async function handler(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), {
@@ -514,49 +659,83 @@ export default async function handler(request) {
     });
   }
 
-  const playlistId = getConfiguredPlaylistId();
+  let requestedPlaylistId = '';
+  let isPreview = false;
+  try {
+    const reqUrl = new URL(request.url, 'http://localhost');
+    const rawId = (reqUrl.searchParams.get('playlistId') || '').trim();
+    if (rawId) {
+      if (!PLAYLIST_ID_RE.test(rawId)) {
+        return jsonError(400, 'invalid_playlist_id', 'ID playlist Spotify tidak valid.');
+      }
+      requestedPlaylistId = rawId;
+    }
+    const previewFlag = (reqUrl.searchParams.get('preview') || '').trim();
+    isPreview = previewFlag === '1' || previewFlag === 'true';
+  } catch {
+    return jsonError(400, 'invalid_request', 'Permintaan playlist tidak valid.');
+  }
+
+  const playlistId = requestedPlaylistId || getConfiguredPlaylistId();
   const clientId = typeof process.env.SPOTIFY_CLIENT_ID === 'string'
     ? process.env.SPOTIFY_CLIENT_ID.trim()
     : '';
   const clientSecret = typeof process.env.SPOTIFY_CLIENT_SECRET === 'string'
     ? process.env.SPOTIFY_CLIENT_SECRET.trim()
     : '';
-  const cacheKey = `${playlistId}:${clientId && clientSecret ? 'api' : 'hydrated'}`;
+  const cacheKey = `${playlistId}:${clientId && clientSecret ? 'api' : 'hydrated'}:${isPreview ? 'preview' : 'full'}`;
   const now = Date.now();
 
-  if (responseCache.key === cacheKey && responseCache.payload && now < responseCache.expiresAt) {
-    return new Response(JSON.stringify(responseCache.payload), {
+  const cached = getCachedResponse(cacheKey);
+  if (cached) {
+    return new Response(JSON.stringify(cached.payload), {
       status: 200,
-      headers: getCacheHeaders(Math.max(10, Math.floor((responseCache.expiresAt - now) / 1000))),
+      headers: getCacheHeaders(Math.max(10, Math.floor((cached.expiresAt - now) / 1000))),
     });
   }
 
-  if (now < rateLimitUntil && responseCache.payload) {
-    return new Response(JSON.stringify(responseCache.payload), {
-      status: 200,
-      headers: getCacheHeaders(Math.max(15, Math.ceil((rateLimitUntil - now) / 1000))),
-    });
+  if (now < rateLimitUntil && !isPreview) {
+    const fallbackCached = getCachedResponse(`${playlistId}:api:full`) || getCachedResponse(`${playlistId}:hydrated:full`);
+    if (fallbackCached) {
+      return new Response(JSON.stringify(fallbackCached.payload), {
+        status: 200,
+        headers: getCacheHeaders(Math.max(15, Math.ceil((rateLimitUntil - now) / 1000))),
+      });
+    }
   }
 
   if (!clientId || !clientSecret) {
     try {
-      const hydrated = await fetchEmbedHydratedPlaylist(playlistId);
-      responseCache = {
-        key: cacheKey,
-        expiresAt: now + API_CACHE_TTL_MS * 2,
-        payload: hydrated,
-      };
+      const hydrated = await fetchEmbedHydratedWithRetry(playlistId);
+      setCachedResponse(cacheKey, hydrated, API_CACHE_TTL_MS * 2);
       return new Response(JSON.stringify(hydrated), {
         status: 200,
         headers: getCacheHeaders(120),
       });
-    } catch {
+    } catch (hydrateErr) {
+      if (isPreview) {
+        try {
+          const oembedPreview = await fetchOEmbedPreviewMeta(playlistId);
+          setCachedResponse(cacheKey, oembedPreview, OEMBED_CACHE_TTL_MS);
+          return new Response(JSON.stringify(oembedPreview), {
+            status: 200,
+            headers: getCacheHeaders(60),
+          });
+        } catch (oembedErr) {
+          const mapped = mapSpotifyErrorCode(
+            typeof oembedErr?.status === 'number'
+              ? oembedErr.status
+              : typeof hydrateErr?.status === 'number'
+                ? hydrateErr.status
+                : hydrateErr?.name === 'AbortError'
+                  ? 504
+                  : 502
+          );
+          return jsonError(mapped.httpStatus, mapped.errorCode, mapped.message);
+        }
+      }
       const fallback = await fetchOEmbedFallback(playlistId, 'not_configured', 90);
-      responseCache = {
-        key: cacheKey,
-        expiresAt: now + OEMBED_CACHE_TTL_MS,
-        payload: fallback,
-      };
+      setCachedResponse(cacheKey, fallback, OEMBED_CACHE_TTL_MS);
       return new Response(JSON.stringify(fallback), {
         status: 200,
         headers: getCacheHeaders(60),
@@ -566,12 +745,25 @@ export default async function handler(request) {
 
   try {
     const accessToken = await getSpotifyAccessToken(clientId, clientSecret);
-    const payload = await fetchFullPlaylist(playlistId, accessToken);
-    responseCache = {
-      key: cacheKey,
-      expiresAt: now + API_CACHE_TTL_MS,
-      payload,
-    };
+    let payload = await fetchFullPlaylist(playlistId, accessToken);
+    if (payload.tracks.length === 0) {
+      try {
+        const hydrated = await fetchEmbedHydratedWithRetry(playlistId);
+        if (hydrated.tracks.length > 0) {
+          payload = {
+            ...hydrated,
+            name: payload.name || hydrated.name,
+            description: payload.description || hydrated.description,
+            coverUrl: payload.coverUrl || hydrated.coverUrl,
+            owner: payload.owner || hydrated.owner,
+            totalTracks: Math.max(payload.totalTracks, hydrated.tracks.length),
+          };
+        }
+      } catch {
+        // Keep the valid Web API metadata payload when embed hydration is unavailable.
+      }
+    }
+    setCachedResponse(cacheKey, payload, API_CACHE_TTL_MS);
     return new Response(JSON.stringify(payload), {
       status: 200,
       headers: getCacheHeaders(60),
@@ -582,29 +774,49 @@ export default async function handler(request) {
     if (status === 429) {
       rateLimitUntil = Date.now() + retrySec * 1000;
     }
+
+    if (isPreview && (status === 404 || status === 401 || status === 403)) {
+      const mapped = mapSpotifyErrorCode(status);
+      return jsonError(mapped.httpStatus, mapped.errorCode, mapped.message);
+    }
+
     try {
-      const hydrated = await fetchEmbedHydratedPlaylist(playlistId);
-      responseCache = {
-        key: cacheKey,
-        expiresAt: now + Math.max(API_CACHE_TTL_MS, retrySec * 1000),
-        payload: hydrated,
-      };
+      const hydrated = await fetchEmbedHydratedWithRetry(playlistId);
+      setCachedResponse(cacheKey, hydrated, Math.max(API_CACHE_TTL_MS, retrySec * 1000));
       return new Response(JSON.stringify(hydrated), {
         status: 200,
         headers: getCacheHeaders(120),
       });
-    } catch {
+    } catch (hydrateErr) {
+      if (isPreview) {
+        try {
+          const oembedPreview = await fetchOEmbedPreviewMeta(playlistId);
+          setCachedResponse(cacheKey, oembedPreview, OEMBED_CACHE_TTL_MS);
+          return new Response(JSON.stringify(oembedPreview), {
+            status: 200,
+            headers: getCacheHeaders(60),
+          });
+        } catch (oembedErr) {
+          const mapped = mapSpotifyErrorCode(
+            typeof oembedErr?.status === 'number'
+              ? oembedErr.status
+              : status ||
+                  (typeof hydrateErr?.status === 'number'
+                    ? hydrateErr.status
+                    : hydrateErr?.name === 'AbortError'
+                      ? 504
+                      : 502)
+          );
+          return jsonError(mapped.httpStatus, mapped.errorCode, mapped.message);
+        }
+      }
       const reason = status === 429
         ? 'rate_limited'
         : status === 401 || status === 403
           ? 'unauthorized'
           : 'api_error';
       const fallback = await fetchOEmbedFallback(playlistId, reason, retrySec);
-      responseCache = {
-        key: cacheKey,
-        expiresAt: now + Math.min(retrySec * 1000, OEMBED_CACHE_TTL_MS),
-        payload: fallback,
-      };
+      setCachedResponse(cacheKey, fallback, Math.min(retrySec * 1000, OEMBED_CACHE_TTL_MS));
       return new Response(JSON.stringify(fallback), {
         status: 200,
         headers: getCacheHeaders(30),

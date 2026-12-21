@@ -456,6 +456,21 @@ export function normalizeCommentRecord(row: CommentRow): VisitorComment {
 }
 
 function compareRootComments(a: VisitorComment, b: VisitorComment): number {
+  const aIsAdminRoot = Boolean(!a.parentId && a.isAdmin && !a.isDeleted);
+  const bIsAdminRoot = Boolean(!b.parentId && b.isAdmin && !b.isDeleted);
+  if (aIsAdminRoot !== bIsAdminRoot) {
+    return aIsAdminRoot ? -1 : 1;
+  }
+
+  // Admin primary comments: oldest sent -> newest sent (badges do not alter this order)
+  if (aIsAdminRoot && bIsAdminRoot) {
+    const timeA = Date.parse(a.createdAt) || 0;
+    const timeB = Date.parse(b.createdAt) || 0;
+    if (timeA !== timeB) return timeA - timeB;
+    return a.id.localeCompare(b.id);
+  }
+
+  // Visitor primary comments: keep existing order (pinned newest-first, then newest -> oldest)
   const aPinned = Boolean(a.isPinned && !a.isDeleted);
   const bPinned = Boolean(b.isPinned && !b.isDeleted);
   if (aPinned !== bPinned) {
@@ -476,7 +491,7 @@ function compareRootComments(a: VisitorComment, b: VisitorComment): number {
 
 /**
  * Idempotently merges a new or updated comment into the list without duplicating IDs,
- * keeping pinned root comments (newest pinned first) ahead of unpinned newest-first items.
+ * keeping Admin root comments oldest-first ahead of Visitor comments in existing order.
  */
 export function upsertCommentSorted(
   list: VisitorComment[],

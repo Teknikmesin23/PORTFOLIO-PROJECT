@@ -1,11 +1,10 @@
 /**
  * Applies responsive automatic Cloudinary format/quality delivery transformations
- * without mutating raw source constants. Skips GIFs and non-Cloudinary URLs.
+ * without mutating raw source constants. Skips non-Cloudinary URLs.
  */
 export function optimizeCloudinaryImage(url: string, maxWidth = 1280): string {
   if (!url || typeof url !== 'string') return url;
   if (!/^https:\/\/res\.cloudinary\.com\//i.test(url)) return url;
-  if (/\.gif(?:$|\?)/i.test(url)) return url;
   const marker = '/image/upload/';
   const idx = url.indexOf(marker);
   if (idx === -1) return url;
@@ -16,7 +15,19 @@ export function optimizeCloudinaryImage(url: string, maxWidth = 1280): string {
     return url;
   }
 
-  const width = Math.max(120, Math.round(maxWidth));
+  const width = Math.max(80, Math.round(maxWidth));
   const transform = `f_auto,q_auto,w_${width},c_limit`;
   return `${url.slice(0, idx + marker.length)}${transform}/${afterMarker}`;
+}
+
+/**
+ * Builds a responsive `srcSet` string for Cloudinary URLs so browsers download
+ * only the pixel width required for the current viewport and DPR.
+ */
+export function buildCloudinarySrcSet(url: string, widths: readonly number[]): string | undefined {
+  if (!url || typeof url !== 'string') return undefined;
+  if (!/^https:\/\/res\.cloudinary\.com\//i.test(url)) return undefined;
+  return widths
+    .map((w) => `${optimizeCloudinaryImage(url, w)} ${Math.round(w)}w`)
+    .join(', ');
 }

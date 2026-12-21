@@ -11,7 +11,7 @@ import {
 import { useLocale } from '@/src/context/PreferencesContext';
 import { AUTHOR_PROFILE } from '@/src/data/portfolioData';
 import { PORTRAIT_SRC } from '@/src/styles/editorialAssets';
-import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
+import { buildCloudinarySrcSet, optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 
 interface AboutSectionProps {
   onViewCv: () => void;
@@ -28,7 +28,8 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
   const { language, t } = useLocale();
   const [portraitLoadFailed, setPortraitLoadFailed] = useState(false);
 
-  const portraitSrc = useMemo(() => optimizeCloudinaryImage(PORTRAIT_SRC, 440), []);
+  const portraitSrc = useMemo(() => optimizeCloudinaryImage(PORTRAIT_SRC, 220), []);
+  const portraitSrcSet = useMemo(() => buildCloudinarySrcSet(PORTRAIT_SRC, [120, 220, 320]), []);
 
   const totalSkillCount = useMemo(
     () => t.about.skillGroups.reduce((acc, group) => acc + group.items.length, 0),
@@ -94,9 +95,14 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               ) : (
                 <img
                   src={portraitSrc}
+                  srcSet={portraitSrcSet}
+                  sizes="(max-width: 639px) 112px, 128px"
+                  width={128}
+                  height={160}
                   alt={t.hero.portraitAlt}
                   referrerPolicy="no-referrer"
                   loading="lazy"
+                  decoding="async"
                   onError={() => setPortraitLoadFailed(true)}
                   className="h-full w-full scale-100 object-contain object-bottom px-2 pt-3"
                 />
@@ -144,7 +150,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                     className="flex min-w-0 flex-col justify-between sm:px-6 sm:first:pl-0 sm:last:pr-0"
                   >
                     <dt className="font-ea-mono flex items-start gap-1.5 text-[9.5px] leading-[1.4] tracking-[0.1em] text-[var(--text-muted)] uppercase sm:gap-2 sm:text-[10px] sm:tracking-[0.12em]">
-                      <span className="shrink-0 font-semibold text-[var(--accent)] tabular-nums">
+                      <span className="shrink-0 font-semibold text-[var(--accent-text)] tabular-nums">
                         0{idx + 1}
                       </span>
                       <span className="min-w-0 break-words">{stat.label}</span>
@@ -177,7 +183,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               <p className="font-ea-mono text-[10.5px] font-medium tracking-[0.2em] text-[var(--text-muted)] uppercase">
                 {isId ? 'Fokus Utama' : 'Core Practice'}
               </p>
-              <span className="font-ea-mono text-[10.5px] font-medium tracking-[0.16em] text-[var(--accent)] tabular-nums">
+              <span className="font-ea-mono text-[10.5px] font-medium tracking-[0.16em] text-[var(--accent-text)] tabular-nums">
                 01 — 03
               </span>
             </div>
@@ -190,7 +196,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                 >
                   <div>
                     <div className="mb-3.5 flex items-center gap-3">
-                      <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] tabular-nums">
+                      <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent-text)] tabular-nums">
                         0{index + 1}
                       </span>
                       <span
@@ -217,7 +223,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
         <div id="skills" className="mt-14 border-t border-[var(--border-line)] pt-12">
           <div className="mb-8 flex flex-col gap-4 border-b border-[var(--border-line)] pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="font-ea-mono mb-2 text-[10.5px] font-medium tracking-[0.2em] text-[var(--accent)] uppercase">
+              <p className="font-ea-mono mb-2 text-[10.5px] font-medium tracking-[0.2em] text-[var(--accent-text)] uppercase">
                 01.B · {isId ? 'Matriks Kompetensi' : 'Competency Matrix'}
               </p>
               <h3 className="font-ea-display text-2xl font-black tracking-[-0.025em] text-[var(--text-ink)] uppercase sm:text-[30px]">
@@ -266,7 +272,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                         </span>
                         <div>
                           <div className="font-ea-mono flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase tabular-nums">
-                            <span className="text-[var(--accent)]">
+                            <span className="text-[var(--accent-text)]">
                               0{groupIndex + 1} / 0{t.about.skillGroups.length}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -289,7 +295,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                           key={skill}
                           className="liquid-glass-subcard flex items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-[13.5px] leading-[1.42] text-[var(--text-ink)]/92"
                         >
-                          <span className="font-ea-mono mt-[1px] shrink-0 text-[10px] font-semibold text-[var(--accent)] tabular-nums">
+                          <span className="font-ea-mono mt-[1px] shrink-0 text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
                             {String(itemIdx + 1).padStart(2, '0')}
                           </span>
                           <span className="min-w-0 font-medium">{skill}</span>
@@ -301,7 +307,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                   {group.note && (
                     <div className="mt-5 flex items-center gap-2.5 border-t border-[var(--border-line)] pt-4">
                       <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                      <p className="font-ea-mono text-[12px] font-medium text-[var(--accent)]">
+                      <p className="font-ea-mono text-[12px] font-medium text-[var(--accent-text)]">
                         {group.note}
                       </p>
                     </div>

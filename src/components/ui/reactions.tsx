@@ -61,6 +61,7 @@ export interface ReactionsProps {
   reactionSingular?: string;
   reactionPlural?: string;
   includingYoursLabel?: string;
+  onOpenChange?: (open: boolean) => void;
   className?: string;
 }
 
@@ -453,6 +454,7 @@ export function Reactions({
   reactionSingular = "reaction",
   reactionPlural = "reactions",
   includingYoursLabel = "including yours",
+  onOpenChange,
   className,
 }: ReactionsProps) {
   const reduced = useReduced();
@@ -582,7 +584,13 @@ export function Reactions({
               );
             })}
           </AnimatePresence>
-          <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+          <PopoverPrimitive.Root
+            open={open}
+            onOpenChange={(nextOpen) => {
+              setOpen(nextOpen);
+              onOpenChange?.(nextOpen);
+            }}
+          >
             <PopoverPrimitive.Trigger asChild>
               <motion.button
                 ref={trigger}

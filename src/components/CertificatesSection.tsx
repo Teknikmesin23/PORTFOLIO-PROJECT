@@ -75,7 +75,10 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                     <img
                       src={cert.previewSrc}
                       alt={displayTitle}
+                      width={960}
+                      height={600}
                       loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() =>
                         setFailedPreviews((prev) => ({
@@ -110,7 +113,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                 <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                   <div>
                     <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.13em] uppercase tabular-nums">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent)]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
                         {isAccreditation ? (
                           <FileCheck2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                         ) : (
@@ -145,7 +148,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                             <span className="text-[var(--text-muted)]">
                               {t.certificates.scoreLabel}:{' '}
                             </span>
-                            <strong className="font-bold text-[var(--accent)]">{cert.score}</strong>
+                            <strong className="font-bold text-[var(--accent-text)]">{cert.score}</strong>
                           </span>
                         )}
                         {cert.certificateNo && (

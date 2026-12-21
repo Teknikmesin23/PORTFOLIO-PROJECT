@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import {
   Disc3,
   LogOut,
   Pause,
   Play,
   Repeat,
+  RotateCcw,
   Shuffle,
   SkipBack,
   SkipForward,
@@ -14,9 +15,6 @@ import type { SupportedLanguage } from '@/src/utils/portfolio';
 import {
   SPOTIFY_ICON_URL,
   SPOTIFY_IFRAME_API_URL,
-  SPOTIFY_PLAYLIST_EMBED_URL,
-  SPOTIFY_PLAYLIST_ID,
-  SPOTIFY_PLAYLIST_URL,
   formatDurationMs,
   formatTotalDurationMs,
   normalizeSpotifyOEmbedPayload,
@@ -29,12 +27,23 @@ import {
   type SpotifyTrackItem,
 } from '@/src/utils/spotifyPlaylist';
 import {
+  createSeedManagedPlaylist,
+  resolveDefaultPlaylist,
+  sortManagedPlaylists,
+  type ManagedPlaylistRecord,
+} from '@/src/utils/managedPlaylists';
+import {
+  fetchManagedPlaylists,
+  subscribeToManagedPlaylists,
+} from '@/src/utils/supabasePlaylists';
+import PlaylistManagerPanel from '@/src/components/ui/PlaylistManagerPanel';
+import {
   SPOTIFY_FIXED_LOCAL_VOLUME,
   clearSdkSession,
   computeEffectivePlayableDurationMs,
   exchangeSpotifyPkceCallback,
   getSpotifyPublicClientId,
-  getValidSpotifySdkToken,
+  getValidSpotifySdkTokenResult,
   loadSpotifyWebPlaybackSdk,
   startSdkPlaybackOnDevice,
   startSpotifyPkceLogin,
@@ -73,8 +82,65 @@ type SdkConnectionStatus =
   | 'disconnected'
   | 'connecting'
   | 'ready'
+  | 'auth_cancelled'
+  | 'auth_error'
+  | 'session_expired'
   | 'premium_required'
+  | 'not_ready'
   | 'error';
+
+class PlaylistPanelErrorBoundary extends Component<
+  { children: ReactNode; resetKey: string; onRetry?: () => void },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Scoped locally inside the music panel so portfolio navigation keeps working
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          data-testid="spotify-panel-error-fallback"
+          role="alert"
+          className="spotify-ios-pane flex min-h-[260px] flex-col items-center justify-center rounded-[24px] px-6 py-12 text-center"
+        >
+          <Disc3 className="h-9 w-9 text-[#1DB954]/80" aria-hidden="true" />
+          <p className="font-ea-display mt-3 text-[18px] font-bold tracking-[-0.02em] text-[var(--text-ink)]">
+            Pemutar playlist perlu dimuat ulang
+          </p>
+          <p className="mt-1.5 max-w-md text-[13.5px] text-[var(--text-muted)]">
+            Terjadi kendala sementara saat mengganti pemutar Spotify. Halaman lain tetap dapat digunakan seperti biasa.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              this.setState({ hasError: false });
+              this.props.onRetry?.();
+            }}
+            className="liquid-glass-pill-btn mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-semibold text-[var(--text-ink)]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Muat Ulang Pemutar</span>
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const PORTFOLIO_HEADER_LOGO_URL =
   'https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png';
@@ -113,6 +179,10 @@ const PLAYLIST_COPY: Record<
     fullUnavailableNoApp: string;
     fullUnavailableConnect: string;
     premiumRequiredStatus: string;
+    authCancelledStatus: string;
+    authErrorStatus: string;
+    sessionExpiredStatus: string;
+    notReadyStatus: string;
     sdkErrorStatus: string;
     profileDescription: string;
     spotifyProfileAria: string;
@@ -156,6 +226,14 @@ const PLAYLIST_COPY: Record<
       'Connect your Spotify Premium account to play full-length tracks.',
     premiumRequiredStatus:
       'Spotify Premium is required for full-length playback.',
+    authCancelledStatus:
+      'Spotify sign-in was cancelled. Connect again anytime for full-length playback.',
+    authErrorStatus:
+      'Could not complete Spotify authorization. Check your Redirect URI and try connecting again.',
+    sessionExpiredStatus:
+      'Your Spotify session expired. Please reconnect your account.',
+    notReadyStatus:
+      'Spotify player device went offline. Waiting to reconnect…',
     sdkErrorStatus:
       'Spotify Web Playback SDK session is currently unavailable.',
     profileDescription:
@@ -200,6 +278,14 @@ const PLAYLIST_COPY: Record<
       'Hubungkan akun Spotify Premium Anda untuk memutar lagu berdurasi penuh.',
     premiumRequiredStatus:
       'Akun Spotify Premium diperlukan untuk pemutaran durasi penuh.',
+    authCancelledStatus:
+      'Login Spotify dibatalkan. Anda bisa menghubungkan kembali kapan saja untuk pemutaran penuh.',
+    authErrorStatus:
+      'Otorisasi Spotify gagal diselesaikan. Periksa konfigurasi Redirect URI lalu coba hubungkan kembali.',
+    sessionExpiredStatus:
+      'Sesi Spotify Anda telah berakhir. Silakan hubungkan kembali akun Anda.',
+    notReadyStatus:
+      'Perangkat pemutar Spotify sedang offline. Menunggu koneksi ulang…',
     sdkErrorStatus:
       'Sesi Spotify Web Playback SDK belum tersedia saat ini.',
     profileDescription:
@@ -243,6 +329,10 @@ const PLAYLIST_COPY: Record<
     fullUnavailableConnect:
       '连接您的 Spotify Premium 账号以播放完整曲目。',
     premiumRequiredStatus: '完整播放需要 Spotify Premium 账号。',
+    authCancelledStatus: '已取消 Spotify 登录，可随时重新连接以播放完整曲目。',
+    authErrorStatus: 'Spotify 授权未完成，请检查 Redirect URI 设置后重试。',
+    sessionExpiredStatus: 'Spotify 登录会话已过期，请重新连接。',
+    notReadyStatus: 'Spotify 播放设备已离线，正在等待重新连接…',
     sdkErrorStatus: 'Spotify Web Playback SDK 会话暂不可用。',
     profileDescription:
       '工作、做项目和放松时，音乐一直陪伴着我。在这个歌单里，我收藏了常常反复聆听的心爱曲目。',
@@ -285,6 +375,10 @@ const PLAYLIST_COPY: Record<
     fullUnavailableConnect:
       'Spotify Premium アカウントを接続するとフル再生できます。',
     premiumRequiredStatus: 'フル再生には Spotify Premium が必要です。',
+    authCancelledStatus: 'Spotify ログインがキャンセルされました。いつでも再接続できます。',
+    authErrorStatus: 'Spotify 認証を完了できませんでした。Redirect URI を確認して再試行してください。',
+    sessionExpiredStatus: 'Spotify セッションの有効期限が切れました。再接続してください。',
+    notReadyStatus: 'Spotify 再生デバイスがオフラインです。再接続を待機中…',
     sdkErrorStatus: 'Spotify Web Playback SDK セッションを利用できません。',
     profileDescription:
       '仕事やプロジェクト、リラックスする時間にいつも音楽が寄り添っています。このプレイリストには繰り返し聴くお気に入りの曲を集めました。',
@@ -327,6 +421,10 @@ const PLAYLIST_COPY: Record<
     fullUnavailableConnect:
       'Spotify Premium 계정을 연결해 전체 곡을 재생하세요.',
     premiumRequiredStatus: '전체 재생에는 Spotify Premium이 필요합니다.',
+    authCancelledStatus: 'Spotify 로그인이 취소되었습니다. 언제든 다시 연결할 수 있습니다.',
+    authErrorStatus: 'Spotify 인증을 완료하지 못했습니다. Redirect URI를 확인하고 다시 시도하세요.',
+    sessionExpiredStatus: 'Spotify 세션이 만료되었습니다. 계정을 다시 연결하세요.',
+    notReadyStatus: 'Spotify 재생 기기가 오프라인 상태입니다. 재연결 대기 중…',
     sdkErrorStatus: 'Spotify Web Playback SDK 세션을 사용할 수 없습니다.',
     profileDescription:
       '일하고 프로젝트를 만들고 쉴 때 언제나 음악이 함께합니다. 이 플레이리스트에는 자주 다시 듣는 좋아하는 곡들을 모았습니다.',
@@ -369,6 +467,10 @@ const PLAYLIST_COPY: Record<
     fullUnavailableConnect:
       'Подключите Spotify Premium для воспроизведения полных треков.',
     premiumRequiredStatus: 'Для полных треков требуется Spotify Premium.',
+    authCancelledStatus: 'Вход в Spotify отменён. Вы можете подключиться снова в любой момент.',
+    authErrorStatus: 'Не удалось завершить авторизацию Spotify. Проверьте Redirect URI и повторите попытку.',
+    sessionExpiredStatus: 'Сессия Spotify истекла. Подключите аккаунт снова.',
+    notReadyStatus: 'Устройство воспроизведения Spotify недоступно. Ожидание подключения…',
     sdkErrorStatus: 'Сессия Spotify Web Playback SDK недоступна.',
     profileDescription:
       'Музыка сопровождает меня во время работы, проектов и отдыха. В этом плейлисте собраны любимые треки, к которым я часто возвращаюсь.',
@@ -413,13 +515,21 @@ function loadSpotifyIFrameApi(): Promise<SpotifyIFrameAPI | null> {
   });
 }
 
-async function fetchPlaylistMetadata(signal?: AbortSignal): Promise<SpotifyPlaylistPayload | null> {
+async function fetchPlaylistMetadata(
+  playlistId: string,
+  signal?: AbortSignal
+): Promise<SpotifyPlaylistPayload | null> {
+  if (!playlistId) return null;
+  const playlistUrl = `https://open.spotify.com/playlist/${playlistId}`;
   try {
-    const res = await fetch('/api/spotify-playlist', {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal,
-    });
+    const res = await fetch(
+      `/api/spotify-playlist?playlistId=${encodeURIComponent(playlistId)}`,
+      {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal,
+      }
+    );
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       const json: unknown = await res.json();
@@ -431,7 +541,7 @@ async function fetchPlaylistMetadata(signal?: AbortSignal): Promise<SpotifyPlayl
   }
 
   try {
-    const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(SPOTIFY_PLAYLIST_URL)}`;
+    const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(playlistUrl)}`;
     const res = await fetch(oembedUrl, {
       method: 'GET',
       headers: { Accept: 'application/json' },
@@ -439,7 +549,7 @@ async function fetchPlaylistMetadata(signal?: AbortSignal): Promise<SpotifyPlayl
     });
     if (res.ok) {
       const json: unknown = await res.json();
-      return normalizeSpotifyOEmbedPayload(json, SPOTIFY_PLAYLIST_ID);
+      return normalizeSpotifyOEmbedPayload(json, playlistId);
     }
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') return null;
@@ -469,6 +579,10 @@ function SpotifyOwnerAvatar({
       <img
         src={PORTFOLIO_HEADER_LOGO_URL}
         alt={displayName || 'Portfolio'}
+        width={96}
+        height={96}
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         className="h-full w-full object-contain dark:invert"
       />
@@ -521,9 +635,19 @@ function TrackArtworkThumb({
   );
 }
 
-export default function PlaylistSection() {
+export default function PlaylistSection({
+  isAdminVerified = false,
+}: {
+  isAdminVerified?: boolean;
+} = {}) {
   const { language } = useLocale();
   const copy = PLAYLIST_COPY[language] ?? PLAYLIST_COPY.en;
+
+  const [managedPlaylists, setManagedPlaylists] = useState<ManagedPlaylistRecord[]>([]);
+  const [managedTableReady, setManagedTableReady] = useState(false);
+  const [managedLoaded, setManagedLoaded] = useState(false);
+  // Session-only visitor selection; resets to DB Default on new page load
+  const [selectedPlaylistSpotifyId, setSelectedPlaylistSpotifyId] = useState<string | null>(null);
 
   const [payload, setPayload] = useState<SpotifyPlaylistPayload | null>(null);
   const [metadataSettled, setMetadataSettled] = useState(false);
@@ -547,6 +671,7 @@ export default function PlaylistSection() {
   const sdkBasePositionMsRef = useRef<number>(0);
   const embedMountRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<SpotifyEmbedController | null>(null);
+  const prevActivePlaylistIdRef = useRef<string | null>(null);
   const isMountedRef = useRef(true);
   const lastFetchedAtRef = useRef(0);
   const minIntervalMsRef = useRef(90_000);
@@ -554,15 +679,59 @@ export default function PlaylistSection() {
   const isPlayingRef = useRef(false);
   const shuffleRef = useRef(false);
   const repeatRef = useRef(false);
+  const playlistTitleRef = useRef(copy.fallbackHeading);
   const [noticePrompted, setNoticePrompted] = useState(false);
 
+  // Fall back to the built-in portfolio playlist ONLY before the DB table is created
+  const effectivePlaylists: ManagedPlaylistRecord[] = !managedLoaded
+    ? []
+    : managedTableReady
+      ? sortManagedPlaylists(managedPlaylists)
+      : [createSeedManagedPlaylist()];
+
+  const defaultPlaylist = resolveDefaultPlaylist(effectivePlaylists);
+  const activeManagedPlaylist =
+    (selectedPlaylistSpotifyId
+      ? effectivePlaylists.find((p) => p.spotifyPlaylistId === selectedPlaylistSpotifyId)
+      : null) ?? defaultPlaylist;
+  const activePlaylistId = activeManagedPlaylist?.spotifyPlaylistId ?? null;
+  const activePlaylistUrl = activePlaylistId
+    ? `https://open.spotify.com/playlist/${activePlaylistId}`
+    : '';
+  const activePlaylistEmbedUrl = activePlaylistId
+    ? `https://open.spotify.com/embed/playlist/${activePlaylistId}`
+    : '';
+  const isEmptyList = managedLoaded && managedTableReady && effectivePlaylists.length === 0;
+
   const isSdkActive = sdkStatus === 'ready' && Boolean(sdkDeviceId && sdkPlayerRef.current);
-  const isApiMode = payload?.mode === 'api' && payload.tracks.length > 0;
+  const isApiMode = Boolean(
+    activePlaylistId &&
+      payload &&
+      payload.playlistId === activePlaylistId &&
+      payload.mode === 'api' &&
+      payload.tracks.length > 0
+  );
   const tracks: SpotifyTrackItem[] = isApiMode && payload ? payload.tracks : [];
-  const playlistUrl = payload?.playlistUrl || SPOTIFY_PLAYLIST_URL;
-  const playlistTitle = payload?.name || copy.fallbackHeading;
-  const playlistCover = payload?.coverUrl || null;
-  const owner = payload?.owner || null;
+  const playlistUrl =
+    (payload?.playlistId === activePlaylistId ? payload?.playlistUrl : '') || activePlaylistUrl;
+  const playlistTitle =
+    (payload?.playlistId === activePlaylistId ? payload?.name : '') ||
+    activeManagedPlaylist?.title ||
+    copy.fallbackHeading;
+  const playlistCover =
+    (payload?.playlistId === activePlaylistId ? payload?.coverUrl : null) ||
+    activeManagedPlaylist?.coverUrl ||
+    null;
+  const owner =
+    payload?.playlistId === activePlaylistId && payload?.owner
+      ? payload.owner
+      : activeManagedPlaylist?.ownerName
+        ? {
+            displayName: activeManagedPlaylist.ownerName,
+            avatarUrl: null,
+            profileUrl: null,
+          }
+        : null;
 
   const reportedTrack = resolveTrackByUri(tracks, playback.playingUri);
   const selectedTrack = resolveTrackByUri(tracks, selectedTrackUri);
@@ -574,14 +743,15 @@ export default function PlaylistSection() {
   isPlayingRef.current = isPlaying;
   shuffleRef.current = shuffleEnabled;
   repeatRef.current = repeatEnabled;
+  playlistTitleRef.current = playlistTitle;
 
   // Initialize Spotify Web Playback SDK when public PKCE client ID is configured and listener has a session
   const connectSdkPlayer = useCallback(
     async (clientId: string) => {
       if (!clientId || sdkPlayerRef.current) return;
-      const token = await getValidSpotifySdkToken(clientId);
+      const { token, expired } = await getValidSpotifySdkTokenResult(clientId);
       if (!token || !isMountedRef.current) {
-        setSdkStatus('disconnected');
+        setSdkStatus(expired ? 'session_expired' : 'disconnected');
         return;
       }
 
@@ -595,8 +765,13 @@ export default function PlaylistSection() {
       const player = new window.Spotify.Player({
         name: 'Portfolio Audio Player',
         getOAuthToken: (cb) => {
-          void getValidSpotifySdkToken(clientId).then((fresh) => {
-            if (fresh) cb(fresh);
+          void getValidSpotifySdkTokenResult(clientId).then(({ token: fresh, expired: isExpired }) => {
+            if (fresh) {
+              cb(fresh);
+            } else if (isExpired && isMountedRef.current) {
+              setSdkDeviceId(null);
+              setSdkStatus('session_expired');
+            }
           });
         },
         volume: SPOTIFY_FIXED_LOCAL_VOLUME,
@@ -621,19 +796,27 @@ export default function PlaylistSection() {
       player.addListener('not_ready', () => {
         if (!isMountedRef.current) return;
         setSdkDeviceId(null);
-        setSdkStatus('disconnected');
+        setSdkStatus('not_ready');
       });
 
       player.addListener('initialization_error', () => {
         if (!isMountedRef.current) return;
+        sdkPlayerRef.current = null;
+        setSdkDeviceId(null);
         setSdkStatus('error');
       });
 
       player.addListener('authentication_error', () => {
         if (!isMountedRef.current) return;
+        try {
+          player.disconnect();
+        } catch {
+          // ignore
+        }
+        sdkPlayerRef.current = null;
         clearSdkSession();
         setSdkDeviceId(null);
-        setSdkStatus('disconnected');
+        setSdkStatus('session_expired');
       });
 
       player.addListener('account_error', () => {
@@ -675,11 +858,20 @@ export default function PlaylistSection() {
     if (!publicClientId) return;
     let cancelled = false;
     void (async () => {
-      await exchangeSpotifyPkceCallback(publicClientId);
+      const callbackResult = await exchangeSpotifyPkceCallback(publicClientId);
       if (cancelled || !isMountedRef.current) return;
-      const token = await getValidSpotifySdkToken(publicClientId);
-      if (token && !cancelled && isMountedRef.current) {
+      if (callbackResult.handled && callbackResult.error) {
+        setNoticePrompted(true);
+        setSdkStatus(callbackResult.error === 'cancelled' ? 'auth_cancelled' : 'auth_error');
+        return;
+      }
+      const { token, expired } = await getValidSpotifySdkTokenResult(publicClientId);
+      if (cancelled || !isMountedRef.current) return;
+      if (token) {
         await connectSdkPlayer(publicClientId);
+      } else if (expired) {
+        setNoticePrompted(true);
+        setSdkStatus('session_expired');
       }
     })();
 
@@ -724,55 +916,140 @@ export default function PlaylistSection() {
     setPlayback(INITIAL_PLAYBACK);
   }, [publicClientId]);
 
-  const refreshMetadata = useCallback(async (force = false) => {
-    const now = Date.now();
-    if (
-      !force &&
-      !shouldPollMetadata({
-        isVisible: true,
-        isTabActive: typeof document === 'undefined' ? true : document.visibilityState === 'visible',
-        lastFetchedAt: lastFetchedAtRef.current,
-        now,
-        minIntervalMs: minIntervalMsRef.current,
-      })
-    ) {
-      return;
-    }
-
+  const stopActiveAudio = useCallback(() => {
     inFlightRef.current?.abort();
-    const abortController = new AbortController();
-    inFlightRef.current = abortController;
-
-    const next = await fetchPlaylistMetadata(abortController.signal);
-    if (!isMountedRef.current || abortController.signal.aborted) return;
-
-    lastFetchedAtRef.current = Date.now();
-    if (next) {
-      minIntervalMsRef.current = Math.max(60_000, next.retryAfterSec * 1000);
-      setPayload((prev) => {
-        if (!prev) return next;
-        if (
-          prev.mode === 'api' &&
-          prev.tracks.length > 0 &&
-          next.mode === 'embed' &&
-          (next.reason === 'rate_limited' || isPlayingRef.current)
-        ) {
-          return prev;
-        }
-        return next;
-      });
+    inFlightRef.current = null;
+    if (sdkPlayerRef.current) {
+      try {
+        void sdkPlayerRef.current.pause().catch(() => {
+          // ignore if no active transfer
+        });
+      } catch {
+        // ignore
+      }
     }
-    setMetadataSettled(true);
+    if (controllerRef.current) {
+      try {
+        controllerRef.current.pause();
+      } catch {
+        // ignore
+      }
+      try {
+        controllerRef.current.destroy();
+      } catch {
+        // ignore
+      }
+      controllerRef.current = null;
+    }
+    if (embedMountRef.current) {
+      embedMountRef.current.replaceChildren();
+    }
+    setPlayback(INITIAL_PLAYBACK);
+    setSelectedTrackUri(null);
+    setAudioError(false);
+    setNoticePrompted(false);
+    setIframeApiFailed(false);
+  }, []);
+
+  // Load managed playlists from Supabase and subscribe to cross-device Realtime updates
+  const loadManagedList = useCallback(async () => {
+    try {
+      const result = await fetchManagedPlaylists();
+      if (!isMountedRef.current) return;
+      setManagedTableReady(result.tableReady);
+      setManagedPlaylists(result.items);
+    } catch {
+      if (!isMountedRef.current) return;
+      setManagedTableReady(false);
+      setManagedPlaylists([]);
+    } finally {
+      if (isMountedRef.current) setManagedLoaded(true);
+    }
   }, []);
 
   useEffect(() => {
     isMountedRef.current = true;
-    void refreshMetadata(true);
+    void loadManagedList();
+    const unsubscribe = subscribeToManagedPlaylists(() => {
+      void loadManagedList();
+    });
     return () => {
       isMountedRef.current = false;
+      unsubscribe();
       inFlightRef.current?.abort();
     };
-  }, [refreshMetadata]);
+  }, [loadManagedList]);
+
+  const refreshMetadata = useCallback(
+    async (force = false) => {
+      if (!activePlaylistId) {
+        setPayload(null);
+        setMetadataSettled(managedLoaded);
+        return;
+      }
+      const now = Date.now();
+      if (
+        !force &&
+        !shouldPollMetadata({
+          isVisible: true,
+          isTabActive:
+            typeof document === 'undefined' ? true : document.visibilityState === 'visible',
+          lastFetchedAt: lastFetchedAtRef.current,
+          now,
+          minIntervalMs: minIntervalMsRef.current,
+        })
+      ) {
+        return;
+      }
+
+      inFlightRef.current?.abort();
+      const abortController = new AbortController();
+      inFlightRef.current = abortController;
+
+      const requestedId = activePlaylistId;
+      const next = await fetchPlaylistMetadata(requestedId, abortController.signal);
+      if (!isMountedRef.current || abortController.signal.aborted) return;
+
+      lastFetchedAtRef.current = Date.now();
+      if (next && next.playlistId === requestedId) {
+        minIntervalMsRef.current = Math.max(60_000, next.retryAfterSec * 1000);
+        setPayload((prev) => {
+          if (!prev || prev.playlistId !== requestedId) return next;
+          if (
+            prev.mode === 'api' &&
+            prev.tracks.length > 0 &&
+            next.mode === 'embed' &&
+            (next.reason === 'rate_limited' || isPlayingRef.current)
+          ) {
+            return prev;
+          }
+          return next;
+        });
+      }
+      setMetadataSettled(true);
+    },
+    [activePlaylistId, managedLoaded]
+  );
+
+  // Stop prior audio & fetch fresh metadata strictly when activePlaylistId changes
+  useEffect(() => {
+    if (!managedLoaded) return;
+    if (prevActivePlaylistIdRef.current !== null && prevActivePlaylistIdRef.current !== activePlaylistId) {
+      stopActiveAudio();
+    }
+    prevActivePlaylistIdRef.current = activePlaylistId;
+    lastFetchedAtRef.current = 0;
+
+    if (!activePlaylistId) {
+      setPayload(null);
+      setMetadataSettled(true);
+      return;
+    }
+
+    setPayload(null);
+    setMetadataSettled(false);
+    void refreshMetadata(true);
+  }, [activePlaylistId, managedLoaded, refreshMetadata, stopActiveAudio]);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -849,16 +1126,17 @@ export default function PlaylistSection() {
         } catch {
           // ignore on browsers without activateElement
         }
-        const token = await getValidSpotifySdkToken(publicClientId);
+        const { token, expired } = await getValidSpotifySdkTokenResult(publicClientId);
         if (!token || !isMountedRef.current) {
-          setSdkStatus('disconnected');
+          setSdkDeviceId(null);
+          setSdkStatus(expired ? 'session_expired' : 'disconnected');
           return;
         }
         const attempt = await startSdkPlaybackOnDevice({
           accessToken: token,
           deviceId: sdkDeviceId,
           trackUri: track.uri,
-          playlistUri: `spotify:playlist:${SPOTIFY_PLAYLIST_ID}`,
+          ...(activePlaylistId ? { playlistUri: `spotify:playlist:${activePlaylistId}` } : {}),
           positionMs: startPositionMs,
         });
         if (!attempt.ok) {
@@ -879,7 +1157,7 @@ export default function PlaylistSection() {
         }
       })();
     },
-    [isSdkActive, publicClientId, sdkDeviceId]
+    [activePlaylistId, isSdkActive, publicClientId, sdkDeviceId]
   );
 
   const pickNextTrack = useCallback(
@@ -898,29 +1176,68 @@ export default function PlaylistSection() {
 
   // Fallback official Spotify embed ONLY when playlist tracks could not be loaded
   useEffect(() => {
-    if (!metadataSettled || isApiMode || iframeApiFailed) return;
+    if (!metadataSettled || isApiMode || iframeApiFailed || !activePlaylistId) return;
     const mountEl = embedMountRef.current;
-    if (!mountEl || controllerRef.current) return;
+    if (!mountEl) return;
 
     let cancelled = false;
+    let titleObserver: MutationObserver | null = null;
+    const targetPlaylistId = activePlaylistId;
+    const iframeTitle = playlistTitleRef.current || copy.fallbackHeading;
+
+    if (controllerRef.current) {
+      try {
+        controllerRef.current.destroy();
+      } catch {
+        // ignore
+      }
+      controllerRef.current = null;
+    }
+
+    const assignIframeTitle = (container: HTMLElement) => {
+      const iframe = container.querySelector('iframe');
+      if (iframe && !iframe.getAttribute('title')) {
+        iframe.setAttribute('title', iframeTitle);
+        return true;
+      }
+      return Boolean(iframe);
+    };
+
     void loadSpotifyIFrameApi().then((IFrameAPI) => {
       if (cancelled || !isMountedRef.current) return;
       if (!IFrameAPI) {
+        embedMountRef.current?.replaceChildren();
         setIframeApiFailed(true);
         return;
       }
       const target = embedMountRef.current;
       if (!target) return;
 
+      // Mount Spotify controller into a fresh unmanaged child node so React's own
+      // ref node is never replaced by IFrameAPI (prevents NotFoundError removeChild crashes).
+      const innerMount = document.createElement('div');
+      target.replaceChildren(innerMount);
+
+      if (typeof MutationObserver !== 'undefined') {
+        titleObserver = new MutationObserver(() => {
+          if (assignIframeTitle(target)) {
+            titleObserver?.disconnect();
+            titleObserver = null;
+          }
+        });
+        titleObserver.observe(target, { childList: true, subtree: true });
+      }
+
       try {
         IFrameAPI.createController(
-          target,
+          innerMount,
           {
-            uri: `spotify:playlist:${SPOTIFY_PLAYLIST_ID}`,
+            uri: `spotify:playlist:${targetPlaylistId}`,
             width: '100%',
             height: typeof window !== 'undefined' && window.innerWidth < 640 ? 448 : 420,
           },
           (controller) => {
+            assignIframeTitle(target);
             if (cancelled || !isMountedRef.current) {
               try {
                 controller.destroy();
@@ -931,7 +1248,7 @@ export default function PlaylistSection() {
             }
             controllerRef.current = controller;
             controller.addListener('playback_update', (event) => {
-              if (!isMountedRef.current) return;
+              if (cancelled || !isMountedRef.current) return;
               const patch = parseSpotifyEmbedPlaybackUpdate(event);
               if (!patch) return;
               setPlayback((prev) => ({
@@ -945,14 +1262,27 @@ export default function PlaylistSection() {
           }
         );
       } catch {
+        titleObserver?.disconnect();
+        titleObserver = null;
+        target.replaceChildren();
         setIframeApiFailed(true);
       }
     });
 
     return () => {
       cancelled = true;
+      titleObserver?.disconnect();
+      if (controllerRef.current) {
+        try {
+          controllerRef.current.destroy();
+        } catch {
+          // ignore
+        }
+        controllerRef.current = null;
+      }
+      embedMountRef.current?.replaceChildren();
     };
-  }, [iframeApiFailed, isApiMode, metadataSettled]);
+  }, [activePlaylistId, copy.fallbackHeading, iframeApiFailed, isApiMode, metadataSettled]);
 
   useEffect(() => {
     return () => {
@@ -1067,13 +1397,21 @@ export default function PlaylistSection() {
   const statusNoticeMessage =
     sdkStatus === 'premium_required'
       ? copy.premiumRequiredStatus
-      : sdkStatus === 'error'
-        ? copy.sdkErrorStatus
-        : !isSdkActive && publicClientId
-          ? copy.fullUnavailableConnect
-          : !isSdkActive
-            ? copy.fullUnavailableNoApp
-            : null;
+      : sdkStatus === 'auth_cancelled'
+        ? copy.authCancelledStatus
+        : sdkStatus === 'auth_error'
+          ? copy.authErrorStatus
+          : sdkStatus === 'session_expired'
+            ? copy.sessionExpiredStatus
+            : sdkStatus === 'not_ready'
+              ? copy.notReadyStatus
+              : sdkStatus === 'error'
+                ? copy.sdkErrorStatus
+                : !isSdkActive && publicClientId
+                  ? copy.fullUnavailableConnect
+                  : !isSdkActive
+                    ? copy.fullUnavailableNoApp
+                    : null;
 
   return (
     <section
@@ -1221,7 +1559,89 @@ export default function PlaylistSection() {
             </div>
           </header>
 
-          {!metadataSettled ? (
+          {/* Verified Admin-Only Playlist Management Panel */}
+          {isAdminVerified && (
+            <PlaylistManagerPanel
+              playlists={managedPlaylists}
+              tableReady={managedTableReady}
+              onPlaylistsChanged={(next) => {
+                setManagedTableReady(true);
+                setManagedPlaylists(next);
+              }}
+              onSelectPreviewInPlayer={(spotifyPlaylistId) => {
+                setSelectedPlaylistSpotifyId(spotifyPlaylistId);
+              }}
+            />
+          )}
+
+          {/* Compact Liquid Glass Public Playlist Switcher (session-only selection) */}
+          {effectivePlaylists.length > 1 && (
+            <nav
+              aria-label="Pilih playlist"
+              data-testid="public-playlist-switcher"
+              className="mb-4 flex items-center gap-2 overflow-x-auto pb-1 sm:mb-5"
+            >
+              {effectivePlaylists.map((item) => {
+                const isSelected = item.spotifyPlaylistId === activePlaylistId;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-testid={`playlist-switch-${item.spotifyPlaylistId}`}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      if (item.spotifyPlaylistId === activePlaylistId) return;
+                      stopActiveAudio();
+                      setSelectedPlaylistSpotifyId(item.spotifyPlaylistId);
+                    }}
+                    className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors duration-150 ${
+                      isSelected
+                        ? 'border-[#1DB954]/60 bg-[#1DB954]/14 text-[#15803d] dark:border-[#1ed760]/55 dark:bg-[#1DB954]/20 dark:text-[#1ed760]'
+                        : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'
+                    }`}
+                  >
+                    {item.coverUrl ? (
+                      <img
+                        src={item.coverUrl}
+                        alt=""
+                        width={20}
+                        height={20}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-5 w-5 shrink-0 rounded-full object-cover"
+                      />
+                    ) : (
+                      <Disc3 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="max-w-[180px] truncate">{item.title}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+
+          <PlaylistPanelErrorBoundary
+            resetKey={activePlaylistId ?? 'none'}
+            onRetry={() => {
+              stopActiveAudio();
+              void refreshMetadata(true);
+            }}
+          >
+          {isEmptyList ? (
+            <div
+              data-testid="spotify-empty-state"
+              className="spotify-ios-pane flex min-h-[260px] flex-col items-center justify-center rounded-[24px] px-6 py-12 text-center"
+            >
+              <Disc3 className="h-9 w-9 text-[var(--text-muted)]/60" aria-hidden="true" />
+              <p className="font-ea-display mt-3 text-[18px] font-bold tracking-[-0.02em] text-[var(--text-ink)]">
+                Belum ada playlist yang ditampilkan
+              </p>
+              <p className="mt-1.5 max-w-md text-[13.5px] text-[var(--text-muted)]">
+                Daftar playlist sedang kosong. Silakan kembali lagi nanti.
+              </p>
+            </div>
+          ) : !metadataSettled ? (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               <div className="spotify-ios-pane flex min-h-[460px] flex-col items-center justify-center rounded-[24px] p-6 lg:col-span-5">
                 <Disc3 className="h-9 w-9 animate-spin text-[#1DB954]/80" aria-hidden="true" />
@@ -1659,21 +2079,15 @@ export default function PlaylistSection() {
                   <span data-testid="spotify-status-text" className="truncate">
                     {audioError
                       ? copy.audioErrorStatus
-                      : sdkStatus === 'premium_required'
-                        ? copy.premiumRequiredStatus
-                        : sdkStatus === 'error'
-                          ? copy.sdkErrorStatus
-                          : isSdkActive && playback.isBuffering
-                            ? copy.bufferingStatus
-                            : isPlaying && activeTrack
-                              ? `${copy.playingStatus} · ${activeTrack.title}`
-                              : isSdkActive && activeTrack && playback.positionMs > 0
-                                ? `${copy.pausedStatus} · ${activeTrack.title}`
-                                : !isSdkActive && publicClientId
-                                  ? copy.fullUnavailableConnect
-                                  : !isSdkActive
-                                    ? copy.fullUnavailableNoApp
-                                    : copy.readyStatus}
+                      : statusNoticeMessage && !isSdkActive
+                        ? statusNoticeMessage
+                        : isSdkActive && playback.isBuffering
+                          ? copy.bufferingStatus
+                          : isPlaying && activeTrack
+                            ? `${copy.playingStatus} · ${activeTrack.title}`
+                            : isSdkActive && activeTrack && playback.positionMs > 0
+                              ? `${copy.pausedStatus} · ${activeTrack.title}`
+                              : copy.readyStatus}
                   </span>
                   <span
                     data-testid="spotify-mode-badge"
@@ -1709,6 +2123,10 @@ export default function PlaylistSection() {
                     <img
                       src={playlistCover}
                       alt={playlistTitle}
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-5 w-5 shrink-0 rounded-[5px] border border-[var(--border-line)] object-cover"
                     />
@@ -1725,11 +2143,12 @@ export default function PlaylistSection() {
 
               <div className="w-full overflow-hidden rounded-[18px] border border-[var(--border-line)] bg-[#121212] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.45)]">
                 <div ref={embedMountRef} data-testid="spotify-embed-mount" className="w-full" />
-                {iframeApiFailed && (
+                {iframeApiFailed && activePlaylistEmbedUrl && (
                   <iframe
+                    key={activePlaylistEmbedUrl}
                     data-testid="spotify-embed-iframe"
                     title={playlistTitle}
-                    src={SPOTIFY_PLAYLIST_EMBED_URL}
+                    src={activePlaylistEmbedUrl}
                     width="100%"
                     height="448"
                     frameBorder="0"
@@ -1741,6 +2160,7 @@ export default function PlaylistSection() {
               </div>
             </div>
           )}
+          </PlaylistPanelErrorBoundary>
         </div>
       </div>
     </section>

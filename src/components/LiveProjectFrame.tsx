@@ -82,7 +82,7 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
       >
         {!loaded && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--bg-muted)] text-[var(--text-muted)]">
-            <span className="font-ea-mono text-[10px] tracking-[0.18em] uppercase opacity-75">
+            <span className="font-ea-mono text-[10px] font-medium tracking-[0.18em] text-[var(--text-muted)] uppercase">
               {displayHost}
             </span>
             <span className="h-1 w-20 overflow-hidden rounded-full bg-[var(--border-line)]">

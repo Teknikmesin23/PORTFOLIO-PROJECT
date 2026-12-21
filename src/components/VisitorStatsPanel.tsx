@@ -203,9 +203,6 @@ export default function VisitorStatsPanel({
               <h3 className="font-ea-display text-base font-bold tracking-[-0.02em] text-[var(--text-ink)] uppercase sm:text-lg">
                 {copy.statsPanelTitle}
               </h3>
-              <p className="font-ea-mono mt-0.5 text-[10.5px] leading-snug tracking-[0.04em] text-[var(--text-muted)]">
-                {copy.statsPanelSubtitle}
-              </p>
             </div>
 
             <button
@@ -332,23 +329,19 @@ export default function VisitorStatsPanel({
                     </div>
 
                     {/* Aggregate Locations (rendered strictly from real DB aggregate rows if any) */}
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                      <Globe2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                      {stats.locations.length > 0 ? (
-                        stats.locations.slice(0, 4).map((loc) => (
+                    {stats.locations.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                        <Globe2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                        {stats.locations.slice(0, 4).map((loc) => (
                           <span
                             key={`${loc.country}-${loc.city}`}
                             className="font-ea-mono rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] text-[var(--text-ink)] tabular-nums"
                           >
                             {loc.city ? `${loc.city}, ${loc.country}` : loc.country} ({loc.count})
                           </span>
-                        ))
-                      ) : (
-                        <span className="font-ea-mono text-[10px]">
-                          {copy.statsNoLocationsLabel}
-                        </span>
-                      )}
-                    </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

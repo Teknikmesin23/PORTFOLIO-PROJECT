@@ -1,0 +1,713 @@
+# IMPLEMENTATION PROMPT — PERSONAL BOOK & MOTIVATIONAL NOTES ARCHIVE
+
+## 1. Project Objective
+
+Lakukan pengembangan pada website portofolio pribadi saya yang sudah ada, khususnya pada halaman **Reading & Notes Archive**, dengan menambahkan satu karya buku autobiografis pada kategori **Books / E-books** dan sejumlah catatan reflektif serta kutipan motivasi pada kategori **Personal Notes**.
+
+Buku ini merupakan karya personal Ananda Nur Daffa Zain yang menceritakan perjalanan kehidupannya sepanjang tahun 2022–2026, meliputi kehilangan, pendidikan, ambisi, perjuangan finansial, kegagalan, percintaan, pendewasaan diri, spiritualitas, serta harapan untuk membangun kehidupan yang lebih baik pada tahun 2027.
+
+Jadikan buku ini sebagai karya sastra autobiografis yang profesional, bukan sekadar artikel blog, kumpulan motivasi biasa, maupun laporan perjalanan hidup.
+
+Seluruh pengembangan harus terintegrasi dengan arsitektur, komponen, navigasi, dan design system website yang sudah tersedia.
+
+---
+
+## 2. Global Design & Development Rules
+
+Sebelum melakukan implementasi, pelajari terlebih dahulu struktur project, source code, design system, komponen, typography, colour palette, routing, dan mekanisme penyimpanan data archive yang sudah digunakan.
+
+Ketentuan pengembangan:
+
+- Pertahankan identitas visual website yang sudah ada.
+- Gunakan warna, aksen, background, border, shadow, dan komponen sesuai tema website saat ini.
+- Jangan membuat design system atau colour palette baru yang bertentangan dengan desain utama.
+- Pertahankan seluruh halaman, menu, fitur, dan konten yang sudah tersedia.
+- Jangan mengubah halaman utama website secara keseluruhan.
+- Gunakan kembali komponen existing apabila memungkinkan.
+- Pastikan tampilan optimal pada desktop, tablet, dan smartphone.
+- Pertahankan mekanisme pencarian dan filter kategori pada Reading & Notes Archive.
+- Jangan menampilkan elemen placeholder, dummy content, tombol yang tidak berfungsi, atau informasi yang belum tersedia.
+- Gunakan pendekatan editorial yang minimalis, premium, profesional, elegan, dan timeless.
+- Apabila website mendukung beberapa tema, pastikan seluruh komponen baru mengikuti tema aktif secara otomatis.
+
+---
+
+# PART A — BOOKS / E-BOOKS
+
+## 3. Book Identity & Metadata
+
+Tambahkan satu entri buku dengan informasi berikut:
+
+**Title:** Ceritaku Belum Selesai
+
+**English Title:** My Story Is Not Over Yet
+
+**Subtitle:** Tentang kehilangan, keberanian, dan perjalanan menemukan kembali diri sendiri.
+
+**Author:** Ananda Nur Daffa Zain
+
+**Category:** Books / E-books
+
+**Genre:** Autobiographical Literature, Personal Reflection, Self-Development, Spirituality
+
+**Language:** Bahasa Indonesia
+
+**Story Period:** 2022–2026
+
+**Edition:** First Edition
+
+**Publication Year:** 2026
+
+**Planned Signing Date:** 31 December 2026
+
+**Location:** Balikpapan, Indonesia
+
+**Publisher:** Independent Personal Publication
+
+**Slug:** ceritaku-belum-selesai
+
+**Tags:** Autobiography, Life Journey, Personal Growth, Resilience, Faith, Reflection, Self-Discovery
+
+**Book Description:**
+
+Ceritaku Belum Selesai merupakan sebuah perjalanan autobiografis tentang seorang pemuda yang berusaha memahami kehidupan melalui kehilangan, ambisi, kegagalan, cinta, dan keberanian untuk memulai kembali. Berawal dari sebuah kabar duka pada Januari 2022, kisah ini menelusuri perjalanan pendidikan, perjuangan finansial, perubahan arah hidup, hingga perenungan tentang arti keberhasilan yang sesungguhnya. Sebuah pengingat bahwa manusia tidak harus memiliki kehidupan yang sempurna untuk tetap memiliki alasan memperjuangkan hari esok.
+
+**Featured Quote:**
+
+“Aku telah kehilangan beberapa bab yang paling indah dalam hidupku. Namun, selama Allah masih mengizinkanku melangkah, ceritaku belum selesai.”
+
+---
+
+## 4. Book Cover Design
+
+Buat sampul buku yang memiliki kualitas visual seperti buku autobiografi dan refleksi kehidupan yang diterbitkan secara profesional.
+
+Konsep sampul:
+
+- Minimalist literary book cover.
+- Modern editorial typography.
+- Komposisi yang elegan dan memiliki ruang kosong yang proporsional.
+- Visual perjalanan seorang manusia menuju cakrawala, sebagai simbol harapan, kesendirian, dan keberanian.
+- Jalan panjang, siluet seseorang, atau cahaya di ujung perjalanan dapat digunakan sebagai elemen simbolis.
+- Hindari ilustrasi yang terlalu ramai, dekorasi berlebihan, maupun desain yang menyerupai poster motivasi.
+- Sesuaikan seluruh warna dengan tema website yang sudah ada.
+- Gunakan rasio sampul buku 2:3.
+- Pastikan judul terbaca dengan jelas pada ukuran thumbnail.
+
+Susunan teks sampul:
+
+**CERITAKU  
+BELUM SELESAI**
+
+*Tentang kehilangan, keberanian, dan perjalanan menemukan kembali diri sendiri.*
+
+**ANANDA NUR DAFFA ZAIN**
+
+2022–2026
+
+First Edition
+
+Buat sampul sebagai aset visual lokal berkualitas tinggi atau komponen SVG yang responsif, sesuai kemampuan project. Pastikan tidak bergantung pada gambar eksternal yang tidak stabil.
+
+---
+
+## 5. Book Archive Card
+
+Pada kategori Books / E-books, tampilkan kartu buku yang memuat:
+
+- Book cover.
+- Judul dan subjudul.
+- Nama penulis.
+- Tahun publikasi.
+- Genre dan bahasa.
+- Deskripsi singkat.
+- Estimasi waktu membaca berdasarkan jumlah kata sebenarnya.
+- Tombol **Read Book**.
+- Tombol **View Details**, apabila diperlukan.
+- Tombol **Download PDF** hanya jika file PDF yang valid sudah tersedia.
+
+Kartu buku harus menyatu secara alami dengan desain archive yang sudah ada.
+
+Ketika pengguna memilih Read Book, arahkan pengguna menuju halaman khusus membaca buku.
+
+---
+
+## 6. Dedicated Book Reading Experience
+
+Buat halaman membaca buku yang memberikan pengalaman seperti membaca e-book profesional, bukan seperti membaca halaman artikel biasa.
+
+Implementasikan:
+
+### Book Introduction
+
+- Book cover.
+- Title and subtitle.
+- Author information.
+- Publication details.
+- Opening quotation.
+- Short synopsis.
+- Tombol Start Reading.
+
+### Reading Interface
+
+- Typography yang nyaman untuk membaca teks panjang.
+- Lebar area membaca yang proporsional, sekitar 60–75 karakter per baris pada desktop.
+- Line height yang nyaman.
+- Paragraph spacing yang konsisten.
+- Chapter title dengan hierarki visual yang jelas.
+- Drop cap pada awal bab apabila sesuai dengan desain.
+- Kutipan reflektif pada akhir setiap bab.
+- Reading progress indicator.
+- Previous Chapter dan Next Chapter.
+- Table of Contents.
+- Back to Archive.
+- Bookmark atau Continue Reading menggunakan local storage.
+- Pengaturan ukuran teks apabila dapat diimplementasikan tanpa mengganggu tampilan.
+
+Pada desktop, daftar isi dapat ditempatkan pada sidebar. Pada smartphone, gunakan navigasi ringkas yang dapat dibuka dan ditutup.
+
+Sediakan opsi membaca seluruh buku secara berurutan serta navigasi menuju bab tertentu.
+
+Pastikan setiap bab memiliki anchor atau URL yang dapat dibagikan.
+
+---
+
+# PART B — COMPLETE BOOK MANUSCRIPT
+
+## 7. Editorial & Literary Writing Standards
+
+Gunakan naskah berikut sebagai fondasi utama buku.
+
+Lakukan penyuntingan akhir dengan standar penulisan sastra autobiografis profesional, setara dengan kualitas karya nonfiksi naratif dan literary memoir yang diterbitkan secara umum.
+
+Ketentuan penulisan:
+
+- Gunakan perspektif orang pertama dengan kata “aku”.
+- Gunakan bahasa Indonesia yang natural, matang, puitis, tetapi tetap mudah dipahami.
+- Bangun alur kronologis dari tahun 2022 hingga penghujung tahun 2026.
+- Ciptakan transisi antarbab yang halus dan saling berhubungan.
+- Seimbangkan narasi pengalaman, refleksi filosofis, emosi, dan spiritualitas.
+- Hindari kalimat motivasi klise yang terlalu sering digunakan.
+- Hindari pengulangan frasa dan gagasan yang berlebihan.
+- Jangan membuat narasi terlalu dramatis atau seolah meminta belas kasihan pembaca.
+- Jangan menjadikan keberhasilan finansial sebagai bentuk pamer kekayaan.
+- Jangan mencantumkan nominal keuntungan trading, merek barang, identitas mantan pasangan, atau detail pribadi yang tidak diperlukan.
+- Jangan menambahkan dialog, kejadian, tanggal, atau pengalaman yang tidak pernah diberikan oleh penulis.
+- Integrasikan nilai keberanian, pengendalian diri, kegigihan, penerimaan, rasa syukur, ikhtiar, dan tawakal.
+- Tempatkan trading sebagai pengalaman pembelajaran mengenai risiko, keserakahan, tanggung jawab, dan pengendalian diri, bukan sebagai promosi cara memperoleh kekayaan dengan cepat.
+- Pertahankan panjang buku secara wajar sebagai mini e-book reflektif.
+- Gunakan gaya sastra yang orisinal tanpa meniru secara langsung gaya penulis tertentu.
+
+Jangan mengubah buku menjadi artikel akademik atau tulisan motivasi yang menggurui. Pembaca harus dapat merasakan perjalanan penulis melalui cerita yang disampaikan.
+
+---
+
+# CERITAKU BELUM SELESAI
+
+### Tentang kehilangan, keberanian, dan perjalanan menemukan kembali diri sendiri.
+
+**Ananda Nur Daffa Zain**
+
+---
+
+## Persembahan
+
+Untuk Ibu, yang telah lebih dahulu pulang sebelum sempat menyaksikan banyak hal dalam kehidupanku.
+
+Untuk Ayah dan keluargaku, yang menjadi bagian dari setiap langkah yang sedang kuperjuangkan.
+
+Untuk seseorang yang pernah berjalan bersamaku, meskipun pada akhirnya perjalanan kami menemukan arah yang berbeda.
+
+Dan untuk diriku sendiri, yang masih belajar berdiri setelah berkali-kali terjatuh.
+
+---
+
+## Prolog — Sebelum Aku Menjadi Diriku Hari Ini
+
+Ada bagian dari kehidupan yang tidak pernah kita rencanakan, tetapi justru paling banyak mengubah siapa diri kita.
+
+Aku pernah memiliki begitu banyak impian. Aku menyusun masa depan dengan keyakinan bahwa selama aku bekerja keras, segala sesuatu akan berjalan sebagaimana yang kuharapkan. Namun, kehidupan memiliki caranya sendiri untuk mengajarkan bahwa manusia tidak pernah benar-benar memegang kendali atas segala hal.
+
+Dalam beberapa tahun terakhir, aku mengenal kehilangan sebelum siap menerimanya, merasakan keberhasilan sebelum mampu menjaganya, dan mencintai seseorang sebelum memahami bagaimana merelakan.
+
+Aku pernah berada begitu dekat dengan sesuatu yang kuimpikan. Namun, aku juga pernah berada dalam keadaan ketika menjalani hari berikutnya saja menjadi sebuah perjuangan.
+
+Buku ini bukan tentang seseorang yang telah berhasil menaklukkan kehidupan. Ini adalah catatan tentang seorang manusia yang masih belajar memahami dirinya sendiri, menerima masa lalunya, dan menemukan keberanian untuk melanjutkan perjalanan.
+
+Semuanya bermula pada sebuah pagi di bulan Januari.
+
+---
+
+## Bab I — Januari yang Mengubah Segalanya
+
+*2022 — The Beginning of a Different Life*
+
+Awal tahun 2022 seharusnya menjadi permulaan yang menyenangkan. Aku masih duduk di kelas sebelas SMA, ketika kehidupan perlahan kembali menemukan ritmenya setelah masa pandemi. Seperti anak muda pada umumnya, aku memiliki banyak harapan tentang masa depan.
+
+Namun, pada 3 Januari 2022, sekitar pukul sembilan pagi, sebuah kabar dari rumah sakit mengubah arah kehidupanku. Kabar itu kemudian terdengar melalui pengeras suara masjid.
+
+Ibuku telah berpulang.
+
+Ada kenyataan yang begitu sulit diterima ketika seseorang yang selama ini menjadi bagian dari kehidupan kita tiba-tiba hanya dapat kita temui melalui kenangan dan doa.
+
+Sejak hari itu, kehidupan tidak lagi terasa sama. Aku mulai belajar menjadi lebih mandiri, meskipun saat itu aku belum sepenuhnya memahami arti kedewasaan.
+
+Ada begitu banyak hal yang kemudian terjadi dalam hidupku. Pencapaian, kegagalan, perjalanan ke tempat-tempat baru, dan berbagai keputusan yang membentuk siapa diriku hari ini. Di antara semuanya, terkadang muncul sebuah keinginan sederhana: seandainya Ibu masih ada untuk mendengarkan ceritaku.
+
+Aku tidak dapat mengembalikan waktu. Namun, aku masih dapat memperjuangkan kehidupan yang mungkin akan membuatnya tersenyum seandainya ia dapat menyaksikannya.
+
+**Ada kehilangan yang tidak pernah benar-benar selesai. Kita hanya belajar melanjutkan kehidupan sambil membawa cinta yang ditinggalkannya.**
+
+---
+
+## Bab II — Pintu yang Akhirnya Terbuka
+
+*2023 — Rejection and New Beginnings*
+
+Tahun terakhir di bangku SMA menjadi awal perjuanganku untuk menentukan masa depan. Aku memiliki impian besar untuk melanjutkan pendidikan di perguruan tinggi yang kuinginkan.
+
+Aku mengikuti berbagai seleksi, mencoba banyak kesempatan, dan berkali-kali menghadapi penolakan.
+
+Saat itu aku begitu keras kepala terhadap rencanaku. Aku percaya bahwa masa depan yang baik hanya dapat kutemukan melalui jalan yang telah kutentukan sendiri.
+
+Namun, satu demi satu pintu tertutup.
+
+Hingga pada tengah malam, 27 Mei 2023, aku kembali mencoba sebuah kesempatan. Siang harinya, ketika sedang menghabiskan waktu bersama seseorang yang istimewa, aku menerima kabar bahwa aku diterima sebagai mahasiswa Teknik Mesin di Universitas Muhammadiyah Yogyakarta.
+
+Setelah sekian banyak penolakan, akhirnya ada sebuah pintu yang terbuka.
+
+Dengan persetujuan Ayah, aku memutuskan untuk melangkah melalui pintu tersebut.
+
+Aku belum mengetahui apa yang menantiku di kemudian hari. Akan tetapi, untuk pertama kalinya setelah begitu banyak kekecewaan, aku kembali memiliki sesuatu yang dapat kuperjuangkan.
+
+Hari itu mengajarkanku bahwa kehidupan tidak selalu membawa kita ke tempat yang paling kita inginkan. Terkadang, ia memberikan sebuah tempat untuk tumbuh, belajar, dan menemukan kemungkinan yang sebelumnya tidak pernah kita bayangkan.
+
+**Tidak semua penolakan mengakhiri sebuah impian. Sebagian di antaranya hanya mengubah jalan menuju impian tersebut.**
+
+---
+
+## Bab III — Ketika Hidup Mengubah Rencana
+
+*2023–2026 — Ambition, Education, and Uncertainty*
+
+Aku memulai kehidupan sebagai mahasiswa pada September 2023 dengan ambisi yang begitu besar. Aku menyusun target, merencanakan perjalanan akademikku, dan bertekad menyelesaikan pendidikan dalam waktu tiga setengah tahun.
+
+Saat itu aku percaya bahwa dengan perencanaan dan kerja keras, aku dapat mengendalikan seluruh perjalanan tersebut.
+
+Namun, memasuki pertengahan masa perkuliahan, performa akademikku mulai berubah. Bersamaan dengan itu, sebuah kesempatan membawaku menuju pengalaman pendidikan internasional melalui program dual degree di Taiwan.
+
+Aku berangkat membawa banyak harapan. Aku ingin melihat dunia yang lebih luas, memperdalam ilmu, dan membuktikan bahwa aku mampu melangkah lebih jauh dari sebelumnya.
+
+Akan tetapi, kehidupan di tempat yang baru tidak berjalan sepenuhnya seperti yang kubayangkan. Perbedaan lingkungan, beratnya tuntutan akademik, dan kesulitan menemukan kebersamaan yang sesuai membuatku kembali mempertanyakan arah perjalanan yang sedang kutempuh.
+
+Setelah melalui pertimbangan yang tidak mudah, aku memilih kembali melanjutkan pendidikanku di Indonesia.
+
+Ada rencana yang harus kususun ulang, ambisi yang harus kurelakan, dan waktu yang harus kukejar kembali.
+
+Aku sempat merasa tertinggal oleh target yang kubuat sendiri. Namun, perlahan aku memahami bahwa keberanian tidak hanya ditunjukkan dengan mengambil kesempatan besar, tetapi juga dengan kesediaan mengakui ketika sebuah pilihan tidak lagi sesuai.
+
+Kembali bukan selalu berarti mundur. Terkadang, seseorang perlu mengambil jalan yang berbeda untuk menjaga tujuan yang masih ingin diperjuangkannya.
+
+**Mengubah arah perjalanan bukan berarti kehilangan tujuan. Ada kalanya kita perlu mengambil jalan yang berbeda untuk menemukan kembali diri sendiri.**
+
+---
+
+## Bab IV — Harga dari Sebuah Ambisi
+
+*2025–2026 — The Cost of Wanting More*
+
+Di tengah perjalanan akademikku, rasa penasaran membawaku mengenal dunia pasar keuangan dan perdagangan valuta asing.
+
+Awalnya aku hanya ingin belajar. Aku mengikuti berbagai pembelajaran, mencoba memahami pergerakan pasar, dan memulai perjalanan itu secara diam-diam dengan harapan dapat membangun kemandirian finansial.
+
+Pada beberapa kesempatan, aku memperoleh hasil yang jauh melampaui bayanganku. Aku mampu memenuhi sebagian kebutuhan dengan usahaku sendiri, merasakan kebebasan mengambil keputusan, dan mulai membayangkan berbagai impian yang sebelumnya terasa begitu jauh.
+
+Namun, aku belum memahami bahwa keberhasilan yang datang dengan cepat juga membawa tanggung jawab yang besar.
+
+Aku mulai menginginkan lebih banyak.
+
+Batas antara keberanian dan kenekatan perlahan menjadi kabur. Aku terlalu percaya pada kemampuan sendiri dan tidak cukup memahami kapan harus berhenti.
+
+Apa yang kubangun dalam waktu yang panjang pernah hilang dalam satu malam.
+
+Aku mencoba bangkit. Beberapa kali aku berhasil kembali memperoleh hasil, tetapi beberapa kali pula aku mengulangi kesalahan yang sama. Aku bahkan harus menjual sejumlah barang yang sebelumnya kubeli dari hasil usahaku sendiri.
+
+Pada masa kesulitan, aku pernah mengambil risiko terhadap dana yang seharusnya digunakan untuk pendidikan. Keputusan itu kini menjadi salah satu pengingat paling penting tentang tanggung jawab yang dahulu belum sepenuhnya kupahami.
+
+Aku belajar bahwa kemampuan memperoleh sesuatu berbeda dengan kemampuan menjaganya.
+
+Bukan pasar semata yang menjadi lawanku. Ada keserakahan, ketidaksabaran, ego, dan keinginan untuk mendapatkan segalanya terlalu cepat yang harus kuhadapi dalam diriku sendiri.
+
+Aku tidak menuliskan pengalaman ini untuk menunjukkan seberapa tinggi aku pernah berada. Aku menuliskannya agar aku tidak melupakan betapa dalamnya seseorang dapat terjatuh ketika keberhasilan tidak disertai kebijaksanaan.
+
+**Keberhasilan tanpa pengendalian diri dapat menjadi awal dari sebuah kehancuran. Tidak semua kesempatan harus diambil, dan tidak semua keinginan harus dipenuhi.**
+
+---
+
+## Bab V — September dan Segala Sesuatu yang Pergi
+
+*2026 — Love, Loss, and Letting Go*
+
+Pertengahan tahun 2026 menjadi awal dari kehidupan yang semakin menuntut kemandirian.
+
+Aku menjalani berbagai tanggung jawab akademik, termasuk pengabdian kepada masyarakat melalui kegiatan KKN. Pada saat yang sama, aku mulai menghadapi kenyataan bahwa kebutuhan hidup harus kupenuhi dengan kemampuan yang semakin terbatas.
+
+Ada hari-hari ketika aku tidak mengetahui bagaimana akan memenuhi kebutuhan berikutnya. Namun, di antara kesulitan itu, aku tetap mencoba menemukan jalan untuk bertahan.
+
+Kemudian September datang.
+
+Pada awal bulan tersebut, seseorang yang kucintai memilih mengakhiri perjalanan kami bersama.
+
+Seseorang yang pernah menjadi bagian dari kebahagiaan, tempat berbagi cerita, dan salah satu nama yang hadir dalam bayangan masa depanku, kini tidak lagi berjalan di sampingku.
+
+Tidak lama setelah kepergiannya, aku kembali memperoleh sebuah keberhasilan yang sempat membuat berbagai impianku terasa begitu dekat.
+
+Aku hampir meyakini bahwa kehidupanku akan kembali membaik.
+
+Namun, aku kembali mengambil keputusan yang keliru. Keberhasilan itu tidak bertahan lama. Impian yang hampir menjadi kenyataan kembali menjauh, dan untuk kesekian kalinya aku harus menerima konsekuensi dari pilihanku sendiri.
+
+Dalam satu periode kehidupan, aku kehilangan seseorang yang kucintai sekaligus banyak hal yang telah kuperjuangkan.
+
+Hingga hari ini, terkadang aku masih merindukannya. Ada kenangan yang tidak dapat dipaksa pergi hanya karena sebuah hubungan telah berakhir.
+
+Namun, aku tidak ingin keberhasilanku kelak menjadi cara untuk membuatnya menyesal. Aku tidak ingin menjadikan rasa sakit sebagai alasan untuk membenci seseorang yang pernah membuatku bahagia.
+
+Aku ingin belajar menerima bahwa beberapa orang memang memiliki tempat yang indah dalam cerita kita, meskipun tidak ditakdirkan untuk tinggal hingga halaman terakhir.
+
+**Barangkali bentuk cinta yang paling dewasa adalah tetap mendoakan seseorang, bahkan ketika kita tidak lagi menjadi bagian dari kebahagiaannya.**
+
+---
+
+## Bab VI — Sebuah Kota, Sebuah Titik Terendah
+
+*Balikpapan, 2026 — Learning to Stand Again*
+
+Aku datang ke Balikpapan untuk menjalani kerja praktik dengan membawa berbagai tanggung jawab dan harapan yang belum selesai.
+
+Namun, di balik perjalanan akademik tersebut, aku sedang menghadapi salah satu keadaan finansial paling sulit dalam hidupku.
+
+Aku yang sebelumnya begitu percaya diri terhadap kemampuanku, kini harus meminta bantuan kepada keluarga, teman, dan beberapa orang terdekat untuk memenuhi kebutuhan hidup.
+
+Ada kewajiban yang harus kuselesaikan. Ada kepercayaan yang harus kujaga. Ada tanggung jawab yang tidak boleh kuhindari hanya karena aku sedang berada dalam kesulitan.
+
+Di kota yang jauh dari rumah ini, aku mulai melihat kembali perjalanan hidupku dengan lebih jujur.
+
+Aku menyadari bahwa tidak seluruh kesulitan yang kualami merupakan kesalahan keadaan. Sebagian di antaranya adalah akibat dari keputusan-keputusanku sendiri.
+
+Selama ini, aku begitu sibuk mengejar masa depan hingga lupa membangun fondasi yang diperlukan untuk menjaganya. Aku ingin menjadi seseorang yang berhasil, tetapi belum cukup sabar menjalani proses untuk menjadi seseorang yang bertanggung jawab.
+
+Mungkin kali ini aku tidak perlu terburu-buru membuktikan apa pun kepada siapa pun.
+
+Aku perlu menyelesaikan kewajibanku, memperbaiki kesalahanku, mengatur kembali kehidupan, dan membangun masa depan melalui langkah-langkah yang lebih terukur.
+
+Aku tidak harus mendapatkan kembali semua yang pernah hilang.
+
+Aku harus mendapatkan kembali diriku sendiri.
+
+**Memulai kembali bukanlah sesuatu yang memalukan. Yang lebih menyedihkan adalah menyadari kesalahan, tetapi memilih untuk tidak pernah berubah.**
+
+---
+
+## Bab VII — Sebelum Menjadi Seseorang
+
+*The Art of Becoming*
+
+Di tengah berbagai hal yang terjadi, aku kembali merenungkan tiga pertanyaan sederhana.
+
+*Who am I?*
+
+*What do I want?*
+
+*What can I give?*
+
+Siapa sebenarnya diriku? Apa yang sungguh-sungguh ingin kuperjuangkan? Dan apa yang dapat kuberikan kepada kehidupan ini?
+
+Aku tidak ingin lagi mendefinisikan diriku hanya melalui pencapaian, uang, pendidikan, atau seseorang yang berada di sampingku.
+
+Aku ingin mengenali diriku melalui prinsip yang kupegang, keputusan yang kuambil, tanggung jawab yang kuselesaikan, dan kebaikan yang mampu kuberikan.
+
+Aku mulai memahami bahwa mencintai diri sendiri tidak berarti membenarkan segala kesalahan. Mencintai diri sendiri juga berarti memiliki keberanian untuk mengakui kekurangan, menerima konsekuensi, dan mendisiplinkan diri agar tidak terus mengulangi hal yang sama.
+
+Sebelum mampu mengendalikan sesuatu di luar diriku, aku harus terlebih dahulu belajar mengendalikan pikiran, perasaan, keyakinan, dan tindakanku.
+
+Keberanian untuk memulai harus berjalan bersama kebijaksanaan. Kegigihan harus berjalan bersama kemampuan mengevaluasi diri. Dan ambisi harus selalu memiliki batas yang tidak mengorbankan tanggung jawab.
+
+Aku masih ingin bermimpi besar. Namun, aku tidak ingin lagi membangun impian di atas fondasi yang rapuh.
+
+**Perjuangan terbesar dalam kehidupan bukanlah mengalahkan orang lain, melainkan mengendalikan diri ketika kita memiliki kesempatan untuk melampaui batas.**
+
+---
+
+## Bab VIII — Untuk Tahun yang Akan Datang
+
+*2027 — A Promise to Myself*
+
+Aku tidak mengetahui apa yang akan terjadi pada tahun 2027.
+
+Aku masih memiliki pendidikan yang harus kuselesaikan, kewajiban yang harus kutunaikan, impian yang belum tercapai, dan berbagai bagian dalam diriku yang masih perlu diperbaiki.
+
+Aku berharap dapat menyelesaikan pendidikan sesuai target yang selama ini kuperjuangkan. Aku ingin kembali membangun kemandirian, memperdalam ilmu, memperbaiki keadaan finansial, membahagiakan Ayah dan keluargaku, serta menjalani kehidupan dengan arah yang lebih jelas.
+
+Namun, kali ini aku tidak ingin mengukur keberhasilan hanya dari seberapa cepat aku sampai pada tujuan.
+
+Aku ingin memiliki keberhasilan yang mampu kujaga, ilmu yang mampu kugunakan, rezeki yang mampu kupertanggungjawabkan, dan hati yang tidak kehilangan rasa syukur.
+
+Jika aku terjatuh, aku ingin belajar berdiri dengan cara yang berbeda. Jika aku gagal, aku ingin memahami penyebabnya sebelum mencoba kembali. Jika sebuah impian harus kulepaskan, aku ingin melakukannya tanpa kehilangan keberanian untuk memiliki impian yang baru.
+
+Aku tidak meminta tahun yang bebas dari ujian. Aku hanya berharap menjadi seseorang yang lebih siap, lebih dewasa, dan lebih bijaksana dalam menghadapinya.
+
+**Semoga kali ini aku tidak hanya berhasil mencapai sesuatu, tetapi juga berhasil menjadi seseorang.**
+
+---
+
+## Epilog — Ceritaku Belum Selesai
+
+Hampir lima tahun telah berlalu sejak pagi yang mengubah kehidupanku.
+
+Aku telah mengenal kehilangan, penolakan, cinta, keberhasilan, kegagalan, penyesalan, dan keberanian untuk memulai kembali.
+
+Jika aku dapat berbicara kepada diriku pada Januari 2022, mungkin aku akan mengatakan bahwa perjalanan di depan tidak akan berjalan sebagaimana yang pernah ia bayangkan.
+
+Akan ada pintu yang tertutup. Akan ada impian yang runtuh. Akan ada seseorang yang pergi. Dan akan ada masa ketika ia harus mengumpulkan kembali bagian-bagian dari dirinya yang berantakan.
+
+Namun, aku juga ingin mengatakan kepadanya bahwa kehidupan tidak berakhir ketika sebuah rencana gagal.
+
+Kepada Ibu, semoga setiap langkah baikku menjadi bagian dari doa yang tidak pernah terputus.
+
+Kepada Ayah dan keluargaku, semoga aku masih memiliki cukup waktu untuk memberikan kebahagiaan yang layak kalian terima.
+
+Kepada seseorang yang pernah kucintai, terima kasih karena pernah menjadi bagian dari perjalanan ini. Semoga kehidupan mempertemukanmu dengan kebahagiaan.
+
+Dan kepada diriku sendiri, terima kasih karena masih bersedia memperbaiki apa yang pernah kau rusak, memperjuangkan apa yang masih mungkin diperjuangkan, dan menerima apa yang tidak dapat kauubah.
+
+Aku belum menjadi seseorang yang selama ini kuimpikan. Aku masih memiliki banyak kekurangan dan masih harus belajar memahami kehidupan.
+
+Namun, barangkali kehidupan memang bukan tentang menjadi sempurna. Kehidupan adalah perjalanan untuk menjadi lebih baik, tanpa melupakan dari mana kita berasal dan kepada siapa kita akan kembali.
+
+Aku telah kehilangan beberapa bab yang paling indah dalam hidupku.
+
+Namun, selama Allah masih mengizinkanku melangkah, **ceritaku belum selesai.**
+
+---
+
+## Doa — Kepada-Mu Aku Menitipkan Segalanya
+
+*Bismillahirrahmanirrahim.*
+
+Ya Allah, Engkau mengetahui seluruh perjalanan hidupku, setiap harapan yang kusimpan, setiap kesalahan yang pernah kulakukan, setiap kehilangan yang membuatku terluka, dan setiap perjuangan yang tidak mampu kujelaskan kepada siapa pun.
+
+Ampunilah aku atas segala dosa, kelalaian, kesombongan, dan keputusan yang pernah merugikan diriku maupun orang lain. Ampunilah aku atas nikmat yang sering kulupakan dan atas hati yang terkadang lebih sibuk mengejar dunia daripada mengingat-Mu.
+
+Ya Allah, ampunilah dosa-dosa Ibuku. Lapangkanlah kuburnya, terangilah tempat peristirahatannya, terimalah amal ibadahnya, dan tempatkanlah ia di tempat terbaik di sisi-Mu. Jadikanlah ilmu, amal, dan kebaikanku sebagai bagian dari pahala yang terus mengalir untuknya.
+
+Jagalah Ayahku dan keluargaku. Karuniakanlah kepada mereka kesehatan, kebahagiaan, umur yang berkah, dan kehidupan yang senantiasa berada dalam lindungan-Mu. Izinkanlah aku membahagiakan mereka selagi waktu masih memberikan kesempatan.
+
+Ya Allah, jadikanlah aku pribadi yang lebih baik. Berikanlah aku kesabaran dalam menghadapi ujian, keikhlasan dalam menerima kehilangan, kebijaksanaan dalam mengambil keputusan, dan kemampuan mengendalikan diri ketika Engkau memberikan keberhasilan.
+
+Mudahkanlah pendidikanku, berkahilah ilmuku, lancarkanlah urusanku, dan mampukanlah aku menyelesaikan segala kewajiban serta tanggung jawabku. Bukakanlah pintu rezeki yang halal, baik, cukup, dan penuh keberkahan.
+
+Jagalah seseorang yang pernah kucintai, di mana pun ia berada. Apabila masih ada kebaikan yang Engkau takdirkan dalam pertemuan kami kembali, pertemukanlah kami melalui jalan yang Engkau ridai. Namun, apabila jalan kami memang telah berbeda, lapangkanlah hati kami dan tuntunlah kami menuju kebahagiaan masing-masing.
+
+Ya Allah, apabila impian yang sedang kuperjuangkan baik bagi dunia dan akhiratku, dekatkanlah, mudahkanlah, dan berkahilah. Namun, apabila bukan itu yang terbaik bagiku, gantikanlah dengan sesuatu yang lebih baik dan kuatkanlah hatiku untuk menerima ketetapan-Mu.
+
+Jangan biarkan keberhasilan membuatku sombong, kekayaan membuatku lalai, ilmu membuatku merasa paling benar, dan cinta kepada manusia membuatku melupakan-Mu.
+
+Aku tidak meminta kehidupan yang sempurna. Aku memohon hati yang kuat ketika diuji, pikiran yang jernih ketika mengambil keputusan, serta keimanan yang tetap terjaga ketika segala sesuatu tidak berjalan sesuai harapan.
+
+Bimbinglah aku sepanjang perjalanan ini hingga kelak aku dapat kembali kepada-Mu dengan hati yang bersih, jiwa yang tenang, dosa yang diampuni, amal yang Engkau terima, dan akhir kehidupan yang husnul khatimah.
+
+*Aamiin Ya Rabbal ‘Alamin.*
+
+---
+
+## Author's Closing Note
+
+Ditulis sebagai pengingat untuk diriku sendiri, bahwa masa lalu tidak dapat diulang, tetapi masa depan masih dapat diperjuangkan.
+
+Semoga setiap orang yang membaca kisah ini dapat menemukan keberanian untuk memperbaiki diri, menerima kehilangan, dan kembali melangkah meskipun kehidupan tidak selalu berjalan sesuai harapan.
+
+**Balikpapan, 31 Desember 2026**
+
+[Sediakan ruang tanda tangan penulis]
+
+**Ananda Nur Daffa Zain**
+
+*The end of a chapter, not the end of my story.*
+
+---
+
+## Copyright & Publication Information
+
+© 2026 Ananda Nur Daffa Zain. All rights reserved.
+
+First Edition — Independent Personal Publication.
+
+This book is a personal autobiographical reflection inspired by real-life experiences. Certain personal and financial details have intentionally been omitted to maintain privacy and preserve the reflective nature of the work.
+
+Jangan membuat nomor ISBN, identitas penerbit eksternal, atau informasi penerbitan resmi yang belum tersedia.
+
+Tanggal 31 Desember 2026 merupakan tanggal penandatanganan yang direncanakan. Jangan menampilkan status sudah ditandatangani sebelum penulis memberikan tanda tangan atau persetujuannya.
+
+---
+
+# PART C — PERSONAL NOTES & MOTIVATIONAL EXCERPTS
+
+## 8. Personal Notes Collection
+
+Tambahkan koleksi Personal Notes yang berisi potongan kutipan reflektif dari buku Ceritaku Belum Selesai.
+
+Nama koleksi:
+
+**Fragments of Becoming**
+
+Subtitle:
+
+*Lessons, reflections, and quiet reminders from a life still unfolding.*
+
+Seluruh Personal Notes harus memiliki atribusi:
+
+**Ananda Nur Daffa Zain — Ceritaku Belum Selesai (2026)**
+
+Setiap catatan harus dapat dibuka secara individual dan memiliki tautan menuju bab asalnya dalam buku.
+
+Jangan menampilkan seluruh catatan sebagai satu artikel panjang. Jadikan masing-masing catatan sebagai entri archive tersendiri.
+
+Gunakan koleksi berikut:
+
+### Note 01 — The Meaning of Loss
+
+**Makna Sebuah Kehilangan**
+
+“Ada kehilangan yang tidak pernah benar-benar selesai. Kita hanya belajar melanjutkan kehidupan sambil membawa cinta yang ditinggalkannya.”
+
+Source: Chapter I — Januari yang Mengubah Segalanya
+
+Tags: Loss, Love, Acceptance
+
+### Note 02 — A Different Path
+
+**Jalan yang Berbeda**
+
+“Tidak semua penolakan mengakhiri sebuah impian. Sebagian di antaranya hanya mengubah jalan menuju impian tersebut.”
+
+Source: Chapter II — Pintu yang Akhirnya Terbuka
+
+Tags: Rejection, Hope, Opportunity
+
+### Note 03 — The Courage to Return
+
+**Keberanian untuk Kembali**
+
+“Mengubah arah perjalanan bukan berarti kehilangan tujuan. Ada kalanya kita perlu mengambil jalan yang berbeda untuk menemukan kembali diri sendiri.”
+
+Source: Chapter III — Ketika Hidup Mengubah Rencana
+
+Tags: Courage, Education, Self-Discovery
+
+### Note 04 — The Price of Ambition
+
+**Harga Sebuah Ambisi**
+
+“Keberhasilan tanpa pengendalian diri dapat menjadi awal dari sebuah kehancuran. Tidak semua kesempatan harus diambil, dan tidak semua keinginan harus dipenuhi.”
+
+Source: Chapter IV — Harga dari Sebuah Ambisi
+
+Tags: Ambition, Discipline, Self-Control
+
+### Note 05 — Getting and Keeping
+
+**Memperoleh dan Menjaga**
+
+“Aku belajar bahwa kemampuan memperoleh sesuatu berbeda dengan kemampuan menjaganya.”
+
+Source: Chapter IV — Harga dari Sebuah Ambisi
+
+Tags: Wisdom, Responsibility, Discipline
+
+### Note 06 — Love Without Possession
+
+**Mencintai Tanpa Memiliki**
+
+“Barangkali bentuk cinta yang paling dewasa adalah tetap mendoakan seseorang, bahkan ketika kita tidak lagi menjadi bagian dari kebahagiaannya.”
+
+Source: Chapter V — September dan Segala Sesuatu yang Pergi
+
+Tags: Love, Letting Go, Maturity
+
+### Note 07 — The Courage to Begin Again
+
+**Keberanian untuk Memulai Kembali**
+
+“Memulai kembali bukanlah sesuatu yang memalukan. Yang lebih menyedihkan adalah menyadari kesalahan, tetapi memilih untuk tidak pernah berubah.”
+
+Source: Chapter VI — Sebuah Kota, Sebuah Titik Terendah
+
+Tags: Resilience, Growth, Accountability
+
+### Note 08 — Finding Myself Again
+
+**Menemukan Kembali Diriku**
+
+“Aku tidak harus mendapatkan kembali semua yang pernah hilang. Aku harus mendapatkan kembali diriku sendiri.”
+
+Source: Chapter VI — Sebuah Kota, Sebuah Titik Terendah
+
+Tags: Self-Discovery, Healing, Reflection
+
+### Note 09 — Mastering Yourself
+
+**Mengendalikan Diri Sendiri**
+
+“Perjuangan terbesar dalam kehidupan bukanlah mengalahkan orang lain, melainkan mengendalikan diri ketika kita memiliki kesempatan untuk melampaui batas.”
+
+Source: Chapter VII — Sebelum Menjadi Seseorang
+
+Tags: Self-Control, Discipline, Personal Growth
+
+### Note 10 — Three Essential Questions
+
+**Tiga Pertanyaan Kehidupan**
+
+*Who am I? What do I want? What can I give?*
+
+“Siapa sebenarnya diriku? Apa yang sungguh-sungguh ingin kuperjuangkan? Dan apa yang dapat kuberikan kepada kehidupan ini?”
+
+Source: Chapter VII — Sebelum Menjadi Seseorang
+
+Tags: Purpose, Identity, Contribution
+
+### Note 11 — The Art of Becoming
+
+**Seni Menjadi Seseorang**
+
+“Semoga kali ini aku tidak hanya berhasil mencapai sesuatu, tetapi juga berhasil menjadi seseorang.”
+
+Source: Chapter VIII — Untuk Tahun yang Akan Datang
+
+Tags: Becoming, Success, Personal Growth
+
+### Note 12 — My Story Is Not Over Yet
+
+**Ceritaku Belum Selesai**
+
+“Aku telah kehilangan beberapa bab yang paling indah dalam hidupku. Namun, selama Allah masih mengizinkanku melangkah, ceritaku belum selesai.”
+
+Source: Epilogue — Ceritaku Belum Selesai
+
+Tags: Hope, Faith, Life Journey
+
+### Note 13 — A Quiet Prayer
+
+**Sebuah Doa dalam Keheningan**
+
+“Aku tidak meminta kehidupan yang sempurna. Aku memohon hati yang kuat ketika diuji, pikiran yang jernih ketika mengambil keputusan, serta keimanan yang tetap terjaga ketika segala sesuatu tidak berjalan sesuai harapan.”
+
+Source: Closing Prayer — Kepada-Mu Aku Menitipkan Segalanya
+
+Tags: Faith, Prayer, Strength, Gratitude
+
+---
+
+## 9. Personal Notes Visual Design
+
+Desain

@@ -94,12 +94,12 @@ export class SignalLostErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <PhosphorCrt404
-          code="ERR"
+          code="ERROR"
           eyebrow="SYSTEM FAULT"
           messages={['SIGNAL ERROR', 'MODULE INTERRUPTED', 'RELOAD INTERFACE', 'RETURN TO BASE']}
           homeLabel="TAKE ME HOME"
           homeHref="/"
-          phosphor={this.props.phosphor || '#ff5c3d'}
+          phosphor={this.props.phosphor || '#3b82f6'}
           brand="ZAIN TELEMETRY"
           onHome={(e) => {
             e.preventDefault();

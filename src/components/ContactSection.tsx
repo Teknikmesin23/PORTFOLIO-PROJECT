@@ -590,7 +590,7 @@ export default function ContactSection({
                     type="button"
                     data-testid="contact-view-cv"
                     onClick={onViewCv}
-                    className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase shadow-[0_10px_22px_-12px_rgba(20,18,16,0.45)] transition-colors hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase shadow-[0_10px_22px_-12px_rgba(20,18,16,0.45)] transition-colors hover:bg-[var(--accent-btn)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     {t.contact.viewCv}
@@ -612,7 +612,7 @@ export default function ContactSection({
               {previewOpen ? (
                 <div className="flex h-full flex-col justify-between space-y-6" data-testid="contact-draft-preview">
                   <div>
-                    <p className="font-ea-mono pr-20 text-[11px] font-medium tracking-[0.22em] text-[var(--accent)] uppercase">
+                    <p className="font-ea-mono pr-20 text-[11px] font-medium tracking-[0.22em] text-[var(--accent-text)] uppercase">
                       {t.contact.previewEyebrow}
                     </p>
                     <h3 className="font-ea-display mt-2.5 pr-16 text-2xl leading-tight font-black tracking-[-0.025em] text-[var(--text-ink)] uppercase sm:text-3xl">
@@ -684,7 +684,7 @@ export default function ContactSection({
                       <a
                         href={buildMailtoUrl(email, draftSubject, draftEmailBody)}
                         data-testid="preview-open-email"
-                        className="inline-flex items-center gap-2 rounded-full border border-[var(--text-ink)] bg-[var(--text-ink)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--text-ink)] bg-[var(--text-ink)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase transition-colors hover:border-[var(--accent-btn)] hover:bg-[var(--accent-btn)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <Mail className="h-3.5 w-3.5" />
                         {t.contact.openEmailApp}
@@ -696,7 +696,7 @@ export default function ContactSection({
                         target="_blank"
                         rel="noreferrer"
                         data-testid="preview-open-whatsapp"
-                        className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-white uppercase shadow-[0_10px_24px_-12px_rgba(255,72,41,0.65)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-btn)] bg-[var(--accent-btn)] px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-white uppercase shadow-[0_10px_24px_-12px_rgba(255,72,41,0.65)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
                         {t.contact.openWhatsAppApp}

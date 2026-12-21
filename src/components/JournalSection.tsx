@@ -1,13 +1,38 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronUp, ExternalLink, FileText, Search, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  ExternalLink,
+  FileText,
+  Info,
+  Search,
+  X,
+} from 'lucide-react';
+import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
+import { BookDetailsModal, PersonalNoteModal } from '@/src/components/ui/PersonalNoteModal';
 import { useLocale } from '@/src/context/PreferencesContext';
 import { BERKSHIRE_LETTERS } from '@/src/data/berkshireLetters';
-import { JOURNAL_ESSAYS } from '@/src/data/portfolioData';
+import {
+  CERITAKU_BOOK_META,
+  CERITAKU_CHAPTERS,
+  FRAGMENTS_OF_BECOMING_META,
+  FRAGMENTS_OF_BECOMING_NOTES,
+  countBookWords,
+  estimateReadingMinutes,
+  type PersonalNoteEntry,
+} from '@/src/data/ceritakuBook';
+import {
+  getBookReaderStrings,
+  getLocalizedBookMeta,
+  getLocalizedNote,
+} from '@/src/data/bookReaderTranslations';
 import {
   ARCHIVE_CATEGORY_ORDER,
   ARCHIVE_STATIC_DOCUMENTS,
   BERKSHIRE_OFFICIAL_INDEX_URL,
-  ESSAY_ARCHIVE_CATEGORY,
   extractBerkshireFileName,
   formatBerkshireFormatLabel,
   formatBerkshireTitle,
@@ -18,19 +43,30 @@ import type { BerkshireLetterEntry } from '@/src/utils/berkshire';
 import type { EssayItem } from '@/src/utils/portfolio';
 
 interface JournalSectionProps {
-  onSelectEssay: (essay: EssayItem) => void;
+  onSelectEssay?: (essay: EssayItem) => void;
   onSelectBerkshire: (letter: BerkshireLetterEntry) => void;
+  onOpenBook?: (chapterSlug?: string | null) => void;
 }
 
 export default function JournalSection({
-  onSelectEssay,
   onSelectBerkshire,
+  onOpenBook,
 }: JournalSectionProps) {
   const { language, t } = useLocale();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
-  const [category, setCategory] = useState<ArchiveCategory>('all');
+  const bookStrings = useMemo(() => getBookReaderStrings(language), [language]);
+  const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
+  const [category, setCategory] = useState<ArchiveCategory>('books');
   const [query, setQuery] = useState('');
   const [showAllBerkshire, setShowAllBerkshire] = useState(false);
+  const [selectedNote, setSelectedNote] = useState<PersonalNoteEntry | null>(null);
+  const [bookDetailsOpen, setBookDetailsOpen] = useState(false);
+
+  const totalBookWords = useMemo(() => countBookWords(CERITAKU_CHAPTERS), []);
+  const bookReadMinutes = useMemo(
+    () => estimateReadingMinutes(totalBookWords),
+    [totalBookWords]
+  );
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -39,22 +75,60 @@ export default function JournalSection({
     []
   );
 
-  // Preserve original note titles, summaries, filenames, and URLs verbatim
+  const showCeritakuBook = useMemo(() => {
+    if (category !== 'all' && category !== 'books') return false;
+    if (!normalizedQuery) return true;
+    const haystack = [
+      CERITAKU_BOOK_META.title,
+      CERITAKU_BOOK_META.englishTitle,
+      bookMeta.subtitle,
+      CERITAKU_BOOK_META.author,
+      bookMeta.genre,
+      bookMeta.languageName,
+      CERITAKU_BOOK_META.publicationYear,
+      CERITAKU_BOOK_META.storyPeriod,
+      bookMeta.description,
+      ...CERITAKU_BOOK_META.tags,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  }, [bookMeta, category, normalizedQuery]);
+
+  const filteredPersonalNotes = useMemo(() => {
+    if (category !== 'all' && category !== 'notes') return [];
+    return FRAGMENTS_OF_BECOMING_NOTES.filter((note) => {
+      if (!normalizedQuery) return true;
+      const loc = getLocalizedNote(note, language);
+      const haystack = [
+        FRAGMENTS_OF_BECOMING_META.title,
+        note.code,
+        note.number,
+        note.englishTitle,
+        note.indonesianTitle,
+        loc.title,
+        loc.subtitle,
+        loc.quote,
+        loc.reflection,
+        loc.sourceLabel,
+        note.leadItalic ?? '',
+        note.quote,
+        note.attribution,
+        ...loc.tags,
+        ...note.tags,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [category, language, normalizedQuery]);
+
+  // Preserve journal articles verbatim (Articles & Essays and Documents & References removed)
   const filteredDocuments = useMemo(() => {
     return ARCHIVE_STATIC_DOCUMENTS.filter((doc) => {
       if (category !== 'all' && doc.category !== category) return false;
       if (!normalizedQuery) return true;
       const haystack = `${doc.code} ${doc.year} ${doc.title} ${doc.source} ${doc.fileName} ${doc.formatLabel}`.toLowerCase();
-      return haystack.includes(normalizedQuery);
-    });
-  }, [category, normalizedQuery]);
-
-  const filteredEssays = useMemo(() => {
-    return JOURNAL_ESSAYS.filter((essay) => {
-      const mapped = ESSAY_ARCHIVE_CATEGORY[essay.id] ?? 'essays';
-      if (category !== 'all' && mapped !== category) return false;
-      if (!normalizedQuery) return true;
-      const haystack = `${essay.issue} ${essay.date} ${essay.title} ${essay.summary} ${essay.topic}`.toLowerCase();
       return haystack.includes(normalizedQuery);
     });
   }, [category, normalizedQuery]);
@@ -79,7 +153,13 @@ export default function JournalSection({
       : filteredBerkshire.slice(0, 3);
 
   const totalMatches =
-    filteredDocuments.length + filteredEssays.length + filteredBerkshire.length;
+    (showCeritakuBook ? 1 : 0) +
+    filteredPersonalNotes.length +
+    filteredDocuments.length +
+    filteredBerkshire.length;
+
+  const hasArchiveRows =
+    filteredDocuments.length > 0 || filteredBerkshire.length > 0;
 
   return (
     <section
@@ -149,7 +229,7 @@ export default function JournalSection({
                     onClick={() => setCategory(cat)}
                     className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap transition-colors duration-150 ${
                       active
-                        ? 'bg-[var(--accent)] text-white shadow-[0_8px_18px_-10px_rgba(255,72,41,0.75)]'
+                        ? 'bg-[var(--accent-btn)] text-white shadow-[0_8px_18px_-10px_rgba(255,72,41,0.75)]'
                         : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'
                     }`}
                   >
@@ -165,7 +245,7 @@ export default function JournalSection({
         {category === 'berkshire' && (
           <div className="liquid-glass-subcard mt-6 flex flex-col gap-3 rounded-[18px] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="font-ea-mono flex flex-wrap items-center gap-2 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-              <span className="font-semibold text-[var(--accent)]">
+              <span className="font-semibold text-[var(--accent-text)]">
                 BERKSHIRE HATHAWAY INC.
               </span>
               <span aria-hidden="true">·</span>
@@ -182,7 +262,7 @@ export default function JournalSection({
               href={BERKSHIRE_OFFICIAL_INDEX_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-ea-mono inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-[var(--accent)] uppercase underline underline-offset-4 hover:opacity-80"
+              className="font-ea-mono inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-[var(--accent-text)] uppercase underline underline-offset-4 hover:opacity-80"
             >
               <span>{archive.berkshireOfficialIndex}</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -199,167 +279,314 @@ export default function JournalSection({
                 setCategory('all');
                 setQuery('');
               }}
-              className="liquid-glass-pill-btn mt-4 inline-flex items-center rounded-full px-4 py-2 text-[11.5px] font-semibold tracking-[0.12em] text-[var(--accent)] uppercase"
+              className="liquid-glass-pill-btn mt-4 inline-flex items-center rounded-full px-4 py-2 text-[11.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase"
             >
               {archive.emptyReset}
             </button>
           </div>
         ) : (
-          <div className="liquid-glass-card mt-6 overflow-hidden rounded-[24px]">
-            <ul className="divide-y divide-[var(--border-line)]">
-              {/* Static Journal Articles & Reference Documents (verbatim titles, filenames, URLs) */}
-              {filteredDocuments.map((doc) => (
-                <li key={doc.id}>
-                  <a
-                    href={doc.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
+          <div className="mt-6 space-y-8">
+            {/* Books / E-books: Ceritaku Belum Selesai Featured Book Card */}
+            {showCeritakuBook && (
+              <article
+                data-testid="archive-book-ceritaku"
+                className="liquid-glass-card overflow-hidden rounded-[24px] p-5 sm:p-7"
+              >
+                <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[200px_1fr] lg:gap-9">
+                  <button
+                    type="button"
+                    onClick={() => onOpenBook?.(null)}
+                    aria-label={`${bookStrings.openBookAria} ${CERITAKU_BOOK_META.title}`}
+                    className="group mx-auto block w-[180px] shrink-0 overflow-hidden rounded-[10px] shadow-[0_24px_48px_-18px_rgba(0,0,0,0.42)] transition-transform duration-200 hover:-translate-y-1 md:w-full dark:shadow-[0_28px_54px_-16px_rgba(0,0,0,0.72)]"
                   >
-                    <div className="font-ea-mono flex items-center gap-3 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
-                      <span className="text-[var(--accent)]">{doc.code}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{doc.year}</span>
-                    </div>
+                    <CeritakuBookCover compact />
+                  </button>
 
-                    <div className="min-w-0 md:col-span-6">
-                      <h3 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[20px]">
-                        {doc.title}
-                      </h3>
-                      <p className="mt-1 text-[13.5px] text-[var(--text-muted)]">{doc.source}</p>
-                      <p className="font-ea-mono mt-1.5 inline-flex max-w-full items-center gap-1.5 text-[11px] text-[var(--text-muted)]/90">
-                        <FileText className="h-3 w-3 shrink-0 text-[var(--accent)]/80" aria-hidden="true" />
-                        <span className="truncate">{doc.fileName}</span>
-                      </p>
-                    </div>
-
-                    <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase md:col-span-3 md:justify-end">
-                      <span className="text-right">
-                        {archive.categories[doc.category]}{' '}
-                        <span className="text-[var(--accent)]">/</span> {doc.formatLabel}
+                  <div className="min-w-0">
+                    <div className="font-ea-mono flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-semibold tracking-[0.14em] uppercase">
+                      <span className="text-[var(--accent-text)]">
+                        {archive.categories.books}
                       </span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" />
+                      <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
+                      <span className="text-[var(--text-muted)]">{CERITAKU_BOOK_META.publicationYear}</span>
+                      <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
+                      <span className="text-[var(--text-muted)]">{bookMeta.languageName}</span>
                     </div>
-                  </a>
-                </li>
-              ))}
 
-              {/* Engineering Articles, Essays & Personal Notes (kept in verbatim original text) */}
-              {filteredEssays.map((essay) => {
-                const mappedCat = ESSAY_ARCHIVE_CATEGORY[essay.id] ?? 'essays';
-                return (
-                  <li key={essay.id}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectEssay(essay)}
-                      className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
-                    >
-                      <div className="font-ea-mono flex items-center gap-3 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
-                        <span className="text-[var(--accent)]">{essay.issue}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{essay.date}</span>
-                      </div>
+                    <h3 className="font-ea-display mt-2.5 text-2xl leading-[1.08] font-black tracking-[-0.025em] text-[var(--text-ink)] sm:text-[30px]">
+                      {CERITAKU_BOOK_META.title}
+                    </h3>
+                    <p className="mt-1.5 font-serif text-[16px] leading-[1.5] italic text-[var(--text-muted)]">
+                      {bookMeta.subtitle}
+                    </p>
+                    <p className="mt-2.5 text-[13.5px] font-semibold text-[var(--text-ink)]">
+                      {CERITAKU_BOOK_META.author}
+                    </p>
 
-                      <div className="min-w-0 md:col-span-6">
-                        <h3 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[20px]">
-                          {essay.title}
-                        </h3>
-                        <p className="mt-1 text-[14px] leading-[1.58] text-[var(--text-muted)]">
-                          {essay.summary}
-                        </p>
-                      </div>
+                    <p className="mt-3 text-[14.5px] leading-[1.68] text-[var(--text-ink)]/84">
+                      {bookMeta.description}
+                    </p>
 
-                      <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase md:col-span-3 md:justify-end">
-                        <span>{archive.categories[mappedCat]}</span>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" />
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-[var(--text-muted)]">
+                      <span className="inline-flex items-center gap-1.5 tabular-nums">
+                        <Clock className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                        <span>
+                          ± {bookReadMinutes} {bookStrings.minReadWord} · {totalBookWords.toLocaleString(language === 'id' ? 'id-ID' : 'en-US')} {bookStrings.wordsWord}
+                        </span>
+                      </span>
+                      <span>{bookMeta.edition}</span>
+                      <span>{CERITAKU_BOOK_META.storyPeriod}</span>
+                    </div>
 
-              {/* Official Berkshire Hathaway Shareholder Letters (1977–2024): uniform title + official metadata only */}
-              {visibleBerkshire.map((letter) => {
-                const uniformTitle = formatBerkshireTitle(language, letter.fiscalYear);
-                const formatLabel = formatBerkshireFormatLabel(letter.documentFormat);
-                const fileName = extractBerkshireFileName(letter.sourceUrl);
-                return (
-                  <li key={letter.id}>
-                    <button
-                      type="button"
-                      data-testid={`berkshire-entry-${letter.fiscalYear}`}
-                      onClick={() => onSelectBerkshire(letter)}
-                      className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
-                    >
-                      <div className="font-ea-mono flex flex-col gap-1 md:col-span-3">
-                        <div className="flex items-center gap-2.5 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums">
-                          <span className="text-[var(--accent)]">{letter.entryNumber}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>
-                            {t.journal.berkshireUi.fiscalYearPrefix} {letter.fiscalYear}
+                    <p className="mt-2 text-[12px] text-[var(--text-muted)]">
+                      {bookMeta.genre}
+                    </p>
+
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        data-testid="archive-read-book-btn"
+                        onClick={() => onOpenBook?.(null)}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_12px_24px_-12px_rgba(255,72,41,0.7)] transition-opacity hover:opacity-92"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{bookStrings.readBook}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        data-testid="archive-view-book-details-btn"
+                        onClick={() => setBookDetailsOpen(true)}
+                        className="liquid-glass-pill-btn inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-[11.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)]"
+                      >
+                        <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{bookStrings.viewDetails}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {/* Personal Notes Collection: Fragments of Becoming (15 Balanced Editorial Entries) */}
+            {filteredPersonalNotes.length > 0 && (
+              <div data-testid="fragments-of-becoming-section">
+                <div className="mb-5 flex flex-col gap-1.5 border-b border-[var(--border-line)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.2em] text-[var(--accent-text)] uppercase">
+                      {bookStrings.personalNotesEyebrow} · {FRAGMENTS_OF_BECOMING_NOTES.length} {bookStrings.notesWord}
+                    </p>
+                    <h3 className="font-ea-display mt-1 text-2xl font-black tracking-[-0.025em] text-[var(--text-ink)] sm:text-[26px]">
+                      {bookStrings.personalNotesTitle}
+                    </h3>
+                    <p className="mt-1 font-serif text-[14.5px] italic text-[var(--text-muted)]">
+                      {bookStrings.personalNotesSubtitle}
+                    </p>
+                  </div>
+                  <p className="font-ea-mono text-[10.5px] tracking-[0.06em] text-[var(--text-muted)]">
+                    {FRAGMENTS_OF_BECOMING_META.attribution}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+                  {filteredPersonalNotes.map((note) => {
+                    const loc = getLocalizedNote(note, language);
+                    return (
+                      <button
+                        key={note.id}
+                        type="button"
+                        data-testid={`personal-note-card-${note.id}`}
+                        onClick={() => setSelectedNote(note)}
+                        className="liquid-glass-card group flex h-full flex-col justify-between rounded-[22px] p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]/35"
+                      >
+                        <div className="flex flex-1 flex-col">
+                          <div className="font-ea-mono flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase tabular-nums">
+                            <span className="text-[var(--accent-text)]">
+                              {note.number} / {String(FRAGMENTS_OF_BECOMING_NOTES.length).padStart(2, '0')}
+                            </span>
+                            <span className="truncate text-[var(--text-muted)]">
+                              {loc.sourceLabel.split('—')[0].trim()}
+                            </span>
+                          </div>
+
+                          <div className="mt-4">
+                            <h4 className="font-ea-display text-[17px] leading-[1.22] font-bold tracking-[-0.02em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)]">
+                              {loc.title}
+                            </h4>
+                            <p className="mt-1 font-serif text-[13.5px] italic text-[var(--text-muted)]">
+                              {loc.subtitle}
+                            </p>
+                          </div>
+
+                          <div className="relative mt-4 flex-1 pt-2">
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -top-2 -left-1 font-serif text-[34px] leading-none text-[var(--accent)]/25 select-none"
+                            >
+                              “
+                            </span>
+                            <blockquote className="relative line-clamp-4 pl-4 font-serif text-[14.5px] leading-[1.68] text-[var(--text-ink)]/90">
+                              {loc.quote}
+                            </blockquote>
+                          </div>
+                        </div>
+
+                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-line)]/80 pt-3.5">
+                          <span className="font-ea-mono truncate text-[10px] tracking-[0.06em] text-[var(--text-muted)]">
+                            {loc.tags.slice(0, 2).join(' · ')}
+                          </span>
+                          <span className="inline-flex shrink-0 items-center gap-1 font-ea-mono text-[10px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors group-hover:text-[var(--accent-text)]">
+                            <span>{archive.readNote}</span>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              aria-hidden="true"
+                            />
                           </span>
                         </div>
-                        {letter.verifiedPublicationDate && (
-                          <span className="text-[11px] tracking-[0.06em] text-[var(--text-muted)]/85">
-                            {letter.verifiedPublicationDate}
-                          </span>
-                        )}
-                      </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-                      <div className="min-w-0 md:col-span-6">
-                        <h3 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[20px]">
-                          {uniformTitle}
-                        </h3>
-                        <p className="font-ea-mono mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-[var(--text-muted)]">
-                          <span>{letter.author}</span>
-                          <span aria-hidden="true" className="opacity-50">
-                            ·
-                          </span>
-                          <span>{fileName}</span>
-                        </p>
-                      </div>
+            {/* Existing Journal Articles, Essays, Notes & Berkshire Letters List */}
+            {hasArchiveRows && (
+              <div className="liquid-glass-card overflow-hidden rounded-[24px]">
+                <ul className="divide-y divide-[var(--border-line)]">
+                  {/* Static Journal Articles (verbatim titles, filenames, URLs) */}
+                  {filteredDocuments.map((doc) => (
+                    <li key={doc.id}>
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
+                      >
+                        <div className="font-ea-mono flex items-center gap-3 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
+                          <span className="text-[var(--accent-text)]">{doc.code}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{doc.year}</span>
+                        </div>
 
-                      <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase md:col-span-3 md:justify-end">
-                        <span className="text-right">
-                          {archive.categories.berkshire}{' '}
-                          <span className="text-[var(--accent)]">/</span> {formatLabel}
-                        </span>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" />
-                      </div>
+                        <div className="min-w-0 md:col-span-6">
+                          <h3 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[20px]">
+                            {doc.title}
+                          </h3>
+                          <p className="mt-1 text-[13.5px] text-[var(--text-muted)]">{doc.source}</p>
+                          <p className="font-ea-mono mt-1.5 inline-flex max-w-full items-center gap-1.5 text-[11px] text-[var(--text-muted)]/90">
+                            <FileText className="h-3 w-3 shrink-0 text-[var(--accent-text)]/80" aria-hidden="true" />
+                            <span className="truncate">{doc.fileName}</span>
+                          </p>
+                        </div>
+
+                        <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase md:col-span-3 md:justify-end">
+                          <span className="text-right">
+                            {archive.categories[doc.category]}{' '}
+                            <span className="text-[var(--accent-text)]">/</span> {doc.formatLabel}
+                          </span>
+                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-text)]" />
+                        </div>
+                      </a>
+                    </li>
+                  ))}
+
+                  {/* Official Berkshire Hathaway Shareholder Letters (1977–2024): uniform title + official metadata only */}
+                  {visibleBerkshire.map((letter) => {
+                    const uniformTitle = formatBerkshireTitle(language, letter.fiscalYear);
+                    const formatLabel = formatBerkshireFormatLabel(letter.documentFormat);
+                    const fileName = extractBerkshireFileName(letter.sourceUrl);
+                    return (
+                      <li key={letter.id}>
+                        <button
+                          type="button"
+                          data-testid={`berkshire-entry-${letter.fiscalYear}`}
+                          onClick={() => onSelectBerkshire(letter)}
+                          className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
+                        >
+                          <div className="font-ea-mono flex flex-col gap-1 md:col-span-3">
+                            <div className="flex items-center gap-2.5 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums">
+                              <span className="text-[var(--accent-text)]">{letter.entryNumber}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {t.journal.berkshireUi.fiscalYearPrefix} {letter.fiscalYear}
+                              </span>
+                            </div>
+                            {letter.verifiedPublicationDate && (
+                              <span className="text-[11px] tracking-[0.06em] text-[var(--text-muted)]/85">
+                                {letter.verifiedPublicationDate}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="min-w-0 md:col-span-6">
+                            <h3 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[20px]">
+                              {uniformTitle}
+                            </h3>
+                            <p className="font-ea-mono mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-[var(--text-muted)]">
+                              <span>{letter.author}</span>
+                              <span aria-hidden="true" className="opacity-50">
+                                ·
+                              </span>
+                              <span>{fileName}</span>
+                            </p>
+                          </div>
+
+                          <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase md:col-span-3 md:justify-end">
+                            <span className="text-right">
+                              {archive.categories.berkshire}{' '}
+                              <span className="text-[var(--accent-text)]">/</span> {formatLabel}
+                            </span>
+                            <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-text)]" />
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {category === 'all' && !isSearching && filteredBerkshire.length > 3 && (
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-line)] px-4 py-4 sm:px-6">
+                    <span className="font-ea-mono text-[11px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
+                      {archive.berkshireOfficialRange(filteredBerkshire.length)}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="berkshire-toggle-all"
+                      onClick={() => setShowAllBerkshire((prev) => !prev)}
+                      className="liquid-glass-pill-btn font-ea-mono inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent-text)]"
+                    >
+                      {showAllBerkshire ? (
+                        <>
+                          <span>{archive.berkshireShowFewer}</span>
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        </>
+                      ) : (
+                        <>
+                          <span>{archive.berkshireShowAll(filteredBerkshire.length)}</span>
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        </>
+                      )}
                     </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {category === 'all' && !isSearching && filteredBerkshire.length > 3 && (
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-line)] px-4 py-4 sm:px-6">
-                <span className="font-ea-mono text-[11px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                  {archive.berkshireOfficialRange(filteredBerkshire.length)}
-                </span>
-                <button
-                  type="button"
-                  data-testid="berkshire-toggle-all"
-                  onClick={() => setShowAllBerkshire((prev) => !prev)}
-                  className="liquid-glass-pill-btn font-ea-mono inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors duration-150 hover:text-[var(--accent)]"
-                >
-                  {showAllBerkshire ? (
-                    <>
-                      <span>{archive.berkshireShowFewer}</span>
-                      <ChevronUp className="h-3.5 w-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      <span>{archive.berkshireShowAll(filteredBerkshire.length)}</span>
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    </>
-                  )}
-                </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
         )}
       </div>
+
+      <PersonalNoteModal
+        note={selectedNote}
+        onClose={() => setSelectedNote(null)}
+        onOpenChapter={(chapterSlug) => onOpenBook?.(chapterSlug)}
+      />
+
+      <BookDetailsModal
+        isOpen={bookDetailsOpen}
+        onClose={() => setBookDetailsOpen(false)}
+        onReadBook={() => onOpenBook?.(null)}
+      />
     </section>
   );
 }

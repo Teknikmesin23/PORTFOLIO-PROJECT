@@ -1,4 +1,3 @@
-import { getSupabaseClient } from '@/src/utils/supabaseComments';
 import type { SupportedLanguage, WorkItem } from '@/src/utils/portfolio';
 
 export const EXPERIENCE_RECORDS_STORAGE_KEY = 'daffa_portfolio_experience_records_v1';
@@ -282,6 +281,7 @@ let experienceTableMissing = false;
 
 export async function fetchExperienceRecordsFromSupabase(): Promise<ExperienceRecordStore | null> {
   if (experienceTableMissing) return null;
+  const { getSupabaseClient } = await import('@/src/utils/supabaseComments');
   const client = getSupabaseClient();
   if (!client) return null;
   try {
@@ -322,6 +322,7 @@ export async function fetchExperienceRecordsFromSupabase(): Promise<ExperienceRe
 export async function upsertExperienceRecordInSupabase(
   work: WorkItem
 ): Promise<'synced' | 'local-only'> {
+  const { getSupabaseClient } = await import('@/src/utils/supabaseComments');
   const client = getSupabaseClient();
   if (!client) return 'local-only';
   try {
@@ -343,6 +344,7 @@ export async function upsertExperienceRecordInSupabase(
 export async function deleteExperienceRecordInSupabase(
   id: string
 ): Promise<'synced' | 'local-only'> {
+  const { getSupabaseClient } = await import('@/src/utils/supabaseComments');
   const client = getSupabaseClient();
   if (!client) return 'local-only';
   try {

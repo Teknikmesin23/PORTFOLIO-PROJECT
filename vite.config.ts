@@ -47,9 +47,14 @@ export default defineConfig(() => {
               const body = await response.text();
               res.end(body);
             } catch {
-              res.statusCode = 500;
+              res.statusCode = 502;
               res.setHeader('content-type', 'application/json; charset=utf-8');
-              res.end(JSON.stringify({ mode: 'embed', reason: 'api_error' }));
+              res.end(
+                JSON.stringify({
+                  error: 'Metadata playlist Spotify sedang tidak dapat dimuat. Silakan coba lagi.',
+                  errorCode: 'spotify_unavailable',
+                })
+              );
             }
           });
         },

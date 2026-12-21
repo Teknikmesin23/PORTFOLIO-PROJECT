@@ -750,7 +750,7 @@ test('Berkshire catalog contains exactly 48 unique validated letters from 2024 t
     sanitizeStructuredBlocks,
     validateBerkshireCatalog
   } = await import('./berkshire.ts');
-  const { ARCHIVE_STATIC_DOCUMENTS, ESSAY_ARCHIVE_CATEGORY } = await import(
+  const { ARCHIVE_CATEGORY_ORDER, ARCHIVE_STATIC_DOCUMENTS } = await import(
     '../data/readingArchive.ts'
   );
 
@@ -785,18 +785,15 @@ test('Berkshire catalog contains exactly 48 unique validated letters from 2024 t
   assert.ok(filterBerkshireLetters(BERKSHIRE_LETTERS, '1987', 'en', 'all').some((l) => l.fiscalYear === 1987));
   assert.equal(filterBerkshireLetters(BERKSHIRE_LETTERS, 'pemegang saham', 'id', 'all').length, 48);
 
-  // Reading & Notes Archive category coverage (journal, documents, essays, notes)
+  // Reading & Notes Archive keeps journal, books, letters, and notes (essays & documents removed)
   assert.ok(ARCHIVE_STATIC_DOCUMENTS.some((d) => d.category === 'journal'));
-  assert.ok(ARCHIVE_STATIC_DOCUMENTS.some((d) => d.category === 'documents'));
-  const essayCount = JOURNAL_ESSAYS.filter(
-    (e) => ESSAY_ARCHIVE_CATEGORY[e.id] === 'essays'
-  ).length;
-  const noteCount = JOURNAL_ESSAYS.filter(
-    (e) => ESSAY_ARCHIVE_CATEGORY[e.id] === 'notes'
-  ).length;
-  assert.ok(essayCount > 0, 'Expected at least one essay in Archive essays category');
-  assert.ok(noteCount > 0, 'Expected at least one note in Archive notes category');
-  assert.equal(essayCount + noteCount, JOURNAL_ESSAYS.length);
+  assert.ok(!ARCHIVE_STATIC_DOCUMENTS.some((d) => d.category === 'documents'));
+  assert.ok(!ARCHIVE_CATEGORY_ORDER.includes('essays'));
+  assert.ok(!ARCHIVE_CATEGORY_ORDER.includes('documents'));
+  assert.ok(ARCHIVE_CATEGORY_ORDER.includes('books'));
+  assert.ok(ARCHIVE_CATEGORY_ORDER.includes('journal'));
+  assert.ok(ARCHIVE_CATEGORY_ORDER.includes('berkshire'));
+  assert.ok(ARCHIVE_CATEGORY_ORDER.includes('notes'));
 
   // Reading time labels for all 6 languages
   for (const lang of ALL_LANGUAGES) {
@@ -1295,7 +1292,7 @@ test('server-verified admin identity, pinned sorting, non-spoofable visitor role
   const threads = buildCommentThreads([spoofedVisitor, olderPin, regularNewest, newerPin, adminReply]);
   assert.deepEqual(
     threads.map((t) => t.root.id),
-    ['pin-new', 'pin-old', 'vis-latest', 'v-spoof']
+    ['pin-old', 'pin-new', 'vis-latest', 'v-spoof']
   );
   assert.equal(threads[2].replies.length, 1);
   assert.equal(threads[2].replies[0].isAdmin, true);
@@ -1950,7 +1947,7 @@ test('PlaylistSection uses a single unified Spotify panel without demo audio, bo
   const appSource = await fs.readFile(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
   const fnSource = await fs.readFile(path.resolve(process.cwd(), 'netlify/functions/spotify-playlist.mjs'), 'utf8');
 
-  assert.ok(playlistSource.includes('SPOTIFY_PLAYLIST_ID'), 'PlaylistSection must derive playlist URLs from SPOTIFY_PLAYLIST_ID');
+  assert.ok(playlistSource.includes('activePlaylistId'), 'PlaylistSection must derive playlist URLs dynamically from activePlaylistId');
   assert.ok(playlistSource.includes('SPOTIFY_ICON_URL'), 'PlaylistSection must use requested Spotify SVG icon constant');
   assert.equal(SPOTIFY_ICON_URL, 'https://thesvg.org/icons/spotify/default.svg');
   assert.ok(playlistSource.includes('/api/spotify-playlist'), 'PlaylistSection must sync metadata via /api/spotify-playlist');
@@ -2261,8 +2258,12 @@ test('Spotify music panel removes volume UI, integrates Web Playback SDK full pl
   assert.equal(crt.normalizeText('sinyal hilang!', 24), 'SINYAL HILANG!');
 
   const crtSource = await fs.readFile(path.resolve(process.cwd(), 'src/components/ui/phosphor-crt-404.tsx'), 'utf8');
-  assert.ok(!/HEART|CLEF|drawPalm|drawClouds/.test(crtSource), 'CRT screen must replace pink heart/palm/music sprites with engineering motifs');
-  assert.ok(crtSource.includes('drawTower') && crtSource.includes('drawTurbine') && crtSource.includes('GEAR_LG'), 'CRT screen must render engineering towers, turbines, and gears');
+  assert.ok(!/HEART|CLEF|drawPalm|drawClouds|GEAR_LG|drawTower|drawTurbine/.test(crtSource), 'CRT screen must keep minimal clean artwork without cluttered sprites');
+  assert.ok(crtSource.includes('drawHorizon'), 'CRT screen must render clean minimal horizon');
+  assert.ok(crtSource.includes('#3b82f6'), 'CRT screen default phosphor must be blue');
+
+  const boundarySource = await fs.readFile(path.resolve(process.cwd(), 'src/components/SignalLostBoundary.tsx'), 'utf8');
+  assert.ok(boundarySource.includes('code="ERROR"'), 'SignalLostBoundary must spell out ERROR completely');
 
   const appSource = await fs.readFile(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
   assert.ok(appSource.includes('SignalLostErrorBoundary'), 'App must wrap root in SignalLostErrorBoundary');

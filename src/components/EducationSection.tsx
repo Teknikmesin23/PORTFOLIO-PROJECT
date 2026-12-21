@@ -6,7 +6,7 @@ import { LocaleProvider } from "@/src/components/ui/timeline-utils/i18n";
 import { useLocale } from "@/src/context/PreferencesContext";
 import { EDUCATION_MILESTONES } from "@/src/data/portfolioData";
 import type { EducationMilestone } from "@/src/utils/portfolio";
-import { optimizeCloudinaryImage } from "@/src/utils/cloudinary";
+import { buildCloudinarySrcSet, optimizeCloudinaryImage } from "@/src/utils/cloudinary";
 
 interface EducationSectionProps {
   onSelectMilestone: (milestone: EducationMilestone) => void;
@@ -29,10 +29,15 @@ function SchoolLogoCrest({
     >
       {!failed ? (
         <img
-          src={optimizeCloudinaryImage(milestone.logoUrl, 320)}
+          src={optimizeCloudinaryImage(milestone.logoUrl, 160)}
+          srcSet={buildCloudinarySrcSet(milestone.logoUrl, [112, 160, 224])}
+          sizes="104px"
+          width={96}
+          height={96}
           alt={`${milestone.institution} logo`}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
           className="h-auto max-h-full w-auto max-w-full object-contain select-none"
         />
@@ -66,7 +71,7 @@ function MilestoneCrestStage({ milestone }: { milestone: EducationMilestone }) {
           imgPadding="p-4"
         />
         <div className="hidden flex-col items-start text-left sm:flex">
-          <span className="font-ea-mono text-[10px] font-semibold tracking-[0.18em] text-[var(--accent)] uppercase">
+          <span className="font-ea-mono text-[10px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase">
             {milestone.badgeCode}
           </span>
           <span className="mt-0.5 text-[11px] font-medium text-[var(--text-muted)]">
@@ -109,7 +114,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
       meta: (
         <>
           <span className="truncate font-semibold text-[var(--text-ink)]/85">{m.institution}</span>
-          <span className="font-ea-mono shrink-0 text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase tabular-nums">
+          <span className="font-ea-mono shrink-0 text-[10px] tracking-[0.14em] text-[var(--accent-text)] uppercase tabular-nums">
             {localized?.period ?? m.period}
           </span>
         </>
@@ -186,7 +191,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
             </button>
 
             <div className="min-w-0">
-              <p className="font-ea-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--accent)] uppercase">
+              <p className="font-ea-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase">
                 {activeOverride?.stage ?? activeMilestone.stage} ·{" "}
                 {activeOverride?.period ?? activeMilestone.period}
               </p>
@@ -238,7 +243,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
             <h3 className="font-ea-mono text-[11px] font-semibold tracking-[0.2em] text-[var(--text-muted)] uppercase">
               {t.education.chronicleHeading}
             </h3>
-            <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] tabular-nums">
+            <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent-text)] tabular-nums">
               2011 - 2026
             </span>
           </div>
@@ -347,7 +352,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
 
                           {/* Mobile inline meta next to crest */}
                           <div className="min-w-0 lg:hidden">
-                            <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.12em] text-[var(--accent)] tabular-nums">
+                            <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] tabular-nums">
                               {period}
                             </p>
                             <p className="font-ea-mono mt-0.5 text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
@@ -359,7 +364,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                         {/* Zone 2: Collinear Institutional Copy */}
                         <div className="min-w-0">
                           <div className="hidden flex-wrap items-center gap-x-2.5 gap-y-1 lg:flex">
-                            <span className="font-ea-mono text-[11px] font-semibold tracking-[0.12em] text-[var(--accent)] tabular-nums">
+                            <span className="font-ea-mono text-[11px] font-semibold tracking-[0.12em] text-[var(--accent-text)] tabular-nums">
                               {period}
                             </span>
                             <span aria-hidden="true" className="text-[var(--text-muted)]">

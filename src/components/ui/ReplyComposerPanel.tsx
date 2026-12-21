@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Loader2, Send, Smile, X } from 'lucide-react';
 import {
@@ -6,8 +6,9 @@ import {
   AdminAvatar,
   AdminRoleBadge,
 } from '@/src/components/ui/AdminIdentityBadge';
-import IosEmojiPicker from '@/src/components/ui/IosEmojiPicker';
 import { VisitorAvatarButton } from '@/src/components/ui/VisitorAvatarPicker';
+
+const IosEmojiPicker = lazy(() => import('@/src/components/ui/IosEmojiPicker'));
 import type { CommentsLocalePack } from '@/src/data/commentsTranslations';
 import {
   ADMIN_DISPLAY_NAME,
@@ -246,11 +247,13 @@ export default function ReplyComposerPanel({
                   collisionPadding={{ top: 96, bottom: 16, left: 12, right: 12 }}
                   className="z-[90] rounded-[18px] border border-[var(--border-line)] bg-[var(--bg-elevated)]/95 p-1.5 text-[var(--text-ink)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.34)] backdrop-blur-md"
                 >
-                  <IosEmojiPicker
-                    onSelectEmoji={handleEmoji}
-                    searchPlaceholder={copy.emojiSearchPlaceholder}
-                    height={340}
-                  />
+                  <Suspense fallback={<div className="flex h-[340px] w-[min(352px,calc(100vw-24px))] items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" /></div>}>
+                    <IosEmojiPicker
+                      onSelectEmoji={handleEmoji}
+                      searchPlaceholder={copy.emojiSearchPlaceholder}
+                      height={340}
+                    />
+                  </Suspense>
                 </PopoverPrimitive.Content>
               </PopoverPrimitive.Portal>
             </PopoverPrimitive.Root>

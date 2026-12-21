@@ -82,24 +82,51 @@ export function SterlingGateKineticNavigation({
     }
   }, []);
 
-  // Track currently viewed section so the active menu row carries the accent cue
+  // Track currently viewed section using rAF-throttled cached offsets to avoid forced reflows
   useEffect(() => {
+    let rafId = 0;
+    let offsets: Array<{ id: string; top: number }> = [];
+
+    const measureOffsets = () => {
+      const scrollY = window.scrollY;
+      offsets = SECTION_IDS.map((id) => {
+        const el = document.getElementById(id);
+        return el ? { id: String(id), top: el.getBoundingClientRect().top + scrollY } : null;
+      }).filter((item): item is { id: string; top: number } => item !== null);
+    };
+
     const syncActive = () => {
+      rafId = 0;
       const marker = window.scrollY + 180;
       let current = "#about";
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        if (marker >= top) {
-          current = `#${id}`;
+      for (const item of offsets) {
+        if (marker >= item.top) {
+          current = `#${item.id}`;
         }
       }
-      setActiveHref(current);
+      setActiveHref((prev) => (prev === current ? prev : current));
     };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(syncActive);
+      }
+    };
+
+    const onResize = () => {
+      measureOffsets();
+      onScroll();
+    };
+
+    measureOffsets();
     syncActive();
-    window.addEventListener("scroll", syncActive, { passive: true });
-    return () => window.removeEventListener("scroll", syncActive);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -280,7 +307,7 @@ export function SterlingGateKineticNavigation({
             {/* Two-row panel header */}
             <header
               data-theme-ripple-host="true"
-              className="relative shrink-0"
+              className="relative z-30 shrink-0"
             >
               {/* Localized soft theme circle layer (strictly behind controls & clipped to header) */}
               <div
@@ -361,10 +388,10 @@ export function SterlingGateKineticNavigation({
                       role="listbox"
                       aria-label={archive.languageLabel}
                       data-testid="drawer-language-popover"
-                      className={`absolute top-full left-0 z-30 mt-2 grid w-[224px] grid-cols-2 gap-1.5 rounded-2xl border p-2 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.45)] backdrop-blur-md ${
+                      className={`absolute top-full left-0 z-50 mt-2 grid w-[224px] grid-cols-2 gap-1.5 rounded-2xl border p-2 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.48)] ${
                         isDark
-                          ? "border-white/16 bg-[#1c1f27]/96"
-                          : "border-black/12 bg-white/96"
+                          ? "border-white/18 bg-[#1c1f27]"
+                          : "border-black/14 bg-[#ffffff]"
                       }`}
                     >
                       {LANGUAGE_OPTIONS.map((opt) => {
@@ -440,7 +467,7 @@ export function SterlingGateKineticNavigation({
             {/* Exactly 8 ordered links (01 – 08), identical on desktop and mobile */}
             <ul
               data-testid="drawer-nav-list"
-              className="menu-list mt-1 flex flex-1 flex-col overflow-hidden"
+              className="menu-list relative z-10 mt-1 flex flex-1 flex-col overflow-hidden"
             >
               {items.map((item) => {
                 const isActive = activeHref === item.href;

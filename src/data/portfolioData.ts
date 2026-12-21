@@ -70,7 +70,7 @@ export const CERTIFICATES: CertificateItem[] = [
     score: '527',
     certificateNo: '14723739',
     category: 'credential',
-    previewSrc: '/assets/aistudio/TOEFL_ITP_3205ed78.png',
+    previewSrc: '/assets/certificates/thumbs/cert-toefl-2026.webp',
     url: '/assets/aistudio/TOEFL_ITP_3205ed78.png'
   },
   {
@@ -81,7 +81,7 @@ export const CERTIFICATES: CertificateItem[] = [
     issuedDate: '06 February 2025',
     certificateNo: '50/D.3-VII/II/2025',
     category: 'credential',
-    previewSrc: '/assets/certificates/cert-umy-grace-2025.png',
+    previewSrc: '/assets/certificates/thumbs/cert-umy-grace-2025.webp',
     url: '/assets/aistudio/Pendampingan_Publikasi_UMY_Grace_-_Ananda_Nur_Daffa_Zain_7096b662.pdf'
   },
   {
@@ -91,7 +91,7 @@ export const CERTIFICATES: CertificateItem[] = [
     year: '2024',
     issuedDate: '11 May 2024',
     category: 'credential',
-    previewSrc: '/assets/certificates/cert-materials-2024.png',
+    previewSrc: '/assets/certificates/thumbs/cert-materials-2024.webp',
     url: '/assets/aistudio/Sertifikat-Ananda_Nur_Daffa_Zain__890c2af5.pdf'
   },
   {
@@ -102,7 +102,7 @@ export const CERTIFICATES: CertificateItem[] = [
     issuedDate: '18 May 2024',
     certificateNo: 'B/123/UN14.2.5/KM.04.02/2024',
     category: 'credential',
-    previewSrc: '/assets/aistudio/SERTIFIKAT_WEBINAR_TEKNIK_INDUSTRI_UNUD_e07e1d4f.png',
+    previewSrc: '/assets/certificates/thumbs/cert-unud-2025.webp',
     url: '/assets/aistudio/SERTIFIKAT_WEBINAR_TEKNIK_INDUSTRI_UNUD_e07e1d4f.png'
   },
   {
@@ -113,7 +113,7 @@ export const CERTIFICATES: CertificateItem[] = [
     issuedDate: '02 October 2023',
     certificateNo: '152/D.3-VII/IX/2023',
     category: 'credential',
-    previewSrc: '/assets/certificates/cert-library-2023.png',
+    previewSrc: '/assets/certificates/thumbs/cert-library-2023.webp',
     url: '/assets/aistudio/Sertifikat_useredu2023_Ananda_Nur_Daffa_Zain_1fe9d428.pdf'
   },
   {
@@ -125,7 +125,7 @@ export const CERTIFICATES: CertificateItem[] = [
     score: 'SINTA 3',
     certificateNo: '200/M/KPT/2020',
     category: 'accreditation',
-    previewSrc: '/assets/certificates/cert-sinta3-2024.png',
+    previewSrc: '/assets/certificates/thumbs/cert-sinta3-2024.webp',
     url: '/assets/aistudio/Sinta_3_JRM_b2a57d2d.pdf'
   }
 ];

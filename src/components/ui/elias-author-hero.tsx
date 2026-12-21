@@ -136,7 +136,7 @@ export interface EliasProps {
   /** Roles, the hand-broken headline lines and the description under them. Default: empty */
   intro?: { roles: string[]; headline: string[]; description: string }
   /** The cut-out portrait (transparent, cropped at the waist); omit to render without one */
-  portrait?: { src: string; alt: string; width: number; height: number }
+  portrait?: { src: string; srcSet?: string; sizes?: string; alt: string; width: number; height: number }
   /** Books shown one at a time in the book card; omit to hide the card. Default: none */
   books?: EliasBook[]
   /** Link and labels shared by the book card. Default: empty */
@@ -167,8 +167,8 @@ export interface EliasProps {
 const EASE = [0.16, 1, 0.3, 1] as const
 
 const DEFAULT_MOTION: EliasMotion = {
-  delays: { nav: 0, first: 0.1, last: 0.25, portrait: 0.4, book: 0.6, pad: 0.7, intro: 0.8, socials: 1.15 },
-  letterStagger: 0.055,
+  delays: { nav: 0, first: 0.02, last: 0.06, portrait: 0, book: 0.1, pad: 0.14, intro: 0.08, socials: 0.18 },
+  letterStagger: 0.028,
   depth: { portrait: 14, first: 6, last: 9 },
   letter: { perCharacter: 0.075, pauseAfterPunctuation: 0.36, beforeSeal: 1.4, press: 0.8, sealHold: 4.8 },
   bookTilt: 14,
@@ -202,7 +202,7 @@ interface EliasContextValue {
   NAV_STATUS: { label: string; detail: string }
   NAME: { first: string; last: string }
   INTRO: { roles: string[]; headline: string[]; description: string }
-  IMAGES: { portrait: { src: string; alt: string; width: number; height: number } | undefined }
+  IMAGES: { portrait: { src: string; srcSet?: string; sizes?: string; alt: string; width: number; height: number } | undefined }
   BOOKS: EliasBook[]
   BOOK_CARD: { href: string; open: string; close: string; folio: string }
   LETTER: EliasLetter
@@ -518,13 +518,18 @@ const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => 
 
   useEffect(() => {
     let active = true
+    let rafId = 0
 
     document.fonts.ready.then(() => {
-      if (active && wordRef.current) setKerning(measureKerning(wordRef.current, text))
+      if (!active) return
+      rafId = window.requestAnimationFrame(() => {
+        if (active && wordRef.current) setKerning(measureKerning(wordRef.current, text))
+      })
     })
 
     return () => {
       active = false
+      if (rafId) window.cancelAnimationFrame(rafId)
     }
   }, [text])
 
@@ -1031,8 +1036,8 @@ const HeroNavbar = () => {
  * past the line's edges so descenders and tracking are never cut once it has finished
  */
 const WRITTEN = {
-  hidden: { opacity: 0, transform: 'translateY(0.45em)', clipPath: 'inset(0% 0% 100% 0%)' },
-  shown: { opacity: 1, transform: 'translateY(0em)', clipPath: 'inset(-20% -5% -35% -5%)' }
+  hidden: { opacity: 0, transform: 'translateY(0.4em)' },
+  shown: { opacity: 1, transform: 'translateY(0em)' }
 }
 
 const AuthorIntro = () => {
@@ -1883,16 +1888,19 @@ const HeroSection = () => {
                 {IMAGES.portrait && (
                 <m.img
                   src={IMAGES.portrait.src}
+                  srcSet={IMAGES.portrait.srcSet}
+                  sizes={IMAGES.portrait.sizes}
                   alt={IMAGES.portrait.alt}
                   width={IMAGES.portrait.width}
                   height={IMAGES.portrait.height}
+                  loading='eager'
                   fetchPriority='high'
-                  decoding='async'
+                  decoding='sync'
                   className='ea-portrait origin-bottom'
                   style={{ x: portraitX }}
-                  initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.06 }}
-                  animate={started ? { clipPath: 'inset(0% 0% 0% 0%)', scale: 1 } : undefined}
-                  transition={reveal(reduceMotion, delays.portrait, 1.3)}
+                  initial={reduceMotion ? false : { opacity: 0.94, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={reveal(reduceMotion, 0, 0.45)}
                 />
                 )}
               </div>
@@ -1901,6 +1909,8 @@ const HeroSection = () => {
                 <div aria-hidden className='ea-layer ea-layer-portrait ea-layer-ink'>
                   <m.img
                     src={IMAGES.portrait.src}
+                    srcSet={IMAGES.portrait.srcSet}
+                    sizes={IMAGES.portrait.sizes}
                     alt=''
                     width={IMAGES.portrait.width}
                     height={IMAGES.portrait.height}

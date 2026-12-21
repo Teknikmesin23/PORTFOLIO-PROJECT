@@ -152,6 +152,31 @@ export async function signOutAdmin(): Promise<void> {
   await client.auth.signOut().catch(() => undefined);
 }
 
+export const COMMENTS_PAGE_SIZE = 200;
+const COMMENTS_MAX_PAGES = 50;
+
+export async function fetchAllCommentPages<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { code?: string; message?: string } | null }>,
+  pageSize = COMMENTS_PAGE_SIZE,
+  maxPages = COMMENTS_MAX_PAGES
+): Promise<{ rows: T[]; error: { code?: string; message?: string } | null }> {
+  const allRows: T[] = [];
+  for (let page = 0; page < maxPages; page += 1) {
+    const from = page * pageSize;
+    const to = from + pageSize - 1;
+    const { data, error } = await fetchPage(from, to);
+    if (error) {
+      return { rows: [], error };
+    }
+    const batch = data ?? [];
+    allRows.push(...batch);
+    if (batch.length < pageSize) {
+      break;
+    }
+  }
+  return { rows: allRows, error: null };
+}
+
 export async function fetchVisitorComments(): Promise<VisitorComment[]> {
   const client = getSupabaseClient();
   if (!client) {
@@ -159,54 +184,63 @@ export async function fetchVisitorComments(): Promise<VisitorComment[]> {
   }
 
   if (!v2CommentsSchemaMissing) {
-    const { data, error } = await client
-      .from(COMMENTS_TABLE)
-      .select(
-        'id, parent_id, reply_to_author, is_deleted, is_admin, is_pinned, pinned_at, author_name, message, avatar_url, reactions, created_at'
-      )
-      .order('created_at', { ascending: false })
-      .limit(200);
+    const { rows, error } = await fetchAllCommentPages((from, to) =>
+      client
+        .from(COMMENTS_TABLE)
+        .select(
+          'id, parent_id, reply_to_author, is_deleted, is_admin, is_pinned, pinned_at, author_name, message, avatar_url, reactions, created_at'
+        )
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to)
+    );
 
     if (!error) {
-      return (data ?? []).map((row) => normalizeCommentRecord(row as CommentRow));
+      return rows.map((row) => normalizeCommentRecord(row as CommentRow));
     }
 
     if (!isMissingColumnError(error)) {
-      throw new Error(error.message);
+      throw new Error(error.message ?? 'Failed to fetch comments');
     }
 
     // Fallback to v2 columns before admin/pin migration is executed
-    const { data: v2Data, error: v2Error } = await client
-      .from(COMMENTS_TABLE)
-      .select(
-        'id, parent_id, reply_to_author, is_deleted, author_name, message, avatar_url, reactions, created_at'
-      )
-      .order('created_at', { ascending: false })
-      .limit(200);
+    const { rows: v2Rows, error: v2Error } = await fetchAllCommentPages((from, to) =>
+      client
+        .from(COMMENTS_TABLE)
+        .select(
+          'id, parent_id, reply_to_author, is_deleted, author_name, message, avatar_url, reactions, created_at'
+        )
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to)
+    );
 
     if (!v2Error) {
-      return (v2Data ?? []).map((row) => normalizeCommentRecord(row as CommentRow));
+      return v2Rows.map((row) => normalizeCommentRecord(row as CommentRow));
     }
 
     if (!isMissingColumnError(v2Error)) {
-      throw new Error(v2Error.message);
+      throw new Error(v2Error.message ?? 'Failed to fetch comments');
     }
 
     v2CommentsSchemaMissing = true;
   }
 
   // Graceful v1 compatibility while SQL migration is pending on Supabase
-  const { data: legacyData, error: legacyError } = await client
-    .from(COMMENTS_TABLE)
-    .select('id, author_name, message, avatar_url, reactions, created_at')
-    .order('created_at', { ascending: false })
-    .limit(200);
+  const { rows: legacyRows, error: legacyError } = await fetchAllCommentPages((from, to) =>
+    client
+      .from(COMMENTS_TABLE)
+      .select('id, author_name, message, avatar_url, reactions, created_at')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, to)
+  );
 
   if (legacyError) {
-    throw new Error(legacyError.message);
+    throw new Error(legacyError.message ?? 'Failed to fetch comments');
   }
 
-  return (legacyData ?? []).map((row) => normalizeCommentRecord(row as CommentRow));
+  return legacyRows.map((row) => normalizeCommentRecord(row as CommentRow));
 }
 
 export interface SubmitCommentResult {

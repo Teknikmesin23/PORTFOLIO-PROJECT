@@ -23,6 +23,24 @@ export interface SpotifySdkSession {
   scope: string;
 }
 
+export type SpotifyAuthErrorCode =
+  | 'cancelled'
+  | 'state_mismatch'
+  | 'missing_verifier'
+  | 'token_exchange_failed'
+  | 'network';
+
+export interface SpotifyPkceCallbackResult {
+  handled: boolean;
+  session: SpotifySdkSession | null;
+  error?: SpotifyAuthErrorCode;
+}
+
+export interface SpotifyTokenLookupResult {
+  token: string | null;
+  expired: boolean;
+}
+
 export interface SpotifySdkTrackMeta {
   uri: string;
   name: string;
@@ -186,14 +204,18 @@ export async function startSpotifyPkceLogin(clientId: string): Promise<void> {
 
 export async function exchangeSpotifyPkceCallback(
   clientId: string
-): Promise<SpotifySdkSession | null> {
-  if (typeof window === 'undefined' || !clientId) return null;
+): Promise<SpotifyPkceCallbackResult> {
+  if (typeof window === 'undefined' || !clientId) {
+    return { handled: false, session: null };
+  }
   const url = new URL(window.location.href);
   const code = url.searchParams.get('code');
   const returnedState = url.searchParams.get('state');
   const error = url.searchParams.get('error');
 
-  if (!code && !error) return null;
+  if (!code && !error) {
+    return { handled: false, session: null };
+  }
 
   let expectedState: string | null = null;
   let verifier: string | null = null;
@@ -201,12 +223,7 @@ export async function exchangeSpotifyPkceCallback(
     expectedState = window.sessionStorage.getItem(SPOTIFY_PKCE_STATE_KEY);
     verifier = window.sessionStorage.getItem(SPOTIFY_PKCE_VERIFIER_KEY);
   } catch {
-    return null;
-  }
-
-  // Only consume callbacks that match our stored PKCE state
-  if (!expectedState || !returnedState || returnedState !== expectedState) {
-    return null;
+    return { handled: true, session: null, error: 'state_mismatch' };
   }
 
   // Clean callback query params immediately without reloading
@@ -222,7 +239,18 @@ export async function exchangeSpotifyPkceCallback(
     // ignore
   }
 
-  if (error || !code || !verifier) return null;
+  // Only consume callbacks that match our stored PKCE state
+  if (!expectedState || !returnedState || returnedState !== expectedState) {
+    return { handled: true, session: null, error: 'state_mismatch' };
+  }
+
+  if (error) {
+    return { handled: true, session: null, error: 'cancelled' };
+  }
+
+  if (!code || !verifier) {
+    return { handled: true, session: null, error: 'missing_verifier' };
+  }
 
   const body = new URLSearchParams({
     client_id: clientId,
@@ -238,14 +266,18 @@ export async function exchangeSpotifyPkceCallback(
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      return { handled: true, session: null, error: 'token_exchange_failed' };
+    }
     const data = (await res.json()) as {
       access_token?: string;
       refresh_token?: string;
       expires_in?: number;
       scope?: string;
     };
-    if (!data.access_token || !data.expires_in) return null;
+    if (!data.access_token || !data.expires_in) {
+      return { handled: true, session: null, error: 'token_exchange_failed' };
+    }
     const session: SpotifySdkSession = {
       accessToken: data.access_token,
       refreshToken: data.refresh_token ?? null,
@@ -253,9 +285,9 @@ export async function exchangeSpotifyPkceCallback(
       scope: data.scope ?? SPOTIFY_PKCE_SCOPES,
     };
     saveSdkSession(session);
-    return session;
+    return { handled: true, session };
   } catch {
-    return null;
+    return { handled: true, session: null, error: 'network' };
   }
 }
 
@@ -297,14 +329,21 @@ export async function refreshSpotifySdkToken(
   }
 }
 
-export async function getValidSpotifySdkToken(clientId: string): Promise<string | null> {
+export async function getValidSpotifySdkTokenResult(
+  clientId: string
+): Promise<SpotifyTokenLookupResult> {
   const session = readStoredSdkSession();
-  if (!session) return null;
-  if (!isSessionExpired(session)) return session.accessToken;
+  if (!session) return { token: null, expired: false };
+  if (!isSessionExpired(session)) return { token: session.accessToken, expired: false };
   const refreshed = await refreshSpotifySdkToken(clientId, session);
-  if (refreshed) return refreshed.accessToken;
+  if (refreshed) return { token: refreshed.accessToken, expired: false };
   clearSdkSession();
-  return null;
+  return { token: null, expired: true };
+}
+
+export async function getValidSpotifySdkToken(clientId: string): Promise<string | null> {
+  const result = await getValidSpotifySdkTokenResult(clientId);
+  return result.token;
 }
 
 export function loadSpotifyWebPlaybackSdk(): Promise<boolean> {
