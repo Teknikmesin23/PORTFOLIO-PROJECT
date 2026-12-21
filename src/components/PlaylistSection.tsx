@@ -1,7 +1,6 @@
 import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import {
   Disc3,
-  LogOut,
   Pause,
   Play,
   Repeat,
@@ -157,7 +156,6 @@ const PLAYLIST_COPY: Record<
     note: string;
     nowPlaying: string;
     tracksHeader: string;
-    fullPlaybackTag: string;
     manualPlayTag: string;
     readyStatus: string;
     playingStatus: string;
@@ -175,7 +173,6 @@ const PLAYLIST_COPY: Record<
     tracksCountSuffix: string;
     audioErrorStatus: string;
     connectSpotify: string;
-    disconnectSpotify: string;
     connectingSpotify: string;
     fullUnavailableNoApp: string;
     fullUnavailableConnect: string;
@@ -197,11 +194,10 @@ const PLAYLIST_COPY: Record<
     descriptionApi:
       'Live tracks and album covers synchronized from Spotify. Connect Spotify Premium for full-length playback.',
     descriptionFull:
-      'Live tracks and album covers synchronized from Spotify. Full-length Web Playback SDK active.',
+      'Live tracks and album covers synchronized from Spotify.',
     note: 'Manual Playback',
     nowPlaying: 'Now Playing',
     tracksHeader: 'Playlist Tracks',
-    fullPlaybackTag: 'Full Track',
     manualPlayTag: 'SPOTIFY SDK',
     readyStatus: 'Ready · Select a track or press play',
     playingStatus: 'Playing',
@@ -219,7 +215,6 @@ const PLAYLIST_COPY: Record<
     tracksCountSuffix: 'tracks',
     audioErrorStatus: 'Full-length playback unavailable for this track',
     connectSpotify: 'Connect Spotify',
-    disconnectSpotify: 'Disconnect',
     connectingSpotify: 'Connecting…',
     fullUnavailableNoApp:
       'Full-length playback is not available yet — Spotify Client ID (Web Playback SDK) and a Spotify Premium session are required.',
@@ -249,11 +244,10 @@ const PLAYLIST_COPY: Record<
     descriptionApi:
       'Daftar lagu dan sampul album tersinkron langsung dari Spotify. Hubungkan Spotify Premium untuk pemutaran durasi penuh.',
     descriptionFull:
-      'Daftar lagu dan sampul album tersinkron langsung dari Spotify. Pemutaran durasi penuh Web Playback SDK aktif.',
+      'Daftar lagu dan sampul album tersinkron langsung dari Spotify.',
     note: 'Putar Manual',
     nowPlaying: 'Sedang Diputar',
     tracksHeader: 'Daftar Lagu',
-    fullPlaybackTag: 'Durasi Penuh',
     manualPlayTag: 'SPOTIFY SDK',
     readyStatus: 'Siap · Pilih lagu atau tekan putar',
     playingStatus: 'Memutar',
@@ -271,7 +265,6 @@ const PLAYLIST_COPY: Record<
     tracksCountSuffix: 'lagu',
     audioErrorStatus: 'Pemutaran durasi penuh belum tersedia untuk lagu ini',
     connectSpotify: 'Hubungkan Spotify',
-    disconnectSpotify: 'Putuskan',
     connectingSpotify: 'Menghubungkan…',
     fullUnavailableNoApp:
       'Pemutaran durasi penuh belum tersedia — diperlukan Client ID Spotify (Web Playback SDK) dan akun Spotify Premium.',
@@ -301,11 +294,10 @@ const PLAYLIST_COPY: Record<
     descriptionApi:
       '曲目与专辑封面实时同步自 Spotify。连接 Spotify Premium 即可播放完整时长。',
     descriptionFull:
-      '曲目与专辑封面实时同步自 Spotify。完整时长 Web Playback SDK 已启用。',
+      '曲目与专辑封面实时同步自 Spotify。',
     note: '手动播放',
     nowPlaying: '正在播放',
     tracksHeader: '播放列表曲目',
-    fullPlaybackTag: '完整播放',
     manualPlayTag: 'SPOTIFY SDK',
     readyStatus: '就绪 · 选择曲目或点击播放',
     playingStatus: '正在播放',
@@ -323,7 +315,6 @@ const PLAYLIST_COPY: Record<
     tracksCountSuffix: '首曲目',
     audioErrorStatus: '此曲目暂无法完整播放',
     connectSpotify: '连接 Spotify',
-    disconnectSpotify: '断开连接',
     connectingSpotify: '正在连接…',
     fullUnavailableNoApp:
       '完整播放暂不可用 — 需要配置 Spotify Client ID（Web Playback SDK）和 Spotify Premium 账号。',
@@ -347,11 +338,10 @@ const PLAYLIST_COPY: Record<
     descriptionApi:
       'Spotify と同期した曲目とジャケット写真です。Spotify Premium 接続でフル再生できます。',
     descriptionFull:
-      'Spotify と同期した曲目とジャケット写真です。Web Playback SDK フル再生が有効です。',
+      'Spotify と同期した曲目とジャケット写真です。',
     note: '手動再生',
     nowPlaying: '再生中',
     tracksHeader: 'プレイリスト曲目',
-    fullPlaybackTag: 'フル再生',
     manualPlayTag: 'SPOTIFY SDK',
     readyStatus: '準備完了 · 曲を選ぶか再生を押してください',
     playingStatus: '再生中',
@@ -369,7 +359,6 @@ const PLAYLIST_COPY: Record<
     tracksCountSuffix: '曲',
     audioErrorStatus: 'この曲のフル再生は利用できません',
     connectSpotify: 'Spotify を接続',
-    disconnectSpotify: '接続解除',
     connectingSpotify: '接続中…',
     fullUnavailableNoApp:
       'フル再生はまだ利用できません — Spotify Client ID（Web Playback SDK）と Spotify Premium アカウントが必要です。',
@@ -393,11 +382,10 @@ const PLAYLIST_COPY: Record<
     descriptionApi:
       'Spotify에서 동기화된 트랙과 앨범 커버입니다. Spotify Premium 연결 시 전체 재생이 가능합니다.',
     descriptionFull:
-      'Spotify에서 동기화된 트랙과 앨범 커버입니다. Web Playback SDK 전체 재생이 활성화되었습니다.',
+      'Spotify에서 동기화된 트랙과 앨범 커버입니다.',
     note: '수동 재생',
     nowPlaying: '지금 재생 중',
     tracksHeader: '플레이리스트 트랙',
-    fullPlaybackTag: '전체 재생',
     manualPlayTag: 'SPOTIFY SDK',
     readyStatus: '준비됨 · 곡을 선택하거나 재생을 누르세요',
     playingStatus: '재생 중',
@@ -415,7 +403,6 @@ const PLAYLIST_COPY: Record<
     tracksCountSuffix: '곡',
     audioErrorStatus: '이 트랙은 전체 재생을 사용할 수 없습니다',
     connectSpotify: 'Spotify 연결',
-    disconnectSpotify: '연결 해제',
     connectingSpotify: '연결 중…',
     fullUnavailableNoApp:
       '전체 재생을 아직 사용할 수 없습니다 — Spotify Client ID(Web Playback SDK)와 Spotify Premium 계정이 필요합니다.',
@@ -439,11 +426,10 @@ const PLAYLIST_COPY: Record<
     descriptionApi:
       'Треки и обложки синхронизируются с Spotify. Подключите Spotify Premium для полного воспроизведения.',
     descriptionFull:
-      'Треки и обложки синхронизируются с Spotify. Активен Web Playback SDK (полные треки).',
+      'Треки и обложки синхронизируются с Spotify.',
     note: 'Ручной запуск',
     nowPlaying: 'Сейчас играет',
     tracksHeader: 'Треки плейлиста',
-    fullPlaybackTag: 'Полный трек',
     manualPlayTag: 'SPOTIFY SDK',
     readyStatus: 'Готово · Выберите трек или нажмите пуск',
     playingStatus: 'Играет',
@@ -461,7 +447,6 @@ const PLAYLIST_COPY: Record<
     tracksCountSuffix: 'треков',
     audioErrorStatus: 'Полное воспроизведение недоступно для этого трека',
     connectSpotify: 'Подключить Spotify',
-    disconnectSpotify: 'Отключить',
     connectingSpotify: 'Подключение…',
     fullUnavailableNoApp:
       'Полное воспроизведение пока недоступно — требуются Spotify Client ID (Web Playback SDK) и аккаунт Spotify Premium.',
@@ -986,21 +971,6 @@ export default function PlaylistSection({
         setSdkStatus('auth_error');
       }
     });
-  }, [publicClientId]);
-
-  const handleDisconnectSpotify = useCallback(() => {
-    if (sdkPlayerRef.current) {
-      try {
-        sdkPlayerRef.current.disconnect();
-      } catch {
-        // ignore
-      }
-      sdkPlayerRef.current = null;
-    }
-    clearSdkSession();
-    setSdkDeviceId(null);
-    setSdkStatus(publicClientId ? 'disconnected' : 'unconfigured');
-    setPlayback(INITIAL_PLAYBACK);
   }, [publicClientId]);
 
   const stopActiveAudio = useCallback(() => {
@@ -2003,7 +1973,6 @@ export default function PlaylistSection({
                       {activeTrack && activeTrack.durationMs > 0
                         ? ` · ${formatDurationMs(activeTrack.durationMs)}`
                         : ''}
-                      {isSdkActive ? ` · ${copy.fullPlaybackTag}` : ''}
                     </p>
                   </div>
                 </div>
@@ -2101,23 +2070,7 @@ export default function PlaylistSection({
                     </button>
                   </div>
 
-                  {/* Official Spotify Web Playback SDK connection state / honest full-playback notice */}
-                  {isSdkActive ? (
-                    <div className="flex items-center justify-center gap-2 pt-0.5 text-[11px] text-[#15803d] dark:text-[#1ed760]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#1DB954]" aria-hidden="true" />
-                      <span data-testid="spotify-sdk-status">{copy.fullPlaybackTag}</span>
-                      <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
-                      <button
-                        type="button"
-                        data-testid="spotify-disconnect-btn"
-                        onClick={handleDisconnectSpotify}
-                        className="inline-flex cursor-pointer items-center gap-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-ink)]"
-                      >
-                        <LogOut className="h-3 w-3" aria-hidden="true" />
-                        <span>{copy.disconnectSpotify}</span>
-                      </button>
-                    </div>
-                  ) : (
+                  {!isSdkActive && (
                     <div className="space-y-2.5 pt-0.5 text-center">
                       {publicClientId && (
                         <div className="flex items-center justify-center">
