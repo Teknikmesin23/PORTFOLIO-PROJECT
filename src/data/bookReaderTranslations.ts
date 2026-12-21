@@ -428,7 +428,7 @@ export const BOOK_READER_STRINGS: Record<SupportedLanguage, BookReaderStrings> =
     personalNotesEyebrow: 'Личные заметки',
     notesWord: 'заметок',
     noteWord: 'Заметка',
-    endOfChapterLine: 'Конец главы — не конец моей истории.',
+    endOfChapterLine: 'Конец главы, но не конец моей истории.',
     signatureStatusNote: 'Цифровая подпись автора · план подписания первого издания.',
     signatureAltPrefix: 'Цифровая подпись:',
     tocOfParts: (count) => `Содержание (${count} ч.)`,
@@ -454,7 +454,7 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
   en: {
     subtitle: 'On loss, courage, and the journey of finding yourself again.',
     description:
-      'Ceritaku Belum Selesai is an autobiographical reflection on learning to understand life through loss, ambition, failure, love, and the courage to begin again. Starting from a moment of grief in January 2022, it traces education, financial struggles, shifting plans, and a quiet search for what real success means—a reminder that life does not need to be perfect to be worth fighting for.',
+      'Ceritaku Belum Selesai is an autobiographical reflection on learning to understand life through loss, ambition, failure, love, and the courage to begin again. Starting from a moment of grief in January 2022, it traces education, financial struggles, shifting plans, and a quiet search for what real success means. It is a reminder that life does not need to be perfect to be worth fighting for.',
     featuredQuote:
       'I have lost some of the most beautiful chapters of my life. Yet as long as God allows me to keep stepping forward, my story is not over yet.',
     genre: 'Autobiographical Literature, Personal Reflection, Self-Development, Spirituality',
@@ -514,7 +514,7 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
   ru: {
     subtitle: 'О потере, смелости и пути к возвращению к самому себе.',
     description:
-      '«Ceritaku Belum Selesai» — автобиографическое размышление о том, как учиться понимать жизнь через утрату, амбиции, неудачи, любовь и смелость начать заново. Начиная с января 2022 года, книга охватывает учёбу, финансовые трудности, смену курса и поиск настоящего смысла успеха.',
+      '«Ceritaku Belum Selesai» это автобиографическое размышление о том, как учиться понимать жизнь через утрату, амбиции, неудачи, любовь и смелость начать заново. Начиная с января 2022 года, книга охватывает учёбу, финансовые трудности, смену курса и поиск настоящего смысла успеха.',
     featuredQuote:
       'Я потерял несколько самых прекрасных глав своей жизни. Но пока Бог позволяет мне идти вперёд, моя история ещё не окончена.',
     genre: 'Автобиографическая проза, личные размышления, саморазвитие, духовность',
@@ -638,7 +638,7 @@ export const LOCALIZED_NOTES: Record<
       quote:
         'This book is not about someone who has conquered life. It is a record of a human still learning to understand himself, accept his past, and find the courage to continue the journey.',
       reflection:
-        'An honest opening reminder that growth does not demand perfection—only the courage to keep walking and understanding yourself.',
+        'An honest opening reminder that growth does not demand perfection, only the courage to keep walking and understanding yourself.',
       sourceLabel: 'Prologue — Before I Became Who I Am',
       tags: ['Self-Discovery', 'Honesty', 'Journey'],
     },
@@ -714,7 +714,7 @@ export const LOCALIZED_NOTES: Record<
       title: 'Смысл утраты',
       subtitle: 'То, что остаётся после прощания',
       quote: 'Некоторые потери никогда не заканчиваются по-настоящему. Мы просто учимся жить дальше, бережно неся любовь, которую они оставили.',
-      reflection: 'Времени не нужно стирать боль утраты — она становится частью молитвы и уважения к жизни.',
+      reflection: 'Времени не нужно стирать боль утраты: она становится частью молитвы и уважения к жизни.',
       sourceLabel: 'Гл. I — Январь, изменивший всё',
       tags: ['Утрата', 'Любовь', 'Принятие'],
     },
@@ -933,8 +933,8 @@ export const LOCALIZED_NOTES: Record<
     ru: {
       title: 'Любовь без обладания',
       subtitle: 'Тихая молитва о добре',
-      quote: 'Возможно, самая зрелая форма любви — продолжать молиться о человеке, даже когда мы больше не часть его счастья.',
-      reflection: 'Боль не обязана превращаться в горечь. Отпустить с добрым пожеланием — самый спокойный способ закрыть главу.',
+      quote: 'Возможно, самая зрелая форма любви заключается в том, чтобы продолжать молиться о человеке, даже когда мы больше не часть его счастья.',
+      reflection: 'Боль не обязана превращаться в горечь. Отпустить с добрым пожеланием есть самый спокойный способ закрыть главу.',
       sourceLabel: 'Гл. V — Сентябрь и всё, что ушло',
       tags: ['Любовь', 'Отпускание', 'Зрелость'],
     },
@@ -978,7 +978,7 @@ export const LOCALIZED_NOTES: Record<
       title: 'Главы, остающиеся прекрасными',
       subtitle: 'Благодарность без принуждения',
       quote: 'Я хочу научиться принимать, что некоторые люди занимают прекрасное место в нашей истории, даже если им не суждено остаться до последней страницы.',
-      reflection: 'Конец общего пути не стирает его ценности — добрые воспоминания достойны уважения.',
+      reflection: 'Конец общего пути не стирает его ценности, ведь добрые воспоминания достойны уважения.',
       sourceLabel: 'Гл. V — Сентябрь и всё, что ушло',
       tags: ['Память', 'Милосердие', 'Принятие'],
     },
@@ -1066,7 +1066,7 @@ export const LOCALIZED_NOTES: Record<
       title: 'Снова найти себя',
       subtitle: 'Опора на принципы, а не потери',
       quote: 'Мне не нужно возвращать всё потерянное. Мне нужно вернуть самого себя.',
-      reflection: 'Исцеление — не возврат к прошлому, а восстановление спокойствия, принципов и ответственности.',
+      reflection: 'Исцеление означает не возврат к прошлому, а восстановление спокойствия, принципов и ответственности.',
       sourceLabel: 'Гл. VI — Город и самая низкая точка',
       tags: ['Самопознание', 'Исцеление', 'Размышление'],
     },
@@ -1109,7 +1109,7 @@ export const LOCALIZED_NOTES: Record<
     ru: {
       title: 'Владеть собой',
       subtitle: 'Самая тихая и трудная битва',
-      quote: 'Величайшая борьба в жизни — не победить других, а сдержать себя тогда, когда есть возможность перейти черту.',
+      quote: 'Величайшая борьба в жизни состоит не в том, чтобы победить других, а в том, чтобы сдержать себя тогда, когда есть возможность перейти черту.',
       reflection: 'Прежде чем управлять внешним миром, нужно выстроить честные границы для собственных мыслей и поступков.',
       sourceLabel: 'Гл. VII — Прежде чем стать кем-то',
       tags: ['Самоконтроль', 'Дисциплина', 'Рост'],
@@ -1198,7 +1198,7 @@ export const LOCALIZED_NOTES: Record<
       title: 'Искусство становления',
       subtitle: 'Расти не только к целям, но и внутри',
       quote: 'Пусть на этот раз мне удастся не только чего-то достичь, но и стать достойным человеком.',
-      reflection: 'Подлинная мера успеха — не скорость достижения, а умение сохранить характер и мудрость.',
+      reflection: 'Подлинная мера успеха определяется не скоростью достижения, а умением сохранить характер и мудрость.',
       sourceLabel: 'Гл. VIII — Для будущих лет',
       tags: ['Становление', 'Успех', 'Рост'],
     },
@@ -1242,7 +1242,7 @@ export const LOCALIZED_NOTES: Record<
       title: 'Моя история ещё не окончена',
       subtitle: 'Следующая страница открыта',
       quote: 'Я потерял несколько самых прекрасных глав своей жизни. Но пока Бог позволяет мне идти вперёд, моя история ещё не окончена.',
-      reflection: 'Рухнувший план — не конец книги. Пока есть шанс стать лучше, следующая страница открыта.',
+      reflection: 'Рухнувший план не означает конец книги. Пока есть шанс стать лучше, следующая страница открыта.',
       sourceLabel: 'Эпилог — Моя история не окончена',
       tags: ['Надежда', 'Вера', 'Жизненный путь'],
     },

@@ -35,6 +35,7 @@ import {
 export interface PlaylistManagerPanelProps {
   playlists: ManagedPlaylistRecord[];
   tableReady: boolean;
+  coverCache?: Record<string, string>;
   onPlaylistsChanged: (next: ManagedPlaylistRecord[]) => void;
   onSelectPreviewInPlayer: (spotifyPlaylistId: string) => void;
 }
@@ -42,6 +43,7 @@ export interface PlaylistManagerPanelProps {
 export default function PlaylistManagerPanel({
   playlists,
   tableReady,
+  coverCache,
   onPlaylistsChanged,
   onSelectPreviewInPlayer,
 }: PlaylistManagerPanelProps) {
@@ -446,18 +448,21 @@ export default function PlaylistManagerPanel({
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="h-11 w-11 shrink-0 overflow-hidden rounded-[10px] border border-black/10 bg-[var(--bg-muted)] dark:border-white/15">
-                      {item.coverUrl ? (
-                        <img
-                          src={item.coverUrl}
-                          alt={item.title}
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="grid h-full w-full place-items-center text-[#1DB954]">
-                          <Disc3 className="h-4.5 w-4.5" aria-hidden="true" />
-                        </div>
-                      )}
+                      {(() => {
+                        const resolvedCover = item.coverUrl || coverCache?.[item.spotifyPlaylistId] || null;
+                        return resolvedCover ? (
+                          <img
+                            src={resolvedCover}
+                            alt={item.title}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="grid h-full w-full place-items-center text-[#1DB954]">
+                            <Disc3 className="h-4.5 w-4.5" aria-hidden="true" />
+                          </div>
+                        );
+                      })()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">

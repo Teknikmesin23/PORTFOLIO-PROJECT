@@ -9,6 +9,8 @@ interface DeferredSectionProps {
   className?: string;
   /** Root margin for IntersectionObserver pre-loading before the section enters the viewport. */
   rootMargin?: string;
+  /** Force immediate mount (e.g. when returning from an OAuth callback URL). */
+  forceMount?: boolean;
   /** Children rendered once the section approaches the viewport or is targeted by hash/click. */
   children: ReactNode;
 }
@@ -23,15 +25,21 @@ export default function DeferredSection({
   minHeightClass,
   className = 'border-t border-[var(--border-line)] bg-[var(--bg-page)]',
   rootMargin = '650px 0px',
+  forceMount = false,
   children,
 }: DeferredSectionProps) {
   const placeholderRef = useRef<HTMLDivElement>(null);
   const [shouldMount, setShouldMount] = useState(() => {
+    if (forceMount) return true;
     if (typeof window === 'undefined') return false;
     return window.location.hash === `#${anchorId}`;
   });
 
   useEffect(() => {
+    if (forceMount && !shouldMount) {
+      setShouldMount(true);
+      return;
+    }
     if (shouldMount) return;
 
     const mount = () => setShouldMount(true);

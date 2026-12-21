@@ -175,18 +175,33 @@ export function isSessionExpired(session: SpotifySdkSession, bufferMs = 60_000):
   return Date.now() >= session.expiresAt - bufferMs;
 }
 
-export async function startSpotifyPkceLogin(clientId: string): Promise<void> {
-  if (typeof window === 'undefined' || !clientId) return;
+export interface SpotifyLoginStartResult {
+  ok: boolean;
+  reason?: 'missing_client_id' | 'crypto_unavailable' | 'storage_blocked';
+}
+
+export async function startSpotifyPkceLogin(clientId: string): Promise<SpotifyLoginStartResult> {
+  if (typeof window === 'undefined' || !clientId) {
+    return { ok: false, reason: 'missing_client_id' };
+  }
+  if (typeof crypto === 'undefined' || !crypto.subtle) {
+    return { ok: false, reason: 'crypto_unavailable' };
+  }
   const verifier = generateRandomString(48);
   const state = generateRandomString(24);
-  const challenge = await generateCodeChallenge(verifier);
+  let challenge: string;
+  try {
+    challenge = await generateCodeChallenge(verifier);
+  } catch {
+    return { ok: false, reason: 'crypto_unavailable' };
+  }
   const redirectUri = getSpotifyRedirectUri();
 
   try {
     window.sessionStorage.setItem(SPOTIFY_PKCE_VERIFIER_KEY, verifier);
     window.sessionStorage.setItem(SPOTIFY_PKCE_STATE_KEY, state);
   } catch {
-    return;
+    return { ok: false, reason: 'storage_blocked' };
   }
 
   const params = new URLSearchParams({
@@ -200,6 +215,7 @@ export async function startSpotifyPkceLogin(clientId: string): Promise<void> {
   });
 
   window.location.assign(`${SPOTIFY_ACCOUNTS_AUTH_URL}?${params.toString()}`);
+  return { ok: true };
 }
 
 export async function exchangeSpotifyPkceCallback(
@@ -413,6 +429,30 @@ export async function startSdkPlaybackOnDevice(params: {
         body: JSON.stringify(body),
       }
     );
+    return { ok: res.ok || res.status === 204, status: res.status };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+export async function transferSdkPlaybackToDevice(params: {
+  accessToken: string;
+  deviceId: string;
+  play?: boolean;
+}): Promise<{ ok: boolean; status: number }> {
+  const { accessToken, deviceId, play = false } = params;
+  try {
+    const res = await fetch(`${SPOTIFY_WEB_API_BASE}/me/player`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        device_ids: [deviceId],
+        play,
+      }),
+    });
     return { ok: res.ok || res.status === 204, status: res.status };
   } catch {
     return { ok: false, status: 0 };

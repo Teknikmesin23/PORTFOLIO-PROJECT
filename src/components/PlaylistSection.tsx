@@ -47,6 +47,7 @@ import {
   loadSpotifyWebPlaybackSdk,
   startSdkPlaybackOnDevice,
   startSpotifyPkceLogin,
+  transferSdkPlaybackToDevice,
   type SpotifyPlayerInstance,
   type SpotifySdkPlaybackState,
 } from '@/src/utils/spotifyWebPlayback';
@@ -566,26 +567,77 @@ const INITIAL_PLAYBACK: SpotifyPlaybackState = {
   playingUri: null,
 };
 
+const SPOTIFY_COVER_CACHE_KEY = 'daffa_spotify_cover_cache_v1';
+
+function readStoredCoverCache(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(SPOTIFY_COVER_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const result: Record<string, string> = {};
+    for (const [key, val] of Object.entries(parsed)) {
+      if (typeof key === 'string' && typeof val === 'string' && val.startsWith('https://')) {
+        result[key] = val;
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+function saveStoredCoverCache(cache: Record<string, string>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(SPOTIFY_COVER_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 function SpotifyOwnerAvatar({
   displayName,
+  avatarUrl,
 }: {
   displayName: string | null;
+  avatarUrl?: string | null;
 }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const resolvedAvatar = avatarUrl && avatarUrl !== failedUrl ? avatarUrl : null;
+
   return (
     <div
       data-testid="spotify-profile-avatar"
-      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[17px] border border-black/10 bg-white/88 p-1.5 shadow-[0_12px_26px_-14px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.65)] sm:h-24 sm:w-24 sm:rounded-[26px] sm:p-2.5 dark:border-white/16 dark:bg-[#14171d]/90 dark:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.16)]"
+      className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-[17px] border border-black/10 shadow-[0_12px_26px_-14px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.65)] sm:h-24 sm:w-24 sm:rounded-[26px] dark:border-white/16 dark:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.16)] ${
+        resolvedAvatar ? 'bg-black/5 p-0 dark:bg-white/5' : 'bg-white/88 p-1.5 sm:p-2.5 dark:bg-[#14171d]/90'
+      }`}
     >
-      <img
-        src={PORTFOLIO_HEADER_LOGO_URL}
-        alt={displayName || 'Portfolio'}
-        width={96}
-        height={96}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        className="h-full w-full object-contain dark:invert"
-      />
+      {resolvedAvatar ? (
+        <img
+          src={resolvedAvatar}
+          alt={displayName || 'Spotify Profile'}
+          width={96}
+          height={96}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailedUrl(resolvedAvatar)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <img
+          src={PORTFOLIO_HEADER_LOGO_URL}
+          alt={displayName || 'Portfolio'}
+          width={96}
+          height={96}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-contain dark:invert"
+        />
+      )}
     </div>
   );
 }
@@ -681,6 +733,11 @@ export default function PlaylistSection({
   const repeatRef = useRef(false);
   const playlistTitleRef = useRef(copy.fallbackHeading);
   const [noticePrompted, setNoticePrompted] = useState(false);
+  const [playlistCoverCache, setPlaylistCoverCache] = useState<Record<string, string>>(() =>
+    readStoredCoverCache()
+  );
+  const [brokenCoverUrls, setBrokenCoverUrls] = useState<Record<string, boolean>>({});
+  const requestedCoverIdsRef = useRef<Set<string>>(new Set());
 
   // Fall back to the built-in portfolio playlist ONLY before the DB table is created
   const effectivePlaylists: ManagedPlaylistRecord[] = !managedLoaded
@@ -790,6 +847,25 @@ export default function PlaylistSection({
           void player.setVolume(SPOTIFY_FIXED_LOCAL_VOLUME).catch(() => {
             // ignore if browser blocks before gesture
           });
+          // Sync any active playback state immediately on ready
+          void player.getCurrentState().then((state) => {
+            if (!state || !isMountedRef.current) return;
+            const currentTrack = state.track_window?.current_track;
+            sdkBasePositionMsRef.current = state.position || 0;
+            sdkStateTimestampRef.current = Date.now();
+            setPlayback({
+              isPaused: state.paused,
+              isBuffering: Boolean(state.loading),
+              positionMs: state.position || 0,
+              durationMs: state.duration || currentTrack?.duration_ms || 0,
+              playingUri: currentTrack?.uri ?? null,
+            });
+            if (currentTrack?.uri) {
+              setSelectedTrackUri(currentTrack.uri);
+            }
+          }).catch(() => {
+            // ignore if no active playback state yet
+          });
         }
       });
 
@@ -860,6 +936,11 @@ export default function PlaylistSection({
     void (async () => {
       const callbackResult = await exchangeSpotifyPkceCallback(publicClientId);
       if (cancelled || !isMountedRef.current) return;
+      if (callbackResult.handled) {
+        window.requestAnimationFrame(() => {
+          sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
       if (callbackResult.handled && callbackResult.error) {
         setNoticePrompted(true);
         setSdkStatus(callbackResult.error === 'cancelled' ? 'auth_cancelled' : 'auth_error');
@@ -898,7 +979,13 @@ export default function PlaylistSection({
   const handleConnectSpotify = useCallback(() => {
     if (!publicClientId) return;
     setSdkStatus('connecting');
-    void startSpotifyPkceLogin(publicClientId);
+    setNoticePrompted(false);
+    void startSpotifyPkceLogin(publicClientId).then((res) => {
+      if (!res.ok && isMountedRef.current) {
+        setNoticePrompted(true);
+        setSdkStatus('auth_error');
+      }
+    });
   }, [publicClientId]);
 
   const handleDisconnectSpotify = useCallback(() => {
@@ -1012,6 +1099,14 @@ export default function PlaylistSection({
 
       lastFetchedAtRef.current = Date.now();
       if (next && next.playlistId === requestedId) {
+        if (next.coverUrl) {
+          setPlaylistCoverCache((prev) => {
+            if (prev[requestedId] === next.coverUrl) return prev;
+            const updated = { ...prev, [requestedId]: next.coverUrl as string };
+            saveStoredCoverCache(updated);
+            return updated;
+          });
+        }
         minIntervalMsRef.current = Math.max(60_000, next.retryAfterSec * 1000);
         setPayload((prev) => {
           if (!prev || prev.playlistId !== requestedId) return next;
@@ -1050,6 +1145,77 @@ export default function PlaylistSection({
     setMetadataSettled(false);
     void refreshMetadata(true);
   }, [activePlaylistId, managedLoaded, refreshMetadata, stopActiveAudio]);
+
+  // Auto-detect real Spotify cover photos for every playlist in the switcher
+  useEffect(() => {
+    if (!managedLoaded || effectivePlaylists.length === 0) return;
+    let cancelled = false;
+
+    const missing = effectivePlaylists.filter((item) => {
+      const id = item.spotifyPlaylistId;
+      if (!id || requestedCoverIdsRef.current.has(id)) return false;
+      const existing = item.coverUrl || playlistCoverCache[id];
+      return !existing || Boolean(brokenCoverUrls[existing]);
+    });
+
+    if (missing.length === 0) return;
+    missing.forEach((item) => requestedCoverIdsRef.current.add(item.spotifyPlaylistId));
+
+    void (async () => {
+      await Promise.all(
+        missing.map(async (item) => {
+          const id = item.spotifyPlaylistId;
+          let resolvedCover: string | null = null;
+          try {
+            const res = await fetch(
+              `/api/spotify-playlist?playlistId=${encodeURIComponent(id)}`,
+              { method: 'GET', headers: { Accept: 'application/json' } }
+            );
+            const contentType = res.headers.get('content-type') || '';
+            if (res.ok && contentType.includes('application/json')) {
+              const json = (await res.json()) as { coverUrl?: unknown };
+              if (typeof json?.coverUrl === 'string' && json.coverUrl.startsWith('https://')) {
+                resolvedCover = json.coverUrl;
+              }
+            }
+          } catch {
+            // fallback to Spotify oEmbed below
+          }
+
+          if (!resolvedCover) {
+            try {
+              const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/playlist/${id}`)}`;
+              const res = await fetch(oembedUrl, {
+                method: 'GET',
+                headers: { Accept: 'application/json' },
+              });
+              if (res.ok) {
+                const data = (await res.json()) as { thumbnail_url?: unknown };
+                if (typeof data?.thumbnail_url === 'string' && data.thumbnail_url.startsWith('https://')) {
+                  resolvedCover = data.thumbnail_url;
+                }
+              }
+            } catch {
+              // leave unresolved
+            }
+          }
+
+          if (!cancelled && isMountedRef.current && resolvedCover) {
+            setPlaylistCoverCache((prev) => {
+              if (prev[id] === resolvedCover) return prev;
+              const nextCache = { ...prev, [id]: resolvedCover };
+              saveStoredCoverCache(nextCache);
+              return nextCache;
+            });
+          }
+        })
+      );
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [brokenCoverUrls, effectivePlaylists, managedLoaded, playlistCoverCache]);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -1140,6 +1306,15 @@ export default function PlaylistSection({
           positionMs: startPositionMs,
         });
         if (!attempt.ok) {
+          // On 404/502/503, activate/transfer Spotify playback to this browser device then retry once
+          if (attempt.status === 404 || attempt.status === 502 || attempt.status === 503) {
+            await transferSdkPlaybackToDevice({
+              accessToken: token,
+              deviceId: sdkDeviceId,
+              play: false,
+            });
+            await new Promise((resolve) => window.setTimeout(resolve, 350));
+          }
           const fallbackAttempt = await startSdkPlaybackOnDevice({
             accessToken: token,
             deviceId: sdkDeviceId,
@@ -1483,10 +1658,13 @@ export default function PlaylistSection({
                   aria-label={`${owner.displayName} — ${copy.spotifyProfileAria}`}
                   className="shrink-0 transition-transform duration-150 hover:scale-[1.02]"
                 >
-                  <SpotifyOwnerAvatar displayName={owner.displayName} />
+                  <SpotifyOwnerAvatar displayName={owner.displayName} avatarUrl={owner.avatarUrl} />
                 </a>
               ) : (
-                <SpotifyOwnerAvatar displayName={owner?.displayName ?? null} />
+                <SpotifyOwnerAvatar
+                  displayName={owner?.displayName ?? null}
+                  avatarUrl={owner?.avatarUrl ?? null}
+                />
               )}
 
               <div className="min-w-0 flex-1 sm:hidden">
@@ -1564,6 +1742,7 @@ export default function PlaylistSection({
             <PlaylistManagerPanel
               playlists={managedPlaylists}
               tableReady={managedTableReady}
+              coverCache={playlistCoverCache}
               onPlaylistsChanged={(next) => {
                 setManagedTableReady(true);
                 setManagedPlaylists(next);
@@ -1600,20 +1779,31 @@ export default function PlaylistSection({
                         : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'
                     }`}
                   >
-                    {item.coverUrl ? (
-                      <img
-                        src={item.coverUrl}
-                        alt=""
-                        width={20}
-                        height={20}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="h-5 w-5 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <Disc3 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    )}
+                    {(() => {
+                      const rawCover =
+                        item.coverUrl ||
+                        playlistCoverCache[item.spotifyPlaylistId] ||
+                        (payload?.playlistId === item.spotifyPlaylistId ? payload.coverUrl : null);
+                      const resolvedCover =
+                        rawCover && !brokenCoverUrls[rawCover] ? rawCover : null;
+                      return resolvedCover ? (
+                        <img
+                          src={resolvedCover}
+                          alt=""
+                          width={20}
+                          height={20}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setBrokenCoverUrls((prev) => ({ ...prev, [resolvedCover]: true }))
+                          }
+                          className="h-5 w-5 shrink-0 rounded-full object-cover"
+                        />
+                      ) : (
+                        <Disc3 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      );
+                    })()}
                     <span className="max-w-[180px] truncate">{item.title}</span>
                   </button>
                 );

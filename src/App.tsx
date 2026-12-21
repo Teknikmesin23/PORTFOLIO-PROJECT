@@ -550,7 +550,21 @@ export default function App() {
             />
           </Suspense>
         </DeferredSection>
-        <DeferredSection anchorId="playlist" minHeightClass="min-h-[420px]">
+        <DeferredSection
+          anchorId="playlist"
+          minHeightClass="min-h-[420px]"
+          forceMount={(() => {
+            if (typeof window === 'undefined') return false;
+            try {
+              const params = new URLSearchParams(window.location.search);
+              const hasCallback = Boolean((params.get('code') || params.get('error')) && params.get('state'));
+              const hasStoredState = Boolean(window.sessionStorage.getItem('daffa_spotify_pkce_state_v1'));
+              return hasCallback && hasStoredState;
+            } catch {
+              return false;
+            }
+          })()}
+        >
           <Suspense fallback={<div className="min-h-[420px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <PlaylistSection isAdminVerified={isAdminVerified} />
           </Suspense>
