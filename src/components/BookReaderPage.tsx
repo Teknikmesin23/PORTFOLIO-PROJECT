@@ -180,7 +180,7 @@ const MOBILE_PROFILE: PaginationProfile = {
 
 interface BookPageModel {
   pageNumber: number;
-  kind: 'title' | 'chapter';
+  kind: 'title' | 'chapter' | 'blank';
   chapterSlug: string;
   chapterLabel: string;
   chapterTitle: string;
@@ -280,6 +280,19 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
   let nextNum = 2;
 
   for (const ch of chapters) {
+    // The rear board is always the right side of a final spread, with an unprinted leaf opposite.
+    if (isDesktopSpread && ch.slug === 'sampul-belakang') {
+      const blankCount = nextNum % 2 === 0 ? 2 : 1;
+      for (let i = 0; i < blankCount; i += 1) {
+        const isFacingCover = i === blankCount - 1;
+        const prior = pages[pages.length - 1];
+        pages.push({
+          pageNumber: nextNum++, kind: 'blank', chapterSlug: isFacingCover ? ch.slug : prior.chapterSlug,
+          chapterLabel: isFacingCover ? ch.label : prior.chapterLabel, chapterTitle: isFacingCover ? ch.title : prior.chapterTitle,
+          isChapterStart: false, isChapterEnd: false, blocks: [], sectionType: ch.sectionType,
+        });
+      }
+    }
     const isRoomyFrontSection = ['persembahan', 'kata-pengantar', 'prolog'].includes(ch.slug);
     const isRoomyChapter = ch.sectionType === 'chapter';
     const profile = isDesktopSpread && roomyFront && (isRoomyFrontSection || isRoomyChapter)
@@ -1523,7 +1536,7 @@ export default function BookReaderPage({
     const gutterClass =
       side === 'left' ? 'br-gutter-left' : side === 'right' ? 'br-gutter-right' : '';
 
-    if (!page) {
+    if (!page || page.kind === 'blank') {
       return <div aria-hidden="true" data-testid="book-blank-leaf" className={`br-paper ${gutterClass} h-full`} />;
     }
 
