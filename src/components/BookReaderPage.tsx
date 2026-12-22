@@ -264,13 +264,11 @@ interface BookPageModel {
   blocks: (BookParagraphBlock & { continued?: boolean; continues?: boolean })[];
   reflectionQuote?: string;
   sectionType?: BookChapter['sectionType'];
-  followingSections?: BookPageModel[];
-  layoutUsedPixels?: number;
 }
 
 function pageContainsChapter(page: BookPageModel | undefined, slug: string, openingOnly = false): boolean {
   if (!page || page.kind !== 'chapter') return false;
-  return [page, ...(page.followingSections ?? [])].some(section => section.chapterSlug === slug && (!openingOnly || section.isChapterStart));
+  return page.chapterSlug === slug && (!openingOnly || page.isChapterStart);
 }
 
 function estimateWrappedLines(text: string, charsPerLine: number): number {
@@ -465,40 +463,13 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       ? { ...standardProfile, maxLines: Math.max(7.5, availableTextHeight / 24.486) , paragraphGapLines: 10 / 24.486 }
       : standardProfile;
     const headerLines = estimateChapterHeaderLines(ch, profile);
-    const linePixels = isDesktopSpread && roomyFront && isRoomyChapter ? 24.486 : 25.564;
     const baseHeader = ch.slug === 'daftar-isi' ? Math.min(headerLines, 3.1) : headerLines;
-    const previousPage = pages[pages.length - 1];
-    const previousEnd = previousPage?.followingSections?.at(-1) ?? previousPage;
-    const narrative = ch.sectionType === 'chapter' || ch.sectionType === 'epilogue';
-    const previousNarrative = previousEnd?.sectionType === 'chapter' || previousEnd?.chapterSlug === 'prolog';
-    // A new chapter may start on the preceding narrative page when its heading
-    // and at least several prose lines fit. Preserve separate dedication, TOC,
-    // prayer, signatures and both covers.
-    const transitionOverhead = 1.6;
-    const precedingLines = (previousPage?.layoutUsedPixels ?? Infinity) / linePixels + transitionOverhead;
-    let carry = isDesktopSpread && narrative && previousNarrative &&
-      previousEnd?.isChapterEnd && !previousEnd.reflectionQuote &&
-      !previousEnd.blocks.some(block => block.kind === 'signature-space') &&
-      precedingLines + baseHeader + 3 < profile.maxLines;
     let currentBlocks: BookPageModel['blocks'] = [];
-    let currentLines = baseHeader + (carry ? precedingLines : 0);
+    let currentLines = baseHeader;
     let isStart = true;
-
-    const emit = (page: BookPageModel) => {
-      const body = page.blocks.reduce((sum, block) => sum + (ch.slug === 'daftar-isi' && block.kind === 'text' ? 0.96 : estimateBlockLines(block, profile)), 0);
-      const quote = page.reflectionQuote ? estimateWrappedLines(page.reflectionQuote, Math.max(22, profile.charsPerLine - 4)) + profile.quoteOverheadLines : 0;
-      page.layoutUsedPixels = (body + (page.isChapterStart ? baseHeader : 0) + quote) * linePixels;
-      if (carry && page.isChapterStart && page.blocks.length) {
-        page.pageNumber = previousPage.pageNumber;
-        previousPage.followingSections = [...(previousPage.followingSections ?? []), page];
-        previousPage.layoutUsedPixels = (previousPage.layoutUsedPixels ?? 0) + transitionOverhead * linePixels + page.layoutUsedPixels;
-        nextNum -= 1;
-        carry = false;
-      } else {
-        pages.push(page);
-        carry = false;
-      }
-    };
+    // Each chapter begins on a fresh physical leaf; only paragraphs within
+    // the same chapter are eligible for continuation.
+    const emit = (page: BookPageModel) => pages.push(page);
 
     const flowBlocks: BookPageModel['blocks'] = ch.paragraphs.map(block => ({ ...block }));
     for (let i = 0; i < flowBlocks.length; i += 1) {
@@ -541,15 +512,6 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
           i -= 1;
           continue;
         }
-      }
-
-      // If the first paragraph cannot fit alongside the preceding section
-      // without a clean split, restart on a fresh page rather than overfill.
-      if (carry && currentBlocks.length === 0 && currentLines + requiredLines > profile.maxLines) {
-        carry = false;
-        currentLines = baseHeader;
-        i -= 1;
-        continue;
       }
 
       // Fill the current page naturally and keep the final signature with prose.
@@ -2009,79 +1971,7 @@ export default function BookReaderPage({
               </blockquote>
             )}
           </div>
-          {page.followingSections?.map(segment => (
-            <section key={segment.chapterSlug} className="mt-5" data-testid={`book-flow-section-${segment.chapterSlug}`}>
-          {segment.isChapterStart && (
-            <header data-testid="book-chapter-opener" className="mb-3 pb-2 text-center">
-              {segment.chapterSlug !== 'daftar-isi' && <p className="br-chapter-kicker text-[9px]">
-                {getReaderChapterLabel(segment.chapterSlug, language, segment.chapterLabel, segment.chapterTitle).label}
-              </p>}
-              <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-[23px] leading-[1.12] sm:text-[25px]">
-                {segment.chapterTitle}
-              </h2>
-              {segment.chapterSubtitle && (
-                <p className="br-prose br-interior-prose br-muted-ink mt-1 text-[13.5px] italic">
-                  {segment.chapterSubtitle}
-                </p>
-              )}
-              <ChapterOrnament className="mt-2" />
-            </header>
-          )}
 
-          <div
-            lang={language}
-            className={`br-prose br-reading-text ${segment.sectionType === 'chapter' ? 'br-page-chapter-prose' : ''} ${segment.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-2.5'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${'br-prose-left text-left'}`}
-          >
-            {segment.blocks.map((block, idx) => {
-              if (block.kind === 'question') {
-                return (
-                  <p
-                    key={`${segment.chapterSlug}-q-${idx}`}
-                    className="br-display-serif py-1 text-left text-[1.12em] font-medium italic tracking-[0.005em]"
-                  >
-                    {contentsText(block.text, segment.chapterSlug)}
-                  </p>
-                );
-              }
-
-              if (block.kind === 'signature-space') {
-                return (
-                  <SignatureArtwork
-                    key={`${segment.chapterSlug}-sig`}
-                    dateLabel={block.dateLabel}
-                    authorName={block.authorName}
-                    closingLine={block.closingLine}
-                    statusNote={block.statusNote}
-                    altPrefix={bookStrings.signatureAltPrefix}
-                    showSeal={segment.chapterSlug === 'catatan-penulis'}
-                    compact
-                  />
-                );
-              }
-
-              return (
-                <p
-                  key={`${segment.chapterSlug}-p-${idx}`}
-                  className={`${block.continued ? '' : 'br-paragraph-start'} ${block.continues ? 'br-paragraph-continues' : ''} ${block.italic ? 'italic' : ''} ${
-                    block.bold ? 'font-semibold' : ''
-                  }`}
-                >
-                  {contentsText(block.text, segment.chapterSlug)}
-                </p>
-              );
-            })}
-
-            {segment.reflectionQuote && (
-              <blockquote
-                data-testid={`chapter-quote-${segment.chapterSlug}`}
-                className="br-subtle-rule br-display-serif mt-4 border-t border-b py-3 text-left text-[15px] leading-[1.52] font-medium italic"
-              >
-                “{segment.reflectionQuote}”
-              </blockquote>
-            )}
-          </div>
-            </section>
-          ))}
         </div>
 
         {/* Subtle editorial folio number */}
