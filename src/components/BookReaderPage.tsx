@@ -408,7 +408,8 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
   const spreadWidth = Math.min(1100, (gridWidth - 11 * 28) * 9 / 12 + 8 * 28);
   const proseWidth = (spreadWidth - 16) / 2 - 80;
   const shellHeight = Math.max(320, Math.min(700, viewportHeight - 100));
-  const availableTextHeight = Math.max(180, shellHeight - 125);
+  // Use the additional safe line on roomy spreads, reserving extra margin on short screens.
+  const availableTextHeight = Math.max(180, shellHeight - (shellHeight >= 540 ? 115 : 125));
   const singleShellHeight = Math.max(540, Math.min(640, viewportHeight - 165));
   const singleProseWidth = Math.min(1100, viewportWidth - 48) - 16 - 64;
   const measurement = isDesktopSpread ? makeProseLineMeasure(proseWidth, 15.4, language)
