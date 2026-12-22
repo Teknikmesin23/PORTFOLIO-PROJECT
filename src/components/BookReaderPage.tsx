@@ -2203,8 +2203,9 @@ export default function BookReaderPage({
                 aria-expanded={langMenuOpen}
                 aria-label={`${bookStrings.languageLabel}: ${activeLangOption.nativeName}`}
                 title={activeLangOption.nativeName}
-                className="liquid-glass-pill-btn inline-flex h-9 items-center justify-center rounded-full px-3 text-[10px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)]"
+                className="liquid-glass-pill-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2.5 text-[10px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)]"
               >
+                <span className="normal-case whitespace-nowrap">{language === 'id' ? 'Indonesia' : 'English'}</span>
                 <BookLanguageFlag code={language} />
               </button>
 
