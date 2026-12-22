@@ -533,7 +533,7 @@ const BOOK_READER_CSS = `
 }
 
 .br-chapter-kicker {
-  font-family: 'Segoe UI', Arial, sans-serif;
+  font-family: Cambria, Georgia, serif;
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -541,31 +541,23 @@ const BOOK_READER_CSS = `
 }
 html.dark .br-chapter-kicker { color: #c6a878; }
 .br-chapter-title {
-  font-family: Georgia, 'EB Garamond', serif;
-  font-weight: 400;
-  letter-spacing: -0.035em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .br-chapter-ornament {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  color: #a77b4d;
-  opacity: 0.68;
+  color: #9a754f;
+  opacity: 0.76;
 }
 html.dark .br-chapter-ornament { color: #d7b889; }
-.br-chapter-ornament::before, .br-chapter-ornament::after {
-  content: '';
-  width: 27px;
-  height: 1px;
-  background: currentColor;
-}
-.br-chapter-ornament > span {
-  width: 4px;
-  height: 4px;
-  border: 1px solid currentColor;
-  transform: rotate(45deg);
+.br-chapter-ornament svg {
+  width: min(144px, 45%);
+  height: 14px;
+  overflow: visible;
 }
 
 .br-perspective {
@@ -752,6 +744,21 @@ html.dark .br-corner-peel {
   }
 }
 `;
+
+function ChapterOrnament({ className = '' }: { className?: string }) {
+  return (
+    <div className={'br-chapter-ornament ' + className} aria-hidden="true">
+      <svg viewBox="0 0 144 16" fill="none" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 8H37C48 8 54 13 61 9C65 7 63 4 60 4C55 4 55 11 63 13" />
+        <path d="M141 8H107C96 8 90 13 83 9C79 7 81 4 84 4C89 4 89 11 81 13" />
+        <path d="M72 1.5L78.5 8L72 14.5L65.5 8Z" />
+        <path d="M72 4.8L75.2 8L72 11.2L68.8 8Z" fill="currentColor" stroke="none" />
+        <circle cx="3" cy="8" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="141" cy="8" r="1.2" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+  );
+}
 
 function BackCoverQuote() {
   const arcId = useId().replace(/:/g, '');
@@ -1665,11 +1672,11 @@ export default function BookReaderPage({
           className="relative min-h-0 flex-1 overflow-hidden"
         >
           {page.isChapterStart && (
-            <header data-testid="book-chapter-opener" className="mb-4 pb-2.5 text-center">
+            <header data-testid="book-chapter-opener" className="mb-3 pb-2 text-center">
               {page.chapterSlug !== 'daftar-isi' && <p className="br-chapter-kicker text-[9px]">
                 {localizedChapter.label}
               </p>}
-              <h2 className="br-chapter-title mx-auto mt-1.5 max-w-[21ch] text-[24px] leading-[1.12] sm:text-[27px]">
+              <h2 className="br-chapter-title mx-auto mt-1.5 max-w-[24ch] text-[24px] leading-[1.12] sm:text-[27px]">
                 {page.chapterTitle}
               </h2>
               {page.chapterSubtitle && (
@@ -1677,7 +1684,7 @@ export default function BookReaderPage({
                   {page.chapterSubtitle}
                 </p>
               )}
-              <div className="br-chapter-ornament mt-2.5" aria-hidden="true"><span /></div>
+              <ChapterOrnament className="mt-2" />
             </header>
           )}
 
@@ -1827,7 +1834,7 @@ export default function BookReaderPage({
               {chapter.subtitle}
             </p>
           )}
-          <div className="br-chapter-ornament mt-4" aria-hidden="true"><span /></div>
+          <ChapterOrnament className="mt-4" />
         </header>
 
         <div
