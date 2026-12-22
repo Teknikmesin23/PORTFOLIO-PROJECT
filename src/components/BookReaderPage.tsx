@@ -379,8 +379,7 @@ function splitProseToFill(
     const tail = text.slice(index).trimStart();
     const headLines = estimateProseLines(head, profile, indented, italic);
     const tailLines = estimateProseLines(tail, profile, false, italic);
-    const sentenceEnd = /[.!?…][”’"')]*$/.test(head);
-    if ((headLines < 2 && !sentenceEnd && head.split(/\s+/).length < 4) || tailLines < minTailLines) continue;
+    if ((indented && headLines < 2) || tailLines < minTailLines) continue;
     chosen = index;
     break;
   }
