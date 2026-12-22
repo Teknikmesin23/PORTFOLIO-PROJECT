@@ -158,8 +158,8 @@ export default function PortfolioAdminPanel({experienceWorks,onSignOut,onReturn,
  const subgroupNames:Record<string,string>={biography:'Profile',biographyStats:'Stats',biographyPillars:'Pillars',socials:'Social links',locations:'Location links',publications:'Publications',experience:'Experience',skillGroups:'Categories'};
  const subgroupLabel=(key:string)=>subgroupNames[key]||groups.find(g=>g.key===key)?.label.replace(/^Skills · /,'')||key;
  const viewportWidth={desktop:1440,tablet:768,mobile:390}[device];
- const scale=frameSize.width?Math.min(1,frameSize.width/viewportWidth):0.5;
- const previewHeight=Math.max(480,Math.floor((frameSize.height||650)/scale));
+ const scale=frameSize.width?Math.max(.15,Math.min(1,frameSize.width/viewportWidth)):0.5;
+ const previewHeight=Math.min(6000,Math.max(480,Math.floor((frameSize.height||650)/scale)));
  const previewUrl='/?studioPreview=1&capture=1&lang='+encodeURIComponent(locale)+'&rev='+previewRevision+'#'+previewAnchor;
  const translationTree=TRANSLATIONS[locale] as unknown as Obj;
  const textEntries=flatten(translationTree[translateSection],[translateSection]).filter(v=>!search||v.value.toLowerCase().includes(search.toLowerCase())||v.path.toLowerCase().includes(search.toLowerCase()));
