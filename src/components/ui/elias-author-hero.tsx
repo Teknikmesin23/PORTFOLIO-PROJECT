@@ -280,7 +280,10 @@ const useMediaQuery = (query: string) => {
  * the hero simply appears in its final state
  */
 const reveal = (reduceMotion: boolean | null, delay: number, duration = 1): Transition => {
-  return reduceMotion ? { duration: 0 } : { delay, duration, ease: EASE }
+  if (reduceMotion) return { duration: 0 }
+  // Keep essential content visible promptly on narrow touch screens. Desktop retains its full entrance.
+  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches
+  return mobile ? { delay: 0, duration: Math.min(duration, 0.16), ease: EASE } : { delay, duration, ease: EASE }
 }
 
 
@@ -1250,13 +1253,15 @@ const TomorrowLetter = () => {
 
   // Hooks
   const reduceMotion = useReduce()
+  const compactMobile = useMediaQuery('(max-width: 767px) and (pointer: coarse)')
+  const staticLetter = reduceMotion || compactMobile
   const started = useIntroStarted()
   const onScreen = useHeroOnScreen()
 
   // Vars
   const timing = MOTION.letter
   const message = LETTER.messages[index]
-  const shown = reduceMotion ? message : message.slice(0, typed)
+  const shown = staticLetter ? message : message.slice(0, typed)
   const finished = shown.length === message.length
   const swap = reduceMotion ? { duration: 0 } : { duration: 0.75, ease: EASE }
 
@@ -1265,7 +1270,7 @@ const TomorrowLetter = () => {
    * or in a hidden tab it holds, and waitedRef keeps how long the step had waited so it picks up with the rest
    */
   useEffect(() => {
-    if (!started || reduceMotion || !onScreen) return
+    if (!started || staticLetter || !onScreen) return
 
     let delay: number
     let step: () => void
@@ -1300,7 +1305,7 @@ const TomorrowLetter = () => {
       waitedRef.current = { step: key, ms: performance.now() - begun }
       window.clearTimeout(timer)
     }
-  }, [started, reduceMotion, onScreen, index, stage, typed, message, timing])
+  }, [started, staticLetter, onScreen, index, stage, typed, message, timing])
 
   return (
     <m.section
@@ -1331,7 +1336,7 @@ const TomorrowLetter = () => {
               <p className='ea-letter-greeting'>{LETTER.greeting}</p>
               <p className='ea-letter-field ea-letter-read'>
                 {shown}
-                {stage === 'typing' && !reduceMotion && <span className='ea-letter-caret' />}
+                {stage === 'typing' && !staticLetter && <span className='ea-letter-caret' />}
               </p>
               <p className='ea-letter-meta'>
                 {LETTER.counter} {pad(index + 1)} / {pad(LETTER.messages.length)}
