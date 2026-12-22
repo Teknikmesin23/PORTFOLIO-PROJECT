@@ -220,6 +220,7 @@ type ProseLineMeasure = (text: string, indented?: boolean, italic?: boolean, bol
 interface PaginationProfile {
   charsPerLine: number;
   measureProse?: ProseLineMeasure;
+  canJustifyTail?: (text: string, indented: boolean, italic: boolean) => boolean;
   maxLines: number;
   headerBaseLines: number;
   signatureLines: number;
@@ -260,7 +261,7 @@ interface BookPageModel {
   chapterSubtitle?: string;
   isChapterStart: boolean;
   isChapterEnd: boolean;
-  blocks: (BookParagraphBlock & { continued?: boolean })[];
+  blocks: (BookParagraphBlock & { continued?: boolean; continues?: boolean })[];
   reflectionQuote?: string;
   sectionType?: BookChapter['sectionType'];
   followingSections?: BookPageModel[];
@@ -292,7 +293,7 @@ function estimateWrappedLines(text: string, charsPerLine: number): number {
 
 // Measure the actual reader font in CSS pixels. A small safety margin protects
 // fallback fonts and the browser's line-balancing / hyphenation behavior.
-function makeProseLineMeasure(proseWidth: number, fontSize: number, language: string): { measure?: ProseLineMeasure; dispose: () => void } {
+function makeProseLineMeasure(proseWidth: number, fontSize: number, language: string): { measure?: ProseLineMeasure; canJustifyTail?: (text: string, indented: boolean, italic: boolean) => boolean; dispose: () => void } {
   if (typeof document === 'undefined' || !document.body) return { dispose: () => {} };
   const probe = document.createElement('div');
   const paragraph = document.createElement('p');
@@ -305,21 +306,34 @@ function makeProseLineMeasure(proseWidth: number, fontSize: number, language: st
   probe.append(paragraph);
   document.body.append(probe);
   const cache = new Map<string, number>();
+  const prepare = (text: string, indented: boolean, italic: boolean, bold = false) => {
+    paragraph.style.textIndent = indented ? '1.25em' : '0';
+    paragraph.style.fontStyle = italic ? 'italic' : 'normal';
+    paragraph.style.fontWeight = bold ? '600' : '400';
+    paragraph.textContent = text;
+  };
   const measure: ProseLineMeasure = (text, indented = true, italic = false, bold = false) => {
     const cleaned = text.trim();
     if (!cleaned) return 0;
     const key = (indented ? 'i' : '-') + (italic ? 't' : '-') + (bold ? 'b' : '-') + cleaned;
     const saved = cache.get(key);
     if (saved !== undefined) return saved;
-    paragraph.style.textIndent = indented ? '1.25em' : '0';
-    paragraph.style.fontStyle = italic ? 'italic' : 'normal';
-    paragraph.style.fontWeight = bold ? '600' : '400';
-    paragraph.textContent = cleaned;
+    prepare(cleaned, indented, italic, bold);
     const lines = Math.max(1, Math.round(paragraph.getBoundingClientRect().height / lineHeight));
     cache.set(key, lines);
     return lines;
   };
-  return { measure, dispose: () => probe.remove() };
+  const canJustifyTail = (text: string, indented: boolean, italic: boolean) => {
+    prepare(text.trim(), indented, italic);
+    const range = document.createRange();
+    range.selectNodeContents(paragraph);
+    const rects = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+    const last = rects.at(-1);
+    // Justify the final line of a continued paragraph only when it was already
+    // nearly full. Never stretch a sparse line into wide gaps between words.
+    return !!last && last.width >= paragraph.clientWidth * 0.83;
+  };
+  return { measure, canJustifyTail, dispose: () => probe.remove() };
 }
 
 function estimateProseLines(text: string, profile: PaginationProfile, indented = true, italic = false, bold = false): number {
@@ -345,7 +359,7 @@ function splitProseToFill(
   minTailLines = 2,
   italic = false,
   indented = true,
-): [string, string] | null {
+): [string, string, boolean] | null {
   const lineBudget = Math.floor(remainingLines - profile.paragraphGapLines);
   if (lineBudget < 1) return null;
   const breaks = [...text.matchAll(/\s+/g)].map(match => match.index ?? 0).filter(index => index > 0);
@@ -361,21 +375,20 @@ function splitProseToFill(
   }
   if (best < 0) return null;
   let chosen: number | undefined;
-  let chosenLines = 0;
   for (let i = best; i >= 0; i -= 1) {
     const index = breaks[i];
     const head = text.slice(0, index).trimEnd();
     const tail = text.slice(index).trimStart();
     const headLines = estimateProseLines(head, profile, indented, italic);
-    if (chosen !== undefined && headLines < chosenLines) break;
     const tailLines = estimateProseLines(tail, profile, false, italic);
     const sentenceEnd = /[.!?…][”’"')]*$/.test(head);
     if ((headLines < 2 && !sentenceEnd && head.split(/\s+/).length < 4) || tailLines < minTailLines) continue;
-    if (chosen === undefined) { chosen = index; chosenLines = headLines; }
-    if (sentenceEnd) { chosen = index; break; }
+    chosen = index;
+    break;
   }
   if (chosen === undefined) return null;
-  return [text.slice(0, chosen).trimEnd(), text.slice(chosen).trimStart()];
+  const head = text.slice(0, chosen).trimEnd();
+  return [head, text.slice(chosen).trimStart(), profile.canJustifyTail?.(head, indented, italic) ?? false];
 }
 
 function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile): number {
@@ -404,18 +417,19 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
     : viewportWidth >= 768 ? makeProseLineMeasure(singleProseWidth, 14.8, language)
     : { dispose: () => {} };
   const measureProse = 'measure' in measurement ? measurement.measure : undefined;
+  const canJustifyTail = 'canJustifyTail' in measurement ? measurement.canJustifyTail : undefined;
   try {
   const fittedSpread = {
     ...SPREAD_PROFILE,
     charsPerLine: Math.max(30, Math.min(63, Math.floor(proseWidth / 7.6))),
-    measureProse,
+    measureProse, canJustifyTail,
     maxLines: Math.max(7.5, availableTextHeight / 25.564),
     paragraphGapLines: 10 / 25.564,
     headerBaseLines: 3.9,
     signatureLines: 7.8,
     titleLineThreshold: Math.max(19, Math.min(30, Math.floor(proseWidth / 15))),
   };
-  const standardProfile = isDesktopSpread ? fittedSpread : viewportWidth >= 768 ? {...MOBILE_PROFILE, measureProse, maxLines: Math.max(12, (singleShellHeight - 112) / 24.272), paragraphGapLines: 10 / 24.272, headerBaseLines: 3.9, signatureLines: 7.8} : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
+  const standardProfile = isDesktopSpread ? fittedSpread : viewportWidth >= 768 ? {...MOBILE_PROFILE, measureProse, canJustifyTail, maxLines: Math.max(12, (singleShellHeight - 112) / 24.272), paragraphGapLines: 10 / 24.272, headerBaseLines: 3.9, signatureLines: 7.8} : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
   const pages: BookPageModel[] = [];
 
   pages.push({
@@ -510,16 +524,16 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
-        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : 2, !!block.italic, !block.continued);
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : 1, !!block.italic, !block.continued);
         if (parts) {
-          const [head, tail] = parts;
+          const [head, tail, justifyTail] = parts;
           emit({
             pageNumber: nextNum++, kind: 'chapter', chapterSlug: ch.slug,
             chapterLabel: ch.label, chapterTitle: ch.title, chapterSubtitle: ch.subtitle,
             isChapterStart: isStart, isChapterEnd: false,
-            blocks: [...currentBlocks, { ...block, text: head }], sectionType: ch.sectionType,
+            blocks: [...currentBlocks, { ...block, text: head, continues: justifyTail }], sectionType: ch.sectionType,
           });
-          const continuingBlock = { ...block, text: tail, continued: true };
+          const continuingBlock = { ...block, text: tail, continued: true, continues: false };
           flowBlocks[i] = continuingBlock;
           currentBlocks = [];
           currentLines = 0;
@@ -723,6 +737,10 @@ const BOOK_READER_CSS = `
 
 @media (min-width: 1440px) {
   .br-reading-text.br-page-chapter-prose { line-height: 1.59; }
+}
+
+.br-prose-left p.br-paragraph-continues {
+  text-align-last: justify;
 }
 
 .br-prose-left p.br-paragraph-start {
@@ -1973,7 +1991,7 @@ export default function BookReaderPage({
               return (
                 <p
                   key={`${page.chapterSlug}-p-${idx}`}
-                  className={`${block.continued ? '' : 'br-paragraph-start'} ${block.italic ? 'italic' : ''} ${
+                  className={`${block.continued ? '' : 'br-paragraph-start'} ${block.continues ? 'br-paragraph-continues' : ''} ${block.italic ? 'italic' : ''} ${
                     block.bold ? 'font-semibold' : ''
                   }`}
                 >
@@ -2044,7 +2062,7 @@ export default function BookReaderPage({
               return (
                 <p
                   key={`${segment.chapterSlug}-p-${idx}`}
-                  className={`${block.continued ? '' : 'br-paragraph-start'} ${block.italic ? 'italic' : ''} ${
+                  className={`${block.continued ? '' : 'br-paragraph-start'} ${block.continues ? 'br-paragraph-continues' : ''} ${block.italic ? 'italic' : ''} ${
                     block.bold ? 'font-semibold' : ''
                   }`}
                 >
