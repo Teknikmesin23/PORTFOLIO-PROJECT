@@ -100,19 +100,19 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Untuk Ibu, Ika Sulistyani."
+        "text": "Untuk Ibu tercinta, Ika Sulistiani. Seandainya waktu mengizinkan kita duduk bersama sekali lagi, aku ingin menceritakan segala hal yang terjadi sejak kepergianmu. Tentang jalan yang telah kutempuh, impian yang masih kuperjuangkan, dan bagaimana aku perlahan belajar menjalani kehidupan tanpa kehadiranmu. Meski waktu terus berjalan, kasih sayangmu tetap menyertai setiap langkahku."
       },
       {
         "kind": "text",
-        "text": "Aku pernah mengira selalu ada waktu. Waktu untuk pulang membawa kabar baik, waktu untuk mengajakmu melihat dunia, dan waktu untuk mengatakan bahwa tiap langkah yang berani kuambil bermula dari rasa aman yang Ibu berikan. Ketika akhirnya aku punya sesuatu untuk kuceritakan, yang paling kurindukan justru hal paling sederhana: kesempatan duduk di dekatmu dan bercerita sampai selesai."
+        "text": "Untuk Ayah dan kakak perempuanku, terima kasih telah menjadi bagian dari rumah tempat aku tumbuh dan belajar tentang arti sebuah keluarga. Juga untuk sahabat-sahabatku, yang melalui kebersamaan dan ketulusannya telah memberikan warna tersendiri dalam perjalanan hidup ini."
       },
       {
         "kind": "text",
-        "text": "Buku ini tidak bisa membawaku kembali ke masa itu. Yang bisa kulakukan adalah membawa kebaikan Ibu ke hari-hari yang masih bisa kujalani. Jika suatu hari rumah yang kubangun menjadi tempat seseorang merasa aman untuk pulang, di situlah sebagian dari kasih sayang Ibu akan hidup lagi."
+        "text": "Untuk seseorang yang kucintai, terima kasih telah hadir dan menjadi bagian dari cerita yang begitu berarti bagiku. Ada kenangan yang tidak selalu dapat diceritakan dengan kata-kata, tetapi tetap memiliki tempat yang istimewa di dalam hati."
       },
       {
         "kind": "text",
-        "text": "Untuk Ayah, keluargaku, dan orang-orang yang pernah menolongku, terima kasih telah menjadi bagian dari perjalanan ini, termasuk ketika aku belum pandai mengucapkannya. Untuk perempuan dari masa kecilku, terima kasih pernah menjadi bagian dari masa yang akan selalu kuingat dengan hangat."
+        "text": "Dan untuk diriku sendiri, yang masih belajar menerima masa lalu, memahami kehidupan, serta menemukan keberanian untuk memulai kembali. Semoga aku tidak pernah berhenti bertumbuh, bersyukur, dan mempercayai bahwa masih ada hari-hari baik yang layak diperjuangkan. Sebab perjalanan ini masih panjang, dan ceritaku belum selesai."
       }
     ]
   },
