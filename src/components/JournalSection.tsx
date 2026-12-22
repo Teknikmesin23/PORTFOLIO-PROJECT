@@ -326,12 +326,14 @@ function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:Sup
   const detail=JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
   const record=JOURNAL_RECORDS[doc.id];
   const meta=JOURNAL_COVER_META[doc.id];
-  const original=ORIGINAL_JOURNAL_PDF[record.articleId];
+  const officialViewer=record.articleId==='6709'?'https://jurnal.polines.ac.id/index.php/rekayasa/article/view/6709/110049':undefined;
+  const original=officialViewer||ORIGINAL_JOURNAL_PDF[record.articleId];
   const proxy='/api/journal-article?id='+encodeURIComponent(record.articleId);
   const statusCopy=JOURNAL_PDF_STATUS[language] || JOURNAL_PDF_STATUS.en;
   const [attempt,setAttempt]=useState(0);
   const [pdfResult,setPdfResult]=useState<{status:'loading'|'ready'|'error';url?:string}>({status:'loading'});
   useEffect(()=>{
+    if(officialViewer){setPdfResult({status:'ready',url:officialViewer});return;}
     const abort=new AbortController();let url:string|undefined;
     setPdfResult({status:'loading'});
     fetch(proxy,{signal:abort.signal}).then(async response=>{
@@ -341,7 +343,7 @@ function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:Sup
       url=URL.createObjectURL(blob);setPdfResult({status:'ready',url});
     }).catch(()=>{if(!abort.signal.aborted)setPdfResult({status:'error'});});
     return()=>{abort.abort();if(url)URL.revokeObjectURL(url);};
-  },[proxy,attempt]);
+  },[proxy,attempt,officialViewer]);
   useEffect(()=>{const dialog=ref.current;if(!dialog)return;const prior=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=prior;};},[]);
   return (
     <dialog ref={ref} data-testid="journal-pdf-reader" aria-labelledby="journal-pdf-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}}
@@ -352,7 +354,7 @@ function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:Sup
           <a href={original} target="_blank" rel="noopener noreferrer" className="liquid-glass-pill-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-full px-3 text-[11px] font-semibold"><ExternalLink className="h-3 w-3" aria-hidden="true"/>{ORIGINAL_PDF_COPY[language]}</a>
           <button type="button" onClick={onClose} autoFocus aria-label={detail[1]} className="liquid-glass-pill-btn inline-flex h-10 w-10 items-center justify-center rounded-full"><X className="h-5 w-5" aria-hidden="true"/></button>
         </header>
-        {pdfResult.status==='ready' && pdfResult.url ? <iframe src={pdfResult.url+'#view=FitH'} title={doc.title} data-testid="journal-pdf-iframe" className="block min-h-0 w-full flex-1 border-0 bg-white" referrerPolicy="no-referrer" /> :
+        {pdfResult.status==='ready' && pdfResult.url ? <iframe src={officialViewer ? pdfResult.url : pdfResult.url+'#view=FitH'} title={doc.title} data-testid="journal-pdf-iframe" className="block min-h-0 w-full flex-1 border-0 bg-white" referrerPolicy={officialViewer ? "strict-origin-when-cross-origin" : "no-referrer"} /> :
           <div data-testid="journal-pdf-status" role="status" className="grid min-h-0 flex-1 place-items-center p-5 text-center">
             {pdfResult.status==='loading' ? <div><div aria-hidden="true" className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[var(--border-line)] border-t-[var(--accent)] motion-reduce:animate-none"/><p className="text-sm font-medium">{statusCopy.loading}</p></div> :
             <div className="max-w-md"><FileText className="mx-auto mb-3 h-8 w-8 text-[var(--accent-text)]" aria-hidden="true"/><p className="text-sm font-medium">{statusCopy.unavailable}</p>
@@ -400,7 +402,7 @@ function JournalDetails({doc, language, categoryLabel, onClose, onRead, override
           <p lang={language} className="mt-1 text-[13px] leading-[1.65] md:text-justify">{abs}</p>
           <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--border-line)] pt-3">
             <button type="button" onClick={onClose} className="liquid-glass-pill-btn min-h-[44px] rounded-full px-3 text-[11px] font-semibold uppercase">{l[1]}</button>
-            {doc.id === 'doc-jrm-pca-kmeans' ? <a href="https://jurnal.polines.ac.id/index.php/rekayasa/article/view/6709/110049" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-3 text-center text-[11px] font-semibold uppercase text-white"><BookOpen className="h-4 w-4 shrink-0" aria-hidden="true"/>{labels.read}</a> : <button type="button" onClick={onRead} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-3 text-center text-[11px] font-semibold uppercase text-white"><BookOpen className="h-4 w-4 shrink-0" aria-hidden="true"/>{labels.read}</button>}
+            <button type="button" onClick={onRead} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-3 text-center text-[11px] font-semibold uppercase text-white"><BookOpen className="h-4 w-4 shrink-0" aria-hidden="true"/>{labels.read}</button>
           </div>
         </div>
       </div>
@@ -440,7 +442,7 @@ function JournalArticleCard({doc, language, categoryLabel, override}: {doc: type
             <a href={'https://doi.org/' + meta?.doi} target="_blank" rel="noopener noreferrer" className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center break-all hover:text-[var(--accent-text)]">{labels.doi}: {meta?.doi}</a>
           </div>
           <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[var(--border-line)] pt-4 sm:grid-cols-2">
-            {doc.id === 'doc-jrm-pca-kmeans' ? <a href="https://jurnal.polines.ac.id/index.php/rekayasa/article/view/6709/110049" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68)] hover:opacity-95"><BookOpen className="h-3.5 w-3.5" aria-hidden="true"/>{labels.read}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></a> : <button type="button" onClick={()=>setReaderOpen(true)} className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68)] hover:opacity-95"><BookOpen className="h-3.5 w-3.5" aria-hidden="true"/>{labels.read}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></button>}
+            <button type="button" onClick={()=>setReaderOpen(true)} className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68)] hover:opacity-95"><BookOpen className="h-3.5 w-3.5" aria-hidden="true"/>{labels.read}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></button>
             <button type="button" onClick={()=>setDetails(true)} className="liquid-glass-pill-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold uppercase tracking-wide"><Info className="h-3.5 w-3.5" aria-hidden="true"/>{d[0]}</button>
           </div>
         </div>
