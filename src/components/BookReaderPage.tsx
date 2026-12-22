@@ -911,7 +911,7 @@ export default function BookReaderPage({
     const entryLabel = chapterEntry ? 'BAB ' + chapterEntry[1] : '';
     const entryTitle = chapterEntry ? chapterEntry[2] : text.replace(': ', ' ');
     return (
-      <span className="br-toc-entry grid grid-cols-[3.2rem_minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left text-[13px] leading-[1.15]">
+      <span className="br-toc-entry grid grid-cols-[3.2rem_minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left text-[13px] font-semibold leading-[1.15]">
         {entryLabel && <span className="whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
           <SingleLineTocTitle title={entryTitle} />
