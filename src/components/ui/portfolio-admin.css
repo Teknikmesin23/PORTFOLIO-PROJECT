@@ -787,3 +787,19 @@
 .pa-shell .pc-mail .pc-thread-meta>span{min-width:0;gap:3px}
 .pa-shell .pc-mail .pc-thread-meta>span>strong{min-width:0}
 @media(max-width:400px){.pa-shell .pc-mail .pc-owner-badge{font-size:9px;padding:2px 4px;margin-left:3px!important}}
+
+/* Reuse the public comment shimmer, keep the verified check independently visible. */
+.pa-shell .pc-mail .pc-owner-name.ea-admin-shimmer-text{color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
+.pa-shell .pc-mail .pc-verified-check{display:inline-flex!important;flex:none;vertical-align:middle;align-items:center;justify-content:center;margin:0 0 0 4px!important;color:#168af4;-webkit-text-fill-color:#168af4;line-height:1;white-space:nowrap}
+.pa-shell .pc-mail .pc-verified-check svg{width:15px;height:15px;flex:none;filter:drop-shadow(0 1px 2px #168af44a)}
+.pa-shell .pc-mail .pc-owner .pc-message:not(.pc-muted),.pa-shell .pc-mail .pc-owner-thread{
+ background:linear-gradient(155deg,rgba(255,249,246,.95),rgba(253,246,242,.86) 55%,rgba(249,236,229,.88));border-color:rgba(255,72,41,.42);
+ animation:pc-owner-glow 7s ease-in-out infinite;
+}
+.dark .pa-shell .pc-mail .pc-owner .pc-message:not(.pc-muted),.dark .pa-shell .pc-mail .pc-owner-thread{background:linear-gradient(155deg,rgba(48,34,34,.92),rgba(30,26,30,.88) 56%,rgba(22,21,26,.95));border-color:rgba(255,92,61,.48)}
+@keyframes pc-owner-glow{0%,100%{border-color:#ff48296b;box-shadow:inset 0 1px 0 #ffffff20,0 0 9px -5px #ff482965}50%{border-color:#eab30895;box-shadow:inset 0 1px 0 #ffffff20,0 0 12px -6px #f59e0b80}}
+.pa-shell .pc-mail .pc-unread-badge,.pa-shell .pa-nav-unread{display:inline-grid;place-items:center;background:#168af4;color:white;border-radius:99px;font:700 10px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;min-width:17px;height:17px;padding:0 4px;font-style:normal}
+.pa-shell .pa-unified-nav button{position:relative}
+.pa-shell .pa-nav-unread{position:absolute;right:4px;top:2px;z-index:1;pointer-events:none}
+.pa-shell .pa-compact-nav .pa-nav-unread{right:0;top:0}
+@media(prefers-reduced-motion:reduce){.pa-shell .pc-mail .pc-owner-name.ea-admin-shimmer-text{color:var(--text-ink);-webkit-text-fill-color:var(--text-ink)}.pa-shell .pc-mail .pc-owner .pc-message,.pa-shell .pc-mail .pc-owner-thread{animation:none!important}}
