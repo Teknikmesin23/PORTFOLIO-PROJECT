@@ -196,7 +196,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
     for (let i = 0; i < ch.paragraphs.length; i += 1) {
       const block = ch.paragraphs[i];
       const blockLines = ch.slug === 'daftar-isi' && block.kind === 'text'
-        ? estimateWrappedLines(block.text, Math.max(22, profile.charsPerLine - 12)) + profile.paragraphGapLines
+        ? 1 + profile.paragraphGapLines
         : estimateBlockLines(block, profile);
 
       const nextBlock = ch.paragraphs[i + 1];
@@ -393,9 +393,9 @@ const BOOK_READER_CSS = `
   text-indent: 0;
 }
 
-[data-testid="book-signature-block"] p {
-  text-align: right;
-  text-align-last: right;
+[data-testid="book-signature-block"] .br-signature-credit p {
+  text-align: center;
+  text-align-last: center;
   text-indent: 0;
 }
 
@@ -608,6 +608,7 @@ function SignatureArtwork({
           : 'liquid-glass-subcard mt-8 rounded-[18px] px-6 py-7 text-right sm:px-8'
       }
     >
+      <div className="br-signature-credit ml-auto w-fit max-w-full text-center" data-testid="book-signature-alignment">
       <p
         className={`br-prose br-muted-ink italic ${
           compact ? 'text-[11.5px]' : 'text-[14px] font-medium'
@@ -652,7 +653,38 @@ function SignatureArtwork({
       >
         {statusNote}
       </p>
+      </div>
     </div>
+  );
+}
+
+function SingleLineTocTitle({ title }: { title: string }) {
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const box = boxRef.current;
+    const text = textRef.current;
+    if (!box || !text) return;
+    let mounted = true;
+    const fit = () => {
+      if (!mounted) return;
+      const width = text.offsetWidth;
+      if (width && box.clientWidth) setScale(Math.min(1, box.clientWidth / width));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    observer.observe(text);
+    void document.fonts?.ready.then(fit);
+    return () => { mounted = false; observer.disconnect(); };
+  }, [title]);
+  return (
+    <span ref={boxRef} className="block min-w-0 max-w-full shrink overflow-hidden whitespace-nowrap">
+      <span ref={textRef} className="block w-max origin-left" style={{ transform: 'scaleX(' + scale + ')' }}>
+        {title}
+      </span>
+    </span>
   );
 }
 
@@ -734,10 +766,10 @@ export default function BookReaderPage({
     const entryLabel = chapterEntry ? 'BAB ' + chapterEntry[1] : '';
     const entryTitle = chapterEntry ? chapterEntry[2] : text.replace(': ', ' ');
     return (
-      <span className="grid grid-cols-[4rem_minmax(0,1fr)_2.25rem] items-end gap-x-2 text-left">
+      <span className="grid grid-cols-[3.2rem_minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left text-[11.5px] leading-[1.55] sm:text-[12px]" style={{ fontFamily: '"Arial Narrow", "Aptos Narrow", "Liberation Sans Narrow", Arial, sans-serif' }}>
         {entryLabel && <span className="whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
-          <span className="min-w-0 break-words">{entryTitle}</span>
+          <SingleLineTocTitle title={entryTitle} />
           <span aria-hidden="true" className="mb-[0.43em] min-w-[1.75rem] flex-1 shrink-0 border-b border-dotted border-current opacity-40 sm:min-w-[2.25rem]" />
         </span>
         <span className="shrink-0 text-right tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
