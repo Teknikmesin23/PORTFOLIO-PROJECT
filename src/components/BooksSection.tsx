@@ -9,6 +9,7 @@ import {
   AuthorCoverSunrise,
 } from '@/src/components/ui/elias-author-hero';
 import { useLocale } from '@/src/context/PreferencesContext';
+import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { PORTFOLIO_WORKS, PROJECT_DEVELOPMENTS } from '@/src/data/portfolioData';
 import { getArchiveStrings } from '@/src/data/readingArchive';
 import { getExperienceAdminLabels } from '@/src/utils/experienceRecords';
@@ -59,6 +60,7 @@ export default function BooksSection({
   onDeleteExperienceWork,
 }: BooksSectionProps) {
   const { language, t } = useLocale();
+  const management = usePortfolioManagement();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const adminLabels = useMemo(() => getExperienceAdminLabels(language), [language]);
   const [category, setCategory] = useState<Section03Filter>('All');
@@ -66,16 +68,83 @@ export default function BooksSection({
   const [editingWork, setEditingWork] = useState<WorkItem | null>(null);
   const [adminToast, setAdminToast] = useState<string | null>(null);
 
-  const publicationWorks = PORTFOLIO_WORKS.filter((w) => w.category === 'Publications');
+  const localizeWork = (work: WorkItem): WorkItem => {
+    if (work.category !== 'Publications' && overriddenExperienceIds?.has(work.id)) return work;
+    // Apply original translations first; admin metadata and locale-specific edits take priority.
+    const translated = t.books.items[work.id];
+    return translated ? {
+      ...work,
+      title: translated.title ?? work.title,
+      subtitle: translated.subtitle ?? work.subtitle,
+      label: translated.label ?? work.label,
+      coverLines: translated.coverLines ?? work.coverLines,
+      topics: translated.topics ?? work.topics,
+      publisher: translated.publisher ?? work.publisher,
+      chapterTitle: translated.chapterTitle ?? work.chapterTitle,
+      excerpt: translated.excerpt ?? work.excerpt,
+      extendedExcerpt: translated.extendedExcerpt ?? work.extendedExcerpt,
+      takeaways: translated.takeaways ?? work.takeaways,
+    } : work;
+  };
+  const applyWorkFields = (group: 'publications' | 'experience', work: WorkItem): WorkItem => {
+    const field = <T,>(key: string, fallback: T) => management.field(group, work.id, key, fallback);
+    return {
+      ...work,
+      category: group === 'publications' ? 'Publications' : (work.category === 'Essays' ? 'Essays' : 'Monographs'),
+      art: work.art && COVER_MAP[work.art] ? work.art : 'sunrise',
+      colors: work.colors ?? { cover: '#241918', type: '#f5f1ea', spine: '#e84a2d' },
+      title: field('title', work.title ?? ''),
+      subtitle: field('subtitle', work.subtitle ?? ''),
+      label: field('label', work.label ?? ''),
+      coverLines: field('coverLines', work.coverLines ?? []),
+      topics: field('topics', work.topics ?? []),
+      publisher: field('publisher', work.publisher ?? ''),
+      chapter: field('chapter', work.chapter ?? ''),
+      chapterTitle: field('chapterTitle', work.chapterTitle ?? ''),
+      excerpt: field('excerpt', work.excerpt ?? ''),
+      extendedExcerpt: field('extendedExcerpt', work.extendedExcerpt ?? []),
+      takeaways: field('takeaways', work.takeaways ?? []),
+      year: field('year', work.year),
+      externalUrl: isValidExternalUrl(work.externalUrl) ? work.externalUrl : undefined,
+    };
+  };
+  const publicationWorks = management.entries(
+    'publications',
+    PORTFOLIO_WORKS.filter((w) => w.category === 'Publications').map(localizeWork),
+    (work) => work.id,
+  ).map((work) => applyWorkFields('publications', work));
   const defaultExperienceWorks = useMemo(
     () => PORTFOLIO_WORKS.filter((w) => w.category === 'Monographs' || w.category === 'Essays'),
     []
   );
-  const experienceWorks = externalExperienceWorks ?? defaultExperienceWorks;
+  const experienceWorks = management.entries(
+    'experience',
+    (externalExperienceWorks ?? defaultExperienceWorks).map(localizeWork),
+    (work) => work.id,
+  ).map((work) => applyWorkFields('experience', work));
+  const projects = management.entries(
+    'projects',
+    PROJECT_DEVELOPMENTS.map((project) => ({
+      ...project,
+      description: t.books.groups.projects[project.id]?.description ?? project.description,
+    })),
+    (project) => project.id,
+  ).map((project) => ({
+    ...project,
+    title: management.field('projects', project.id, 'title', project.title),
+    description: management.field('projects', project.id, 'description', project.description),
+    year: management.field('projects', project.id, 'year', project.year),
+    linkLabel: management.field('projects', project.id, 'linkLabel', project.linkLabel),
+  }));
 
-  const showPublications = category === 'All' || category === 'Publications';
-  const showExperience = category === 'All' || category === 'Experience';
-  const showProjects = category === 'All' || category === 'Projects';
+  const visibleFilters = FILTER_OPTIONS.filter((item) => item === 'All' || management.enabled(
+    item === 'Publications' ? 'publications' : item === 'Experience' ? 'experience' : 'projects'
+  ) || (item === 'Experience' && isAdminVerified));
+  const activeCategory = visibleFilters.includes(category) ? category : 'All';
+  const showPublications = management.enabled('publications') && (activeCategory === 'All' || activeCategory === 'Publications');
+  const showExperience = (management.enabled('experience') || isAdminVerified) && (activeCategory === 'All' || activeCategory === 'Experience');
+  const showProjects = management.enabled('projects') && (activeCategory === 'All' || activeCategory === 'Projects');
+  const legacyExperienceIds = new Set((externalExperienceWorks ?? defaultExperienceWorks).map((work) => work.id));
 
   const handleOpenAdd = () => {
     setEditingWork(null);
@@ -105,30 +174,16 @@ export default function BooksSection({
   const renderWorkCard = (work: WorkItem) => {
     const isExperience = work.category !== 'Publications';
     const isOverridden = isExperience && Boolean(overriddenExperienceIds?.has(work.id));
-    const CoverArt = COVER_MAP[work.art];
-    const localized = isOverridden ? undefined : t.books.items[work.id];
+    const CoverArt = COVER_MAP[work.art] ?? AuthorCoverSunrise;
     const catLabel =
       work.category === 'Publications'
         ? t.books.categories.Publications
         : t.books.categories.Experience;
-    const title = localized?.title ?? work.title;
-    const subtitle = localized?.subtitle ?? work.subtitle;
-    const coverLines = localized?.coverLines ?? work.coverLines;
-    const topics = localized?.topics ?? work.topics;
-    const publisher = localized?.publisher ?? work.publisher;
+    const { title, subtitle, coverLines, topics, publisher } = work;
     const authorMark =
       isOverridden && work.chapter && work.chapter.length <= 28 ? work.chapter : 'Daffa Zain';
 
-    const effectiveWork: WorkItem = isOverridden
-      ? work
-      : {
-          ...work,
-          title,
-          subtitle,
-          coverLines,
-          topics,
-          publisher,
-        };
+    const effectiveWork = work;
 
     return (
       <article
@@ -175,7 +230,7 @@ export default function BooksSection({
                   <div className="flex h-full flex-col justify-between p-4 pl-5 text-[#2d2822]">
                     <div className="space-y-2 pt-2">
                       <span className="font-ea-mono block text-[5.5px] font-semibold tracking-[0.2em] uppercase opacity-55">
-                        {work.year ?? localized?.label ?? work.label}
+                        {work.year ?? work.label}
                       </span>
                       <div className="h-[1px] w-9 bg-[#2d2822]/25" />
                       <div className="space-y-1.5 pt-1 opacity-40">
@@ -221,7 +276,7 @@ export default function BooksSection({
                   >
                     <div className="min-w-0 pt-0.5">
                       <span className="font-ea-mono block line-clamp-2 text-[5.5px] leading-[1.3] font-semibold tracking-[0.14em] uppercase opacity-72">
-                        {work.year ?? localized?.label ?? work.label}
+                        {work.year ?? work.label}
                       </span>
                       <span
                         aria-hidden="true"
@@ -277,7 +332,7 @@ export default function BooksSection({
                 >
                   <div className="min-w-0">
                     <span className="font-ea-mono block truncate text-[6.5px] font-semibold tracking-[0.2em] uppercase opacity-70">
-                      {work.year ?? localized?.label ?? work.label}
+                      {work.year ?? work.label}
                     </span>
                     <p className="font-ea-display mt-2 flex flex-col gap-[2px] text-[11px] leading-[1.02] font-black tracking-[-0.02em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
                       {coverLines.map((line) => (
@@ -363,11 +418,11 @@ export default function BooksSection({
                   <span>{t.books.readExcerpt}</span>
                 </button>
 
-                {isExperience && isAdminVerified && onSaveExperienceWork && (
+                {isExperience && legacyExperienceIds.has(work.id) && isAdminVerified && onSaveExperienceWork && (
                   <button
                     type="button"
                     data-testid={`work-edit-btn-${work.id}`}
-                    onClick={() => handleOpenEdit(effectiveWork)}
+                    onClick={() => handleOpenEdit((externalExperienceWorks ?? defaultExperienceWorks).find((item) => item.id === work.id) ?? effectiveWork)}
                     className="liquid-glass-pill-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-[var(--text-ink)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -419,8 +474,8 @@ export default function BooksSection({
             aria-label={adminLabels.filterAriaLabel}
             className="flex flex-wrap items-center gap-2"
           >
-            {FILTER_OPTIONS.map((item) => {
-              const active = category === item;
+            {visibleFilters.map((item) => {
+              const active = activeCategory === item;
               return (
                 <button
                   key={item}
@@ -503,9 +558,8 @@ export default function BooksSection({
               </div>
 
               <div className="grid grid-cols-1 gap-7 md:grid-cols-2 md:auto-rows-fr">
-                {PROJECT_DEVELOPMENTS.map((project) => {
-                  const localizedDesc =
-                    t.books.groups.projects[project.id]?.description ?? project.description;
+                {projects.map((project) => {
+                  const localizedDesc = project.description;
                   const hostLabel = getDisplayHost(project.url);
 
                   return (
@@ -573,7 +627,7 @@ export default function BooksSection({
                             data-testid={`project-link-${project.id}`}
                             className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 py-2 text-[11px] font-semibold tracking-[0.11em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent-btn)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                           >
-                            <span>{t.books.groups.viewProjectLink}</span>
+                            <span>{project.linkLabel || t.books.groups.viewProjectLink}</span>
                             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           </a>
                         )}
