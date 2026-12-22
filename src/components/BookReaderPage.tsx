@@ -234,13 +234,13 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
   for (const ch of chapters) {
     const headerLines = estimateChapterHeaderLines(ch, profile);
     let currentBlocks: BookParagraphBlock[] = [];
-    let currentLines = headerLines;
+    let currentLines = ch.slug === 'daftar-isi' ? Math.min(headerLines, 3.1) : headerLines;
     let isStart = true;
 
     for (let i = 0; i < ch.paragraphs.length; i += 1) {
       const block = ch.paragraphs[i];
       const blockLines = ch.slug === 'daftar-isi' && block.kind === 'text'
-        ? 1 + profile.paragraphGapLines
+        ? 0.69
         : estimateBlockLines(block, profile);
 
       const nextBlock = ch.paragraphs[i + 1];
@@ -419,6 +419,15 @@ const BOOK_READER_CSS = `
   text-rendering: optimizeLegibility;
   letter-spacing: 0.004em;
 }
+
+.br-prose-left p:not(.br-signature-credit p), .br-toc-entry {
+  font-family: Cambria, 'EB Garamond', Georgia, serif;
+}
+.br-printed-contents > p + p {
+  margin-block-start: 1px;
+  margin-block-end: 0;
+}
+.br-printed-contents > p:first-child { margin-block-end: 0; }
 
 .br-prose-left p {
   text-align: justify;
@@ -810,7 +819,7 @@ export default function BookReaderPage({
     const entryLabel = chapterEntry ? 'BAB ' + chapterEntry[1] : '';
     const entryTitle = chapterEntry ? chapterEntry[2] : text.replace(': ', ' ');
     return (
-      <span className="grid grid-cols-[3.2rem_minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left text-[11.5px] leading-[1.55] sm:text-[12px]" style={{ fontFamily: '"Arial Narrow", "Aptos Narrow", "Liberation Sans Narrow", Arial, sans-serif' }}>
+      <span className="br-toc-entry grid grid-cols-[3.2rem_minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left text-[12px] leading-[15px]">
         {entryLabel && <span className="whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
           <SingleLineTocTitle title={entryTitle} />
@@ -1515,7 +1524,7 @@ export default function BookReaderPage({
 
           <div
             lang="id"
-            className={`br-prose space-y-3 text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
+            className={`br-prose ${page.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-3'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
           >
             {page.blocks.map((block, idx) => {
               if (block.kind === 'question') {
