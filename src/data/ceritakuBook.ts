@@ -577,11 +577,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Khususon untuk almarhumah Ika Sulistyani binti Mutofa."
-      },
-      {
-        "kind": "text",
-        "text": "Al-Fatihah."
+        "text": "Khususan ilā rūḥi almarhumah Ika Sulistiani binti Mustofa. Al-Fatihah."
       }
     ]
   },
