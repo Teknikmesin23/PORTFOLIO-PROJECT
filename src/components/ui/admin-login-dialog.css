@@ -42,3 +42,5 @@
 .av-submit{background:linear-gradient(175deg,color-mix(in srgb,var(--accent-btn) 83%,#ff9a69),var(--accent-btn) 58%,color-mix(in srgb,var(--accent-btn) 90%,#702511));border:1px solid color-mix(in srgb,var(--accent) 60%,#6d2b10);box-shadow:inset 0 1px 0 #ffffff54,0 7px 20px -12px var(--accent);border-radius:999px}
 .av-mark{background:linear-gradient(160deg,#fff,rgba(245,241,234,.82));box-shadow:inset 0 1px 0 #fff,0 5px 16px -9px #0007}
 .dark .av-mark{background:linear-gradient(160deg,#2e333f,#20232b);box-shadow:inset 0 1px 0 #ffffff25,0 5px 16px -9px #0009}
+
+.dark .av-mark img{filter:invert(1) hue-rotate(180deg)}
