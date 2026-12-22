@@ -414,10 +414,6 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
   const measurement = isDesktopSpread ? makeProseLineMeasure(proseWidth, 15.4, language)
     : viewportWidth >= 768 ? makeProseLineMeasure(singleProseWidth, 14.8, language)
     : { dispose: () => {} };
-  const tocMeasurement = viewportWidth >= 768 ? makeProseLineMeasure((isDesktopSpread ? proseWidth : singleProseWidth) - 70, viewportWidth >= 1024 ? 15.4 : 14.8, language) : { dispose: () => {} };
-  const measureToc = 'measure' in tocMeasurement ? tocMeasurement.measure : undefined;
-  const tocTitleMeasurement = viewportWidth >= 768 ? makeProseLineMeasure((isDesktopSpread ? proseWidth : singleProseWidth) - (language === 'en' ? 147 : 116), viewportWidth >= 1024 ? 15.4 : 14.8, language) : { dispose: () => {} };
-  const measureTocTitle = 'measure' in tocTitleMeasurement ? tocTitleMeasurement.measure : undefined;
   const measureProse = 'measure' in measurement ? measurement.measure : undefined;
   const canJustifyTail = undefined;
   try {
@@ -484,7 +480,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
     for (let i = 0; i < flowBlocks.length; i += 1) {
       const block = flowBlocks[i];
       const blockLines = ch.slug === 'daftar-isi' && block.kind === 'text'
-        ? (Math.max(measureToc?.(block.text, false, false, true) ?? estimateWrappedLines(block.text, Math.max(20, profile.charsPerLine - 10)), /^(?:Bab|Chapter) [IVX]+: /.test(block.text) ? measureTocTitle?.(block.text.replace(/^(?:Bab|Chapter) [IVX]+: /, ''), false, false) ?? 1 : 1)) * (1.5 / 1.66) + 0.23
+        ? 0.94
         : estimateBlockLines(block, profile);
 
       const nextBlock = flowBlocks[i + 1];
@@ -501,6 +497,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       const beforeSignature = nextBlock?.kind === 'signature-space';
       if (
         block.kind === 'text' && !block.bold && (!keepNext || beforeSignature) &&
+        !(ch.slug === 'kata-pengantar' && (beforeSignature ? requiredLines : blockLines) <= profile.maxLines) &&
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
@@ -524,7 +521,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       }
 
       // Fill the current page naturally and keep the final signature with prose.
-      if (currentBlocks.length > 0 && currentLines + requiredLines > profile.maxLines) {
+      if (currentBlocks.length > 0 && (currentLines + requiredLines > profile.maxLines || (ch.slug === 'daftar-isi' && currentBlocks.length >= 12))) {
         emit({
           pageNumber: nextNum++,
           kind: 'chapter',
@@ -602,8 +599,6 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
   return pages;
   } finally {
     measurement.dispose();
-    tocMeasurement.dispose();
-    tocTitleMeasurement.dispose();
   }
 }
 
@@ -799,8 +794,10 @@ const BOOK_READER_CSS = `
 html.dark .br-key-passage { color: #e7c393; text-decoration-color: #c69c6b; }
 .br-prose-left p.br-reflective-question { text-align: left; text-indent: 0; font-style: italic; color: #75492e; border-inline-start: 2px solid #ac7952; padding-inline-start: 9px; }
 html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inline-start-color: #c69c6b; }
-.br-printed-contents > p { text-align: left; text-indent: 0; line-height: 1.5; }
-.br-printed-contents .br-toc-entry { font-size: inherit; line-height: 1.5; }
+.br-printed-contents > p { text-align: left; text-indent: 0; line-height: 1.15; }
+.br-printed-contents .br-toc-entry { font-size: clamp(11px, 1vw, 13.2px); line-height: 1.15; }
+.br-printed-contents .br-toc-title { white-space: nowrap; }
+@media (max-width: 1250px) and (min-width: 1024px) { .br-printed-contents .br-toc-title { white-space: normal; } }
 
 .br-language-menu {
   background: var(--bg-surface);
@@ -1268,12 +1265,12 @@ export default function BookReaderPage({
     const entryLabel = chapterEntry ? (language === 'en' ? 'Chapter ' : 'Bab ') + chapterEntry[1] : '';
     const entryTitle = chapterEntry ? chapterEntry[2] : sectionEntry ? sectionEntry[2] : text;
     return (
-      <span className="br-toc-entry grid items-end gap-x-2 text-left font-normal leading-[1.5]" style={{ gridTemplateColumns: `${language === 'en' ? '5.5rem' : '3.6rem'} minmax(0,1fr) 1.8rem` }}>
+      <span className="br-toc-entry grid items-end gap-x-1.5 text-left font-normal leading-[1.15]" style={{ gridTemplateColumns: `${language === 'en' ? '5.7em' : '3.5em'} minmax(0,1fr) 2em` }}>
         {entryLabel && <span className="self-start whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
           {sectionEntry && <span className="shrink-0 self-start whitespace-nowrap font-semibold">{sentenceHeading(sectionEntry[1])}</span>}
-          <span className={chapterEntry || sectionEntry ? 'min-w-0 break-words font-normal' : 'min-w-0 break-words font-semibold'}>{sentenceHeading(entryTitle)}</span>
-          <span aria-hidden="true" className="mb-[0.43em] min-w-[1rem] flex-1 shrink-0 border-b border-dotted border-current opacity-40" />
+          <span className={chapterEntry || sectionEntry ? 'br-toc-title min-w-0 font-normal' : 'br-toc-title min-w-0 font-semibold'}>{sentenceHeading(entryTitle)}</span>
+          <span aria-hidden="true" className="mb-[0.43em] min-w-[0.25rem] flex-1 shrink-0 border-b border-dotted border-current opacity-40" />
         </span>
         <span className="shrink-0 text-right font-semibold tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
       </span>
