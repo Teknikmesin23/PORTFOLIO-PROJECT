@@ -1,0 +1,30 @@
+import {useEffect,useState} from 'react';
+import type {SupabaseClient} from '@supabase/supabase-js';
+type Role='owner'|'moderator';
+type Action='set-own'|'disable-own'|'set-moderator'|'provision';
+type Status={pin_enabled:boolean;moderator:{user_id:string;pin_enabled:boolean}|null};
+const valid=(s:string)=>/^\d{6}$/.test(s)&&! /^(\d)\1{5}$/.test(s)&&!['123456','654321','012345','543210','123123','112233','121212'].includes(s);
+export default function StudioPinSettings({client,role,onSignOut}:{client:SupabaseClient;role:Role;onSignOut:()=>void|Promise<void>}){
+ const [status,setStatus]=useState<Status|null>(null),[action,setAction]=useState<Action>('set-own'),[kind,setKind]=useState<'pin'|'password'>('password'),[credential,setCredential]=useState(''),[pin,setPin]=useState(''),[again,setAgain]=useState(''),[name,setName]=useState(''),[email,setEmail]=useState(''),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const clear=()=>{setCredential('');setPin('');setAgain('');setConfirm(false);};
+ const refresh=async()=>{try{const {data,error}=await client.functions.invoke('studio-pin-settings',{body:{action:'status'}});if(error||!data?.ok||data.role!==role)throw Error();setStatus(data);setKind(data.pin_enabled?'pin':'password');}catch{setNotice('PIN service unavailable. Your existing recovery password is unchanged.');}};
+ useEffect(()=>{let live=true;void (async()=>{try{const {data,error}=await client.functions.invoke('studio-pin-settings',{body:{action:'status'}});if(!live)return;if(error||!data?.ok||data.role!==role)throw Error();setStatus(data);setKind(data.pin_enabled?'pin':'password');}catch{if(live)setNotice('PIN service unavailable. Your existing recovery password is unchanged.');}})();return()=>{live=false;};},[client,role]);
+ const change=(v:Action)=>{setAction(v);clear();setNotice('');};
+ const submit=async(e:React.FormEvent)=>{e.preventDefault();if(busy||!status||!confirm||!credential||kind==='pin'&&!/^\d{6}$/.test(credential)||action!=='disable-own'&&(!valid(pin)||pin!==again)||action==='provision'&&name.trim().length<2)return;
+ const body={action,credential_type:kind,credential,new_pin:pin,target_user_id:status.moderator?.user_id,display_name:name.trim(),email:email.trim()};setBusy(true);clear();setNotice('');
+ try{const {data,error}=await client.functions.invoke('studio-pin-settings',{body});if(error||!data?.ok)throw Error(data?.error||'Could not verify or save. Try again later; no PIN change has been confirmed.');
+ setNotice('PIN settings saved.');if(action==='set-own'||action==='disable-own'){await onSignOut();return;}setName('');setEmail('');await refresh();setAction('set-own');
+ }catch(e){setNotice(e instanceof Error?e.message:'Unable to save PIN settings.');await refresh();}finally{setBusy(false);}
+ };
+ const input=(value:string,update:(s:string)=>void,label:string,digits:boolean)=> <label style={{display:'grid',gap:5}}>{label}<input type="password" inputMode={digits?'numeric':undefined} autoComplete="off" maxLength={digits?6:256} value={value} onChange={e=>update(digits?e.target.value.replace(/\D/g,'').slice(0,6):e.target.value)} required /></label>;
+ return <section className="pa-card" style={{display:'grid',gap:14,padding:18,borderRadius:18,marginBlock:16}}><div><h3 style={{margin:0}}>Studio PIN</h3><p style={{marginTop:6,opacity:.8,fontSize:13}}>Six-digit shortcut login. Temporary lockouts protect repeated guesses; keep the stronger recovery password safe. {status?.pin_enabled?'PIN enabled.':'PIN not enabled.'}</p></div>
+ {status&&<form onSubmit={submit} style={{display:'grid',gap:12}}><label>Action<select value={action} onChange={e=>change(e.target.value as Action)}><option value="set-own">{status.pin_enabled?'Change my PIN':'Activate my PIN'}</option>{role==='owner'&&status.pin_enabled&&<option value="disable-own">Disable my PIN</option>}{role==='owner'&&(status.moderator?<option value="set-moderator">Reset moderator PIN</option>:<option value="provision">Create moderator with PIN</option>)}</select></label>
+ <label>Verify identity<select value={kind} onChange={e=>{setKind(e.target.value as 'pin'|'password');setCredential('');setConfirm(false);}}>{status.pin_enabled&&<option value="pin">Current PIN</option>}<option value="password">Recovery password</option></select></label>
+ {input(credential,setCredential,kind==='pin'?'Current PIN':'Recovery password',kind==='pin')}
+ {action==='provision'&&<><label>Moderator name<input maxLength={80} required value={name} onChange={e=>setName(e.target.value)}/></label><label>Account email (optional)<input type="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label><small>One moderator only. If no email is entered, a technical account is created. Only the owner can reset a forgotten PIN.</small></>}
+ {action!=='disable-own'&&<>{input(pin,setPin,'New six-digit PIN',true)}{input(again,setAgain,'Confirm new PIN',true)}{pin.length===6&&!valid(pin)&&<small role="alert">Avoid repeated or predictable codes.</small>}{again.length===6&&again!==pin&&<small role="alert">PINs do not match.</small>}</>}
+ <label style={{display:'flex',gap:8,alignItems:'center'}}><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/>I confirm {action==='provision'?'creation of one comments-only moderator account':action==='set-moderator'?'resetting the selected moderator PIN':action==='disable-own'?'disabling PIN login':'this PIN change'}.</label>
+ <button type="submit" disabled={busy||!confirm||!credential||kind==='pin'&&!/^\d{6}$/.test(credential)||action!=='disable-own'&&(!valid(pin)||pin!==again)}>{busy?'Verifying…':'Save PIN settings'}</button>
+ {action==='set-moderator'&&<small>PIN reset does not necessarily end existing sessions; remove moderator access if immediate revocation is needed.</small>}</form>}
+ {notice&&<p role="status" style={{fontSize:13,margin:0}}>{notice}</p>}</section>;
+}
