@@ -659,6 +659,9 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
+const CAPITAL_FRONT_SECTIONS = new Set(['persembahan', 'kata-pengantar', 'daftar-isi', 'prolog']);
+const isCapitalFront = (slug: string) => CAPITAL_FRONT_SECTIONS.has(slug);
+
 // Curated key passages are presentation-only: the manuscript remains unchanged.
 const KEY_PASSAGES: Record<string, [string, string]> = {
   "persembahan": [
@@ -845,6 +848,7 @@ html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inlin
   color: #765435;
 }
 html.dark .br-chapter-kicker { color: #c6a878; }
+.br-chapter-kicker.br-front-capital, .br-chapter-title.br-front-capital, .br-toc-entry.br-front-capital { text-transform: uppercase; }
 .br-chapter-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
@@ -1251,15 +1255,16 @@ export default function BookReaderPage({
     return numbers;
   }, [chapters, pages]);
   const contentsText = (text: string, slug: string) => {
-    if (isPhone && slug === 'daftar-isi') return text;
+    if (isPhone && slug === 'daftar-isi') return /^(?:Persembahan|Dedication|Kata Pengantar|Preface|Daftar Isi|Table of Contents|Prolog|Prologue)(?::|$)/i.test(text) ? <span className="uppercase">{text}</span> : text;
     const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
     if (pageNumber === undefined) return slug === 'daftar-isi' ? text : renderKeyPassage(text, slug, language);
     const chapterEntry = /^(?:Bab|Chapter) ([IVX]+): (.+)$/.exec(text);
     const sectionEntry = !chapterEntry ? /^([^:]+): (.+)$/.exec(text) : null;
     const entryLabel = chapterEntry ? (language === 'en' ? 'Chapter ' : 'Bab ') + chapterEntry[1] : '';
     const entryTitle = chapterEntry ? chapterEntry[2] : sectionEntry ? sectionEntry[2] : text;
+    const uppercaseEntry = /^(?:Persembahan|Dedication|Kata Pengantar|Preface|Daftar Isi|Table of Contents|Prolog|Prologue)(?::|$)/i.test(text);
     return (
-      <span className="br-toc-entry grid items-end gap-x-2 text-left font-normal leading-[1.5]" style={{ gridTemplateColumns: `${language === 'en' ? '5.5rem' : '3.6rem'} minmax(0,1fr) 1.8rem` }}>
+      <span className={`br-toc-entry grid items-end gap-x-2 text-left font-normal leading-[1.5] ${uppercaseEntry ? 'br-front-capital' : ''}`} style={{ gridTemplateColumns: `${language === 'en' ? '5.5rem' : '3.6rem'} minmax(0,1fr) 1.8rem` }}>
         {entryLabel && <span className="self-start whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
           {sectionEntry && <span className="shrink-0 self-start whitespace-nowrap font-semibold">{sectionEntry[1]}</span>}
@@ -1989,10 +1994,10 @@ export default function BookReaderPage({
         >
           {page.isChapterStart && (
             <header data-testid="book-chapter-opener" className="mb-3 pb-2 text-center">
-              {page.chapterSlug !== 'daftar-isi' && <p className="br-chapter-kicker text-[9px]">
+              {page.chapterSlug !== 'daftar-isi' && <p className={`br-chapter-kicker text-[9px] ${isCapitalFront(page.chapterSlug) ? 'br-front-capital' : ''}`}>
                 {localizedChapter.label}
               </p>}
-              <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-[23px] leading-[1.12] sm:text-[25px]">
+              <h2 className={`br-chapter-title mx-auto mt-2 max-w-[29ch] text-[23px] leading-[1.12] sm:text-[25px] ${isCapitalFront(page.chapterSlug) ? 'br-front-capital' : ''}`}>
                 {page.chapterTitle}
               </h2>
               {page.chapterSubtitle && (
@@ -2144,8 +2149,8 @@ export default function BookReaderPage({
             </div>
           </div>
 
-          {chapter.slug !== 'daftar-isi' && <p className="br-chapter-kicker mt-2 text-center text-[11px]">{localized.label}</p>}
-          <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-center text-[28px] leading-[1.12] text-[var(--text-ink)] sm:text-[35px]">
+          {chapter.slug !== 'daftar-isi' && <p className={`br-chapter-kicker mt-2 text-center text-[11px] ${isCapitalFront(chapter.slug) ? 'br-front-capital' : ''}`}>{localized.label}</p>}
+          <h2 className={`br-chapter-title mx-auto mt-2 max-w-[29ch] text-center text-[28px] leading-[1.12] text-[var(--text-ink)] sm:text-[35px] ${isCapitalFront(chapter.slug) ? 'br-front-capital' : ''}`}>
             {chapter.title}
           </h2>
           {chapter.subtitle && (
