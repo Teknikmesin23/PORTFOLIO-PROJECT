@@ -315,7 +315,34 @@ function JournalCover({doc, compact = false}: {doc: JournalDoc; compact?: boolea
             </div>);
 }
 
-function JournalDetails({doc, language, categoryLabel, onClose}: {doc: JournalDoc; language: SupportedLanguage; categoryLabel:string; onClose:()=>void}) {
+const ORIGINAL_JOURNAL_PDF: Record<string,string> = {"6709":"https://jurnal.polines.ac.id/index.php/rekayasa/article/download/6709/110049/123899","7558":"https://e-jurnal.pnl.ac.id/polimesin/article/viewFile/7558/5776"};
+const ORIGINAL_PDF_COPY: Record<SupportedLanguage,string> = {"en":"Original PDF","id":"PDF asli","zh-CN":"原始 PDF","ja":"原本 PDF","ko":"원본 PDF","ru":"Оригинал PDF"};
+function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:SupportedLanguage;onClose:()=>void}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const detail=JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
+  const record=JOURNAL_RECORDS[doc.id];
+  const meta=JOURNAL_COVER_META[doc.id];
+  const original=ORIGINAL_JOURNAL_PDF[record.articleId];
+  const proxy='/api/journal-article?id='+encodeURIComponent(record.articleId);
+  useEffect(()=>{const dialog=ref.current;if(!dialog)return;const prior=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=prior;};},[]);
+  return (
+    <dialog ref={ref} data-testid="journal-pdf-reader" aria-labelledby="journal-pdf-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}}
+      className="m-auto overflow-hidden rounded-[22px] border border-[var(--border-line)] bg-[var(--bg-muted)] p-0 text-[var(--text-ink)] shadow-2xl backdrop:bg-black/70" style={{width:'min(1140px,96vw)',height:'min(900px,94dvh)',maxWidth:'none',maxHeight:'none'}}>
+      <div className="flex h-full min-h-0 flex-col">
+        <header className="flex flex-wrap items-center gap-2 border-b border-[var(--border-line)] p-3 sm:p-5">
+          <div className="min-w-0 flex-1"><h2 id="journal-pdf-title" className="font-ea-display line-clamp-2 text-[13px] font-semibold leading-snug sm:text-base">{doc.title}</h2><p className="mt-1 text-[11px] text-[var(--text-muted)]">{meta.journal} · {record.pages}</p></div>
+          <a href={original} target="_blank" rel="noopener noreferrer" className="liquid-glass-pill-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-full px-3 text-[11px] font-semibold"><ExternalLink className="h-3 w-3" aria-hidden="true"/>{ORIGINAL_PDF_COPY[language]}</a>
+          <button type="button" onClick={onClose} autoFocus aria-label={detail[1]} className="liquid-glass-pill-btn inline-flex h-10 w-10 items-center justify-center rounded-full"><X className="h-5 w-5" aria-hidden="true"/></button>
+        </header>
+        <object data={proxy+'#view=FitH'} type="application/pdf" aria-label={doc.title} data-testid="journal-pdf-object" className="block min-h-0 w-full flex-1 border-0 bg-white">
+          <div className="grid h-full place-items-center p-4 text-center"><a href={original} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--accent-text)] underline">{ORIGINAL_PDF_COPY[language]}</a></div>
+        </object>
+      </div>
+    </dialog>
+  );
+}
+
+function JournalDetails({doc, language, categoryLabel, onClose, onRead}: {doc: JournalDoc; language: SupportedLanguage; categoryLabel:string; onClose:()=>void; onRead:()=>void}) {
   const ref = useRef<HTMLDialogElement>(null);
   const labels = JOURNAL_CARD_COPY[language] || JOURNAL_CARD_COPY.en;
   const l = JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
@@ -349,7 +376,7 @@ function JournalDetails({doc, language, categoryLabel, onClose}: {doc: JournalDo
           <p lang={language} className="mt-1 text-[13px] leading-[1.65] md:text-justify">{abs}</p>
           <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--border-line)] pt-3">
             <button type="button" onClick={onClose} className="liquid-glass-pill-btn min-h-[44px] rounded-full px-3 text-[11px] font-semibold uppercase">{l[1]}</button>
-            <a href={doc.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-3 text-center text-[11px] font-semibold uppercase text-white"><BookOpen className="h-4 w-4 shrink-0" aria-hidden="true"/>{labels.read}</a>
+            <button type="button" onClick={onRead} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-3 text-center text-[11px] font-semibold uppercase text-white"><BookOpen className="h-4 w-4 shrink-0" aria-hidden="true"/>{labels.read}</button>
           </div>
         </div>
       </div>
@@ -363,6 +390,7 @@ function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE
   const d = JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
   const record = JOURNAL_RECORDS[doc.id];
   const [details, setDetails] = useState(false);
+  const [readerOpen, setReaderOpen] = useState(false);
   const date = new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(record.published+'T00:00:00Z'));
   const abs = JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en;
   return (
@@ -388,12 +416,13 @@ function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE
             <a href={'https://doi.org/' + meta?.doi} target="_blank" rel="noopener noreferrer" className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center break-all hover:text-[var(--accent-text)]">{labels.doi}: {meta?.doi}</a>
           </div>
           <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[var(--border-line)] pt-4 sm:grid-cols-2">
-            <a href={doc.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68)] hover:opacity-95"><BookOpen className="h-3.5 w-3.5" aria-hidden="true"/>{labels.read}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></a>
+            <button type="button" onClick={()=>setReaderOpen(true)} className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68)] hover:opacity-95"><BookOpen className="h-3.5 w-3.5" aria-hidden="true"/>{labels.read}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></button>
             <button type="button" onClick={()=>setDetails(true)} className="liquid-glass-pill-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold uppercase tracking-wide"><Info className="h-3.5 w-3.5" aria-hidden="true"/>{d[0]}</button>
           </div>
         </div>
       </div>
-      {details && <JournalDetails doc={doc} language={language} categoryLabel={categoryLabel} onClose={()=>setDetails(false)}/>}
+      {details && !readerOpen && <JournalDetails doc={doc} language={language} categoryLabel={categoryLabel} onClose={()=>setDetails(false)} onRead={()=>setReaderOpen(true)}/>}
+      {readerOpen && <JournalPdfReader doc={doc} language={language} onClose={()=>setReaderOpen(false)}/>}
     </article>
   );
 }
