@@ -60,7 +60,7 @@ const paperFlexTextures = (['left', 'right'] as const).map((edge) => {
   const end = edge === 'right' ? '1' : '0';
   const texture = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">' +
     '<defs><linearGradient id="b" x1="' + start + '" x2="' + end + '" y1="0" y2="0">' +
-    '<stop offset="0" stop-color="#808080"/><stop offset=".40" stop-color="#808080"/>' +
+    '<stop offset="0" stop-color="#808080"/><stop offset=".05" stop-color="#808080"/><stop offset=".20" stop-color="#989980"/><stop offset=".39" stop-color="#8c9380"/>' +
     '<stop offset=".68" stop-color="#8a9080"/><stop offset=".86" stop-color="#9da880"/>' +
     '<stop offset="1" stop-color="#c1df80"/></linearGradient></defs>' +
     '<rect width="128" height="128" fill="url(#b)"/></svg>';
@@ -68,7 +68,7 @@ const paperFlexTextures = (['left', 'right'] as const).map((edge) => {
 });
 
 function PaperFlexFilters({ progress }: { progress: number }) {
-  const scale = Math.sin(progress * Math.PI) * 24;
+  const scale = Math.sin(progress * Math.PI) * 29;
   return (
     <svg aria-hidden="true" width="0" height="0" className="pointer-events-none absolute">
       <defs>
@@ -2345,6 +2345,19 @@ export default function BookReaderPage({
                       )}
                     </div>
 
+                    {/* The seam stays fixed while the flexible paper shoulder catches light. */}
+                    {flipState && (
+                      <div
+                        aria-hidden="true"
+                        data-testid="book-spine-flex"
+                        className="pointer-events-none absolute inset-y-0 left-1/2 z-[19] -translate-x-1/2"
+                        style={{
+                          width: 12 + Math.sin(flipState.progress * Math.PI) * 57,
+                          opacity: Math.sin(flipState.progress * Math.PI) * 0.65,
+                          background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,.14) 22%, rgba(0,0,0,.29) 44%, rgba(0,0,0,.43) 50%, rgba(0,0,0,.29) 56%, rgba(255,255,255,.14) 78%, transparent 100%)',
+                        }}
+                      />
+                    )}
                     {/* Delicate stitched center spine valley */}
                     <div
                       aria-hidden="true"
@@ -2390,7 +2403,7 @@ export default function BookReaderPage({
                               <div
                                 aria-hidden="true"
                                 style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/42 via-white/18 to-black/14"
+                                className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.52)_0%,rgba(0,0,0,.18)_7%,rgba(255,255,255,.30)_19%,transparent_38%,rgba(0,0,0,.12)_100%)]"
                               />
                             </div>
                             {/* Back face: new left page */}
@@ -2406,7 +2419,7 @@ export default function BookReaderPage({
                               <div
                                 aria-hidden="true"
                                 style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/42 via-white/18 to-black/14"
+                                className="pointer-events-none absolute inset-0 bg-[linear-gradient(270deg,rgba(0,0,0,.52)_0%,rgba(0,0,0,.18)_7%,rgba(255,255,255,.30)_19%,transparent_38%,rgba(0,0,0,.12)_100%)]"
                               />
                             </div>
                           </div>
@@ -2453,7 +2466,7 @@ export default function BookReaderPage({
                               <div
                                 aria-hidden="true"
                                 style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/42 via-white/18 to-black/14"
+                                className="pointer-events-none absolute inset-0 bg-[linear-gradient(270deg,rgba(0,0,0,.52)_0%,rgba(0,0,0,.18)_7%,rgba(255,255,255,.30)_19%,transparent_38%,rgba(0,0,0,.12)_100%)]"
                               />
                             </div>
                             {/* Back face: new right page */}
@@ -2469,7 +2482,7 @@ export default function BookReaderPage({
                               <div
                                 aria-hidden="true"
                                 style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/42 via-white/18 to-black/14"
+                                className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.52)_0%,rgba(0,0,0,.18)_7%,rgba(255,255,255,.30)_19%,transparent_38%,rgba(0,0,0,.12)_100%)]"
                               />
                             </div>
                           </div>
