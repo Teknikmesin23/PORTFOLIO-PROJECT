@@ -128,16 +128,16 @@ const FORMAL_PAPER_CSS=`
 .contract-paper{position:relative;width:210mm;min-height:297mm;padding:30mm;background:#fff;display:flex;flex-direction:column;margin:0 auto 14px;box-shadow:0 8px 30px #0002;overflow-wrap:break-word}
 .contract-paper h2,.contract-paper h3,.contract-paper h4{font-family:'Times New Roman',Times,serif;font-size:14pt;line-height:1.25;font-weight:bold;margin:0;text-align:center;color:#161616}
 .contract-paper p{margin:0 0 6pt;text-align:justify;white-space:pre-wrap}
-.contract-paper-header{display:grid;grid-template-columns:22mm 1fr;align-items:center;gap:6mm;padding-bottom:5mm;border-bottom:4px double #161616;margin-bottom:5mm}
+.contract-paper-header{display:grid;grid-template-columns:22mm 1fr;align-items:center;gap:6mm;padding-bottom:0;margin-bottom:2mm}
 .contract-paper-header img{width:22mm;height:22mm;object-fit:contain;display:block}
 .contract-paper-header p{text-align:center;margin:0;font-size:11pt;line-height:1.3}
-.contract-paper-header h2{margin-bottom:2mm}
-.contract-paper-title{margin:5mm 0 5mm;text-align:center}
+.contract-paper-header h2{margin-bottom:2mm;font-size:12pt}
+.contract-paper-title{margin:2mm 0 4mm;text-align:center;border-bottom:4px double #161616;padding-bottom:2mm}
 .contract-paper-title h2{line-height:1.3}
 .contract-paper-title p{text-align:center;margin-top:2mm}
 .contract-paper-section{margin-top:4mm}
-.contract-paper-section h3{margin-bottom:3mm}
-.contract-paper .contract-legacy-heading{text-align:left;font-size:14pt}.contract-legacy-body{white-space:pre-wrap;text-align:justify;font-size:12pt;line-height:1.5}
+.contract-paper-section h3{margin-bottom:3mm;font-size:12pt}
+.contract-paper .contract-legacy-heading{text-align:left;font-size:12pt}.contract-legacy-body{white-space:pre-wrap;text-align:justify;font-size:12pt;line-height:1.5}
 .contract-paper-section h3 span{display:block}
 .contract-formal-details{border-collapse:collapse;width:100%;margin:0 0 3mm;font:inherit}
 .contract-formal-details th,.contract-formal-details td{padding:0;vertical-align:top;text-align:left;border:0;background:transparent;color:inherit;font:inherit}
@@ -252,11 +252,12 @@ export default function ModeratorContractDocument({
      <section className="contract-paper">
        <header className="contract-paper-header">
          <img src={logoUrl} alt="Logo Daffa Zain Portfolio" referrerPolicy="no-referrer"/>
-         <div><h2>zainproject.</h2><p>myzainportfolio.netlify.app</p><p>Bantarsari, Cilacap, Jawa Tengah 53258</p></div>
+         <div><h2>zainproject.</h2><p>myzainportfolio.netlify.app</p></div>
        </header>
        <div className="contract-paper-title">
          <h2>PERJANJIAN KERJA SAMA MODERATOR<br/>DAFFA ZAIN PORTFOLIO</h2>
          <p>NOMOR: {documentNumber?.trim()||'— Belum diterbitkan —'}</p>
+         <p>Bantarsari, Cilacap, Jawa Tengah 53258</p>
          {status==='sample'?<p><strong>CONTOH · BUKAN DOKUMEN TERSIMPAN</strong></p>:!fullySigned&&<p><strong>BELUM DISAHKAN</strong></p>}
        </div>
        <p>Perjanjian kerja sama ini dibuat oleh kedua pihak berikut:</p>
@@ -290,7 +291,7 @@ export default function ModeratorContractDocument({
        {modern?<section className="contract-paper-section">
          <h3><span>PASAL 2</span><span>MASA BERLAKU DAN KETENTUAN KERJA SAMA</span></h3>
          <ol className="contract-formal-list">
-           <li><DetailRows rows={[[ 'Masa berlaku',duration ]]}/></li>
+           <li><p>Masa berlaku kerja sama ditetapkan sebagai berikut:</p><DetailRows rows={[[ 'Masa berlaku',duration ]]}/></li>
            <li>{fields.compensation.trim()||'Kompensasi: belum dicantumkan.'}</li>
            <li>{extensionTerms}</li>
            <li>{present(fields.confidentiality)}</li>
@@ -306,6 +307,7 @@ export default function ModeratorContractDocument({
        </>}
        <section className="contract-paper-section">
          <h3>PENGESAHAN</h3>
+         <p className="contract-signature-date" style={{textAlign:'center'}}>{present(fields.place)}, {formatCalendarDate(fields.agreement_date)}</p>
          <div className="contract-formal-signatures">
            <SignatureBlock role="Pihak Pertama" name={fields.owner_name} signature={ownerSignature} signedAt={ownerSignedAt}/>
            <SignatureBlock role="Pihak Kedua" name={moderatorName} signature={moderatorSignature} signedAt={moderatorSignedAt}/>

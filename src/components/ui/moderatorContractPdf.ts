@@ -29,11 +29,11 @@ function makeWriter(page:PDFPage,normal:PDFFont,bold:PDFFont){
  const ensure=(height:number)=>{if(top-height<M-0.1)throw new Error('Konten tidak muat pada dua halaman A4. Gunakan cetak agar tidak terpotong.');};
  const gap=(n:number)=>{ensure(n);top-=n;};
  const line=(value:string,x:number,at:number,font=normal,size=BODY)=>page.drawText(value,{x,y:at-size,font,size});
- const block=(value:string,{font=normal,size=BODY,width=WIDTH,x=M,align='left',spacing=1.5,after=0}:{font?:PDFFont;size?:number;width?:number;x?:number;align?:'left'|'center';spacing?:number;after?:number}={})=>{
+ const block=(value:string,{font=normal,size=BODY,width=WIDTH,x=M,align='left',spacing=1.5,after=0}:{font?:PDFFont;size?:number;width?:number;x?:number;align?:'left'|'center'|'justify';spacing?:number;after?:number}={})=>{
   if(!value)return;
   const lines=wrap(value,font,size,width),lh=size*spacing;
   ensure(lines.length*lh+after);
-  for(const str of lines){line(str,align==='center'?x+(width-font.widthOfTextAtSize(str,size))/2:x,top,font,size);top-=lh;}
+  for(const [i,str] of lines.entries()){const words=str.split(' ');if(align==='justify'&&i<lines.length-1&&words.length>1&&str){const widths=words.map(word=>font.widthOfTextAtSize(word,size));const space=(width-widths.reduce((a,b)=>a+b,0))/(words.length-1);if(space<=size*1.1){let left=x;for(const [j,word] of words.entries()){line(word,left,top,font,size);left+=widths[j]+space;}}else line(str,x,top,font,size);}else line(str,align==='center'?x+(width-font.widthOfTextAtSize(str,size))/2:x,top,font,size);top-=lh;}
   top-=after;
  };
  const rows=(table:Element,indent=0)=>{
@@ -78,35 +78,34 @@ export async function downloadModeratorContractPdf(article:HTMLElement,documentN
     const logoWidth=22*MM,logoHeight=22*MM,textX=M+logoWidth+8*MM,textWidth=WIDTH-logoWidth-8*MM;
     const start=w.top;
     const logoSize=logo.scaleToFit(logoWidth,logoHeight);page.drawImage(logo,{x:M+(logoWidth-logoSize.width)/2,y:start-logoHeight+(logoHeight-logoSize.height)/2,width:logoSize.width,height:logoSize.height});
-    w.block(text(child.querySelector('h2')),{x:textX,width:textWidth,align:'center',font:bold,size:HEAD,spacing:1.2});
+    w.block(text(child.querySelector('h2')),{x:textX,width:textWidth,align:'center',font:bold,size:BODY,spacing:1.2});
     for(const p of Array.from(child.querySelectorAll('p')))w.block(text(p),{x:textX,width:textWidth,align:'center',size:11,spacing:1.2});
-    w.top=Math.min(w.top,start-logoHeight);w.gap(7);
-    page.drawLine({start:{x:M,y:w.top},end:{x:W-M,y:w.top},thickness:1.3,color:rgb(.1,.1,.1)});
-    w.gap(3);page.drawLine({start:{x:M,y:w.top},end:{x:W-M,y:w.top},thickness:.8,color:rgb(.1,.1,.1)});w.gap(8);
+    w.top=Math.min(w.top,start-logoHeight);w.gap(4);
     continue;
    }
    if(child.classList.contains('contract-paper-title')){
     const heading=child.querySelector('h2');
     if(heading)w.block((heading as HTMLElement).innerText,{font:bold,size:HEAD,align:'center',spacing:1.25,after:4});
     for(const p of Array.from(child.querySelectorAll('p')))w.block(text(p),{align:'center',font:p.querySelector('strong')?bold:normal,after:2});
-    w.gap(4);continue;
+    w.gap(4);page.drawLine({start:{x:M,y:w.top},end:{x:W-M,y:w.top},thickness:1.3,color:rgb(.1,.1,.1)});w.gap(3);page.drawLine({start:{x:M,y:w.top},end:{x:W-M,y:w.top},thickness:.8,color:rgb(.1,.1,.1)});w.gap(8);continue;
    }
-   if(child.matches('p')){w.block(text(child),{font:child.querySelector('strong')?bold:normal,after:2});continue;}
+   if(child.matches('p')){w.block(text(child),{font:text(child.querySelector('strong'))===text(child)?bold:normal,after:2,align:'justify'});continue;}
    if(child.matches('table')){w.rows(child);continue;}
    if(child.matches('section')){
     const heading=child.querySelector('h3');
-    if(heading){w.gap(4);const spans=Array.from(heading.querySelectorAll('span'));w.block(spans.length?spans.map(text).join('\n'):text(heading),{font:bold,size:HEAD,align:child.classList.contains('contract-paper-section')?'center':'left',spacing:1.2,after:6});}
+    if(heading){w.gap(4);const spans=Array.from(heading.querySelectorAll('span'));w.block(spans.length?spans.map(text).join('\n'):text(heading),{font:bold,size:BODY,align:child.classList.contains('contract-paper-section')?'center':'left',spacing:1.2,after:6});}
     const list=child.querySelector('ol');
     if(list){
      for(const [i,li] of Array.from(list.children).entries()){
       const table=li.querySelector('table'),indent=16;
       w.ensure(18);w.line(String(i+1)+'.',M,w.top);
-      if(table)w.rows(table,indent);else w.block(text(li),{x:M+indent,width:WIDTH-indent,after:5});
+      if(table){const intro=Array.from(li.childNodes).filter(node=>node!==table).map(node=>node.textContent||'').join(' ').trim();if(intro)w.block(intro,{x:M+indent,width:WIDTH-indent,after:2,align:'justify'});w.rows(table,indent);}else w.block(text(li),{x:M+indent,width:WIDTH-indent,after:5,align:'justify'});
      }
     }
-    const legacy=child.querySelector('.contract-legacy-body');if(legacy)w.block(text(legacy),{after:3});
+    const legacy=child.querySelector('.contract-legacy-body');if(legacy)w.block(text(legacy),{after:3,align:'justify'});
     const sigs=child.querySelector('.contract-formal-signatures');
     if(sigs){
+     const datePlace=child.querySelector('.contract-signature-date');if(datePlace)w.block(text(datePlace),{align:'center',after:4});
      const blocks=Array.from(sigs.children);if(blocks.length!==2)throw new Error('Tanda tangan belum lengkap.');
      const start=w.top,colgap=8*MM,colwidth=(WIDTH-colgap)/2;
      let end=start;
