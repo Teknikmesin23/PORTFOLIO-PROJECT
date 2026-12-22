@@ -2242,8 +2242,8 @@ export default function BookReaderPage({
                           : 'text-[var(--text-ink)] hover:bg-[var(--bg-muted)]'
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-2"><BookLanguageFlag code={opt.code} /><span>{opt.nativeName}</span></span>
-                      {language === opt.code && <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />}
+                      <span className="min-w-0">{opt.nativeName}</span>
+                      <BookLanguageFlag code={opt.code} />
                     </button>
                   ))}
                 </div>
