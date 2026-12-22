@@ -47,7 +47,7 @@ const AdminLoginDialog = lazy(() => import('@/src/components/ui/AdminLoginDialog
 const PhosphorCrt404 = lazy(() => import('@/src/components/ui/phosphor-crt-404'));
 
 const HERO_PORTRAIT_WIDTHS = [480, 560, 640, 768, 960, 1280] as const;
-const HERO_PORTRAIT_SIZES = '(max-width: 639px) 70vw, (max-width: 1023px) 58vw, 40vw';
+const HERO_PORTRAIT_SIZES = '(max-width: 639px) 64vw, (max-width: 1023px) 58vw, 40vw';
 
 const isCaptureMode = () =>
   typeof window !== 'undefined' && /[?&]capture=1/.test(window.location.search);
