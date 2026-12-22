@@ -126,15 +126,19 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Aku menulis buku ini karena selama ini aku lebih mudah menceritakan hasil daripada perjalanan menuju ke sana. Aku bisa mengatakan bahwa aku pernah kuliah di luar negeri atau memimpin kelompok pengabdian. Jauh lebih sulit mengakui bahwa di balik pengalaman itu ada keputusan yang keliru, harga diri yang terluka, dan hari-hari ketika aku hanya ingin bisa makan dengan tenang."
+        "text": "Segala puji dan syukur kupanjatkan kepada Allah Swt. atas segala rahmat, kekuatan, dan kesempatan yang diberikan kepadaku hingga buku Ceritaku Belum Selesai ini dapat kuselesaikan. Buku ini lahir dari keinginanku untuk menengok kembali perjalanan hidup yang telah kulalui, mengingat hal-hal yang pernah begitu berarti, serta memahami berbagai pengalaman yang perlahan membentuk diriku hingga hari ini."
       },
       {
         "kind": "text",
-        "text": "Ini bukan catatan orang yang sudah menemukan jawaban atas semua hal. Aku menulis dari ingatan, dengan kesadaran bahwa orang lain yang hadir di dalam ceritaku mungkin mengingat peristiwa yang sama dengan cara berbeda. Sebagian identitas dan rincian pribadi sengaja kusimpan. Aku ingin jujur tentang apa yang kualami tanpa menjadikan hidup orang lain sebagai sesuatu yang harus kubuka."
+        "text": "Melalui halaman-halaman ini, aku mencoba menceritakan kehidupan sebagaimana yang kuingat dan kurasakan. Ada masa ketika kebahagiaan terasa begitu sederhana, ada kehilangan yang mengubah banyak hal, dan ada pula impian yang harus kuperjuangkan di tengah berbagai keterbatasan. Aku tidak menulis kisah ini karena telah menemukan seluruh jawaban tentang kehidupan, melainkan karena aku masih terus belajar memahami makna dari setiap peristiwa yang terjadi."
       },
       {
         "kind": "text",
-        "text": "Bila kamu menemukan sedikit dari dirimu di halaman-halaman ini, semoga buku ini menemanimu tanpa menggurui. Kita tidak harus pulih dengan kecepatan yang sama untuk sama-sama tetap bergerak."
+        "text": "Aku menyadari bahwa perjalanan setiap manusia memiliki cerita dan waktunya masing-masing. Oleh karena itu, buku ini tidak dimaksudkan untuk menggurui atau menawarkan jawaban atas segala persoalan. Aku hanya berharap, melalui kisah yang sederhana dan personal ini, pembaca dapat menemukan sedikit ruang untuk merenungkan perjalanan hidupnya sendiri, menghargai apa yang masih dimiliki, serta memperoleh keberanian untuk melanjutkan langkah."
+      },
+      {
+        "kind": "text",
+        "text": "Terima kasih kepada semua pihak yang telah hadir, memberikan dukungan, dan menjadi bagian dari perjalanan ini. Dengan segala keterbatasan dan ketidaksempurnaan yang ada, semoga buku ini dapat memberikan makna bagi siapa pun yang membacanya. Selamat membaca, dan semoga setiap cerita yang kita jalani membawa kita menjadi pribadi yang lebih baik."
       },
       {
         "kind": "signature-space",
