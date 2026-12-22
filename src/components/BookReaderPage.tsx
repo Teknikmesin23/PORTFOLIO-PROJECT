@@ -1648,10 +1648,10 @@ export default function BookReaderPage({
           }`}
         >
           <span className="truncate opacity-80">
-            {page.isChapterStart ? null : (side === 'left' ? CERITAKU_BOOK_META.title : localizedChapter.label)}
+            {page.isChapterStart || page.chapterSlug === 'daftar-isi' ? null : (side === 'left' ? CERITAKU_BOOK_META.title : localizedChapter.label)}
           </span>
           <span className="shrink-0 truncate opacity-80">
-            {side === 'left' && !page.isChapterStart
+            {side === 'left' && !page.isChapterStart && page.chapterSlug !== 'daftar-isi'
               ? localizedChapter.label
               : isBookmarked
                 ? `★ ${bookStrings.saved}`
@@ -1666,9 +1666,9 @@ export default function BookReaderPage({
         >
           {page.isChapterStart && (
             <header data-testid="book-chapter-opener" className="mb-4 pb-2.5 text-center">
-              <p className="br-chapter-kicker text-[9px]">
+              {page.chapterSlug !== 'daftar-isi' && <p className="br-chapter-kicker text-[9px]">
                 {localizedChapter.label}
-              </p>
+              </p>}
               <h2 className="br-chapter-title mx-auto mt-1.5 max-w-[21ch] text-[24px] leading-[1.12] sm:text-[27px]">
                 {page.chapterTitle}
               </h2>
@@ -1818,7 +1818,7 @@ export default function BookReaderPage({
             </div>
           </div>
 
-          <p className="br-chapter-kicker mt-2 text-center text-[11px]">{localized.label}</p>
+          {chapter.slug !== 'daftar-isi' && <p className="br-chapter-kicker mt-2 text-center text-[11px]">{localized.label}</p>}
           <h2 className="br-chapter-title mx-auto mt-2 max-w-[23ch] text-center text-[30px] leading-[1.12] text-[var(--text-ink)] sm:text-[37px]">
             {chapter.title}
           </h2>
