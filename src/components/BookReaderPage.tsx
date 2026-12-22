@@ -524,6 +524,13 @@ const BOOK_READER_CSS = `
 }
 .br-printed-contents > p:first-child { margin-block-end: 0; }
 
+.br-language-menu {
+  background: var(--bg-surface);
+  box-shadow: 0 12px 30px rgba(0,0,0,.22);
+  opacity: 1;
+  backdrop-filter: none;
+}
+
 .br-prose-left p {
   text-align: justify;
   text-align-last: start;
@@ -2164,7 +2171,7 @@ export default function BookReaderPage({
               {langMenuOpen && (
                 <div
                   data-testid="book-lang-menu"
-                  className="liquid-glass-modal absolute right-0 mt-2 w-44 overflow-hidden rounded-[16px] p-1.5 shadow-xl"
+                  className="br-language-menu absolute right-0 z-[80] mt-2 w-44 overflow-hidden rounded-[16px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 shadow-2xl"
                 >
                   {LANGUAGE_OPTIONS.filter((opt) => opt.code === 'en' || opt.code === 'id').map((opt) => (
                     <button
