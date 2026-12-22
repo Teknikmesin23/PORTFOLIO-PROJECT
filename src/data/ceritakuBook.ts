@@ -590,6 +590,10 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
         "text": "Terima kasih sudah menemani perjalananku dalam edisi digital pertama yang kuterbitkan sendiri (© 2026 Ananda Nur Daffa Zain)."
       },
       {
+        "kind": "text",
+        "text": "Mungkin suatu hari aku akan membuka buku ini lagi dan membaca beberapa bagian dengan cara yang berbeda. Untuk sekarang, cukup sampai di sini."
+      },
+      {
         "kind": "signature-space",
         "dateLabel": "Balikpapan, 31 Desember 2026",
         "authorName": "Ananda Nur Daffa Zain",
