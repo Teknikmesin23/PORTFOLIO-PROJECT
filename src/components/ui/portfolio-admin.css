@@ -280,3 +280,110 @@
  .pa-layout:not(.pa-resizing){transition:grid-template-columns .2s cubic-bezier(.2,.8,.2,1)}
 }
 @media(prefers-reduced-motion:reduce){.pa-layout{transition:none!important}}
+
+/* One material system, derived directly from the existing CV Studio and site
+   liquid-glass primitives. Gradients simulate the edge light; only compact
+   chrome uses actual backdrop blur, never scrolling lists or the iframe. */
+.pa-shell.cv-studio-stage{
+ --pa-glass-face:linear-gradient(155deg,rgba(255,255,255,.88),rgba(253,252,250,.75) 52%,rgba(243,239,231,.73));
+ --pa-glass-edge:rgba(255,255,255,.94);
+ --pa-glass-line:rgba(25,22,18,.105);
+ --pa-glass-shine:inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(20,18,16,.04);
+ --pa-glass-depth:0 18px 46px -29px rgba(20,18,16,.30),0 0 0 1px rgba(20,18,16,.07);
+ --pa-glass-well:rgba(246,244,239,.68);
+ --pa-glass-control:linear-gradient(180deg,rgba(255,255,255,.91),rgba(245,241,234,.75));
+ --pa-glass-chrome:linear-gradient(180deg,rgba(255,255,255,.84),rgba(244,240,232,.74));
+ --pa-glass-selected:linear-gradient(150deg,rgba(255,250,247,.98),rgba(255,225,211,.82));
+ --pa-glass-selected-line:rgba(255,72,41,.27);
+ --pa-glass-icon:rgba(20,18,16,.055);
+ --pa-hairline:var(--pa-glass-line);
+ --pa-surface:var(--bg-surface);
+ background:radial-gradient(850px 520px at 11% 3%,rgba(255,72,41,.09),transparent 62%),radial-gradient(800px 520px at 91% 9%,rgba(56,189,248,.075),transparent 62%),radial-gradient(720px 540px at 55% 97%,rgba(167,139,250,.065),transparent 66%),linear-gradient(180deg,#f6f3ee,#e9ebef);
+}
+.dark .pa-shell.cv-studio-stage{
+ --pa-glass-face:linear-gradient(155deg,rgba(36,40,50,.9),rgba(26,29,37,.86) 54%,rgba(19,21,27,.93));
+ --pa-glass-edge:rgba(255,255,255,.14);
+ --pa-glass-line:rgba(255,255,255,.11);
+ --pa-glass-shine:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -1px 0 rgba(0,0,0,.28);
+ --pa-glass-depth:0 22px 58px -23px rgba(0,0,0,.57),0 0 0 1px rgba(255,255,255,.045);
+ --pa-glass-well:rgba(15,17,22,.58);
+ --pa-glass-control:linear-gradient(180deg,rgba(46,51,63,.86),rgba(30,33,41,.84));
+ --pa-glass-chrome:linear-gradient(180deg,rgba(39,43,54,.84),rgba(28,31,39,.8));
+ --pa-glass-selected:linear-gradient(150deg,rgba(103,55,43,.79),rgba(64,37,31,.68));
+ --pa-glass-selected-line:rgba(255,95,64,.42);
+ --pa-glass-icon:rgba(255,255,255,.075);
+ background:radial-gradient(900px 520px at 13% 4%,rgba(255,95,64,.11),transparent 62%),radial-gradient(880px 540px at 86% 12%,rgba(59,130,246,.12),transparent 65%),radial-gradient(760px 600px at 50% 96%,rgba(139,92,246,.09),transparent 65%),linear-gradient(180deg,#0d1017,#111520);
+}
+.pa-shell .pa-header{
+ background:var(--pa-glass-chrome);border-bottom:1px solid var(--pa-glass-line);
+ box-shadow:var(--pa-glass-shine);backdrop-filter:blur(14px) saturate(145%);-webkit-backdrop-filter:blur(14px) saturate(145%);
+}
+.pa-shell :is(.pa-fixed-menu,.pa-main,.pa-site-preview){
+ background:var(--pa-glass-face);border:1px solid var(--pa-glass-edge);box-shadow:var(--pa-glass-shine),var(--pa-glass-depth);border-radius:22px;
+}
+.pa-shell .pa-layout{padding:12px;gap:12px}
+.pa-shell .pa-header .pa-logo{background:var(--pa-glass-control);border-color:var(--pa-glass-edge);box-shadow:var(--pa-glass-shine),0 6px 15px -9px #0004;border-radius:13px}
+.pa-shell :is(.pa-header-actions,.pa-preview-toolbar) .pa-button,.pa-shell .pa-button:not(.pa-primary):not(.pa-icon-action),.pa-shell .pa-device-chooser{
+ background:var(--pa-glass-control);border:1px solid var(--pa-glass-line);box-shadow:var(--pa-glass-shine),0 6px 14px -10px #0004;border-radius:999px;
+}
+.pa-shell .pa-button.pa-primary,.pa-shell .pc-send,.pa-shell .pa-record-footer button[type=submit]{
+ background:linear-gradient(175deg,color-mix(in srgb,var(--accent-btn) 83%,#ff9a69),var(--accent-btn) 58%,color-mix(in srgb,var(--accent-btn) 90%,#702511));color:white;border:1px solid color-mix(in srgb,var(--accent) 60%,#6d2b10);
+ box-shadow:inset 0 1px 0 #ffffff54,inset 0 -1px 0 #00000016,0 7px 20px -12px color-mix(in srgb,var(--accent) 75%,transparent);border-radius:999px
+}
+.pa-shell :is(.pa-button,.pa-icon-action,.pa-quicknav button,.pa-shortcuts button,.pc-icon,.pa-section-trigger,.pa-hide-nav,.pa-device-chooser button) svg{
+ stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;
+}
+.pa-shell .pa-fixed-menu{padding:14px 12px}
+.pa-shell .pa-fixed-menu .pa-section-trigger{font-weight:680;border-radius:11px;color:var(--text-ink)}
+.pa-shell .pa-menu-kicker{color:var(--text-muted);font-weight:650;margin:14px 7px 6px;letter-spacing:.012em}
+.pa-shell .pa-quicknav button{min-height:31px;border-radius:11px;padding:6px 8px;gap:9px}
+.pa-shell .pa-quicknav button svg,.pa-shell .pa-shortcuts button svg,.pa-shell .pa-section-trigger>svg:first-child{width:16px;height:16px;color:var(--text-muted)}
+.pa-shell .pa-quicknav button>svg{padding:2px;box-sizing:content-box;border-radius:5px;background:var(--pa-glass-icon)}
+.pa-shell :is(.pa-quicknav button,.pa-shortcuts button)[aria-pressed=true]{
+ color:var(--accent-text);background:var(--pa-glass-selected);border:1px solid var(--pa-glass-selected-line);box-shadow:var(--pa-glass-shine),0 4px 11px -10px var(--accent);
+}
+.pa-shell :is(.pa-quicknav button,.pa-shortcuts button)[aria-pressed=true] svg{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pa-shell .pa-shortcuts button{background:var(--pa-glass-control);border:1px solid var(--pa-glass-line);box-shadow:var(--pa-glass-shine);border-radius:10px;padding:7px 5px}
+.pa-shell :is(.pa-input,.pa-search,.pa-fixed-menu select,.pa-editor input,.pa-editor textarea,.pa-record-fields input,.pa-record-fields textarea){
+ background:var(--pa-glass-well);border:1px solid var(--pa-glass-line);box-shadow:inset 0 1px 2px #0000000c,0 1px 0 #ffffff18;border-radius:11px;
+}
+.pa-shell .pa-search input{background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
+.pa-shell .pa-page-heading{padding-bottom:12px;border-color:var(--pa-glass-line);margin-bottom:12px}
+.pa-shell .pa-page-heading h3{font-size:24px;font-weight:700;letter-spacing:-.035em}
+.pa-shell :is(.pa-list,.pa-editor,.pa-record-list,.pa-record-editor-card,.pc-inbox,.pa-advanced){background:var(--pa-glass-face);border-color:var(--pa-glass-edge);box-shadow:var(--pa-glass-shine),0 0 0 1px var(--pa-glass-line);border-radius:15px}
+.pa-shell .pa-row,.pa-shell .pa-record-row{background:transparent;border-color:var(--pa-glass-line)}
+.pa-shell :is(.pa-thumb,.pa-record-cover){background-color:var(--pa-glass-well);border-color:var(--pa-glass-line);box-shadow:var(--pa-glass-shine)}
+.pa-shell .pa-row .pa-icon-action{border-radius:9px!important}
+.pa-shell .pa-row .pa-icon-action:hover{background:var(--pa-glass-control)!important;box-shadow:var(--pa-glass-shine)!important}
+.pa-shell .pa-preview-toolbar,.pa-shell .pa-preview-caption,.pa-shell .pc-inbox-toolbar,.pa-shell .pc-dock,.pa-shell .pa-record-editor-card header,.pa-shell .pa-record-footer{
+ background:var(--pa-glass-chrome);border-color:var(--pa-glass-line);box-shadow:var(--pa-glass-shine)
+}
+.pa-shell .pa-preview-toolbar{backdrop-filter:blur(14px) saturate(135%);-webkit-backdrop-filter:blur(14px) saturate(135%)}
+.pa-shell .pa-preview-toolbar .pa-device-chooser{padding:3px}
+.pa-shell .pa-device-chooser button{border-radius:999px}
+.pa-shell .pa-device-chooser button.is-active{background:var(--pa-glass-selected);border:1px solid var(--pa-glass-selected-line);box-shadow:var(--pa-glass-shine)}
+.pa-shell .pa-preview-stage{background:linear-gradient(160deg,rgba(20,18,16,.055),rgba(20,18,16,.1));box-shadow:inset 0 2px 12px #00000009}
+.dark .pa-shell .pa-preview-stage{background:linear-gradient(160deg,rgba(0,0,0,.13),rgba(0,0,0,.32))}
+.pa-shell .pa-browser-frame{border-radius:8px;box-shadow:0 15px 42px -24px #0006}
+.pa-shell .pc-inbox .pc-threads{background:color-mix(in srgb,var(--bg-surface) 76%,transparent)}
+.pa-shell .pc-inbox .pc-message{background:var(--pa-glass-control);border:1px solid var(--pa-glass-line);box-shadow:var(--pa-glass-shine)}
+.pa-shell .pc-inbox .pc-owner .pc-message{background:var(--pa-glass-selected);border-color:var(--pa-glass-selected-line)}
+.pa-shell .pc-dock-row{background:var(--pa-glass-well);border-color:var(--pa-glass-line);box-shadow:inset 0 1px 2px #0000000b,0 1px 0 #fff2}
+.pa-shell .pc-dock textarea{background:transparent!important;border:0!important;box-shadow:none!important}
+.pa-context-menu,.pc-action-menu{background:linear-gradient(155deg,rgba(255,255,255,.96),rgba(246,243,237,.93));border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #ffffffe5,0 14px 36px -18px #0005,0 0 0 1px #0001;backdrop-filter:blur(12px) saturate(125%);-webkit-backdrop-filter:blur(12px) saturate(125%)}
+.dark :is(.pa-context-menu,.pc-action-menu){background:linear-gradient(155deg,rgba(39,43,54,.96),rgba(24,27,34,.94));border-color:#ffffff22;box-shadow:inset 0 1px 0 #ffffff25,0 14px 38px -16px #0009}
+@media(min-width:901px){.pa-shell .pa-compact-nav .pa-fixed-menu{padding:7px 5px}.pa-shell .pa-compact-nav .pa-quicknav button,.pa-shell .pa-compact-nav .pa-shortcuts button{padding:0;gap:0;min-height:28px}.pa-shell .pa-compact-nav .pa-quicknav button>svg{padding:0;background:none}.pa-shell .pa-layout.pa-hidden-nav{gap:9px}.pa-shell .pa-layout.pa-hidden-nav.pa-no-preview{gap:0}}
+@media(min-width:901px) and (max-height:670px){.pa-shell .pa-layout{gap:8px;padding:8px}.pa-shell .pa-fixed-menu{padding:9px}.pa-shell .pa-quicknav button{min-height:24px;padding:4px 5px;gap:5px}.pa-shell .pa-compact-nav .pa-quicknav button,.pa-shell .pa-compact-nav .pa-shortcuts button{height:24px;min-height:24px}.pa-shell .pa-menu-kicker{margin:8px 4px 5px}.pa-shell .pa-quicknav button>svg{padding:0}}
+@media(max-width:900px){.pa-shell .pa-layout{padding:8px;gap:8px}.pa-shell .pa-main,.pa-shell .pa-site-preview{border-radius:16px}.pa-shell .pa-fixed-menu{padding:10px}.pa-shell .pa-header{padding:9px 12px}.pa-shell .pa-page-heading h3{font-size:21px}}
+@supports not (backdrop-filter:blur(1px)){.pa-shell .pa-header,.pa-shell .pa-preview-toolbar,.pa-context-menu,.pc-action-menu{background:var(--bg-surface)}}
+
+/* Studio entrance is a short one-off sequence, not a splash or interaction blocker. */
+.pa-shell .pa-header{animation:pa-chrome-in .22s cubic-bezier(.2,.75,.25,1) both}
+.pa-shell .pa-fixed-menu{animation:pa-panel-in .23s cubic-bezier(.2,.75,.25,1) 25ms both}
+.pa-shell .pa-main{animation:pa-panel-in .24s cubic-bezier(.2,.75,.25,1) 35ms both}
+.pa-shell .pa-site-preview{animation:pa-panel-in .25s cubic-bezier(.2,.75,.25,1) 55ms both}
+.pa-shell .pa-layout:not(.pa-resizing){transition:grid-template-columns .24s cubic-bezier(.22,.75,.25,1)}
+.pa-shell .pa-layout.pa-resizing{transition:none}
+@keyframes pa-chrome-in{from{opacity:.4;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes pa-panel-in{from{opacity:.4;transform:translateY(5px) scale(.995)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.pa-shell *{animation:none!important;transition:none!important}}
