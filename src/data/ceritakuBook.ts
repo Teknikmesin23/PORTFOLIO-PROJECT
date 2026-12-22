@@ -875,15 +875,19 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Seandainya aku bertemu anak yang dulu menulis surat di sekolah dasar, aku tidak akan memperingatkannya agar jangan terlalu sayang. Aku hanya ingin membiarkannya menikmati masa ketika ada banyak hal kecil yang masih membuatnya gembira. Orang yang kelak belajar merelakan tidak perlu menyesali bahwa ia pernah mencintai."
+        "text": "Jika aku dapat bertemu kembali dengan anak kecil yang dahulu begitu malu untuk menyampaikan perasaannya, mungkin aku tidak akan memberitahunya tentang semua hal yang akan terjadi pada tahun-tahun berikutnya. Aku tidak akan melarangnya menulis surat, menyimpan harapan, atau menyayangi seseorang dengan caranya yang sederhana. Aku ingin membiarkannya menikmati masa ketika kebahagiaan masih dapat ditemukan dalam hal-hal kecil. Kehidupan kelak akan mengajarinya tentang kehilangan, tetapi bukan berarti ia harus menyesali setiap kebahagiaan yang pernah dirasakan."
       },
       {
         "kind": "text",
-        "text": "Kepada Ibu, aku masih punya banyak cerita. Tidak semuanya membanggakan, dan sebagian belum kutahu akhirnya. Aku harap aku bisa menjalani hari-hari yang tersisa dengan lebih lembut, sebagaimana aku ingin mengingat kasih sayang Ibu, bukan hanya pagi ketika aku kehilanganmu."
+        "text": "Kepada Ibu, masih ada banyak cerita yang ingin kusampaikan. Tentang perjalanan yang sempat membawaku begitu jauh dari rumah, tentang impian yang belum berhasil kuwujudkan, dan tentang bagaimana aku mencoba bangkit setiap kali kehidupan tidak berjalan sebagaimana yang kuharapkan. Ada begitu banyak hal yang ingin kubagikan, bahkan yang tidak pernah terlihat sebagai sebuah pencapaian. Jika kerinduan ini kelak masih ada, aku berharap dapat membawanya dengan hati yang lebih tenang, sambil terus mendoakanmu dan berusaha menjadi anak yang lebih baik."
       },
       {
         "kind": "text",
-        "text": "Kepada diriku sendiri dan siapa pun yang membaca sampai di sini: tidak apa-apa kalau hari esok belum punya bentuk yang jelas. Aku juga belum sampai di tempat yang kuinginkan. Seusai halaman ini, aku masih harus belajar, menepati janji kecil, dan menata hidup perlahan. Itu bukan bagian yang gagal kutuliskan. Itulah bagian yang masih harus kujalani."
+        "text": "Kepada diriku yang telah melewati semua perjalanan ini, terima kasih karena masih berusaha. Tidak semua keputusan yang pernah kuambil patut kubanggakan, dan tidak semua hal dapat kuperbaiki dengan segera. Namun, aku tidak ingin menghabiskan sisa hidup dengan terus menyalahkan seseorang yang dahulu belum cukup memahami kehidupan. Aku ingin belajar menerima apa yang telah berlalu, mengambil tanggung jawab atas apa yang masih dapat kuperbaiki, dan memberi diriku kesempatan untuk tumbuh menjadi seseorang yang lebih dewasa."
+      },
+      {
+        "kind": "text",
+        "text": "Barangkali cerita ini tidak memiliki akhir seperti yang biasa kita temukan dalam sebuah novel. Tidak semua pertanyaan terjawab, tidak semua impian terwujud, dan tidak semua orang yang pernah hadir akan tetap berjalan bersamaku. Di luar halaman-halaman ini, masih ada kehidupan yang harus kujalani, doa yang akan terus kupanjatkan, dan masa depan yang belum kuketahui. Aku hanya berharap suatu hari nanti, ketika membaca kembali tulisan ini, aku dapat tersenyum dan bersyukur karena pernah memilih untuk tidak berhenti. Sebab meskipun halaman-halaman buku ini segera berakhir, ceritaku belum selesai."
       }
     ]
   },
