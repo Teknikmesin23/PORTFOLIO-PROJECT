@@ -839,3 +839,7 @@
  .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(19px,calc((100dvh - 135px)/16),27px)}
  .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(19px,calc((100dvh - 130px)/16),27px)}
 }
+
+/* The reaction picker is a sibling of More, never nested in its portal stack. */
+.pa-shell .pc-inline-reactions{display:inline-flex;align-items:center;min-width:0;max-width:100%;margin:0;gap:3px}
+.pa-shell .pc-inline-reactions>*{margin:0}
