@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
-import { BookDetailsModal, PersonalNoteModal } from '@/src/components/ui/PersonalNoteModal';
+import { BOOK_PORTFOLIO_COPY, BookDetailsModal, PersonalNoteModal } from '@/src/components/ui/PersonalNoteModal';
 import { useLocale } from '@/src/context/PreferencesContext';
 import { BERKSHIRE_LETTERS } from '@/src/data/berkshireLetters';
 import {
@@ -56,6 +56,7 @@ export default function JournalSection({
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const bookStrings = useMemo(() => getBookReaderStrings(language), [language]);
   const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
+  const bookCopy = BOOK_PORTFOLIO_COPY[language];
   const [category, setCategory] = useState<ArchiveCategory>('books');
   const [query, setQuery] = useState('');
   const [showAllBerkshire, setShowAllBerkshire] = useState(false);
@@ -87,13 +88,14 @@ export default function JournalSection({
       bookMeta.languageName,
       CERITAKU_BOOK_META.publicationYear,
       CERITAKU_BOOK_META.storyPeriod,
-      bookMeta.description,
+      bookCopy.title,
+      bookCopy.synopsis,
       ...CERITAKU_BOOK_META.tags,
     ]
       .join(' ')
       .toLowerCase();
     return haystack.includes(normalizedQuery);
-  }, [bookMeta, category, normalizedQuery]);
+  }, [bookMeta, bookCopy, category, normalizedQuery]);
 
   const filteredPersonalNotes = useMemo(() => {
     if (category !== 'all' && category !== 'notes') return [];
@@ -325,7 +327,7 @@ export default function JournalSection({
                     </div>
 
                     <h3 className="font-ea-display mt-4 text-[30px] leading-[1.08] font-bold tracking-[-0.025em] text-[var(--text-ink)] sm:text-[38px] lg:text-[44px]">
-                      {CERITAKU_BOOK_META.title}
+                      {bookCopy.title}
                     </h3>
                     <p className="mt-1.5 font-serif text-[17px] leading-[1.45] italic text-[var(--text-muted)] sm:text-[19px]">
                       {bookMeta.subtitle}
@@ -335,7 +337,7 @@ export default function JournalSection({
                     </p>
 
                     <p className="mt-4 w-full text-[15px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify lg:text-[16px]">
-                      {bookMeta.description}
+                      {bookCopy.synopsis}
                     </p>
 
                     {/* Clean Liquid Glass Reading Metadata Strip */}
@@ -343,7 +345,7 @@ export default function JournalSection({
                       <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center tabular-nums sm:col-span-2 xl:col-span-1">
                         <Clock className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
                         <span>
-                          ± {bookReadMinutes} {bookStrings.minReadWord} · {totalBookWords.toLocaleString(language === 'id' ? 'id-ID' : 'en-US')} {bookStrings.wordsWord}
+                          ± {bookReadMinutes} {bookStrings.minReadWord} · {totalBookWords.toLocaleString(language)} {bookStrings.wordsWord}
                         </span>
                       </span>
                       <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center rounded-full px-3 py-2 text-center">
