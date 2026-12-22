@@ -137,7 +137,7 @@ function splitProseToFill(
   remainingLines: number,
 ): [string, string] | null {
   const lineBudget = Math.floor(remainingLines - profile.paragraphGapLines);
-  if (lineBudget < 2) return null;
+  if (lineBudget < 1) return null;
   const breaks = [...text.matchAll(/\s+/g)];
   let lastFit: { index: number; lines: number } | undefined;
   let sentenceFit: { index: number; lines: number } | undefined;
@@ -148,9 +148,10 @@ function splitProseToFill(
     const headLines = estimateWrappedLines(head, profile.charsPerLine);
     if (headLines > lineBudget) break;
     const tailLines = estimateWrappedLines(tail, profile.charsPerLine);
-    if (headLines < 2 || tailLines < 2 || tailLines + profile.paragraphGapLines > profile.maxLines) continue;
+    const atSentenceEnd = /[.!?…][”’"')]*$/.test(head);
+    if ((headLines < 2 && !atSentenceEnd) || tailLines < 2 || tailLines + profile.paragraphGapLines > profile.maxLines) continue;
     lastFit = { index, lines: headLines };
-    if (/[.!?…]$/.test(head)) sentenceFit = lastFit;
+    if (atSentenceEnd) sentenceFit = lastFit;
   }
   if (!lastFit) return null;
   const chosen = sentenceFit && sentenceFit.lines >= lastFit.lines - 1 ? sentenceFit : lastFit;
