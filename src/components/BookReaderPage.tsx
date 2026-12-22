@@ -38,6 +38,11 @@ import {
   type BookParagraphBlock,
 } from '@/src/data/ceritakuBook';
 
+function getReaderChapterLabel(...args: Parameters<typeof getLocalizedChapterLabel>) {
+  const localized = getLocalizedChapterLabel(...args);
+  return { ...localized, title: args[3] };
+}
+
 const BOOKMARK_STORAGE_KEY = 'daffa_ceritaku_bookmark_slug';
 const SOUND_STORAGE_KEY = 'daffa_ceritaku_sound_enabled';
 
@@ -315,6 +320,10 @@ const BOOK_READER_CSS = `
   overflow-wrap: break-word;
 }
 
+[data-testid="book-signature-block"] p {
+  text-align: right;
+}
+
 .br-perspective {
   perspective: 2500px;
 }
@@ -520,8 +529,8 @@ function SignatureArtwork({
       data-testid="book-signature-block"
       className={
         compact
-          ? 'br-subtle-rule mt-3 border-t pt-3 text-center'
-          : 'liquid-glass-subcard mt-8 rounded-[18px] px-6 py-7 text-center sm:px-8'
+          ? 'br-subtle-rule mt-3 border-t pt-3 text-right'
+          : 'liquid-glass-subcard mt-8 rounded-[18px] px-6 py-7 text-right sm:px-8'
       }
     >
       <p
@@ -533,7 +542,7 @@ function SignatureArtwork({
       </p>
 
       <div
-        className={`br-subtle-rule relative mx-auto aspect-[1751/898] w-full overflow-hidden border-b pb-1 ${
+        className={`br-subtle-rule relative ml-auto aspect-[1751/898] w-full overflow-hidden border-b pb-1 ${
           compact ? 'mt-2 max-w-[205px]' : 'mt-3 max-w-[265px]'
         }`}
       >
@@ -1233,22 +1242,22 @@ export default function BookReaderPage({
             aria-hidden="true"
             className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border"
           />
-          <div className="br-muted-ink text-center font-ea-mono text-[9px] tracking-[0.28em] uppercase">
+          <div className="br-muted-ink text-left font-ea-mono text-[9px] tracking-[0.28em] uppercase">
             {CERITAKU_BOOK_META.storyPeriod} · {bookMeta.edition}
           </div>
 
-          <div className="my-auto text-center">
-            <div className="mx-auto mb-6 h-px w-10 bg-[var(--accent)]/80" />
+          <div className="my-auto text-left">
+            <div className="mb-6 h-px w-10 bg-[var(--accent)]/80" />
             <h2 className="br-display-serif text-[32px] leading-[1.06] font-semibold tracking-[-0.015em] sm:text-[38px]">
               {CERITAKU_BOOK_META.title}
             </h2>
             <p className="br-prose br-muted-ink mt-2 text-[15px] italic">
               {CERITAKU_BOOK_META.englishTitle}
             </p>
-            <p className="br-prose br-muted-ink mx-auto mt-4 max-w-[30ch] text-[14px] leading-[1.62]">
+            <p className="br-prose br-muted-ink mt-4 max-w-[30ch] text-[14px] leading-[1.62]">
               {bookMeta.subtitle}
             </p>
-            <div className="br-subtle-rule mx-auto my-6 h-px w-14 border-t" />
+            <div className="br-subtle-rule my-6 h-px w-14 border-t" />
             <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.18em] uppercase">
               {CERITAKU_BOOK_META.author}
             </p>
@@ -1257,20 +1266,21 @@ export default function BookReaderPage({
             </p>
           </div>
 
-          <div className="br-prose br-muted-ink mx-auto max-w-[36ch] text-center text-[13px] leading-[1.6] italic">
+          <div className="br-prose br-muted-ink max-w-[36ch] text-left text-[13px] leading-[1.6] italic">
             “{bookMeta.featuredQuote}”
           </div>
         </div>
       );
     }
 
-    const localizedChapter = getLocalizedChapterLabel(
+    const localizedChapter = getReaderChapterLabel(
       page.chapterSlug,
       language,
       page.chapterLabel,
       page.chapterTitle
     );
     const isBookmarked = bookmarkSlug === page.chapterSlug;
+    const isBackCover = page.chapterSlug === 'sampul-belakang';
 
     return (
       <div
@@ -1308,7 +1318,7 @@ export default function BookReaderPage({
           className="relative min-h-0 flex-1 overflow-hidden"
         >
           {page.isChapterStart && (
-            <header className="br-subtle-rule mb-4 border-b pb-3 text-left">
+            <header className={`br-subtle-rule mb-4 border-b pb-3 ${isBackCover ? 'text-center' : 'text-left'}`}>
               <p className="font-ea-mono text-[9px] font-semibold tracking-[0.22em] text-[var(--accent-text)] uppercase">
                 {localizedChapter.label}
               </p>
@@ -1320,13 +1330,13 @@ export default function BookReaderPage({
                   {page.chapterSubtitle}
                 </p>
               )}
-              <div className="mt-2.5 h-px w-8 bg-[var(--accent)]/60" />
+              <div className={`mt-2.5 h-px w-8 bg-[var(--accent)]/60 ${isBackCover ? 'mx-auto' : ''}`} />
             </header>
           )}
 
           <div
             lang="id"
-            className="br-prose br-prose-left space-y-2.5 text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66]"
+            className={`br-prose space-y-2.5 text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
           >
             {page.blocks.map((block, idx) => {
               if (block.kind === 'question') {
@@ -1399,8 +1409,9 @@ export default function BookReaderPage({
 
   const renderScrollChapter = (chapter: BookChapter) => {
     const isBookmarked = bookmarkSlug === chapter.slug;
+    const isBackCover = chapter.slug === 'sampul-belakang';
     const isCopied = copiedChapterSlug === chapter.slug;
-    const localized = getLocalizedChapterLabel(chapter.slug, language, chapter.label, chapter.title);
+    const localized = getReaderChapterLabel(chapter.slug, language, chapter.label, chapter.title);
 
     return (
       <article
@@ -1409,7 +1420,7 @@ export default function BookReaderPage({
         data-testid={`book-chapter-${chapter.slug}`}
         className="scroll-mt-24 border-b border-[var(--border-line)] pb-14 last:border-b-0"
       >
-        <header className="mb-8 border-b border-[var(--border-line)] pb-6">
+        <header className={`mb-8 border-b border-[var(--border-line)] pb-6 ${isBackCover ? 'text-center' : 'text-left'}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-ea-mono text-[11px] font-semibold tracking-[0.2em] text-[var(--accent-text)] uppercase">
               {localized.label}
@@ -1464,7 +1475,7 @@ export default function BookReaderPage({
 
         <div
           lang="id"
-          className="br-prose br-prose-left space-y-5 text-[17.5px] leading-[1.82] text-[var(--text-ink)]"
+          className={`br-prose space-y-5 text-[17.5px] leading-[1.82] text-[var(--text-ink)] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
         >
           {chapter.paragraphs.map((block, idx) => {
             if (block.kind === 'question') {
@@ -1520,7 +1531,7 @@ export default function BookReaderPage({
       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
         {paginatedTocChapters.map((ch) => {
           const active = ch.slug === activeSlug;
-          const localized = getLocalizedChapterLabel(ch.slug, language, ch.label, ch.title);
+          const localized = getReaderChapterLabel(ch.slug, language, ch.label, ch.title);
           return (
             <button
               key={ch.slug}
@@ -1614,13 +1625,13 @@ export default function BookReaderPage({
             {bookStrings.tocOfParts(CERITAKU_CHAPTERS.length)}
           </p>
 
-          {isShortViewport ? (
+          {isShortViewport || CERITAKU_CHAPTERS.length > 14 ? (
             renderPaginatedTocPanel(true)
           ) : (
             <div className="grid grid-cols-2 gap-1.5 overflow-hidden">
               {CERITAKU_CHAPTERS.map((ch) => {
                 const active = ch.slug === activeSlug;
-                const localized = getLocalizedChapterLabel(
+                const localized = getReaderChapterLabel(
                   ch.slug,
                   language,
                   ch.label,
@@ -1953,7 +1964,7 @@ export default function BookReaderPage({
                     <span>
                       {bookStrings.continueLabel}:{' '}
                       {
-                        getLocalizedChapterLabel(
+                        getReaderChapterLabel(
                           bookmarkedChapter.slug,
                           language,
                           bookmarkedChapter.label,
@@ -2012,7 +2023,7 @@ export default function BookReaderPage({
 
                 <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {CERITAKU_CHAPTERS.map((ch) => {
-                    const localized = getLocalizedChapterLabel(
+                    const localized = getReaderChapterLabel(
                       ch.slug,
                       language,
                       ch.label,
