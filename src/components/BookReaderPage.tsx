@@ -714,11 +714,17 @@ export default function BookReaderPage({
   const contentsText = (text: string, slug: string) => {
     const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
     if (pageNumber === undefined) return text;
+    const chapterEntry = /^Bab ([IVX]+): (.+)$/.exec(text);
+    const entryLabel = chapterEntry ? 'BAB ' + chapterEntry[1] : '';
+    const entryTitle = chapterEntry ? chapterEntry[2] : text.replace(': ', ' ');
     return (
-      <span className="flex items-end gap-2 text-left">
-        <span className="min-w-0">{text}</span>
-        <span aria-hidden="true" className="mb-[0.43em] min-w-2 flex-1 border-b border-dotted border-current opacity-40" />
-        <span className="shrink-0 tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
+      <span className="grid grid-cols-[4rem_minmax(0,1fr)_2.25rem] items-end gap-x-2 text-left">
+        {entryLabel && <span className="whitespace-nowrap font-semibold">{entryLabel}</span>}
+        <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
+          <span className="min-w-0">{entryTitle}</span>
+          <span aria-hidden="true" className="mb-[0.43em] min-w-2 flex-1 border-b border-dotted border-current opacity-40" />
+        </span>
+        <span className="shrink-0 text-right tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
       </span>
     );
   };
