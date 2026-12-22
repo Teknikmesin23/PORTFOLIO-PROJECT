@@ -501,11 +501,10 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       const beforeSignature = nextBlock?.kind === 'signature-space';
       if (
         block.kind === 'text' && !block.bold && (!keepNext || beforeSignature) &&
-        !(beforeSignature && ch.slug === 'kata-pengantar' && requiredLines <= profile.maxLines) &&
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
-        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : 1, !!block.italic, !block.continued);
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : beforeSignature && ch.slug === 'kata-pengantar' ? 3 : 1, !!block.italic, !block.continued);
         if (parts) {
           const [head, tail, justifyTail] = parts;
           emit({
@@ -659,8 +658,15 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-const CAPITAL_FRONT_SECTIONS = new Set(['persembahan', 'kata-pengantar', 'daftar-isi', 'prolog']);
-const isCapitalFront = (slug: string) => CAPITAL_FRONT_SECTIONS.has(slug);
+function sentenceHeading(value: string): string {
+  if (/^(Bab|Chapter) [IVX]+$/.test(value)) return value;
+  const lower = value.toLocaleLowerCase().replace(/\b(allah|taiwan|indonesia|september)\b/gi, word => word[0].toUpperCase() + word.slice(1)).replace(/\bKepada-mu\b/gi, 'kepada-Mu');
+  return lower ? lower[0].toUpperCase() + lower.slice(1) : lower;
+}
+function sentenceToc(value: string): string {
+  const separator = value.indexOf(': ');
+  return separator < 0 ? sentenceHeading(value) : sentenceHeading(value.slice(0, separator)) + ': ' + sentenceHeading(value.slice(separator + 2));
+}
 
 // Curated key passages are presentation-only: the manuscript remains unchanged.
 const KEY_PASSAGES: Record<string, [string, string]> = {
@@ -848,7 +854,6 @@ html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inlin
   color: #765435;
 }
 html.dark .br-chapter-kicker { color: #c6a878; }
-.br-chapter-kicker.br-front-capital, .br-chapter-title.br-front-capital, .br-toc-entry.br-front-capital { text-transform: uppercase; }
 .br-chapter-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
@@ -1255,20 +1260,19 @@ export default function BookReaderPage({
     return numbers;
   }, [chapters, pages]);
   const contentsText = (text: string, slug: string) => {
-    if (isPhone && slug === 'daftar-isi') return /^(?:Persembahan|Dedication|Kata Pengantar|Preface|Daftar Isi|Table of Contents|Prolog|Prologue)(?::|$)/i.test(text) ? <span className="uppercase">{text}</span> : text;
+    if (isPhone && slug === 'daftar-isi') return sentenceToc(text);
     const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
-    if (pageNumber === undefined) return slug === 'daftar-isi' ? text : renderKeyPassage(text, slug, language);
+    if (pageNumber === undefined) return slug === 'daftar-isi' ? sentenceToc(text) : renderKeyPassage(text, slug, language);
     const chapterEntry = /^(?:Bab|Chapter) ([IVX]+): (.+)$/.exec(text);
     const sectionEntry = !chapterEntry ? /^([^:]+): (.+)$/.exec(text) : null;
     const entryLabel = chapterEntry ? (language === 'en' ? 'Chapter ' : 'Bab ') + chapterEntry[1] : '';
     const entryTitle = chapterEntry ? chapterEntry[2] : sectionEntry ? sectionEntry[2] : text;
-    const uppercaseEntry = /^(?:Persembahan|Dedication|Kata Pengantar|Preface|Daftar Isi|Table of Contents|Prolog|Prologue)(?::|$)/i.test(text);
     return (
-      <span className={`br-toc-entry grid items-end gap-x-2 text-left font-normal leading-[1.5] ${uppercaseEntry ? 'br-front-capital' : ''}`} style={{ gridTemplateColumns: `${language === 'en' ? '5.5rem' : '3.6rem'} minmax(0,1fr) 1.8rem` }}>
+      <span className="br-toc-entry grid items-end gap-x-2 text-left font-normal leading-[1.5]" style={{ gridTemplateColumns: `${language === 'en' ? '5.5rem' : '3.6rem'} minmax(0,1fr) 1.8rem` }}>
         {entryLabel && <span className="self-start whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
-          {sectionEntry && <span className="shrink-0 self-start whitespace-nowrap font-semibold">{sectionEntry[1]}</span>}
-          <span className={chapterEntry || sectionEntry ? 'min-w-0 break-words font-normal' : 'min-w-0 break-words font-semibold'}>{entryTitle}</span>
+          {sectionEntry && <span className="shrink-0 self-start whitespace-nowrap font-semibold">{sentenceHeading(sectionEntry[1])}</span>}
+          <span className={chapterEntry || sectionEntry ? 'min-w-0 break-words font-normal' : 'min-w-0 break-words font-semibold'}>{sentenceHeading(entryTitle)}</span>
           <span aria-hidden="true" className="mb-[0.43em] min-w-[1rem] flex-1 shrink-0 border-b border-dotted border-current opacity-40" />
         </span>
         <span className="shrink-0 text-right font-semibold tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
@@ -1971,16 +1975,16 @@ export default function BookReaderPage({
 
         {/* Refined literary running header */}
         <div
-          className={`br-muted-ink relative flex shrink-0 items-center justify-between gap-2 pb-2.5 font-ea-mono text-[8.5px] tracking-[0.2em] uppercase ${
+          className={`br-muted-ink relative flex shrink-0 items-center justify-between gap-2 pb-2.5 font-ea-mono text-[8.5px] tracking-[0.2em] ${
             side === 'single' ? 'pr-7' : ''
           }`}
         >
           <span className="truncate opacity-80">
-            {page.isChapterStart || page.chapterSlug === 'daftar-isi' ? null : (side === 'left' ? CERITAKU_BOOK_META.title : localizedChapter.label)}
+            {page.isChapterStart || page.chapterSlug === 'daftar-isi' ? null : (side === 'left' ? CERITAKU_BOOK_META.title : sentenceHeading(localizedChapter.label))}
           </span>
           <span className="shrink-0 truncate opacity-80">
             {side === 'left' && !page.isChapterStart && page.chapterSlug !== 'daftar-isi'
-              ? localizedChapter.label
+              ? sentenceHeading(localizedChapter.label)
               : isBookmarked
                 ? `★ ${bookStrings.saved}`
                 : ''}
@@ -1994,11 +1998,11 @@ export default function BookReaderPage({
         >
           {page.isChapterStart && (
             <header data-testid="book-chapter-opener" className="mb-3 pb-2 text-center">
-              {page.chapterSlug !== 'daftar-isi' && <p className={`br-chapter-kicker text-[9px] ${isCapitalFront(page.chapterSlug) ? 'br-front-capital' : ''}`}>
-                {localizedChapter.label}
+              {page.chapterSlug !== 'daftar-isi' && <p className="br-chapter-kicker text-[9px]">
+                {sentenceHeading(localizedChapter.label)}
               </p>}
-              <h2 className={`br-chapter-title mx-auto mt-2 max-w-[29ch] text-[23px] leading-[1.12] sm:text-[25px] ${isCapitalFront(page.chapterSlug) ? 'br-front-capital' : ''}`}>
-                {page.chapterTitle}
+              <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-[23px] leading-[1.12] sm:text-[25px]">
+                {sentenceHeading(page.chapterTitle)}
               </h2>
               {page.chapterSubtitle && (
                 <p className="br-prose br-interior-prose br-muted-ink mt-1 text-[13.5px] italic">
@@ -2149,9 +2153,9 @@ export default function BookReaderPage({
             </div>
           </div>
 
-          {chapter.slug !== 'daftar-isi' && <p className={`br-chapter-kicker mt-2 text-center text-[11px] ${isCapitalFront(chapter.slug) ? 'br-front-capital' : ''}`}>{localized.label}</p>}
-          <h2 className={`br-chapter-title mx-auto mt-2 max-w-[29ch] text-center text-[28px] leading-[1.12] text-[var(--text-ink)] sm:text-[35px] ${isCapitalFront(chapter.slug) ? 'br-front-capital' : ''}`}>
-            {chapter.title}
+          {chapter.slug !== 'daftar-isi' && <p className="br-chapter-kicker mt-2 text-center text-[11px]">{sentenceHeading(localized.label)}</p>}
+          <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-center text-[28px] leading-[1.12] text-[var(--text-ink)] sm:text-[35px]">
+            {sentenceHeading(chapter.title)}
           </h2>
           {chapter.subtitle && (
             <p className="br-prose br-interior-prose mt-2 text-center text-[15px] italic text-[var(--text-muted)] sm:text-[16px]">
@@ -2238,9 +2242,9 @@ export default function BookReaderPage({
             >
               <span className="min-w-0">
                 <span className="font-ea-mono block text-[9px] tracking-[0.12em] opacity-75">
-                  {localized.label}
+                  {sentenceHeading(localized.label)}
                 </span>
-                <span className="block truncate">{localized.title}</span>
+                <span className="block truncate">{sentenceHeading(localized.title)}</span>
               </span>
               {bookmarkSlug === ch.slug && (
                 <Bookmark
@@ -2394,10 +2398,10 @@ export default function BookReaderPage({
                   >
                     <span className="min-w-0">
                       <span className="font-ea-mono block truncate text-[8.5px] tracking-[0.1em] opacity-80">
-                        {localized.label}
+                        {sentenceHeading(localized.label)}
                       </span>
                       <span className="block truncate text-[11px] leading-snug">
-                        {localized.title}
+                        {sentenceHeading(localized.title)}
                       </span>
                     </span>
                     {bookmarkSlug === ch.slug && (
@@ -2796,10 +2800,10 @@ export default function BookReaderPage({
                         >
                           <span className="min-w-0">
                             <span className="font-ea-mono block text-[8.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase">
-                              {localized.label}
+                              {sentenceHeading(localized.label)}
                             </span>
                             <span className="block break-words text-[12.5px] font-medium leading-snug text-[var(--text-ink)] group-hover:text-[var(--accent-text)]">
-                              {localized.title}
+                              {sentenceHeading(localized.title)}
                             </span>
                           </span>
                           <ChevronDown
