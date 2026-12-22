@@ -717,15 +717,47 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Menjelang akhir 2026 aku berangkat ke Balikpapan untuk kerja praktik. Di tempat kerja aku punya tugas yang jelas dan hal baru untuk dipelajari. Di luar itu aku masih membawa persoalan yang tidak ikut selesai hanya karena aku pindah kota: keadaan keuangan, hubungan yang berjarak, dan perasaan bahwa aku sudah lama berusaha keras tanpa tahu apa yang sedang kulindungi."
+        "text": "Menjelang akhir tahun 2026, sebuah tanggung jawab akademik membawaku ke Balikpapan. Setelah melewati bulan-bulan yang penuh perubahan, aku kembali harus meninggalkan tempat yang selama ini akrab bagiku untuk menjalani kerja praktik. Keberangkatan ini berbeda dari perjalanan-perjalananku sebelumnya. Aku masih membawa berbagai persoalan yang belum berhasil kuselesaikan, tetapi pada saat yang sama aku harus mempersiapkan diri untuk belajar di lingkungan kerja yang baru."
       },
       {
         "kind": "text",
-        "text": "Di antara berbagai masalah itu, aku sering memikirkan Ibu. Bukan karena aku yakin ia akan punya jawaban untuk semuanya. Aku rindu seseorang yang tidak harus melihat hasilnya dulu sebelum bersedia mendengarkan. Ada hari ketika itu lebih kubutuhkan daripada nasihat apa pun."
+        "text": "Sebelum berangkat, keadaan keuanganku sudah cukup sulit. Beberapa keputusan yang kuambil sebelumnya membuatku kehilangan sebagian besar dari apa yang telah kuperoleh. Ketika harus mempersiapkan tiket perjalanan, tempat tinggal, dan kebutuhan selama kerja praktik, aku mulai melihat seberapa besar dampak dari keputusan-keputusan tersebut terhadap kehidupanku. Aku kembali menerima bantuan dari keluarga untuk keperluan keberangkatan, tetapi masih ada berbagai kebutuhan yang harus kuusahakan sendiri."
       },
       {
         "kind": "text",
-        "text": "Sedikit demi sedikit aku mencoba mempersempit urusanku menjadi apa yang bisa kulakukan hari itu. Menjalankan tanggung jawab bukan berarti mengabaikan lelah. Menjaga diri juga bukan kemewahan yang baru boleh dilakukan setelah semuanya selesai. Aku belum tahu kapan keadaan akan membaik. Tetapi aku bisa memilih untuk tidak memperburuknya dengan menuntut seluruh hidupku beres dalam satu malam."
+        "text": "Aku juga sempat meminta bantuan kepada beberapa teman dan orang terdekat agar dapat bertahan selama menjalani kegiatan ini. Tidak mudah bagiku untuk melakukan itu. Selama ini aku begitu ingin menjadi seseorang yang mampu memenuhi kebutuhannya sendiri, tetapi saat itu aku justru harus mengakui bahwa aku tidak sanggup menghadapi semuanya sendirian. Ada rasa malu dan penyesalan, terutama ketika mengingat bahwa sebelumnya pernah ada kesempatan bagiku untuk mempersiapkan kehidupan dengan lebih baik."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika tiba di Balikpapan, aku mulai menjalani keseharian yang berbeda. Sebagai mahasiswa Teknik Mesin, aku memiliki kesempatan melihat secara lebih dekat dunia industri yang selama ini banyak kupelajari melalui materi perkuliahan. Aku mulai mengenal lingkungan kerja, mempelajari peralatan dan proses yang ada, serta berusaha memahami tanggung jawab yang diberikan kepadaku. Di tengah berbagai persoalan pribadi, kesempatan untuk tetap belajar menjadi sesuatu yang ingin kujaga dengan sungguh-sungguh."
+      },
+      {
+        "kind": "text",
+        "text": "Namun, menyesuaikan diri dengan lingkungan kerja tidak selalu semudah yang kubayangkan. Ada perbedaan antara cara yang biasa kulakukan ketika menjalani perkuliahan dan apa yang diharapkan dariku selama kerja praktik. Aku beberapa kali merasa sulit menyesuaikan diri dengan cara berkomunikasi serta kepastian yang dibutuhkan oleh pembimbingku. Kebebasan yang diberikan dalam menjalankan kegiatan ternyata tetap memiliki batas dan tanggung jawab yang perlu kupahami dengan lebih baik."
+      },
+      {
+        "kind": "text",
+        "text": "Menjelang akhir kegiatan, beberapa hal mengenai kehadiran dan kewajibanku perlu diperjelas. Jujur saja, ada saat ketika aku merasa kurang nyaman dengan cara hal-hal tersebut disampaikan. Namun, aku juga menyadari bahwa kehadiranku belum sepenuhnya teratur dan ada tanggung jawab yang memang seharusnya kuselesaikan. Perbedaan cara pandang tidak menghapus kewajibanku sebagai mahasiswa. Aku boleh merasa kurang nyaman, tetapi aku tetap perlu mengakui kekuranganku dan berusaha menyelesaikan apa yang telah menjadi tanggung jawabku."
+      },
+      {
+        "kind": "text",
+        "text": "Sepanjang hari, aku berusaha menyelesaikan hal-hal yang berkaitan dengan kerja praktik. Ketika waktu bekerja berakhir, aku kembali berhadapan dengan berbagai pikiran yang sejak awal kubawa ke kota ini. Ada kebutuhan yang harus dipenuhi, tugas akademik yang belum selesai, dan rencana masa depan yang kembali perlu kususun. Di samping itu, aku masih sesekali teringat pada gadis yang pernah menjadi tempatku berbagi cerita. Jarak dari rumah tidak serta-merta membuat persoalan yang lama kutinggalkan menjadi lebih mudah."
+      },
+      {
+        "kind": "text",
+        "text": "Pada masa-masa seperti itu, aku sering teringat kepada Ibu. Aku tidak membayangkan bahwa ia akan mampu menyelesaikan setiap persoalanku atau memberikan jawaban atas semua hal yang sedang kuhadapi. Aku hanya merindukan kehadirannya, seseorang yang dahulu menjadi bagian begitu penting dari kehidupanku. Ada hari ketika aku ingin menceritakan betapa jauh perjalanan yang telah kutempuh, termasuk hal-hal yang tidak berjalan baik. Kini, aku hanya dapat menyampaikan kerinduan itu melalui doa."
+      },
+      {
+        "kind": "text",
+        "text": "Di Balikpapan, aku mulai mencoba melihat kembali beberapa keputusan yang telah kuambil dengan lebih jujur. Aku menyadari bahwa kesulitan yang sedang kuhadapi tidak seluruhnya berasal dari keadaan di luar kendaliku. Sebagian merupakan konsekuensi dari pilihanku sendiri. Mengakui itu terasa tidak menyenangkan, tetapi aku tidak ingin terus mencari alasan untuk menghindarinya. Aku ingin memahami apa yang salah supaya dapat memperbaiki cara menjalani kehidupan setelahnya."
+      },
+      {
+        "kind": "text",
+        "text": "Aku juga mulai menyadari bahwa hidup mandiri bukan berarti harus menanggung semuanya sendiri. Ada orang-orang yang bersedia membantu ketika keadaanku tidak baik, dan perhatian mereka membuatku belajar menerima bahwa meminta pertolongan bukanlah sesuatu yang memalukan. Aku tetap memiliki tanggung jawab untuk memperbaiki keadaanku dan menyelesaikan kewajiban yang ada. Namun, aku tidak ingin melupakan kebaikan mereka yang telah membantuku melewati hari-hari sulit."
+      },
+      {
+        "kind": "text",
+        "text": "Menjelang akhir tahun, aku masih berada di kota yang jauh dari rumah dengan berbagai urusan yang belum selesai. Aku belum dapat mengatakan bahwa kehidupanku sudah kembali baik-baik saja. Masih ada hal yang perlu kuperjuangkan, kepercayaan yang perlu kubangun kembali, dan masa depan yang harus kupersiapkan dengan lebih matang. Akan tetapi, setelah semua yang telah terjadi, aku mulai merasa perlu berhenti sejenak untuk memahami apa yang sebenarnya ingin kukejar. Mungkin selama ini aku terlalu sering bertanya seberapa jauh aku sanggup melangkah, tanpa sempat bertanya akan menjadi siapa diriku ketika akhirnya sampai di sana."
       }
     ]
   },
