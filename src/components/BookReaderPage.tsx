@@ -747,6 +747,7 @@ function SignatureArtwork({
   statusNote,
   altPrefix,
   compact = false,
+  showSeal = false,
 }: {
   dateLabel: string;
   authorName: string;
@@ -754,16 +755,28 @@ function SignatureArtwork({
   statusNote: string;
   altPrefix: string;
   compact?: boolean;
+  showSeal?: boolean;
 }) {
   return (
     <div
       data-testid="book-signature-block"
       className={
         compact
-          ? 'br-subtle-rule mt-3 border-t pt-3 text-right'
-          : 'liquid-glass-subcard mt-8 rounded-[18px] px-6 py-7 text-right sm:px-8'
+          ? 'br-subtle-rule relative mt-3 border-t pt-3 text-right'
+          : 'liquid-glass-subcard relative mt-8 rounded-[18px] px-6 py-7 text-right sm:px-8'
       }
     >
+      {showSeal && (
+        <svg data-testid="book-author-seal" role="img" aria-label="Personal author seal ADZ, Independent Author, 2026" viewBox="0 0 100 100" className="absolute left-1 top-1/2 h-[68px] w-[68px] -translate-y-1/2 text-[#856747] opacity-65 sm:left-3 sm:h-[80px] sm:w-[80px] dark:text-[#c6a878]" style={{ transform: "translateY(-50%) rotate(-8deg)" }}>
+          <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.55" fill="none" />
+          <circle cx="50" cy="50" r="41" stroke="currentColor" strokeWidth="0.7" strokeDasharray="1.4 1.6" fill="none" />
+          <text x="50" y="24" textAnchor="middle" fontFamily="Georgia, serif" fontSize="8" letterSpacing="1.3" fill="currentColor">INDEPENDENT</text>
+          <path d="M25 30H75 M25 67H75" stroke="currentColor" strokeWidth="0.65" />
+          <text x="50" y="54" textAnchor="middle" fontFamily="Georgia, serif" fontSize="25" fontWeight="600" fill="currentColor">ADZ</text>
+          <text x="50" y="63" textAnchor="middle" fontFamily="Georgia, serif" fontSize="7.5" letterSpacing="1.5" fill="currentColor">2026</text>
+          <text x="50" y="79" textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" letterSpacing="2.5" fill="currentColor">AUTHOR</text>
+        </svg>
+      )}
       <div className="br-signature-credit ml-auto w-fit max-w-full text-center" data-testid="book-signature-alignment">
       <p
         className={`br-prose br-muted-ink italic ${
@@ -1663,6 +1676,7 @@ export default function BookReaderPage({
                     closingLine={block.closingLine}
                     statusNote={block.statusNote}
                     altPrefix={bookStrings.signatureAltPrefix}
+                    showSeal={page.chapterSlug === 'catatan-penulis'}
                     compact
                   />
                 );
@@ -1810,6 +1824,7 @@ export default function BookReaderPage({
                   closingLine={block.closingLine}
                   statusNote={block.statusNote}
                   altPrefix={bookStrings.signatureAltPrefix}
+                  showSeal={chapter.slug === 'catatan-penulis'}
                 />
               );
             }
