@@ -527,6 +527,7 @@ export default function App() {
           </Suspense>
         </DeferredSection>
         <JournalSection
+          isAdminVerified={isAdminVerified}
           onSelectEssay={(essay) => setModal({ type: 'essay', essay })}
           onSelectBerkshire={(letter) => setModal({ type: 'berkshire', letter })}
           onOpenBook={handleOpenBook}

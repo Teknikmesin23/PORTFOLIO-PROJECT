@@ -11,7 +11,9 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import ExternalEbookCollection, { filterEbooks } from '@/src/components/ExternalEbookCollection';
+import ExternalEbookCollection, { EBOOKS } from '@/src/components/ExternalEbookCollection';
+import ArchiveManagerPanel from '@/src/components/ui/ArchiveManagerPanel';
+import { useManagedArchive, safeArchiveUrl, localValue, type ArchiveCatalogEntry, type ArchiveConfigRow } from '@/src/utils/managedArchive';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
 import { BOOK_PORTFOLIO_COPY } from '@/src/data/bookPortfolioCopy';
 import { useLocale } from '@/src/context/PreferencesContext';
@@ -340,13 +342,13 @@ function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:Sup
   );
 }
 
-function JournalDetails({doc, language, categoryLabel, onClose, onRead}: {doc: JournalDoc; language: SupportedLanguage; categoryLabel:string; onClose:()=>void; onRead:()=>void}) {
+function JournalDetails({doc, language, categoryLabel, onClose, onRead, override}: {doc: JournalDoc; language: SupportedLanguage; categoryLabel:string; onClose:()=>void; onRead:()=>void; override?:ArchiveConfigRow}) {
   const ref = useRef<HTMLDialogElement>(null);
   const labels = JOURNAL_CARD_COPY[language] || JOURNAL_CARD_COPY.en;
   const l = JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
   const meta = JOURNAL_COVER_META[doc.id];
   const record = JOURNAL_RECORDS[doc.id];
-  const abs = JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en;
+  const abs = localValue(override?.metadata.description, language, JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en);
   const date = (value:string) => new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));
   const fields = [[l[3],date(record.published)],[l[4],date(record.received)],...(record.reviewed ? [[l[5],date(record.reviewed)]]:[]),[l[6],date(record.accepted)],[l[7],record.volume],[l[8],record.issue],[l[9],record.pages],[l[10],record.articleId],[l[17],record.rank],[l[12],record.printIssn],[l[13],record.onlineIssn],[l[15],record.license],[l[18],l[19]]];
   useEffect(()=>{const dialog=ref.current;if(!dialog)return;const prior=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=prior;};},[]);
@@ -361,7 +363,7 @@ function JournalDetails({doc, language, categoryLabel, onClose, onRead}: {doc: J
         <div className="min-w-0">
           <p className="font-ea-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">{categoryLabel} · {l[2]}</p>
           <h2 id="journal-detail-title" className="mt-2 break-words font-serif text-[23px] font-semibold leading-[1.18] sm:text-[30px] md:pr-7">{doc.title}</h2>
-          <p className="mt-2 text-sm font-semibold">{meta.author}</p>
+          <p className="mt-2 text-sm font-semibold">{override?.metadata.author || meta.author}</p>
           <p className="mt-1 text-xs text-[var(--text-muted)]">{doc.source} · {meta.volume}</p>
           <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-line)] bg-[var(--bg-muted)]/30 p-1.5 sm:grid-cols-3">
             {fields.map(([label,value])=><div key={label} className="min-w-0 rounded-xl border border-[var(--border-line)]/60 px-2 py-2 text-center"><p className="font-ea-mono text-[9px] uppercase tracking-wide text-[var(--text-muted)]">{label}</p><p className="mt-1 break-words text-[12px] font-semibold">{value}</p></div>)}
@@ -382,7 +384,7 @@ function JournalDetails({doc, language, categoryLabel, onClose, onRead}: {doc: J
   );
 }
 
-function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE_STATIC_DOCUMENTS[number]; language: SupportedLanguage; categoryLabel: string}) {
+function JournalArticleCard({doc, language, categoryLabel, override}: {doc: typeof ARCHIVE_STATIC_DOCUMENTS[number]; language: SupportedLanguage; categoryLabel: string; override?:ArchiveConfigRow}) {
   const meta = JOURNAL_COVER_META[doc.id];
   const labels = JOURNAL_CARD_COPY[language] || JOURNAL_CARD_COPY.en;
   const d = JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
@@ -390,7 +392,7 @@ function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE
   const [details, setDetails] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
   const date = new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(record.published+'T00:00:00Z'));
-  const abs = JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en;
+  const abs = localValue(override?.metadata.description, language, JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en);
   return (
     <article data-testid={'archive-journal-card-' + doc.id} className="liquid-glass-card relative overflow-hidden rounded-[28px] p-5 sm:p-7 lg:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--accent)]/[0.06] blur-3xl dark:bg-[var(--accent)]/[0.11]" />
@@ -405,7 +407,7 @@ function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE
         <div className="min-w-0">
           <span className="font-ea-mono inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-text)]"><FileText className="h-3.5 w-3.5" aria-hidden="true"/>{categoryLabel}</span>
           <h3 className="font-ea-display mt-4 text-[24px] leading-[1.17] font-bold tracking-[-0.025em] text-[var(--text-ink)] sm:text-[28px] lg:text-[34px]">{doc.title}</h3>
-          <p className="mt-3 text-[14px] font-semibold text-[var(--text-ink)]">{meta?.author}</p>
+          <p className="mt-3 text-[14px] font-semibold text-[var(--text-ink)]">{override?.metadata.author || meta?.author}</p>
           <p className="mt-1 text-[13px] font-medium text-[var(--text-muted)]">{doc.source} · {meta?.volume}</p>
           <p className="font-ea-mono mt-4 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">{labels.abstract}</p>
           <p lang={language} className="mt-1.5 text-[14px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify lg:text-[15px]">{abs}</p>
@@ -419,13 +421,30 @@ function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE
           </div>
         </div>
       </div>
-      {details && !readerOpen && <JournalDetails doc={doc} language={language} categoryLabel={categoryLabel} onClose={()=>setDetails(false)} onRead={()=>setReaderOpen(true)}/>}
+      {details && !readerOpen && <JournalDetails doc={doc} language={language} categoryLabel={categoryLabel} onClose={()=>setDetails(false)} onRead={()=>setReaderOpen(true)} override={override}/>}
       {readerOpen && <JournalPdfReader doc={doc} language={language} onClose={()=>setReaderOpen(false)}/>}
     </article>
   );
 }
 
+function CustomArchiveCard({entry,language,categoryLabel}:{entry:ArchiveConfigRow;language:SupportedLanguage;categoryLabel:string}) {
+  const [expanded,setExpanded]=useState(false);
+  const title=localValue(entry.metadata.title,language,localValue(entry.metadata.title,'en',Object.values(entry.metadata.title||{}).find(Boolean)||'Untitled'));
+  const desc=localValue(entry.metadata.description,language,localValue(entry.metadata.description,'en'));
+  const body=localValue(entry.metadata.body,language,localValue(entry.metadata.body,'en'));
+  const url=safeArchiveUrl(entry.metadata.url),cover=safeArchiveUrl(entry.metadata.cover);
+  return <article className="liquid-glass-card rounded-[28px] p-5 sm:p-7"><div className={'grid items-start gap-5 '+(cover?'sm:grid-cols-[160px_minmax(0,1fr)]':'')}>
+    {cover&&<img src={cover} alt={title} loading="lazy" className="mx-auto max-h-64 max-w-full rounded-lg object-contain"/>}
+    <div className="min-w-0"><p className="font-ea-mono text-xs uppercase tracking-wider text-[var(--accent-text)]">{categoryLabel}</p><h3 className="mt-2 break-words font-ea-display text-2xl font-bold">{title}</h3>
+    <p className="mt-2 text-sm text-[var(--text-muted)]">{[entry.metadata.author,entry.metadata.source,entry.sort_date?.split('T')[0]].filter(Boolean).join(' · ')}</p>
+    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed">{desc}</p>
+    {expanded&&body&&<p className="mt-3 whitespace-pre-wrap break-words border-t border-[var(--border-line)] pt-3 text-sm leading-relaxed">{body}</p>}
+    <div className="mt-4 flex flex-wrap gap-2">{body&&<button type="button" onClick={()=>setExpanded(!expanded)} className="liquid-glass-pill-btn rounded-full px-4 py-2 text-xs font-semibold">{expanded?'−':'+'} {getArchiveStrings(language).readNote}</button>}{url&&<a href={url} target="_blank" rel="noopener noreferrer" className="liquid-glass-pill-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold">{getArchiveStrings(language).openDocument}<ArrowUpRight size={14}/></a>}</div></div>
+  </div></article>
+}
+
 interface JournalSectionProps {
+  isAdminVerified?: boolean;
   onSelectEssay?: (essay: EssayItem) => void;
   onSelectBerkshire: (letter: BerkshireLetterEntry) => void;
   onOpenBook?: (chapterSlug?: string | null) => void;
@@ -434,12 +453,22 @@ interface JournalSectionProps {
 export default function JournalSection({
   onSelectBerkshire,
   onOpenBook,
+  isAdminVerified = false,
 }: JournalSectionProps) {
   const { language, t } = useLocale();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const bookStrings = useMemo(() => getBookReaderStrings(language), [language]);
   const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
-  const bookCopy = BOOK_PORTFOLIO_COPY[language];
+  const managed = useManagedArchive(isAdminVerified, language);
+  const bookId = 'book:ceritaku';
+  const bookCopy = { ...BOOK_PORTFOLIO_COPY[language], title: managed.text(bookId,'title',BOOK_PORTFOLIO_COPY[language].title), synopsis: managed.text(bookId,'description',BOOK_PORTFOLIO_COPY[language].synopsis) };
+  const catalog:ArchiveCatalogEntry[] = [
+    {id:bookId,category:'books',title:BOOK_PORTFOLIO_COPY[language].title,author:CERITAKU_BOOK_META.author,date:'2026-12-01',description:BOOK_PORTFOLIO_COPY[language].synopsis},
+    ...EBOOKS.map(e=>({id:'ebook:'+e.key,category:'books' as const,title:e.title,author:e.author,description:e.summary[language]})),
+    ...ARCHIVE_STATIC_DOCUMENTS.map(e=>({id:e.id,category:'journal' as const,title:e.title,author:JOURNAL_COVER_META[e.id]?.author,description:JOURNAL_ABSTRACTS[e.id]?.[language],source:e.source,date:JOURNAL_RECORDS[e.id]?.published})),
+    ...BERKSHIRE_LETTERS.map(e=>({id:e.id,category:'berkshire' as const,title:formatBerkshireTitle(language,e.fiscalYear),author:e.author,date:e.verifiedPublicationDate||String(e.fiscalYear),source:e.sourceUrl})),
+    ...FRAGMENTS_OF_BECOMING_NOTES.map(e=>({id:e.id,category:'notes' as const,title:getLocalizedNote(e,language).title,date:String(e.year),author:e.attribution,description:getLocalizedNote(e,language).quote}))
+  ];
   const [category, setCategory] = useState<ArchiveCategory>('books');
   const [query, setQuery] = useState('');
   const [showAllBerkshire, setShowAllBerkshire] = useState(false);
@@ -454,97 +483,22 @@ export default function JournalSection({
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  const sortedBerkshire = useMemo(
-    () => [...BERKSHIRE_LETTERS].sort((a, b) => b.fiscalYear - a.fiscalYear),
-    []
-  );
-
-  const showCeritakuBook = useMemo(() => {
-    if (category !== 'all' && category !== 'books') return false;
-    if (!normalizedQuery) return true;
-    const haystack = [
-      CERITAKU_BOOK_META.title,
-      CERITAKU_BOOK_META.englishTitle,
-      bookMeta.subtitle,
-      CERITAKU_BOOK_META.author,
-      bookMeta.genre,
-      bookMeta.languageName,
-      CERITAKU_BOOK_META.publicationYear,
-      CERITAKU_BOOK_META.storyPeriod,
-      bookCopy.title,
-      bookCopy.synopsis,
-      ...CERITAKU_BOOK_META.tags,
-    ]
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(normalizedQuery);
-  }, [bookMeta, bookCopy, category, normalizedQuery]);
-
-  const filteredPersonalNotes = useMemo(() => {
-    if (category !== 'all' && category !== 'notes') return [];
-    return FRAGMENTS_OF_BECOMING_NOTES.filter((note) => {
-      if (!normalizedQuery) return true;
-      const loc = getLocalizedNote(note, language);
-      const haystack = [
-        FRAGMENTS_OF_BECOMING_META.title,
-        note.code,
-        note.number,
-        note.englishTitle,
-        note.indonesianTitle,
-        loc.title,
-        loc.subtitle,
-        loc.quote,
-        loc.reflection,
-        loc.sourceLabel,
-        note.leadItalic ?? '',
-        note.quote,
-        note.attribution,
-        ...loc.tags,
-        ...note.tags,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(normalizedQuery);
-    });
-  }, [category, language, normalizedQuery]);
-
-  // Preserve journal articles verbatim (Articles & Essays and Documents & References removed)
-  const filteredDocuments = useMemo(() => {
-    return ARCHIVE_STATIC_DOCUMENTS.filter((doc) => {
-      if (category !== 'all' && doc.category !== category) return false;
-      if (!normalizedQuery) return true;
-      const haystack = `${doc.code} ${doc.year} ${doc.title} ${doc.source} ${doc.fileName} ${doc.formatLabel} ${JOURNAL_COVER_META[doc.id]?.author || ''} ${JOURNAL_COVER_META[doc.id]?.doi || ''} ${JOURNAL_ABSTRACTS[doc.id]?.[language] || ''}`.toLowerCase();
-      return haystack.includes(normalizedQuery);
-    });
-  }, [category, normalizedQuery, language]);
-
-  const filteredBerkshire = useMemo(() => {
-    if (category !== 'all' && category !== 'berkshire') return [];
-    return sortedBerkshire.filter((letter) => {
-      if (!normalizedQuery) return true;
-      const localizedTitle = formatBerkshireTitle(language, letter.fiscalYear);
-      const enTitle = formatBerkshireTitle('en', letter.fiscalYear);
-      const fileName = extractBerkshireFileName(letter.sourceUrl);
-      const fmt = formatBerkshireFormatLabel(letter.documentFormat);
-      const haystack = `${letter.entryNumber} ${letter.fiscalYear} ${letter.author} ${letter.verifiedPublicationDate} ${localizedTitle} ${enTitle} ${fileName} ${fmt}`.toLowerCase();
-      return haystack.includes(normalizedQuery);
-    });
-  }, [category, language, normalizedQuery, sortedBerkshire]);
-
+  const matches = (id:string, fields:string[]) => !normalizedQuery || [...fields,managed.text(id,'title',''),managed.text(id,'description',''),managed.text(id,'body',''),managed.field(id,'author',''),managed.field(id,'source','')].join(' ').toLowerCase().includes(normalizedQuery);
+  const showCeritakuBook = (category === 'all' || category === 'books') && managed.visible(bookId) && matches(bookId,[CERITAKU_BOOK_META.title,CERITAKU_BOOK_META.englishTitle,bookMeta.subtitle,CERITAKU_BOOK_META.author,bookMeta.genre,bookMeta.languageName,String(CERITAKU_BOOK_META.publicationYear),CERITAKU_BOOK_META.storyPeriod,bookCopy.title,bookCopy.synopsis,...CERITAKU_BOOK_META.tags]);
+  const filteredPersonalNotes = category === 'all' || category === 'notes' ? managed.sort(FRAGMENTS_OF_BECOMING_NOTES.filter(note=>managed.visible(note.id)&&matches(note.id,[getLocalizedNote(note,language).title,getLocalizedNote(note,language).quote,getLocalizedNote(note,language).reflection,note.code,String(note.year),...note.tags])), 'notes',note=>note.id,note=>String(note.year),note=>getLocalizedNote(note,language).title) : [];
+  const filteredDocuments = managed.sort(ARCHIVE_STATIC_DOCUMENTS.filter(doc=>(category==='all'||doc.category===category)&&managed.visible(doc.id)&&matches(doc.id,[doc.code,doc.year,doc.title,doc.source,doc.fileName,doc.formatLabel,JOURNAL_COVER_META[doc.id]?.author||'',JOURNAL_COVER_META[doc.id]?.doi||'',JOURNAL_ABSTRACTS[doc.id]?.[language]||''])), 'journal',doc=>doc.id,doc=>JOURNAL_RECORDS[doc.id]?.published||doc.year,doc=>doc.title).map(doc=>({...doc,title:managed.text(doc.id,'title',doc.title),source:managed.field(doc.id,'source',doc.source)}));
+  const filteredBerkshire = category === 'all' || category === 'berkshire' ? managed.sort([...BERKSHIRE_LETTERS].sort((a,b)=>b.fiscalYear-a.fiscalYear).filter(letter=>managed.visible(letter.id)&&matches(letter.id,[letter.entryNumber,String(letter.fiscalYear),letter.author,letter.verifiedPublicationDate||'',formatBerkshireTitle(language,letter.fiscalYear),formatBerkshireTitle('en',letter.fiscalYear),extractBerkshireFileName(letter.sourceUrl)])), 'berkshire',letter=>letter.id,letter=>letter.verifiedPublicationDate||String(letter.fiscalYear),letter=>formatBerkshireTitle(language,letter.fiscalYear)) : [];
   const isSearching = normalizedQuery.length > 0;
-  const visibleBerkshire =
-    category === 'berkshire' || isSearching || showAllBerkshire
-      ? filteredBerkshire
-      : filteredBerkshire.slice(0, 3);
-
-  const filteredEbooks = useMemo(() => category === 'books' || category === 'all' ? filterEbooks(normalizedQuery, language) : [], [category, normalizedQuery, language]);
-
+  const visibleBerkshire = category === 'berkshire' || isSearching || showAllBerkshire ? filteredBerkshire : filteredBerkshire.slice(0,3);
+  const filteredEbooks = category === 'all'||category==='books' ? managed.sort(EBOOKS.filter(book=>managed.visible('ebook:'+book.key)&&matches('ebook:'+book.key,[book.title,book.author,book.summary[language],...book.editions.map(e=>e.language)])), 'books',book=>'ebook:'+book.key,()=>'',book=>book.title).map(book=>({...book,title:managed.text('ebook:'+book.key,'title',book.title),author:managed.field('ebook:'+book.key,'author',book.author),summary:{...book.summary,[language]:managed.text('ebook:'+book.key,'description',book.summary[language])}})) : [];
+  const customEntries = managed.custom.filter(row=>(category==='all'||category===row.category)&&matches(row.entry_id,[localValue(row.metadata.title,language,localValue(row.metadata.title,'en')),localValue(row.metadata.description,language),row.metadata.author||'']));
+  const bookOrder = managed.sort([...catalog.filter(e=>e.category==='books'),...customEntries.filter(e=>e.category==='books').map(e=>({id:e.entry_id,category:'books' as const,title:localValue(e.metadata.title,language,localValue(e.metadata.title,'en')),date:e.sort_date||''}))],'books',e=>e.id,e=>e.date||'',e=>e.title).map(e=>e.id);
   const totalMatches =
     (showCeritakuBook ? 1 : 0) +
     filteredEbooks.length +
     filteredPersonalNotes.length +
     filteredDocuments.length +
-    filteredBerkshire.length;
+    filteredBerkshire.length + customEntries.length;
 
   const hasArchiveRows =
     visibleBerkshire.length > 0;
@@ -629,6 +583,7 @@ export default function JournalSection({
           </div>
         </div>
 
+        {isAdminVerified && <ArchiveManagerPanel catalog={catalog} manager={managed} language={language} />}
         {/* Official Berkshire archive bar shown when browsing Berkshire Letters */}
         {category === 'berkshire' && (
           <div className="liquid-glass-subcard mt-6 flex flex-col gap-3 rounded-[18px] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -674,9 +629,11 @@ export default function JournalSection({
           </div>
         ) : (
           <div className="mt-6 space-y-8">
+            {(showCeritakuBook || filteredEbooks.length > 0 || customEntries.some(e=>e.category==='books')) && <div className="flex flex-col gap-8">
             {/* Books / E-books: Ceritaku Belum Selesai Featured Book Card */}
             {showCeritakuBook && (
               <article
+                style={{order:bookOrder.indexOf(bookId)}}
                 data-testid="archive-book-ceritaku"
                 className="liquid-glass-card relative overflow-hidden rounded-[28px] p-5 sm:p-7 lg:p-8"
               >
@@ -719,7 +676,7 @@ export default function JournalSection({
                       {bookMeta.subtitle}
                     </p>
                     <p className="mt-3 text-[15px] font-semibold tracking-[-0.005em] text-[var(--text-ink)]">
-                      {CERITAKU_BOOK_META.author}
+                      {managed.field(bookId,'author',CERITAKU_BOOK_META.author)}
                     </p>
 
                     <p className="mt-4 w-full text-[15px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify lg:text-[16px]">
@@ -784,8 +741,10 @@ export default function JournalSection({
               </article>
             )}
 
-            <ExternalEbookCollection books={filteredEbooks} language={language} />
-
+            {filteredEbooks.map(book=><div key={book.key} style={{order:bookOrder.indexOf('ebook:'+book.key)}}><ExternalEbookCollection books={[book]} language={language} /></div>)}
+            {customEntries.filter(e=>e.category==='books').map(entry=><div key={entry.entry_id} style={{order:bookOrder.indexOf(entry.entry_id)}}><CustomArchiveCard entry={entry} language={language} categoryLabel={archive.categories.books} /></div>)}
+            </div>}
+            {customEntries.filter(e=>e.category!=='books').map(entry=><CustomArchiveCard key={entry.entry_id} entry={entry} language={language} categoryLabel={archive.categories[entry.category as ArchiveCategory]} />)}
             {/* Personal Notes Collection: Fragments of Becoming (Five stand-alone reflections) */}
             {filteredPersonalNotes.length > 0 && (
               <div data-testid="fragments-of-becoming-section">
@@ -824,8 +783,8 @@ export default function JournalSection({
                               <span>{note.year}</span>
                             </div>
                             <div className="min-w-0 md:col-span-6">
-                              <h4 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[20px]">{loc.title}</h4>
-                              <p className="mt-1 line-clamp-2 text-[13.5px] leading-[1.6] text-[var(--text-muted)]">{loc.quote}</p>
+                              <h4 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[20px]">{managed.text(note.id,'title',loc.title)}</h4>
+                              <p className="mt-1 line-clamp-2 text-[13.5px] leading-[1.6] text-[var(--text-muted)]">{managed.text(note.id,'description',loc.quote)}</p>
                             </div>
                             <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase md:col-span-3 md:justify-end">
                               <span className="text-right">{archive.readNote}</span>
@@ -841,7 +800,7 @@ export default function JournalSection({
             )}
 
             {filteredDocuments.length > 0 && <div data-testid="archive-journal-cards" className="space-y-8">
-              {filteredDocuments.map(doc => <JournalArticleCard key={doc.id} doc={doc} language={language} categoryLabel={archive.categories[doc.category]} />)}
+              {filteredDocuments.map(doc => <JournalArticleCard key={doc.id} doc={doc} language={language} categoryLabel={archive.categories[doc.category]} override={managed.map.get(doc.id)} />)}
             </div>}
 
             {/* Official Berkshire Letters List */}
@@ -850,7 +809,7 @@ export default function JournalSection({
                 <ul className="divide-y divide-[var(--border-line)]">
                   {/* Official Berkshire Hathaway Shareholder Letters (1977–2024): uniform title + official metadata only */}
                   {visibleBerkshire.map((letter) => {
-                    const uniformTitle = formatBerkshireTitle(language, letter.fiscalYear);
+                    const uniformTitle = managed.text(letter.id,'title',formatBerkshireTitle(language, letter.fiscalYear));
                     const formatLabel = formatBerkshireFormatLabel(letter.documentFormat);
                     const fileName = extractBerkshireFileName(letter.sourceUrl);
                     return (
@@ -881,7 +840,7 @@ export default function JournalSection({
                               {uniformTitle}
                             </h3>
                             <p className="font-ea-mono mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-[var(--text-muted)]">
-                              <span>{letter.author}</span>
+                              <span>{managed.field(letter.id,'author',letter.author)}</span>
                               <span aria-hidden="true" className="opacity-50">
                                 ·
                               </span>
@@ -934,8 +893,8 @@ export default function JournalSection({
       </div>
 
       <Suspense fallback={null}>
-        {selectedNote && <PersonalNoteModal note={selectedNote} onClose={() => setSelectedNote(null)} />}
-        {bookDetailsOpen && <BookDetailsModal isOpen={bookDetailsOpen} onClose={() => setBookDetailsOpen(false)} onReadBook={() => onOpenBook?.(null)} />}
+        {selectedNote && managed.visible(selectedNote.id) && <PersonalNoteModal note={selectedNote} override={managed.map.get(selectedNote.id)?.metadata} onClose={() => setSelectedNote(null)} />}
+        {bookDetailsOpen && managed.visible(bookId) && <BookDetailsModal override={managed.map.get(bookId)?.metadata} isOpen={bookDetailsOpen} onClose={() => setBookDetailsOpen(false)} onReadBook={() => onOpenBook?.(null)} />}
       </Suspense>
     </section>
   );
