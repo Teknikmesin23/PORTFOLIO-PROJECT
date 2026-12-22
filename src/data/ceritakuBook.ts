@@ -405,15 +405,35 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Pada tahun terakhir sekolah, aku punya banyak rencana tentang kampus dan sedikit pengalaman menerima penolakan. Ketika hasil seleksi tidak sesuai harapan, aku mulai membaca penolakan itu sebagai penilaian atas seluruh kemampuanku. Padahal satu hasil hanya bisa menjelaskan satu hal: aku belum mendapat tempat lewat jalur itu."
+        "text": "Di tahun terakhirku di bangku sekolah, masa depan mulai terasa semakin dekat. Dahulu, aku hanya perlu memikirkan pelajaran dan apa yang akan kulakukan keesokan harinya. Kini, aku harus mulai memilih jalan yang akan menentukan beberapa tahun berikutnya dalam hidupku. Aku memiliki impian untuk melanjutkan pendidikan ke perguruan tinggi, sebuah keinginan yang ingin kuperjuangkan dengan sungguh-sungguh. Sejak kepergian Ibu, impian itu juga menjadi salah satu alasan bagiku untuk terus berjalan."
       },
       {
         "kind": "text",
-        "text": "Menjelang akhir Mei 2023, aku kembali mendaftar ke sebuah perguruan tinggi di Yogyakarta. Pada 27 Mei, saat sedang menghabiskan waktu bersama beberapa teman, aku menerima kabar yang sudah lama kutunggu. Sebagian besar penolakanku dahulu kusimpan seperti daftar pintu yang tertutup. Kabar itu membuatku melihat hal lain: ternyata aku masih mampu mengetuk setelah beberapa kali tidak dibukakan."
+        "text": "Kesempatan mengikuti seleksi perguruan tinggi melalui jalur prestasi membuatku semakin bersemangat. Aku mendaftar ke berbagai universitas dengan keyakinan bahwa setidaknya ada satu tempat yang akan menerimaku. Namun, setiap kali menantikan hasil seleksi, aku kembali dihadapkan pada penolakan. Aku mencoba lagi, menunggu lagi, dan kembali menerima kenyataan yang sama. Semakin banyak kesempatan yang berlalu, semakin sulit bagiku untuk mempertahankan keyakinan bahwa segala sesuatu akan berjalan sesuai rencana."
       },
       {
         "kind": "text",
-        "text": "Aku mulai kuliah pada September. Teknik Mesin memberiku sesuatu yang kusukai: masalah yang bisa diurai, ditelaah, dan diuji. Aku membawa semangat itu ke hampir semua bagian hidupku. Waktu itu belum terpikir bahwa tidak semua persoalan bisa kutuntaskan seperti sebuah soal, dan tidak semua keterlambatan harus dibayar dengan berlari lebih cepat."
+        "text": "Aku memang cukup keras kepala ketika menginginkan sesuatu. Ada perguruan tinggi yang begitu ingin kumasuki, sampai rasanya sulit membayangkan diriku berada di tempat lain. Setiap penolakan terasa seperti sedikit demi sedikit kehilangan masa depan yang telah kususun dalam pikiran. Akan tetapi, di balik rasa kecewa itu, aku masih menyimpan keinginan untuk belajar dan tumbuh. Jika jalan yang kuinginkan belum terbuka, aku harus berani mencari jalan lain."
+      },
+      {
+        "kind": "text",
+        "text": "Pada tengah malam, 27 Mei 2023, aku kembali menyelesaikan sebuah pendaftaran. Kali ini, pilihanku jatuh pada sebuah perguruan tinggi di Yogyakarta. Setelah sekian banyak percobaan, aku tidak lagi berani berharap terlalu jauh. Aku hanya ingin memberikan diriku satu kesempatan lagi, sebelum benar-benar memikirkan apa yang harus kulakukan selanjutnya. Aku tidak menyangka bahwa sebuah keputusan yang kuambil malam itu akan mengubah arah perjalananku."
+      },
+      {
+        "kind": "text",
+        "text": "Siang harinya, aku sedang menghabiskan waktu bersama gadis itu dan sepasang teman kami. Di tengah kebersamaan tersebut, sekitar pukul setengah satu, aku memeriksa pengumuman hasil seleksi. Kali ini aku tidak menemukan penolakan. Namaku akhirnya tercatat sebagai mahasiswa yang diterima di program studi Teknik Mesin, Universitas Muhammadiyah Yogyakarta. Setelah berulang kali membuka pengumuman dengan perasaan cemas dan menutupnya dengan kecewa, akhirnya aku membaca sebuah kabar yang membuatku bisa bernapas lebih lega."
+      },
+      {
+        "kind": "text",
+        "text": "Aku senang bahwa kabar itu datang ketika aku sedang bersamanya. Gadis yang dahulu hanya bisa kuajak bertukar surat melalui teman, kini berada di dekatku ketika salah satu pintu menuju masa depanku terbuka. Waktu telah membawa kami begitu jauh dari ruang kelas tempat pertama kali aku mengenalnya. Hari itu bukan hanya tentang diterimanya aku di sebuah perguruan tinggi, melainkan juga tentang sebuah kenangan bahagia bersama seseorang yang telah lama menjadi bagian dari hidupku."
+      },
+      {
+        "kind": "text",
+        "text": "Dengan persetujuan Ayah, aku menerima kesempatan itu tanpa banyak keraguan. Di antara rasa syukur atas kabar baik tersebut, aku kembali teringat kepada Ibu. Andai ia masih ada, tentu ada banyak hal yang ingin kuceritakan, mulai dari penolakan-penolakan yang pernah kuhadapi hingga akhirnya aku menemukan tempat untuk melanjutkan pendidikan. Aku tidak lagi bisa menyampaikan semuanya secara langsung. Namun, aku percaya bahwa doa dan kesungguhan dalam menjalani kesempatan itu merupakan salah satu cara untuk tetap membawa cinta Ibu dalam perjalananku."
+      },
+      {
+        "kind": "text",
+        "text": "September 2023 mempertemukanku dengan kehidupan yang sama sekali baru. Aku memasuki dunia perkuliahan dengan semangat yang besar, membawa berbagai rencana dan tekad untuk menyelesaikan pendidikan dalam tiga setengah tahun. Saat itu, aku mengira bahwa bagian tersulit dari perjuanganku telah berlalu karena akhirnya aku memperoleh kesempatan yang selama ini kucari. Aku belum tahu bahwa kelak impian-impian itu akan membawaku lebih jauh dari yang kubayangkan, sekaligus mengajarkanku bahwa tidak semua perjalanan akan berakhir sesuai dengan rencana awal."
       }
     ]
   },
