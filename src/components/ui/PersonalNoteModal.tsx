@@ -126,7 +126,7 @@ export function PersonalNoteModal({
         </h2>
         <div className="my-5 h-px w-16 bg-[var(--accent)]/70" aria-hidden="true" />
         <article lang={language} className="font-serif text-[17px] leading-[1.8] text-[var(--text-ink)] sm:text-[20px] sm:leading-[1.82]">
-          <p className="break-words first-letter:font-semibold">{loc.quote}</p>
+          <p className="break-words hyphens-auto text-justify [text-align-last:start] [text-wrap:pretty] first-letter:font-semibold">{loc.quote}</p>
         </article>
         <p className="mt-5 border-t border-[var(--border-line)] pt-4 text-right font-serif text-[14px] italic text-[var(--text-muted)]">— {note.attribution}</p>
         <p className="font-ea-mono mt-2 text-[10.5px] tracking-[0.08em] text-[var(--text-muted)] uppercase">
