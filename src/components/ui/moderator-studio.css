@@ -421,3 +421,10 @@
 .ms-list-heading strong,.ms-conversation-heading strong{font-size:14px;font-weight:700;line-height:1.25}
 .ms-list-heading small,.ms-conversation-heading small{font-size:10px;font-weight:500;line-height:1.25;color:var(--text-muted);margin:0}
 .moderator-studio .ms-list-heading,.moderator-studio .ms-conversation-heading{height:54px;min-height:54px;box-shadow:var(--pa-glass-shine)}
+
+.moderator-studio .ms-inline-reactions{display:inline-flex;align-items:center;min-width:0;max-width:100%;margin:0;gap:4px}
+.moderator-studio .ms-message-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.moderator-studio .ms-emoji-trigger{display:grid;place-items:center;flex:none;width:29px;height:29px;background:transparent;border:0;border-radius:50%;color:var(--text-muted);align-self:center}
+.moderator-studio .ms-emoji-trigger:hover:not(:disabled),.moderator-studio .ms-emoji-trigger[data-state=open]{background:var(--pa-glass-well);color:var(--text-ink)}
+.moderator-studio .ms-composer-row{align-items:flex-end}
+.moderator-studio .pc-emoji-popover{z-index:150}

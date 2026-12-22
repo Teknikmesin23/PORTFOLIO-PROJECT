@@ -1,10 +1,14 @@
 import './portfolio-admin.css';
 import './moderator-studio.css';
 import './admin-login-dialog.css';
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen, Lock, Eye, EyeOff, X, AlertCircle, ArrowRight, Check, ArrowUp, Maximize, Minimize, Reply, Search, Pencil, Trash2, Pin, PinOff, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen, Lock, Eye, EyeOff, X, AlertCircle, ArrowRight, Check, ArrowUp, Maximize, Minimize, Reply, Search, Pencil, Trash2, Pin, PinOff, MoreHorizontal, Smile, ThumbsUp, Heart, PartyPopper } from 'lucide-react';
+import * as Popover from '@radix-ui/react-popover';
+import Reactions,{type Reaction, type ReactionOption} from './reactions';
+import {getCommentsLocalePack} from '@/src/data/commentsTranslations';
 import PrivateModeratorChat from './PrivateModeratorChat';
+const EmojiPicker=lazy(()=>import('./IosEmojiPicker'));
 import StudioNavGlyph from './StudioNavGlyph';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
 import StudioPinSettings from './StudioPinSettings';
@@ -16,6 +20,12 @@ import {
   COMMENT_MAX_LENGTH,
   getAuthorInitials,
   normalizeCommentRecord,
+  normalizeReactions,
+  REACTION_KEYS,
+  loadViewerReactionsMap,
+  saveViewerReactionChoice,
+  insertEmojiAtCursor,
+  type ReactionKey,
   type CommentRow,
   type VisitorComment,
 } from '@/src/utils/comments';
@@ -174,6 +184,12 @@ export default function ModeratorPage() {
   const pinValid = /^[0-9]{6}$/.test(password);
   const canSubmit = recoveryMode ? !!password : pinValid;
   const [rows, setRows] = useState<PublicCommentRow[]>([]);
+  const reactionCopy=useMemo(()=>getCommentsLocalePack(language),[language]);
+  const [viewerReactions,setViewerReactions]=useState(()=>loadViewerReactionsMap());
+  const reactionPending=useRef(new Set<string>());
+  const [emojiOpen,setEmojiOpen]=useState(false);
+  const conversationRef=useRef<HTMLElement|null>(null);
+  const reactionOptions:ReactionOption[]=useMemo(()=>[{id:'like',label:reactionCopy.reactions.like,icon:ThumbsUp},{id:'love',label:reactionCopy.reactions.love,icon:Heart},{id:'party',label:reactionCopy.reactions.party,icon:PartyPopper}],[reactionCopy.reactions]);
   const [ownedCommentIds,setOwnedCommentIds]=useState<Set<string>>(new Set());
   const [actionMenu,setActionMenu]=useState<string|null>(null);
   const [confirmDelete,setConfirmDelete]=useState<string|null>(null);
@@ -253,7 +269,7 @@ export default function ModeratorPage() {
   useEffect(() => {
     // Never carry a draft to a different reply target after a public comment is removed or reordered.
     setDraft('');
-    setNotice(false);
+    setNotice(false);setEmojiOpen(false);
   }, [selected?.root.id, replyTarget?.id]);
 
   const endSession = useCallback(async (reason: MessageKey | null = null) => {
@@ -262,7 +278,7 @@ export default function ModeratorPage() {
       setIdentity(null);
       setLoginVerified(false);
       setShowPassword(false);
-      setRows([]);setOwnedCommentIds(new Set());setActionMenu(null);setConfirmDelete(null);setEditTarget(null);setEditDraft('');setModerationStatus(null);
+      setRows([]);setEmojiOpen(false);setOwnedCommentIds(new Set());setActionMenu(null);setConfirmDelete(null);setEditTarget(null);setEditDraft('');setModerationStatus(null);
       setSelectedId(null);
       setTargetId(null);
       setPassword('');
@@ -628,6 +644,33 @@ export default function ModeratorPage() {
     return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(language, { dateStyle: 'medium', timeStyle: 'short' });
   };
 
+  const addEmoji=(emoji:string)=>{
+    const el=replyInputRef.current;
+    const result=insertEmojiAtCursor(draft,emoji,el?.selectionStart??draft.length,el?.selectionEnd??draft.length,COMMENT_MAX_LENGTH);
+    setEmojiOpen(false);
+    if(result.truncated){setModerationStatus({kind:'error',text:reactionCopy.errorMessageTooLong});return;}
+    setDraft(result.value);
+    window.requestAnimationFrame(()=>{const input=replyInputRef.current;if(input){input.focus();input.setSelectionRange(result.caretPos,result.caretPos);}});
+  };
+  const handleReaction=async(comment:VisitorComment,change:{id:string;reacted:boolean})=>{
+    if(!client||!identity||!wideEnough||comment.isDeleted||busy||reactionPending.current.has(comment.id))return;
+    const key=change.id as ReactionKey;if(!REACTION_KEYS.includes(key))return;
+    const existing=loadViewerReactionsMap();
+    if(Boolean(existing[comment.id]?.[key])===change.reacted){setViewerReactions(existing);return;}
+    reactionPending.current.add(comment.id);setModerationStatus(null);
+    try{
+      const {data,error}=await client.rpc('increment_comment_reaction',{target_comment_id:comment.id,reaction_key:key,delta:change.reacted?1:-1});
+      if(error||!data||typeof data!=='object')throw Error();
+      const map=saveViewerReactionChoice(comment.id,key,change.reacted);
+      if(mounted.current){setViewerReactions(map);setRows(prev=>prev.map(row=>row.id===comment.id?{...row,reactions:normalizeReactions(data)}:row));}
+    }catch{if(mounted.current)setModerationStatus({kind:'error',text:reactionCopy.errorReactionFailed});}
+    finally{reactionPending.current.delete(comment.id);}
+  };
+  const renderReactions=(comment:VisitorComment)=>{
+    const viewer=viewerReactions[comment.id]??{};
+    const list:Reaction[]=REACTION_KEYS.map(id=>({id,count:comment.reactions[id]??0,reacted:Boolean(viewer[id])})).filter(r=>r.count>0);
+    return <Reactions options={reactionOptions} value={list} label={reactionCopy.reactionBarAria} addLabel={reactionCopy.addReactionLabel} closeLabel={reactionCopy.closeReactionLabel} reactionSingular={reactionCopy.reactionSingular} reactionPlural={reactionCopy.reactionPlural} includingYoursLabel={reactionCopy.includingYoursLabel} onOpenChange={open=>{if(open){setActionMenu(null);setEmojiOpen(false);}}} portalContainer={fullScreen?studioRoot.current??undefined:undefined} onValueChange={(_,change)=>void handleReaction(comment,change)}/>;
+  };
   const renderComment = (comment: VisitorComment) => {
     const moderator = !comment.isDeleted && moderatorIds.has(comment.id);
     const isOwnModeratorComment = moderator && ownedCommentIds.has(comment.id);
@@ -649,7 +692,8 @@ export default function ModeratorPage() {
           {!comment.isDeleted && !selected?.root.isDeleted && (
             <button type="button" disabled={busy} aria-pressed={replyTarget?.id === comment.id} onClick={() => selectReply(comment)} className="ms-reply-action" title={copy.reply} aria-label={copy.reply+' '+comment.authorName}><Reply size={15} aria-hidden="true" /></button>
           )}
-          {canManage&&<button type="button" disabled={busy} className="ms-reply-action" aria-expanded={actionMenu===comment.id} aria-label={manageCopy[0]} title={manageCopy[0]} onClick={()=>{setConfirmDelete(null);setActionMenu(v=>v===comment.id?null:comment.id);}}><MoreHorizontal size={17}/></button>}
+          {!comment.isDeleted&&<div className="ms-inline-reactions">{renderReactions(comment)}</div>}
+          {canManage&&<button type="button" disabled={busy} className="ms-reply-action" aria-expanded={actionMenu===comment.id} aria-label={manageCopy[0]} title={manageCopy[0]} onClick={()=>{setConfirmDelete(null);setEmojiOpen(false);setActionMenu(v=>v===comment.id?null:comment.id);}}><MoreHorizontal size={17}/></button>}
           </div>
           {canManage&&actionMenu===comment.id&&<div className="ms-action-menu">
             {isOwnModeratorComment&&<button type="button" disabled={busy} onClick={()=>{setActionMenu(null);setEditTarget(comment.id);setEditDraft(comment.message);}}><Pencil size={15}/>{manageCopy[1]}</button>}
@@ -760,7 +804,7 @@ export default function ModeratorPage() {
                     </div>
                   </section>
                   <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={21} aria-valuemax={55} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(21,Math.min(55,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?21:55);}}} onDoubleClick={()=>setListWidth(29)}><span/></div>
-                  <section aria-label={studioCopy.conversation} className="moderator-studio-conversation">
+                  <section ref={conversationRef} aria-label={studioCopy.conversation} className="moderator-studio-conversation">
                     <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name">{selected.root.authorName}{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{language==='id'?'Komentar publik':language==='en'?'Public comment':studioCopy.workspace} · {selected.replies.length} {copy.replies.toLowerCase()}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
                     {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
                       <>
@@ -774,6 +818,7 @@ export default function ModeratorPage() {
                             <div className="ms-composer-row">
                               <textarea ref={replyInputRef} id="moderator-reply-input" value={draft} onChange={(event)=>setDraft(event.target.value)} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={1} disabled={busy} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.keyCode!==229){event.preventDefault();if(draft.trim()&&!busy)event.currentTarget.form?.requestSubmit();}}} className="ms-reply-input"/>
                               <span className="ms-draft-count">{draft.length>0?draft.length+'/'+COMMENT_MAX_LENGTH:''}</span>
+                              <Popover.Root open={emojiOpen} onOpenChange={v=>{setEmojiOpen(v);if(v)setActionMenu(null);}}><Popover.Trigger asChild><button type="button" disabled={busy} className="ms-emoji-trigger" title="Emoji" aria-label="Emoji"><Smile size={18}/></button></Popover.Trigger><Popover.Portal container={fullScreen?studioRoot.current??undefined:undefined}><Popover.Content className="pc-emoji-popover" side="top" align="end" sideOffset={10} collisionBoundary={conversationRef.current??undefined} collisionPadding={12} avoidCollisions sticky="always"><Suspense fallback={<Loader2 size={16} className="animate-spin"/>}><EmojiPicker onSelectEmoji={addEmoji} searchPlaceholder={reactionCopy.emojiSearchPlaceholder} height={320} themeOverride={studioTheme}/></Suspense></Popover.Content></Popover.Portal></Popover.Root>
                               <button type="submit" disabled={busy||!draft.trim()} className="ms-send" aria-label={copy.send} title={copy.send}>{busy?<Loader2 size={17} className="animate-spin"/>:<ArrowUp size={18} aria-hidden="true"/>}</button>
                             </div>
                           </form>

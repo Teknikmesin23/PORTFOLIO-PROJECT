@@ -63,6 +63,8 @@ export interface ReactionsProps {
   includingYoursLabel?: string;
   onOpenChange?: (open: boolean) => void;
   className?: string;
+  /** Optional portal target for native fullscreen workspaces. */
+  portalContainer?: HTMLElement;
 }
 
 const enter = [...motionTokens.ease.enter] as [number, number, number, number];
@@ -456,6 +458,7 @@ export function Reactions({
   includingYoursLabel = "including yours",
   onOpenChange,
   className,
+  portalContainer,
 }: ReactionsProps) {
   const reduced = useReduced();
   const groupId = useId();
@@ -636,7 +639,7 @@ export function Reactions({
             </PopoverPrimitive.Trigger>
             <AnimatePresence>
               {open && (
-                <PopoverPrimitive.Portal forceMount>
+                <PopoverPrimitive.Portal forceMount container={portalContainer}>
                   <PopoverPrimitive.Content
                     forceMount
                     asChild
