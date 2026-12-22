@@ -634,19 +634,8 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "My Story Is Not Over Yet"
-      },
-      {
-        "kind": "text",
-        "text": "Aku pernah ingin menggenggam cukup banyak agar bisa membahagiakan semua orang yang kucintai. Setelah kehilangan beberapa di antaranya, aku belajar membangun sesuatu yang berbeda: hidup yang masih layak dijalani, dan rumah yang cukup hangat untuk diceritakan suatu hari nanti."
-      },
-      {
-        "kind": "text",
-        "text": "Ini akhir sebuah bab, bukan akhir ceritaku."
-      },
-      {
-        "kind": "text",
-        "text": "Ananda Nur Daffa Zain · Edisi Pertama"
+        "text": "The end of a chapter, not the end of my story.",
+        "italic": true
       }
     ]
   },
