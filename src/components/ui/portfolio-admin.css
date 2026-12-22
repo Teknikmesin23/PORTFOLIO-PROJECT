@@ -99,3 +99,12 @@
 @media(min-width:901px) and (max-width:1100px){.pa-layout{grid-template-columns:165px minmax(285px,min(var(--pa-editor-width,32%),calc(100% - 495px))) 8px minmax(0,1fr);gap:6px}}
 
 .pa-header h2{font-size:20px;font-weight:750;letter-spacing:.035em;margin:0;line-height:1.15}.pa-brand{gap:12px}@media(max-width:500px){.pa-header h2{font-size:17px;letter-spacing:.025em}}
+
+/* Native platform font and restrained, compositor-friendly UI motion. */
+.pa-shell{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+.pa-shell :is(button,input,select,textarea){font-family:inherit}
+.pa-shell :is(.pa-button,.pa-quicknav button,.pa-shortcuts button,.pa-device-chooser button,.pa-mobile-switch button){transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s cubic-bezier(.2,.75,.3,1)}
+.pa-shell :is(.pa-button,.pa-quicknav button,.pa-shortcuts button,.pa-device-chooser button,.pa-mobile-switch button):active:not(:disabled){transform:scale(.975)}
+.pa-editor,.pa-list,.pa-legacy{animation:pa-reveal .18s cubic-bezier(.2,.7,.3,1) both}
+@keyframes pa-reveal{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.pa-shell *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
