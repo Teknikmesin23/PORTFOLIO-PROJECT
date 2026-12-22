@@ -17,6 +17,7 @@ import {
 import {
   AdminAuthorName,
   AdminAvatar,
+  AdminRoleBadge,
 } from "@/src/components/ui/AdminIdentityBadge";
 import {
   canAutoplayRun,
@@ -142,6 +143,13 @@ function VisitorRoleChip({
       {label}
     </span>
   );
+}
+
+function PublicCommentRoleBadge({item,labels}:{item:VisitorComment;labels:CleanTestimonialLabels}) {
+  if(item.isDeleted)return null;
+  if(item.isAdmin)return <AdminRoleBadge label={labels.adminRoleLabel} compact/>;
+  if(item.isModerator)return <span data-testid="moderator-role-badge" className="font-ea-mono inline-flex shrink-0 items-center gap-1 rounded-full border border-teal-500/40 bg-teal-500/10 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-teal-700 dark:text-teal-300"><BadgeCheck size={11} aria-hidden="true"/>Moderator</span>;
+  return <VisitorRoleChip label={labels.visitorRoleLabel} compact/>;
 }
 
 function formatCommentTimestamp(
@@ -905,7 +913,7 @@ export function CleanTestimonial({
 
                   {!currentRoot.isDeleted && (
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      {!currentRoot.isAdmin&&!currentRoot.isModerator&&<VisitorRoleChip label={labels.visitorRoleLabel} compact/>}
+                      <PublicCommentRoleBadge item={currentRoot} labels={labels}/>
 
                       {timestampText && (
                         <time
@@ -1111,7 +1119,7 @@ export function CleanTestimonial({
                               </div>
 
                               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                                {!reply.isAdmin&&!reply.isModerator&&<VisitorRoleChip label={labels.visitorRoleLabel} compact/>}
+                                <PublicCommentRoleBadge item={reply} labels={labels}/>
 
                                 {replyTimestamp && (
                                   <time
