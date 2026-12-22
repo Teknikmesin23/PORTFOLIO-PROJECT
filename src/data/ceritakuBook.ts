@@ -447,15 +447,47 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Di kampus aku lebih akrab dengan tugas dan target akademik daripada rapat organisasi. Aku ingin menguasai apa yang kupelajari dan lulus sesuai rencana. Ketika muncul kesempatan belajar di Taiwan, aku melihatnya sebagai jalan untuk memperluas pengalaman, juga sebagai ujian atas keberanian yang selama ini ingin kumiliki."
+        "text": "September 2023 menjadi awal kehidupanku sebagai mahasiswa. Aku memasuki lingkungan kampus dengan semangat yang besar, terlebih setelah semua perjuangan untuk sampai ke sana. Sejak awal, aku sudah menetapkan target untuk menyelesaikan studi dalam waktu tiga setengah tahun. Aku ingin belajar dengan sungguh-sungguh, memperoleh hasil yang baik, dan membuktikan kepada diriku sendiri bahwa kesempatan yang akhirnya kudapatkan tidak akan kusia-siakan."
       },
       {
         "kind": "text",
-        "text": "Pergi membuatku mengerti berapa banyak hal yang selama ini kuanggap biasa: mengetahui kepada siapa harus bertanya, terbiasa dengan lingkungan sendiri, dan bisa pulang tanpa terlebih dahulu menghitung seberapa jauh perjalanan itu. Di tempat baru, aku belajar bahwa aku tidak selalu harus kelihatan tahu apa yang kulakukan. Kadang kemajuan hanya berarti berani mengakui bahwa aku belum paham."
+        "text": "Masa perkenalan kampus mempertemukanku dengan banyak wajah baru, mulai dari kegiatan di tingkat universitas hingga fakultas dan program studi. Suasana itu berbeda dari kehidupan sekolah yang selama ini kukenal. Di kampus, tidak ada lagi seseorang yang setiap hari mengingatkanku tentang pekerjaan yang harus kuselesaikan. Aku mulai menyusun waktuku sendiri, menentukan hal-hal yang perlu kuutamakan, dan belajar bertanggung jawab atas keputusan-keputusan kecil yang kuambil. Semuanya terasa baru, tetapi justru itulah yang membuatku begitu bersemangat menjalaninya."
       },
       {
         "kind": "text",
-        "text": "Kenyataan tidak sepenuhnya mengikuti rencana. Ketika aku memilih kembali, ada bagian diriku yang malu karena telah membayangkan akhir yang berbeda. Lama-kelamaan aku bisa menghargai dua keputusan itu sekaligus: keberanian saat pergi dan keberanian saat menerima bahwa arahku perlu berubah."
+        "text": "Sebagai mahasiswa Teknik Mesin, aku mulai terbiasa dengan kesibukan perkuliahan, tugas, dan berbagai hal baru yang harus kupelajari. Hari-hariku lebih banyak kuhabiskan untuk mengejar target akademik. Aku cukup menikmati proses itu, meskipun tidak semua hal mudah kupahami sejak pertama kali mempelajarinya. Aku menyukai perasaan ketika sesuatu yang semula rumit akhirnya dapat kupahami melalui usaha sendiri. Saat itu, aku merasa sedang berjalan menuju masa depan yang telah lama kubayangkan."
+      },
+      {
+        "kind": "text",
+        "text": "Memasuki semester ketiga dan keempat, beberapa hal mulai berubah. Pencapaian akademikku tidak lagi sepenuhnya sesuai dengan target, sementara rencana yang sebelumnya kususun mulai bergeser. Di tengah perjalanan itu, aku menemukan kesempatan mengikuti program gelar ganda di Taiwan. Kesempatan tersebut membuatku tertarik untuk mencoba sesuatu yang berbeda. Aku ingin memperluas pengalaman, mengenal cara belajar di lingkungan lain, dan melihat sejauh mana aku mampu berkembang di luar tempat yang sudah kukenal."
+      },
+      {
+        "kind": "text",
+        "text": "Pada semester kelima, aku akhirnya melanjutkan pendidikan di Taiwan. Keberangkatan itu membawa harapan yang cukup besar. Aku membayangkan pengalaman baru yang mungkin tidak akan kudapatkan apabila hanya bertahan di lingkungan yang sama. Namun, setelah menjalaninya sendiri, aku mulai memahami bahwa belajar jauh dari rumah bukan hanya tentang menghadapi mata kuliah yang berbeda. Ada lingkungan baru, kebiasaan baru, dan kehidupan sehari-hari yang harus kujalani tanpa banyak hal yang selama ini membuatku merasa nyaman."
+      },
+      {
+        "kind": "text",
+        "text": "Ada banyak hal yang kusukai dari kehidupan di Taiwan. Kota-kotanya terasa maju, bersih, aman, dan tertata dengan baik. Aku menikmati suasana yang nyaman dan ketertiban dalam kehidupan sehari-hari, meskipun biaya hidup di sana relatif lebih tinggi daripada yang biasa kujalani. Bahkan setelah kembali ke Indonesia, ada kalanya aku merindukan suasana itu. Pengalaman tinggal di Taiwan meninggalkan kenangan yang menyenangkan, dan bukan karena aku tidak menyukai tempat itu kemudian aku memilih pulang."
+      },
+      {
+        "kind": "text",
+        "text": "Kesulitan yang kurasakan lebih banyak berasal dari kehidupan akademik. Aku menghadapi mata kuliah yang tidak selalu sesuai dengan kemampuanku, sementara perbedaan bahasa dan cara berkomunikasi membuatku tidak mudah memahami penjelasan selama perkuliahan. Aku juga tidak selalu menemukan teman yang sejalan untuk bertukar pikiran dan berbagi pengalaman. Aku berusaha menyesuaikan diri, tetapi semakin lama aku mulai mempertanyakan apakah jalur pendidikan yang sedang kutempuh masih tepat untukku."
+      },
+      {
+        "kind": "text",
+        "text": "Ada perasaan yang cukup sulit dijelaskan ketika aku memikirkan keputusan untuk pulang. Di satu sisi, aku menyukai kehidupan di sana dan masih ingin menikmati pengalaman yang belum tentu akan datang dua kali. Di sisi lain, aku harus memikirkan tujuan utama keberangkatanku, yaitu menyelesaikan pendidikan dengan baik. Aku mulai menyadari bahwa merasa nyaman tinggal di suatu tempat dan merasa cocok menjalani pendidikan di tempat itu merupakan dua hal yang berbeda. Tidak semua hal harus buruk sebelum seseorang memutuskan untuk memilih jalan lain."
+      },
+      {
+        "kind": "text",
+        "text": "Keputusan untuk kembali bukanlah sesuatu yang mudah kuambil. Aku sudah berangkat dengan membawa rencana dan harapan, sehingga meninggalkan program tersebut berarti harus menerima bahwa sebagian dari rencana itu tidak akan terlaksana. Setelah mempertimbangkan keadaan dan kemampuanku, akhirnya aku memilih kembali melanjutkan pendidikan di Indonesia. Aku tidak menganggap pengalaman di Taiwan sebagai waktu yang sia-sia. Setidaknya, aku telah mencoba sesuatu yang dahulu hanya bisa kubayangkan, dan dari sana aku lebih memahami diriku sendiri."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika kembali menjalani perkuliahan pada semester enam, aku berhadapan dengan persoalan yang berbeda. Aku harus menyesuaikan kembali rencana studi, menyelesaikan berbagai tanggung jawab akademik, dan mengejar waktu yang tersisa. Keinginan untuk lulus dalam tiga setengah tahun masih ada, tetapi aku tahu bahwa mewujudkannya tidak akan semudah yang dahulu kurencanakan. Tidak jarang aku merasa kewalahan. Meski begitu, aku tetap berusaha menyelesaikan satu demi satu kewajiban yang ada di hadapanku."
+      },
+      {
+        "kind": "text",
+        "text": "Jika saat itu aku tidak pernah berangkat, mungkin aku akan selalu bertanya-tanya seperti apa kehidupan yang bisa kujalani di tempat lain. Kini aku memiliki jawabannya sendiri, meskipun tidak sepenuhnya seperti yang kuharapkan. Aku kembali dengan perjalanan yang berbeda, tetapi tetap dengan keinginan untuk menyelesaikan pendidikanku. Sementara semua itu berlangsung, aku juga sedang belajar menjalani sisi lain kehidupan, yaitu bagaimana rasanya berusaha memenuhi kebutuhan sendiri. Sebuah keinginan yang awalnya sederhana, tetapi kemudian membawaku pada pengalaman yang jauh lebih rumit."
       }
     ]
   },
