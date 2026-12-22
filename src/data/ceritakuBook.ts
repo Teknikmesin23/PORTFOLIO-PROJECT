@@ -245,15 +245,19 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Di Balikpapan aku belajar bahwa jauh dari rumah tidak selalu bisa diukur dengan jarak. Ada hari ketika aku menjalani kerja praktik seperti biasa, lalu seusainya ingin menceritakan sesuatu yang sederhana: apa yang kupelajari, apa yang gagal kupahami, atau seberapa lelah aku hari itu. Aku tahu kepada siapa aku ingin bercerita. Justru itu yang paling sulit."
+        "text": "Dahulu, pulang adalah sesuatu yang tidak pernah benar-benar kupikirkan. Bagiku, rumah selalu menjadi tempat yang akan tetap ada, sejauh apa pun aku pergi dan selama apa pun aku berada di luar. Ada seseorang yang menunggu, ada tempat untuk menceritakan hal-hal kecil yang terjadi sepanjang hari, dan ada perasaan tenang yang saat itu kukira akan selalu menjadi bagian dari kehidupanku."
       },
       {
         "kind": "text",
-        "text": "Aku pernah mengira perkara terbesar dalam hidup adalah pergi cukup jauh. Aku ingin melampaui apa yang dahulu bisa kubayangkan. Setelah pergi, ternyata ada pertanyaan lain yang lebih lama tinggal: bagaimana caranya pulang ketika orang yang membuat rumah terasa seperti rumah sudah tidak ada?"
+        "text": "Hingga pada suatu pagi di bulan Januari 2022, sebuah kabar mengubah caraku memandang segala sesuatu. Ibu telah pergi. Sejak hari itu, aku mulai memahami bahwa seseorang dapat kehilangan lebih dari sekadar kehadiran orang yang dicintainya. Ada kebiasaan, harapan, dan begitu banyak rencana sederhana yang ikut berubah ketika seseorang yang begitu berarti tidak lagi berada di tempatnya."
       },
       {
         "kind": "text",
-        "text": "Untuk menjawabnya, aku harus kembali ke masa ketika kata pulang masih berarti berakhirnya jam sekolah. Saat itu aku belum mengenal kehilangan. Aku hanya mengenal kegembiraan kecil yang cukup penting untuk kutuliskan dalam sepucuk surat."
+        "text": "Waktu terus berjalan sebagaimana mestinya. Aku melanjutkan pendidikan, mengejar impian, bertemu dengan orang-orang baru, dan mencoba menemukan tempatku di tengah kehidupan yang semakin luas. Ada keberhasilan yang pernah begitu kuinginkan, ada pula kegagalan yang membuatku mempertanyakan arah perjalananku sendiri. Di antara semuanya, perlahan aku menyadari bahwa menjadi dewasa ternyata bukan sekadar tentang sejauh mana seseorang mampu melangkah, tetapi juga tentang bagaimana ia menerima hal-hal yang tidak lagi dapat diubah."
+      },
+      {
+        "kind": "text",
+        "text": "Buku ini bermula dari perjalanan itu. Dari seorang anak yang tumbuh dengan cinta dan harapan, kemudian belajar menghadapi kehilangan, memahami arti pertemuan, dan menemukan kembali keberanian untuk melangkah. Jika hari ini aku masih memiliki banyak hal yang belum berhasil kuwujudkan, setidaknya aku masih memiliki kesempatan untuk mencoba. Dan selama kesempatan itu masih ada, aku percaya bahwa ceritaku belum selesai."
       }
     ]
   },
