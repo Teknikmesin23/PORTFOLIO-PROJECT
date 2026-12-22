@@ -44,3 +44,5 @@
 .dark .av-mark{background:linear-gradient(160deg,#2e333f,#20232b);box-shadow:inset 0 1px 0 #ffffff25,0 5px 16px -9px #0009}
 
 .dark .av-mark img{filter:invert(1) hue-rotate(180deg)}
+
+.av-mark{background:#f7f6f2!important}.dark .av-mark img{filter:none!important}

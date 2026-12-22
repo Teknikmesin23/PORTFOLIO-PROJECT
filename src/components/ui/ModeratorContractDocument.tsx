@@ -53,6 +53,7 @@ const units:Record<ContractFields['duration_unit'],string>={days:'hari',months:'
 const statusLabels:Record<string,string>={
   draft:'Draf',
   pending:'Menunggu tanda tangan',
+  partially_signed:'Menunggu tanda tangan kedua',
   pending_owner:'Menunggu tanda tangan pemilik',
   pending_moderator:'Menunggu tanda tangan moderator',
   awaiting_owner:'Menunggu tanda tangan pemilik',
