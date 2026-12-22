@@ -255,9 +255,16 @@ export function BookDetailsModal({
       onClick={onClose}
     >
       <div
-        className="liquid-glass-card relative max-h-[calc(100svh-1.5rem)] w-full max-w-[1060px] overflow-y-auto rounded-[28px] p-5 text-[var(--text-ink)] sm:p-6"
+        className="book-detail-panel liquid-glass-card relative max-h-[calc(100svh-1.5rem)] w-full max-w-[1060px] overflow-y-auto rounded-[28px] p-5 text-[var(--text-ink)] sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
+        <style>{`
+          @keyframes book-detail-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+          @keyframes book-detail-copy-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+          .book-detail-panel { animation: book-detail-enter 240ms ease-out both; }
+          .book-detail-copy { animation: book-detail-copy-enter 360ms ease-out 90ms both; }
+          @media (prefers-reduced-motion: reduce) { .book-detail-panel, .book-detail-copy { animation: none; } }
+        `}</style>
         <button
           type="button"
           onClick={onClose}
@@ -298,11 +305,11 @@ export function BookDetailsModal({
               {CERITAKU_BOOK_META.author}
             </p>
             <p className="mt-3 font-ea-mono text-[10.5px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">{labels.synopsis}</p>
-            <p className="mt-1.5 text-left text-[13.5px] leading-[1.55] text-[var(--text-ink)]/90">
+            <p className="book-detail-copy mt-1.5 text-left text-[13.5px] leading-[1.55] text-[var(--text-ink)]/90">
               {synopsis}
             </p>
           </div>
-        <dl className="mt-3 grid grid-cols-2 gap-1.5 text-center text-[12px] sm:grid-cols-3">
+        <dl className="book-detail-copy mt-3 grid grid-cols-2 gap-1.5 text-center text-[12px] sm:grid-cols-3">
               <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
                 <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
                   {s.pubYear}
@@ -338,7 +345,7 @@ export function BookDetailsModal({
                 <dd className="mt-0.5 font-medium">{bookMeta.plannedSigningDate}</dd>
               </div>
             </dl>
-            <div className="mt-3">
+            <div className="book-detail-copy mt-3">
               <p className="font-ea-mono mb-1.5 text-center text-[10px] font-semibold tracking-[0.15em] text-[var(--text-muted)] uppercase">{labels.editions}</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {([{ name: labels.en, words: englishWords, primary: true }, { name: labels.id, words: indonesianWords, primary: false }]).map(edition => (
