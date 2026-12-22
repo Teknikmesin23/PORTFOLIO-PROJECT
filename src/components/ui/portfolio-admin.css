@@ -760,3 +760,16 @@
 .pa-shell .pa-legacy button.liquid-glass-pill-btn[aria-pressed=true]:hover{filter:brightness(.97)}
 .dark .pa-shell .pa-legacy button.liquid-glass-pill-btn[aria-pressed=true]:hover{filter:brightness(1.08)}
 .pa-shell .pa-legacy button.liquid-glass-pill-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Independently resize the comments list and selected thread on desktop. */
+.pc-list-splitter{display:none}
+@media(min-width:751px){
+ .pa-shell .pc-inbox.pc-mail{grid-template-columns:minmax(200px,min(var(--pc-live-list,var(--pc-list-width,34%)),calc(100% - 290px))) 10px minmax(0,1fr);gap:0;transition:grid-template-columns .22s cubic-bezier(.17,.82,.26,1)}
+ .pa-shell .pc-inbox.pc-mail.pc-list-resizing{transition:none!important;cursor:col-resize;user-select:none}
+ .pc-thread-list{border-right:0}
+ .pc-list-splitter{display:flex;align-items:center;justify-content:center;align-self:stretch;cursor:col-resize;touch-action:none;min-width:0;background:var(--pa-glass-well);border-inline:1px solid var(--pa-glass-line);outline-offset:-2px}
+ .pc-list-splitter span{width:3px;height:38px;border-radius:999px;background:color-mix(in srgb,var(--text-muted) 34%,transparent);box-shadow:var(--pa-glass-shine);transition:height .16s ease,background .16s ease}
+ .pc-list-splitter:hover span,.pc-list-splitter:focus-visible span,.pc-list-resizing .pc-list-splitter span{height:48px;background:var(--accent)}
+ .pc-list-splitter:focus-visible{outline:2px solid var(--accent)}
+}
+@media(prefers-reduced-motion:reduce){.pa-shell .pc-inbox.pc-mail,.pc-list-splitter span{transition:none!important}}
