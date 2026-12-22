@@ -282,7 +282,7 @@ function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile)
  * page fits comfortably inside its matte folio with zero internal scrolling.
  */
 function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false, narrowMobile = false): BookPageModel[] {
-  const standardProfile = isDesktopSpread ? SPREAD_PROFILE : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 30, maxLines: 17.5, titleLineThreshold: 20 } : MOBILE_PROFILE;
+  const standardProfile = isDesktopSpread ? SPREAD_PROFILE : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
   const pages: BookPageModel[] = [];
 
   pages.push({
@@ -930,7 +930,7 @@ export default function BookReaderPage({
 
   const isDesktopSpread = useMediaQuery('(min-width: 1024px)');
   const roomyFront = useMediaQuery('(min-width: 1440px)');
-  const narrowMobile = useMediaQuery('(max-width: 420px)');
+  const narrowMobile = useMediaQuery('(max-width: 359px)');
   const isShortViewport = useMediaQuery('(max-height: 740px)');
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
@@ -1025,7 +1025,7 @@ export default function BookReaderPage({
           ? window.matchMedia('(min-width: 1024px)').matches
           : false;
       const roomyInit = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1440px)').matches : false;
-      const initialPages = paginateBook(chapters, spreadInit, roomyInit, typeof window !== 'undefined' && window.matchMedia('(max-width: 420px)').matches);
+      const initialPages = paginateBook(chapters, spreadInit, roomyInit, typeof window !== 'undefined' && window.matchMedia('(max-width: 359px)').matches);
       const idx = initialPages.findIndex(
         (p) => p.kind === 'chapter' && p.chapterSlug === initialChapter.slug
       );
@@ -2442,7 +2442,7 @@ export default function BookReaderPage({
                             <span className="font-ea-mono block text-[8.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase">
                               {localized.label}
                             </span>
-                            <span className="block truncate text-[12.5px] font-medium text-[var(--text-ink)] group-hover:text-[var(--accent-text)]">
+                            <span className="block break-words text-[12.5px] font-medium leading-snug text-[var(--text-ink)] group-hover:text-[var(--accent-text)]">
                               {localized.title}
                             </span>
                           </span>
