@@ -283,7 +283,7 @@ const reveal = (reduceMotion: boolean | null, delay: number, duration = 1): Tran
   if (reduceMotion) return { duration: 0 }
   // Keep essential content visible promptly on narrow touch screens. Desktop retains its full entrance.
   const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
-  return mobile ? { duration: 0 } : { delay, duration, ease: EASE }
+  return mobile ? { duration: 0 } : { delay: Math.min(delay, 0.12), duration: Math.min(duration, 0.42), ease: EASE }
 }
 
 
@@ -480,96 +480,23 @@ type MaskedWordProps = {
  * Splitting a word into letters drops the font's kerning between them, so each pair's kerning is measured once
  * the font has loaded and given back as a margin; the settled word then matches the unsplit one exactly
  */
-const measureKerning = (element: HTMLElement, text: string) => {
-  const context = document.createElement('canvas').getContext('2d')
-
-  if (!context) return []
-
-  const style = getComputedStyle(element)
-
-  // Measured as drawn: an uppercased name kerns its capitals, not the lowercase letters in the config
-  const shown = style.textTransform === 'uppercase' ? text.toUpperCase() : text
-
-  context.font = `${style.fontWeight} 100px ${style.fontFamily}`
-
-  const width = (value: string) => context.measureText(value).width
-
-  return [...shown].map((letter, index) => {
-    const next = shown[index + 1]
-
-    return next ? (width(letter + next) - width(letter) - width(next)) / 100 : 0
-  })
-}
-
-const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => {
-  // Context
-  const { MOTION } = useElias()
-
-  // States
-  const [kerning, setKerning] = useState< number[] >([])
-
-  // Refs
-  const wordRef = useRef< HTMLSpanElement >(null)
-
-  // Hooks
+// Native word kerning avoids layout measurements and dozens of animated spans at first paint.
+const MaskedWord = ({ text, delay, from }: MaskedWordProps) => {
   const reduceMotion = useReduce()
   const started = useIntroStarted()
   const mobile = useMediaQuery('(max-width: 767px)')
-
-  // Vars
-  const letters = [...text]
-  const offset = from === 'below' ? '105%' : '-105%'
-
-  useEffect(() => {
-    if (mobile) return
-    let active = true
-    let rafId = 0
-
-    document.fonts.ready.then(() => {
-      if (!active) return
-      rafId = window.requestAnimationFrame(() => {
-        if (active && wordRef.current) setKerning(measureKerning(wordRef.current, text))
-      })
-    })
-
-    return () => {
-      active = false
-      if (rafId) window.cancelAnimationFrame(rafId)
-    }
-  }, [text, mobile])
-
   if (mobile) return <span aria-hidden className='inline-block whitespace-nowrap'>{text}</span>
-
   return (
-    <span ref={wordRef} aria-hidden className='inline-block whitespace-nowrap'>
-      {letters.map((letter, index) => {
-        const order = reverse ? letters.length - 1 - index : index
-
-        return (
-          <span
-            key={`${letter}-${index}`}
-            className='ea-letter-mask inline-block'
-            style={kerning[index] ? { marginRight: `${kerning[index]}em` } : undefined}
-          >
-            <m.span
-              className='inline-block'
-              initial={{ transform: `translateY(${offset})` }}
-              animate={started ? { transform: 'translateY(0%)' } : undefined}
-              transition={reveal(reduceMotion, delay + order * MOTION.letterStagger, 1.05)}
-            >
-              {letter}
-            </m.span>
-          </span>
-        )
-      })}
+    <span aria-hidden className='ea-letter-mask inline-block whitespace-nowrap'>
+      <m.span className='inline-block'
+        initial={{ transform: from === 'below' ? 'translateY(105%)' : 'translateY(-105%)' }}
+        animate={started ? { transform: 'translateY(0%)' } : undefined}
+        transition={reveal(reduceMotion, delay, 0.35)}>
+        {text}
+      </m.span>
     </span>
   )
 }
-
-
-
-
-
 
 type CursorMode = 'dot' | 'link' | 'read'
 
@@ -1249,7 +1176,6 @@ const TomorrowLetter = () => {
 
   // States
   const [index, setIndex] = useState(0)
-  const [typed, setTyped] = useState(0)
   const [stage, setStage] = useState< Stage >('typing')
 
   // Refs
@@ -1265,7 +1191,7 @@ const TomorrowLetter = () => {
   // Vars
   const timing = MOTION.letter
   const message = LETTER.messages[index]
-  const shown = staticLetter ? message : message.slice(0, typed)
+  const shown = message
   const finished = shown.length === message.length
   const swap = reduceMotion ? { duration: 0 } : { duration: 0.75, ease: EASE }
 
@@ -1279,13 +1205,9 @@ const TomorrowLetter = () => {
     let delay: number
     let step: () => void
 
-    if (stage === 'typing' && typed < message.length) {
-      const previous = message[typed - 1] ?? ''
-
-      delay = timing.perCharacter + (/[,.]/.test(previous) ? timing.pauseAfterPunctuation : 0)
-      step = () => setTyped(count => count + 1)
-    } else if (stage === 'typing') {
-      delay = timing.beforeSeal
+    if (stage === 'typing') {
+      // Show the message immediately; allow a natural reading interval before the visual seal.
+      delay = Math.max(timing.beforeSeal, 5, message.length / 18)
       step = () => setStage('pressing')
     } else if (stage === 'pressing') {
       delay = timing.press
@@ -1295,12 +1217,11 @@ const TomorrowLetter = () => {
 
       step = () => {
         setIndex(current => (current + 1) % LETTER.messages.length)
-        setTyped(0)
         setStage('typing')
       }
     }
 
-    const key = `${index}:${stage}:${typed}`
+    const key = `${index}:${stage}`
     const waited = waitedRef.current.step === key ? waitedRef.current.ms : 0
     const begun = performance.now() - waited
     const timer = window.setTimeout(step, Math.max(0, delay * 1000 - waited))
@@ -1309,7 +1230,7 @@ const TomorrowLetter = () => {
       waitedRef.current = { step: key, ms: performance.now() - begun }
       window.clearTimeout(timer)
     }
-  }, [started, staticLetter, onScreen, index, stage, typed, message, timing])
+  }, [started, staticLetter, onScreen, index, stage, message, timing])
 
   return (
     <m.section
@@ -1340,7 +1261,6 @@ const TomorrowLetter = () => {
               <p className='ea-letter-greeting'>{LETTER.greeting}</p>
               <p className='ea-letter-field ea-letter-read'>
                 {shown}
-                {stage === 'typing' && !staticLetter && <span className='ea-letter-caret' />}
               </p>
               <p className='ea-letter-meta'>
                 {LETTER.counter} {pad(index + 1)} / {pad(LETTER.messages.length)}
