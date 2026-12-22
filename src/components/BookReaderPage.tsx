@@ -49,11 +49,23 @@ const SOUND_STORAGE_KEY = 'daffa_ceritaku_sound_enabled';
 type ReadMode = 'book' | 'scroll';
 type FlipDirection = 'next' | 'prev';
 
-const DESKTOP_SETTLE_MAX_MS = 560;
-const MOBILE_SETTLE_MAX_MS = 460;
+const DESKTOP_SETTLE_MAX_MS = 620;
+const MOBILE_SETTLE_MAX_MS = 510;
 const DRAG_COMPLETE_THRESHOLD = 0.22;
 const FLICK_VELOCITY_THRESHOLD = 0.45;
 const TOC_PAGE_SIZE = 6;
+
+function paperCurlEdge(progress: number, freeEdge: 'left' | 'right') {
+  const bending = Math.sin(progress * Math.PI);
+  if (bending < 0.001) return undefined;
+  const edge = [[0, 4.3], [12, 2.5], [25, 1.05], [40, 0.32], [55, 0.55], [70, 1.55], [86, 3], [100, 4.4]];
+  const hinge = freeEdge === 'right' ? 0 : 100;
+  const outline = edge.map(([y, inset]) => {
+    const amount = bending * inset;
+    return (freeEdge === 'right' ? 100 - amount : amount).toFixed(2) + '% ' + y + '%';
+  });
+  return 'polygon(' + hinge + '% 0%, ' + outline.join(', ') + ', ' + hinge + '% 100%)';
+}
 
 interface PaginationProfile {
   charsPerLine: number;
@@ -991,8 +1003,10 @@ export default function BookReaderPage({
 
       const tick = (now: number) => {
         const rawT = Math.min(1, (now - startedAt) / durationMs);
-        // Smooth velvet quintic ease-out mimicking heavy cotton paper gliding onto the stack
-        const eased = 1 - Math.pow(1 - rawT, 4);
+        // A click starts gently; a released drag keeps a responsive finish.
+        const eased = startProgress < 0.005 && endProgress === 1
+          ? rawT * rawT * (3 - 2 * rawT)
+          : 1 - Math.pow(1 - rawT, 3);
         const currentProgress = startProgress + (endProgress - startProgress) * eased;
 
         if (rawT < 1) {
@@ -2302,9 +2316,9 @@ export default function BookReaderPage({
                       const bend = Math.sin(p * Math.PI);
                       const angle = -p * 180;
                       const scaleX = 1 - bend * 0.024;
-                      const liftZ = bend * 12;
-                      const castOpacity = Math.max(0, Math.pow(1 - p, 1.3) * 0.28);
-                      const sheenOpacity = bend * 0.34;
+                      const liftZ = bend * 19;
+                      const castOpacity = bend * (0.36 - p * 0.1);
+                      const sheenOpacity = bend * 0.43;
                       return (
                         <>
                           <div
@@ -2318,13 +2332,14 @@ export default function BookReaderPage({
                             data-flip-progress={p.toFixed(3)}
                             style={{
                               transformOrigin: 'left center',
-                              transform: `rotateY(${angle}deg) scaleX(${scaleX}) translateZ(${liftZ}px)`,
+                              transform: `rotateY(${angle}deg) rotateZ(${bend * -1.3}deg) scaleX(${scaleX}) translateZ(${liftZ}px)`,
                             }}
                             className="br-leaf pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2"
                           >
                             {/* Front face: old right page */}
                             <div
                               style={{
+                                clipPath: paperCurlEdge(p, 'right'),
                                 boxShadow: `-${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
                               }}
                               className="br-leaf-face br-leaf-front"
@@ -2339,6 +2354,7 @@ export default function BookReaderPage({
                             {/* Back face: new left page */}
                             <div
                               style={{
+                                clipPath: paperCurlEdge(p, 'left'),
                                 boxShadow: `${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
                               }}
                               className="br-leaf-face br-leaf-back"
@@ -2361,9 +2377,9 @@ export default function BookReaderPage({
                       const bend = Math.sin(p * Math.PI);
                       const angle = p * 180;
                       const scaleX = 1 - bend * 0.024;
-                      const liftZ = bend * 12;
-                      const castOpacity = Math.max(0, Math.pow(1 - p, 1.3) * 0.28);
-                      const sheenOpacity = bend * 0.34;
+                      const liftZ = bend * 19;
+                      const castOpacity = bend * (0.36 - p * 0.1);
+                      const sheenOpacity = bend * 0.43;
                       return (
                         <>
                           <div
@@ -2377,13 +2393,14 @@ export default function BookReaderPage({
                             data-flip-progress={p.toFixed(3)}
                             style={{
                               transformOrigin: 'right center',
-                              transform: `rotateY(${angle}deg) scaleX(${scaleX}) translateZ(${liftZ}px)`,
+                              transform: `rotateY(${angle}deg) rotateZ(${bend * 1.3}deg) scaleX(${scaleX}) translateZ(${liftZ}px)`,
                             }}
                             className="br-leaf pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2"
                           >
                             {/* Front face: old left page */}
                             <div
                               style={{
+                                clipPath: paperCurlEdge(p, 'left'),
                                 boxShadow: `${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
                               }}
                               className="br-leaf-face br-leaf-front"
@@ -2398,6 +2415,7 @@ export default function BookReaderPage({
                             {/* Back face: new right page */}
                             <div
                               style={{
+                                clipPath: paperCurlEdge(p, 'right'),
                                 boxShadow: `-${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
                               }}
                               className="br-leaf-face br-leaf-back"
@@ -2440,13 +2458,14 @@ export default function BookReaderPage({
                           data-flip-progress={p.toFixed(3)}
                           style={{
                             transformOrigin: 'left center',
-                            transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
+                            transform: `rotateY(${angle}deg) rotateZ(${bend * -0.85}deg) scaleX(${scaleX})`,
                           }}
                           className="br-leaf pointer-events-none absolute inset-0 z-30"
                         >
                           <div
                             style={{
-                              boxShadow: `-${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
+                              clipPath: paperCurlEdge(p, 'right'),
+                                boxShadow: `-${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
                             }}
                             className="br-leaf-face br-leaf-front"
                           >
@@ -2476,13 +2495,14 @@ export default function BookReaderPage({
                           data-flip-progress={p.toFixed(3)}
                           style={{
                             transformOrigin: 'left center',
-                            transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
+                            transform: `rotateY(${angle}deg) rotateZ(${bend * 0.85}deg) scaleX(${scaleX})`,
                           }}
                           className="br-leaf pointer-events-none absolute inset-0 z-30"
                         >
                           <div
                             style={{
-                              boxShadow: `${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
+                              clipPath: paperCurlEdge(p, 'right'),
+                                boxShadow: `${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
                             }}
                             className="br-leaf-face br-leaf-front"
                           >
