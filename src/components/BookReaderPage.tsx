@@ -240,7 +240,7 @@ function splitProseToFill(
     if (headLines > lineBudget) break;
     const tailLines = estimateWrappedLines(tail, profile.charsPerLine);
     const atSentenceEnd = /[.!?…][”’"')]*$/.test(head);
-    if ((headLines < 2 && !atSentenceEnd) || tailLines < 2 || tailLines + profile.paragraphGapLines + reserveTailLines > profile.maxLines) continue;
+    if ((headLines < 2 && !atSentenceEnd && head.split(/\s+/).length < 4) || tailLines < 2 || tailLines + profile.paragraphGapLines + reserveTailLines > profile.maxLines) continue;
     lastFit = { index, lines: headLines };
     if (atSentenceEnd) sentenceFit = lastFit;
   }
@@ -280,8 +280,10 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
   let nextNum = 2;
 
   for (const ch of chapters) {
-    const profile = isDesktopSpread && roomyFront && ['persembahan', 'kata-pengantar', 'prolog'].includes(ch.slug)
-      ? { ...standardProfile, maxLines: standardProfile.maxLines + 1 }
+    const isRoomyFrontSection = ['persembahan', 'kata-pengantar', 'prolog'].includes(ch.slug);
+    const isRoomyChapter = ch.sectionType === 'chapter';
+    const profile = isDesktopSpread && roomyFront && (isRoomyFrontSection || isRoomyChapter)
+      ? { ...standardProfile, maxLines: standardProfile.maxLines + (isRoomyFrontSection ? 1 : 0.7) }
       : standardProfile;
     const headerLines = estimateChapterHeaderLines(ch, profile);
     let currentBlocks: BookParagraphBlock[] = [];
@@ -495,6 +497,10 @@ const BOOK_READER_CSS = `
   text-align-last: start;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+
+@media (min-width: 1440px) {
+  .br-reading-text.br-page-chapter-prose { line-height: 1.59; }
 }
 
 .br-prose-left p.br-paragraph-start {
@@ -1634,7 +1640,7 @@ export default function BookReaderPage({
 
           <div
             lang="id"
-            className={`br-prose br-reading-text ${page.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-3'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
+            className={`br-prose br-reading-text ${page.sectionType === 'chapter' ? 'br-page-chapter-prose' : ''} ${page.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-3'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
           >
             {page.blocks.map((block, idx) => {
               if (block.kind === 'question') {
