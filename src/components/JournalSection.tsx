@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import ExternalEbookCollection, { EBOOKS } from '@/src/components/ExternalEbookCollection';
-import ArchiveManagerPanel from '@/src/components/ui/ArchiveManagerPanel';
+
 import { useManagedArchive, safeArchiveUrl, localValue, type ArchiveCatalogEntry, type ArchiveConfigRow } from '@/src/utils/managedArchive';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
 import { BOOK_PORTFOLIO_COPY } from '@/src/data/bookPortfolioCopy';
@@ -45,6 +45,7 @@ import {
 import type { BerkshireLetterEntry } from '@/src/utils/berkshire';
 import type { EssayItem, SupportedLanguage } from '@/src/utils/portfolio';
 
+const ArchiveManagerPanel = lazy(() => import('@/src/components/ui/ArchiveManagerPanel'));
 const BookDetailsModal = lazy(() => import('@/src/components/ui/PersonalNoteModal').then(m => ({ default: m.BookDetailsModal })));
 const PersonalNoteModal = lazy(() => import('@/src/components/ui/PersonalNoteModal').then(m => ({ default: m.PersonalNoteModal })));
 
@@ -485,13 +486,14 @@ export default function JournalSection({
   const managed = useManagedArchive(isAdminVerified, language);
   const bookId = 'book:ceritaku';
   const bookCopy = { ...BOOK_PORTFOLIO_COPY[language], title: managed.text(bookId,'title',BOOK_PORTFOLIO_COPY[language].title), synopsis: managed.text(bookId,'description',BOOK_PORTFOLIO_COPY[language].synopsis) };
-  const catalog:ArchiveCatalogEntry[] = [
-    {id:bookId,category:'books',title:BOOK_PORTFOLIO_COPY[language].title,author:CERITAKU_BOOK_META.author,date:'2026-12-01',description:BOOK_PORTFOLIO_COPY[language].synopsis},
-    ...EBOOKS.map(e=>({id:'ebook:'+e.key,category:'books' as const,title:e.title,author:e.author,description:e.summary[language]})),
-    ...ARCHIVE_STATIC_DOCUMENTS.map(e=>({id:e.id,category:'journal' as const,title:e.title,author:JOURNAL_COVER_META[e.id]?.author,description:JOURNAL_ABSTRACTS[e.id]?.[language],source:e.source,date:JOURNAL_RECORDS[e.id]?.published})),
-    ...BERKSHIRE_LETTERS.map(e=>({id:e.id,category:'berkshire' as const,title:formatBerkshireTitle(language,e.fiscalYear),author:e.author,date:e.verifiedPublicationDate||String(e.fiscalYear),source:e.sourceUrl})),
-    ...FRAGMENTS_OF_BECOMING_NOTES.map(e=>({id:e.id,category:'notes' as const,title:getLocalizedNote(e,language).title,date:String(e.year),author:e.attribution,description:getLocalizedNote(e,language).quote}))
+  const catalogFor = (locale: SupportedLanguage): (ArchiveCatalogEntry & {body?:string})[] => [
+    {id:bookId,category:'books',title:BOOK_PORTFOLIO_COPY[locale].title,author:CERITAKU_BOOK_META.author,date:'2026-12-01',description:BOOK_PORTFOLIO_COPY[locale].synopsis},
+    ...EBOOKS.map(e=>({id:'ebook:'+e.key,category:'books' as const,title:e.title,author:e.author,description:e.summary[locale],source:'Google Drive',url:e.editions[0] ? `https://drive.google.com/file/d/${e.editions[0].id}/preview` : undefined})),
+    ...ARCHIVE_STATIC_DOCUMENTS.map(e=>({id:e.id,category:'journal' as const,title:e.title,author:JOURNAL_COVER_META[e.id]?.author,description:JOURNAL_ABSTRACTS[e.id]?.[locale],source:e.source,url:JOURNAL_COVER_META[e.id]?.source,date:JOURNAL_RECORDS[e.id]?.published})),
+    ...BERKSHIRE_LETTERS.map(e=>({id:e.id,category:'berkshire' as const,title:formatBerkshireTitle(locale,e.fiscalYear),author:e.author,date:e.verifiedPublicationDate||String(e.fiscalYear),source:e.sourceUrl,url:e.sourceUrl})),
+    ...FRAGMENTS_OF_BECOMING_NOTES.map(e=>({id:e.id,category:'notes' as const,title:getLocalizedNote(e,locale).title,date:String(e.year),author:e.attribution,description:getLocalizedNote(e,locale).quote,body:getLocalizedNote(e,locale).reflection,source:FRAGMENTS_OF_BECOMING_META.attribution}))
   ];
+  const catalog = catalogFor(language);
   const [category, setCategory] = useState<ArchiveCategory>('books');
   const [query, setQuery] = useState('');
   const [showAllBerkshire, setShowAllBerkshire] = useState(false);
@@ -606,7 +608,7 @@ export default function JournalSection({
           </div>
         </div>
 
-        {isAdminVerified && <ArchiveManagerPanel catalog={catalog} manager={managed} language={language} />}
+        {isAdminVerified && <Suspense fallback={<p className="text-sm text-[var(--text-muted)]">Loading archive administration…</p>}><ArchiveManagerPanel catalog={catalog} manager={managed} language={language} originalFor={(id,locale)=>catalogFor(locale).find(entry=>entry.id===id)} /></Suspense>}
         {/* Official Berkshire archive bar shown when browsing Berkshire Letters */}
         {category === 'berkshire' && (
           <div className="liquid-glass-subcard mt-6 flex flex-col gap-3 rounded-[18px] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">

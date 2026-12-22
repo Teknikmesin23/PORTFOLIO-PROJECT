@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, Pencil, Plus, RotateCcw, 
 import { ARCHIVE_LANGUAGES, localValue, safeArchiveUrl, type ArchiveCatalogEntry, type ArchiveConfigRow, type ArchiveMetadata, type ManagedCategory, type SortMode, type useManagedArchive } from '@/src/utils/managedArchive';
 import type { SupportedLanguage } from '@/src/utils/portfolio';
 
-type Props={catalog:ArchiveCatalogEntry[]; manager:ReturnType<typeof useManagedArchive>; language:SupportedLanguage};
+type Props={catalog:ArchiveCatalogEntry[]; manager:ReturnType<typeof useManagedArchive>; language:SupportedLanguage; originalFor:(id:string,locale:SupportedLanguage)=>(ArchiveCatalogEntry & {body?:string})|undefined};
 const categories:ManagedCategory[]=['books','journal','berkshire','notes'];
 const labels={books:'Books / E-books',journal:'Journal articles',berkshire:'Berkshire letters',notes:'Personal notes'};
 const modes:Record<SortMode,string>={default:'Original order',manual:'Manual order',newest:'Date / time · newest first',oldest:'Date / time · oldest first',title:'Title A–Z'};
@@ -12,7 +12,7 @@ const field='w-full rounded-xl border border-[var(--border-line)] bg-transparent
 function toRow(entry:ArchiveCatalogEntry, existing?:ArchiveConfigRow):ArchiveConfigRow {
   return existing || {entry_id:entry.id,category:entry.category,status:'visible',sort_order:null,sort_date:null,metadata:{}};
 }
-export default function ArchiveManagerPanel({catalog,manager,language}:Props) {
+export default function ArchiveManagerPanel({catalog,manager,language,originalFor}:Props) {
   const [open,setOpen]=useState(false);
   const [category,setCategory]=useState<ManagedCategory>('books');
   const [status,setStatus]=useState<'all'|'visible'|'hidden'|'deleted'>('all');
@@ -41,6 +41,14 @@ export default function ArchiveManagerPanel({catalog,manager,language}:Props) {
     const e={id:'custom:'+crypto.randomUUID(),category,title:'',date:new Date().toISOString()};
     edit(e);
   }
+  const original=editing?originalFor(editing.id,locale):undefined;
+  const examples:Record<ManagedCategory,{title:string;description:string;author:string;source:string}> = {
+    books:{title:'Book title',description:'One concise paragraph about the book',author:'Author name',source:'Publisher or original source'},
+    journal:{title:'Published article title',description:'Abstract or verified summary',author:'Authors as published',source:'Journal name / DOI'},
+    berkshire:{title:'Shareholder letter title',description:'Optional summary of the letter',author:'Letter author',source:'Official Berkshire Hathaway source'},
+    notes:{title:'Note title',description:'Original quote or short introduction',author:'Author / attribution',source:'Personal notes or collection name'}
+  };
+  const example=examples[draft?.category==='settings'?'books':draft?.category||category];
   const update=(value:Partial<ArchiveConfigRow>)=>setDraft(d=>d?{...d,...value}:d);
   const meta=(value:Partial<ArchiveMetadata>)=>setDraft(d=>d?{...d,metadata:{...d.metadata,...value}}:d);
   const localized=(key:'title'|'description'|'body',value:string)=>setDraft(d=>d?{...d,metadata:{...d.metadata,[key]:{...d.metadata[key],[locale]:value}}}:d);
@@ -65,20 +73,20 @@ export default function ArchiveManagerPanel({catalog,manager,language}:Props) {
     {open&&<div className="mt-5 space-y-4">
       {!manager.ready&&<p role="alert" className="rounded-xl border border-amber-500/50 p-3 text-sm">Archive database unavailable: {manager.error||'Loading…'} <button className={button} onClick={()=>void manager.reload()}>Retry</button></p>}
       <div className="flex flex-wrap gap-2">{categories.map(c=><button key={c} type="button" className={button+(category===c?' bg-[var(--accent-btn)] text-white':'')} onClick={()=>{setCategory(c);setEditing(null);setDraft(null);}}>{labels[c]}</button>)}</div>
-      <div className="grid gap-2 sm:grid-cols-3"><input className={field} aria-label="Search archive entries" placeholder="Search entries…" value={query} onChange={e=>setQuery(e.target.value)}/><select className={field} aria-label="Visibility filter" value={status} onChange={e=>setStatus(e.target.value as typeof status)}><option value="all">All statuses</option><option value="visible">Visible</option><option value="hidden">Hidden</option><option value="deleted">Trash</option></select><select aria-label="Display sort order" className={field} value={manager.map.get('sort:'+category)?.metadata.mode||'default'} disabled={busy||!manager.ready} onChange={e=>void setMode(e.target.value as SortMode)}>{Object.entries(modes).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></div>
+      <div className="grid gap-2 sm:grid-cols-3"><input className={field} aria-label="Search archive entries" placeholder={'Search '+labels[category].toLowerCase()+'…'} value={query} onChange={e=>setQuery(e.target.value)}/><select className={field} aria-label="Visibility filter" value={status} onChange={e=>setStatus(e.target.value as typeof status)}><option value="all">All statuses</option><option value="visible">Visible</option><option value="hidden">Hidden</option><option value="deleted">Trash</option></select><select aria-label="Display sort order" className={field} value={manager.map.get('sort:'+category)?.metadata.mode||'default'} disabled={busy||!manager.ready} onChange={e=>void setMode(e.target.value as SortMode)}>{Object.entries(modes).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></div>
       <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[var(--text-muted)]">{rows.length} / {sorted.length} entries</span><button type="button" className={button} disabled={busy||!manager.ready} onClick={add}><Plus size={14}/> Add entry</button></div>
       {(notice||error)&&<p role={error?'alert':'status'} className={'rounded-xl border p-3 text-sm '+(error?'border-red-500/40 text-red-600':'border-emerald-500/40 text-emerald-600')}>{error||notice}</p>}
       {draft&&editing&&<div className="rounded-2xl border border-[var(--border-line)] p-4 space-y-3">
         <div className="flex items-center justify-between"><h4 className="font-bold">{editing.title||'New entry'}</h4><button className={button} onClick={()=>{setEditing(null);setDraft(null);}}><X size={15}/> Cancel</button></div>
         <div className="flex flex-wrap gap-2">{ARCHIVE_LANGUAGES.map(l=><button key={l} className={button+(locale===l?' bg-[var(--accent-btn)] text-white':'')} onClick={()=>setLocale(l)}>{l}</button>)}</div>
-        <p className="text-xs text-[var(--text-muted)]">Empty localized fields keep the original text for that language.</p>
-        <label className="block text-xs">Display title ({locale})<input className={field} value={draft.metadata.title?.[locale]||''} placeholder={editing.title} onChange={e=>localized('title',e.target.value)}/></label>
-        <label className="block text-xs">Description ({locale})<textarea rows={3} className={field} value={draft.metadata.description?.[locale]||''} placeholder={editing.description||''} onChange={e=>localized('description',e.target.value)}/></label>
-        {draft.category==='notes'&&<label className="block text-xs">Note body ({locale})<textarea rows={5} className={field} value={draft.metadata.body?.[locale]||''} onChange={e=>localized('body',e.target.value)}/></label>}
-        <div className="grid gap-3 sm:grid-cols-2"><label className="text-xs">Author / attribution<input className={field} value={draft.metadata.author||''} placeholder={editing.author||''} onChange={e=>meta({author:e.target.value})}/></label><label className="text-xs">Source / publication<input className={field} value={draft.metadata.source||''} placeholder={editing.source||''} onChange={e=>meta({source:e.target.value})}/></label>
+        <p className="text-xs text-[var(--text-muted)]">Original content is shown in the fields as a placeholder. Leave an override empty to keep the original text for that language.</p>
+        <label className="block text-xs">Display title ({locale})<input className={field} value={draft.metadata.title?.[locale]||''} placeholder={original?.title||example.title} onChange={e=>localized('title',e.target.value)}/></label>
+        <label className="block text-xs">Description ({locale})<textarea rows={3} className={field} value={draft.metadata.description?.[locale]||''} placeholder={original?.description||example.description} onChange={e=>localized('description',e.target.value)}/></label>
+        {draft.category==='notes'&&<label className="block text-xs">Note body ({locale})<textarea rows={5} className={field} value={draft.metadata.body?.[locale]||''} placeholder={original?.body||'Write the full reflection or note here…'} onChange={e=>localized('body',e.target.value)}/></label>}
+        <div className="grid gap-3 sm:grid-cols-2"><label className="text-xs">Author / attribution<input className={field} value={draft.metadata.author||''} placeholder={original?.author||editing.author||example.author} onChange={e=>meta({author:e.target.value})}/></label><label className="text-xs">Source / publication<input className={field} value={draft.metadata.source||''} placeholder={original?.source||editing.source||example.source} onChange={e=>meta({source:e.target.value})}/></label>
         <label className="text-xs">Sort date and time<input className={field} type="datetime-local" value={draft.sort_date?new Date(new Date(draft.sort_date).getTime()-new Date(draft.sort_date).getTimezoneOffset()*60000).toISOString().slice(0,16):''} onChange={e=>update({sort_date:e.target.value?new Date(e.target.value).toISOString():null})}/><span className="opacity-70">Original: {editing.date||'Not set'}</span></label>
-        <label className="text-xs">Manual order<input className={field} type="number" min={0} max={100000} value={draft.sort_order??''} onChange={e=>update({sort_order:e.target.value===''?null:Number(e.target.value)})}/></label></div>
-        {draft.entry_id.startsWith('custom:')&&<><label className="block text-xs">Original document HTTPS URL<input className={field} type="url" value={draft.metadata.url||''} onChange={e=>meta({url:e.target.value})}/></label><label className="block text-xs">Cover image HTTPS URL<input className={field} type="url" value={draft.metadata.cover||''} onChange={e=>meta({cover:e.target.value})}/></label></>}
+        <label className="text-xs">Manual order<input className={field} type="number" min={0} max={100000} placeholder={String(Math.max(0,sorted.findIndex(entry=>entry.id===editing.id)))} value={draft.sort_order??''} onChange={e=>update({sort_order:e.target.value===''?null:Number(e.target.value)})}/></label></div>
+        {draft.entry_id.startsWith('custom:')&&<><label className="block text-xs">Original document HTTPS URL<input className={field} type="url" placeholder={editing.url||'https://example.com/document.pdf'} value={draft.metadata.url||''} onChange={e=>meta({url:e.target.value})}/></label><label className="block text-xs">Cover image HTTPS URL<input className={field} type="url" placeholder="https://example.com/cover.jpg" value={draft.metadata.cover||''} onChange={e=>meta({cover:e.target.value})}/></label></>}
         <button className={button+' bg-[var(--accent-btn)] text-white'} disabled={busy||!manager.ready} onClick={()=>void saveDraft()}>{busy?'Saving…':'Save changes'}</button>
       </div>}
       <div className="max-h-[32rem] overflow-auto rounded-2xl border border-[var(--border-line)] divide-y divide-[var(--border-line)]">
