@@ -52,6 +52,7 @@ Deno.serve(async(req:Request)=>{
     return json({ok:true,role,pin_enabled:active.enabled,moderator:mod?{user_id:mod.user_id,pin_enabled:mod.enabled}:null},200,origin);
   }
   if(!["set-own","disable-own","set-moderator","provision"].includes(String(action)))return fail(400);
+  if(action!=="set-own"&&credential_type!=="password")return json({ok:false,error:"Use your stronger recovery password for account management."},400,origin);
   if((action==="set-moderator"||action==="provision"||action==="disable-own")&&role!=="owner")return fail();
   if(action!=="disable-own"&&!strongPin(new_pin))return json({ok:false,error:"Choose exactly six digits; avoid repeated or obvious sequential codes."},400,origin);
   if(credential_type==="pin"){
