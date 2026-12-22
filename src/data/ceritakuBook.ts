@@ -811,6 +811,14 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Menerima diriku sendiri bukan berarti membenarkan setiap kesalahan yang pernah kulakukan. Bagiku, penerimaan justru menjadi awal untuk berani melihat kekurangan tanpa terus-menerus membenci diri sendiri. Aku ingin belajar membedakan penyesalan yang membuatku berhenti dan kesadaran yang mendorongku untuk memperbaiki apa yang masih dapat kuperbaiki."
+      },
+      {
+        "kind": "text",
+        "text": "Ke depannya, aku tidak ingin lagi menjadikan tergesa-gesa sebagai ukuran kesungguhan. Ada rencana yang perlu disusun dengan sabar, kebiasaan kecil yang harus dijaga, dan kepercayaan yang hanya dapat dibangun melalui waktu. Aku mungkin tidak akan berubah dalam satu malam, tetapi setiap hari masih memberiku kesempatan untuk memilih dengan lebih bijaksana."
+      },
+      {
+        "kind": "text",
         "text": "Pada akhirnya, aku tidak ingin mengakhiri tahun ini dengan berpura-pura bahwa seluruh persoalan telah selesai. Aku masih berada dalam perjalanan yang sama, hanya saja mulai melihatnya dengan cara yang berbeda. Ada masa lalu yang tidak dapat kuulang, dan ada masa depan yang belum dapat kupastikan. Di antara keduanya, aku masih memiliki hari ini untuk memperbaiki sesuatu, sekecil apa pun. Aku ingin membawa pemahaman itu menuju tahun yang baru, bersama impian-impian yang kini ingin kuperjuangkan dengan lebih sabar dan terarah."
       }
     ]
