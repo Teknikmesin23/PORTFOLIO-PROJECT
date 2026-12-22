@@ -142,6 +142,10 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Kelak, ketika aku kembali membaca buku ini, aku ingin mengingat bukan hanya apa yang pernah kulewati, tetapi juga alasan mengapa aku memilih untuk bertahan. Semoga catatan ini menjadi pengingat bagiku untuk tetap rendah hati dalam keberhasilan, sabar dalam kesulitan, dan tidak melupakan orang-orang yang telah menyertai perjalananku."
+      },
+      {
+        "kind": "text",
         "text": "Terima kasih kepada semua pihak yang telah hadir, memberikan dukungan, dan menjadi bagian dari perjalanan ini. Dengan segala keterbatasan dan ketidaksempurnaan yang ada, semoga buku ini dapat memberikan makna bagi siapa pun yang membacanya. Selamat membaca, dan semoga setiap cerita yang kita jalani membawa kita menjadi pribadi yang lebih baik."
       },
       {
