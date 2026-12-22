@@ -43,6 +43,30 @@ function getReaderChapterLabel(...args: Parameters<typeof getLocalizedChapterLab
   return { ...localized, title: args[3] };
 }
 
+function IntroTypedQuote({ text, reducedMotion }: { text: string; reducedMotion: boolean }) {
+  const [count, setCount] = useState(reducedMotion ? text.length : 0);
+  useEffect(() => {
+    if (reducedMotion) { setCount(text.length); return; }
+    setCount(0);
+    let n = 0;
+    const timer = window.setInterval(() => {
+      n = Math.min(text.length, n + 2);
+      setCount(n);
+      if (n >= text.length) window.clearInterval(timer);
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [text, reducedMotion]);
+  return (
+    <span className="relative block" aria-label={text}>
+      <span className="invisible block" aria-hidden="true">{text}</span>
+      <span className="absolute inset-0 block" aria-hidden="true">
+        {text.slice(0, count)}
+        {count < text.length && <span className="ml-0.5 inline-block h-[0.9em] w-px animate-pulse bg-current align-middle opacity-70" />}
+      </span>
+    </span>
+  );
+}
+
 const BOOKMARK_STORAGE_KEY = 'daffa_ceritaku_bookmark_slug';
 const SOUND_STORAGE_KEY = 'daffa_ceritaku_sound_enabled';
 
@@ -2265,17 +2289,17 @@ export default function BookReaderPage({
             </div>
 
             {/* Minimal One-Screen Luxury Introduction */}
-            <div className="flex flex-col items-start text-left">
+            <div className="flex min-w-0 flex-col items-center text-center">
               <span className="font-ea-mono inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 py-1 text-[9.5px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase backdrop-blur-md">
                 <BookOpen className="h-3 w-3" aria-hidden="true" />
                 <span>{bookStrings.bookDetailsBadge}</span>
               </span>
 
-              <h1 className="br-display-serif mt-3.5 text-[42px] leading-[0.98] font-semibold tracking-[-0.02em] text-[var(--text-ink)] sm:text-[52px] lg:text-[58px]">
+              <h1 className="br-display-serif mt-4 text-[40px] leading-[1.06] font-semibold tracking-[-0.02em] text-[var(--text-ink)] sm:text-[52px] lg:text-[58px]">
                 {CERITAKU_BOOK_META.title}
               </h1>
 
-              <p className="br-prose mt-2 text-[19px] leading-[1.4] italic text-[var(--text-muted)] sm:text-[21px]">
+              <p className="br-prose mt-2 max-w-[52ch] text-[19px] leading-[1.4] italic text-[var(--text-muted)] sm:text-[21px]">
                 {bookMeta.subtitle}
               </p>
 
@@ -2283,16 +2307,16 @@ export default function BookReaderPage({
                 {CERITAKU_BOOK_META.author}
               </p>
 
-              <blockquote className="br-display-serif my-5 max-w-[44ch] border-y border-[var(--border-line)] py-4 text-[18.5px] leading-[1.52] font-medium italic text-[var(--text-ink)] sm:text-[20px]">
-                “{bookMeta.featuredQuote}”
+              <blockquote className="br-display-serif my-5 w-full max-w-[54ch] border-y border-[var(--border-line)] py-4 text-[18.5px] leading-[1.52] font-medium italic text-[var(--text-ink)] sm:text-[20px]">
+                <IntroTypedQuote text={`“${bookMeta.featuredQuote}”`} reducedMotion={prefersReducedMotion} />
               </blockquote>
 
-              <p className="br-prose max-w-[54ch] text-[15.5px] leading-[1.68] text-[var(--text-ink)]/82">
+              <p className="br-prose w-full max-w-[64ch] text-[15.5px] leading-[1.68] text-[var(--text-ink)]/82">
                 {bookMeta.description}
               </p>
 
               {/* Single-line sleek metadata chips */}
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-medium text-[var(--text-muted)]">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium text-[var(--text-muted)]">
                 <span className="liquid-glass-subcard rounded-full px-3 py-1 font-ea-mono text-[10px] tracking-[0.06em] uppercase tabular-nums">
                   {CERITAKU_BOOK_META.publicationYear}
                 </span>
@@ -2305,7 +2329,7 @@ export default function BookReaderPage({
               </div>
 
               {/* Clean action row */}
-              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   data-testid="book-intro-toc-btn"
