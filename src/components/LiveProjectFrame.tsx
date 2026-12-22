@@ -33,19 +33,29 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
       if (width > 0) setScale(width / VIRTUAL_WIDTH);
     };
     update();
-    const ro = new ResizeObserver(update);
-    ro.observe(node);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(node);
+    if (!ro) window.addEventListener('resize', update);
 
+    let unloadTimer: number | null = null;
     let io: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== 'undefined') {
       io = new IntersectionObserver(
         ([entry]) => {
           if (entry?.isIntersecting) {
+            if (unloadTimer !== null) window.clearTimeout(unloadTimer);
+            unloadTimer = null;
             setShouldMountIframe(true);
-            io?.disconnect();
+          } else {
+            if (unloadTimer !== null) window.clearTimeout(unloadTimer);
+            unloadTimer = window.setTimeout(() => {
+              setShouldMountIframe(false);
+              setLoaded(false);
+              unloadTimer = null;
+            }, 2400);
           }
         },
-        { rootMargin: '260px 0px' }
+        { rootMargin: '420px 0px' }
       );
       io.observe(node);
     } else {
@@ -53,7 +63,9 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
     }
 
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
+      if (!ro) window.removeEventListener('resize', update);
+      if (unloadTimer !== null) window.clearTimeout(unloadTimer);
       io?.disconnect();
     };
   }, []);
@@ -86,7 +98,7 @@ export default function LiveProjectFrame({ url, title, className = '' }: LivePro
               {displayHost}
             </span>
             <span className="h-1 w-20 overflow-hidden rounded-full bg-[var(--border-line)]">
-              <span className="block h-full w-1/2 animate-pulse rounded-full bg-[var(--accent)]" />
+              <span className={`block h-full w-1/2 rounded-full bg-[var(--accent)] ${shouldMountIframe ? "motion-safe:animate-pulse" : ""}`} />
             </span>
           </div>
         )}

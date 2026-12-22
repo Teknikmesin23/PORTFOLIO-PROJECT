@@ -1,0 +1,128 @@
+import { CERITAKU_CHAPTERS, type BookChapter } from './ceritakuBook';
+import { CERITAKU_ENGLISH_FRONT } from './ceritakuEnglishFront';
+import { CERITAKU_ENGLISH_MIDDLE } from './ceritakuEnglishMiddle';
+import { CERITAKU_ENGLISH_END } from './ceritakuEnglishEnd';
+
+export type BookLanguage = 'en' | 'id';
+
+const ENGLISH_LABELS: Record<string, [string, string]> = {
+  "persembahan": [
+    "Dedication",
+    "Dedication"
+  ],
+  "kata-pengantar": [
+    "Preface",
+    "Preface"
+  ],
+  "daftar-isi": [
+    "Table of Contents",
+    "Table of Contents"
+  ],
+  "prolog": [
+    "Prologue",
+    "When Coming Home Is No Longer About a Place"
+  ],
+  "bab-1": [
+    "Chapter I",
+    "The Girl in That Classroom"
+  ],
+  "bab-2": [
+    "Chapter II",
+    "When Time Brought Us Together Again"
+  ],
+  "bab-3": [
+    "Chapter III",
+    "The Morning My World Changed"
+  ],
+  "bab-4": [
+    "Chapter IV",
+    "The Door That Finally Opened"
+  ],
+  "bab-5": [
+    "Chapter V",
+    "How Far Must I Go?"
+  ],
+  "bab-6": [
+    "Chapter VI",
+    "When Dreams Come Too Late"
+  ],
+  "bab-7": [
+    "Chapter VII",
+    "The Price of Ambition"
+  ],
+  "bab-8": [
+    "Chapter VIII",
+    "Thirty Days That Taught Me About Life"
+  ],
+  "bab-9": [
+    "Chapter IX",
+    "September and Everything That Went Away"
+  ],
+  "bab-10": [
+    "Chapter X",
+    "In a City Far from Home"
+  ],
+  "bab-11": [
+    "Chapter XI",
+    "Between Light and Darkness"
+  ],
+  "bab-12": [
+    "Chapter XII",
+    "A Home I Hope to Build Someday"
+  ],
+  "epilog": [
+    "Epilogue",
+    "My Story Is Not Over Yet"
+  ],
+  "doa": [
+    "Closing Prayer",
+    "To You, Where Every Journey Ends"
+  ],
+  "catatan-penulis": [
+    "Closing Note",
+    "Before I Close These Pages"
+  ],
+  "sampul-belakang": [
+    "Back Cover",
+    "My Story Is Not Over Yet"
+  ]
+};
+
+const ENGLISH_PARAGRAPHS: Record<string, string[]> = {
+  ...CERITAKU_ENGLISH_FRONT, ...CERITAKU_ENGLISH_MIDDLE, ...CERITAKU_ENGLISH_END,
+};
+
+export function getReaderChapterLabel(slug: string, language: BookLanguage, fallbackLabel: string, fallbackTitle: string) {
+  if (language === 'en' && ENGLISH_LABELS[slug]) {
+    const [label, title] = ENGLISH_LABELS[slug];
+    return { label, title };
+  }
+  const original = CERITAKU_CHAPTERS.find(chapter => chapter.slug === slug);
+  return { label: original?.label ?? fallbackLabel, title: original?.title ?? fallbackTitle };
+}
+
+const ENGLISH_CHAPTERS: BookChapter[] = CERITAKU_CHAPTERS.map(chapter => {
+  const { label, title } = getReaderChapterLabel(chapter.slug, 'en', chapter.label, chapter.title);
+  let index = 0;
+  const translated = ENGLISH_PARAGRAPHS[chapter.slug];
+  return {
+    ...chapter, label, title,
+    paragraphs: chapter.slug === 'daftar-isi'
+      ? CERITAKU_CHAPTERS.filter(item => item.slug !== 'daftar-isi').map(item => {
+          const [entryLabel, entryTitle] = ENGLISH_LABELS[item.slug] ?? [item.label, item.title];
+          return { kind: 'text' as const, text: entryLabel === entryTitle ? entryTitle : entryLabel + ': ' + entryTitle };
+        })
+      : chapter.paragraphs.map(block => {
+          if (block.kind === 'signature-space') {
+            return { ...block, dateLabel: block.dateLabel.replace('Desember', 'December'), closingLine: block.closingLine === 'Penulis' ? 'Author' : block.closingLine };
+          }
+          if (chapter.slug === 'sampul-belakang') return block;
+          const text = translated?.[index++];
+          if (typeof text !== 'string') throw new Error('Missing English translation: ' + chapter.slug);
+          return { ...block, text };
+        }),
+  };
+});
+export function getBookChapters(language: BookLanguage): BookChapter[] {
+  return language === 'en' ? ENGLISH_CHAPTERS : CERITAKU_CHAPTERS;
+}

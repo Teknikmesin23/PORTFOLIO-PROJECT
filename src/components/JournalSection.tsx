@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
-import { BookDetailsModal, PersonalNoteModal } from '@/src/components/ui/PersonalNoteModal';
+import { BOOK_PORTFOLIO_COPY, BookDetailsModal, PersonalNoteModal } from '@/src/components/ui/PersonalNoteModal';
 import { useLocale } from '@/src/context/PreferencesContext';
 import { BERKSHIRE_LETTERS } from '@/src/data/berkshireLetters';
 import {
@@ -56,6 +56,7 @@ export default function JournalSection({
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const bookStrings = useMemo(() => getBookReaderStrings(language), [language]);
   const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
+  const bookCopy = BOOK_PORTFOLIO_COPY[language];
   const [category, setCategory] = useState<ArchiveCategory>('books');
   const [query, setQuery] = useState('');
   const [showAllBerkshire, setShowAllBerkshire] = useState(false);
@@ -87,13 +88,14 @@ export default function JournalSection({
       bookMeta.languageName,
       CERITAKU_BOOK_META.publicationYear,
       CERITAKU_BOOK_META.storyPeriod,
-      bookMeta.description,
+      bookCopy.title,
+      bookCopy.synopsis,
       ...CERITAKU_BOOK_META.tags,
     ]
       .join(' ')
       .toLowerCase();
     return haystack.includes(normalizedQuery);
-  }, [bookMeta, category, normalizedQuery]);
+  }, [bookMeta, bookCopy, category, normalizedQuery]);
 
   const filteredPersonalNotes = useMemo(() => {
     if (category !== 'all' && category !== 'notes') return [];
@@ -296,8 +298,8 @@ export default function JournalSection({
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--accent)]/[0.06] blur-3xl dark:bg-[var(--accent)]/[0.11]"
                 />
-                <div className="relative grid grid-cols-1 items-center gap-7 md:grid-cols-[216px_1fr] lg:gap-10">
-                  <div className="mx-auto w-[188px] shrink-0 md:w-full">
+                <div className="relative grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(210px,29%)_minmax(0,1fr)] lg:gap-9">
+                  <div className="mx-auto w-full max-w-[220px] shrink-0 md:max-w-[300px]">
                     <button
                       type="button"
                       onClick={() => onOpenBook?.(null)}
@@ -315,53 +317,47 @@ export default function JournalSection({
                     </button>
                   </div>
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 w-full">
                     {/* Crisp iOS Liquid Glass Eyebrow Badges */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-ea-mono inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase backdrop-blur-md">
+                    <div className="flex items-center gap-2">
+                      <span className="font-ea-mono inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full text-center border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-4 py-1 text-[11.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none">
                         <BookOpen className="h-3 w-3" aria-hidden="true" />
                         <span>{archive.categories.books}</span>
                       </span>
-                      <span className="liquid-glass-subcard font-ea-mono inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-medium tracking-[0.1em] text-[var(--text-muted)] uppercase tabular-nums">
-                        {CERITAKU_BOOK_META.publicationYear}
-                      </span>
-                      <span className="liquid-glass-subcard font-ea-mono inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-medium tracking-[0.08em] text-[var(--text-muted)] uppercase">
-                        {bookMeta.languageName}
-                      </span>
                     </div>
 
-                    <h3 className="font-ea-display mt-3.5 text-[28px] leading-[1.06] font-black tracking-[-0.03em] text-[var(--text-ink)] sm:text-[34px]">
-                      {CERITAKU_BOOK_META.title}
+                    <h3 className="font-ea-display mt-4 text-[30px] leading-[1.08] font-bold tracking-[-0.025em] text-[var(--text-ink)] sm:text-[38px] lg:text-[44px]">
+                      {bookCopy.title}
                     </h3>
-                    <p className="mt-1.5 font-serif text-[16px] leading-[1.52] italic text-[var(--text-muted)] sm:text-[17px]">
+                    <p className="mt-1.5 font-serif text-[17px] leading-[1.45] italic text-[var(--text-muted)] sm:text-[19px]">
                       {bookMeta.subtitle}
                     </p>
-                    <p className="mt-2.5 text-[13.5px] font-semibold tracking-[-0.005em] text-[var(--text-ink)]">
+                    <p className="mt-3 text-[15px] font-semibold tracking-[-0.005em] text-[var(--text-ink)]">
                       {CERITAKU_BOOK_META.author}
                     </p>
 
-                    <p className="mt-3.5 max-w-[66ch] text-[14.5px] leading-[1.72] text-[var(--text-ink)]/82">
-                      {bookMeta.description}
+                    <p className="mt-4 w-full text-[15px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify lg:text-[16px]">
+                      {bookCopy.synopsis}
                     </p>
 
                     {/* Clean Liquid Glass Reading Metadata Strip */}
-                    <div className="mt-4.5 flex flex-wrap items-center gap-2 text-[11.5px] font-medium text-[var(--text-ink)]/80">
-                      <span className="liquid-glass-subcard inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 tabular-nums">
+                    <div className="mt-5 grid grid-cols-1 gap-2 text-[12px] font-medium text-[var(--text-ink)]/85 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                      <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center tabular-nums sm:col-span-2 xl:col-span-1">
                         <Clock className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
                         <span>
-                          ± {bookReadMinutes} {bookStrings.minReadWord} · {totalBookWords.toLocaleString(language === 'id' ? 'id-ID' : 'en-US')} {bookStrings.wordsWord}
+                          ± {bookReadMinutes} {bookStrings.minReadWord} · {totalBookWords.toLocaleString(language)} {bookStrings.wordsWord}
                         </span>
                       </span>
-                      <span className="liquid-glass-subcard inline-flex items-center rounded-full px-3 py-1.5">
+                      <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center rounded-full px-3 py-2 text-center">
                         {bookMeta.edition}
                       </span>
-                      <span className="liquid-glass-subcard inline-flex items-center rounded-full px-3 py-1.5 tabular-nums">
+                      <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center rounded-full px-3 py-2 text-center tabular-nums">
                         {CERITAKU_BOOK_META.storyPeriod}
                       </span>
                     </div>
 
                     {/* Subtle Genre Chips */}
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <div className="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
                       {bookMeta.genre
                         .split(/[,·、・]/)
                         .map((item) => item.trim())
@@ -369,19 +365,19 @@ export default function JournalSection({
                         .map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-black/[0.06] bg-black/[0.025] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)] dark:border-white/[0.08] dark:bg-white/[0.04]"
+                            className="liquid-glass-subcard flex min-h-9 items-center justify-center rounded-full px-2.5 py-2 text-center text-[11.5px] font-medium leading-tight text-[var(--text-muted)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none"
                           >
                             {tag}
                           </span>
                         ))}
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[var(--border-line)] pt-4 sm:grid-cols-2">
                       <button
                         type="button"
                         data-testid="archive-read-book-btn"
                         onClick={() => onOpenBook?.(null)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-btn)] px-6 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0"
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-6 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0"
                       >
                         <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{bookStrings.readBook}</span>
@@ -391,7 +387,7 @@ export default function JournalSection({
                         type="button"
                         data-testid="archive-view-book-details-btn"
                         onClick={() => setBookDetailsOpen(true)}
-                        className="liquid-glass-pill-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[11.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:text-[var(--accent-text)] active:translate-y-0"
+                        className="liquid-glass-pill-btn inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-5 text-[11.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:text-[var(--accent-text)] active:translate-y-0"
                       >
                         <Info className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{bookStrings.viewDetails}</span>
@@ -402,7 +398,7 @@ export default function JournalSection({
               </article>
             )}
 
-            {/* Personal Notes Collection: Fragments of Becoming (15 Balanced Editorial Entries) */}
+            {/* Personal Notes Collection: Fragments of Becoming (Five stand-alone reflections) */}
             {filteredPersonalNotes.length > 0 && (
               <div data-testid="fragments-of-becoming-section">
                 <div className="mb-5 flex flex-col gap-1.5 border-b border-[var(--border-line)] pb-4 sm:flex-row sm:items-end sm:justify-between">
@@ -422,64 +418,36 @@ export default function JournalSection({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-                  {filteredPersonalNotes.map((note) => {
-                    const loc = getLocalizedNote(note, language);
-                    return (
-                      <button
-                        key={note.id}
-                        type="button"
-                        data-testid={`personal-note-card-${note.id}`}
-                        onClick={() => setSelectedNote(note)}
-                        className="liquid-glass-card group flex h-full flex-col justify-between rounded-[22px] p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]/35"
-                      >
-                        <div className="flex flex-1 flex-col">
-                          <div className="font-ea-mono flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase tabular-nums">
-                            <span className="text-[var(--accent-text)]">
-                              {note.number} / {String(FRAGMENTS_OF_BECOMING_NOTES.length).padStart(2, '0')}
-                            </span>
-                            <span className="truncate text-[var(--text-muted)]">
-                              {loc.sourceLabel.split('—')[0].trim()}
-                            </span>
-                          </div>
-
-                          <div className="mt-4">
-                            <h4 className="font-ea-display text-[17px] leading-[1.22] font-bold tracking-[-0.02em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)]">
-                              {loc.title}
-                            </h4>
-                            <p className="mt-1 font-serif text-[13.5px] italic text-[var(--text-muted)]">
-                              {loc.subtitle}
-                            </p>
-                          </div>
-
-                          <div className="relative mt-4 flex-1 pt-2">
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute -top-2 -left-1 font-serif text-[34px] leading-none text-[var(--accent)]/25 select-none"
-                            >
-                              “
-                            </span>
-                            <blockquote className="relative line-clamp-4 pl-4 font-serif text-[14.5px] leading-[1.68] text-[var(--text-ink)]/90">
-                              {loc.quote}
-                            </blockquote>
-                          </div>
-                        </div>
-
-                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-line)]/80 pt-3.5">
-                          <span className="font-ea-mono truncate text-[10px] tracking-[0.06em] text-[var(--text-muted)]">
-                            {loc.tags.slice(0, 2).join(' · ')}
-                          </span>
-                          <span className="inline-flex shrink-0 items-center gap-1 font-ea-mono text-[10px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors group-hover:text-[var(--accent-text)]">
-                            <span>{archive.readNote}</span>
-                            <ArrowUpRight
-                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div data-testid="personal-notes-list" className="liquid-glass-card overflow-hidden rounded-[24px]">
+                  <ul className="divide-y divide-[var(--border-line)]">
+                    {filteredPersonalNotes.map((note) => {
+                      const loc = getLocalizedNote(note, language);
+                      return (
+                        <li key={note.id}>
+                          <button
+                            type="button"
+                            data-testid={`personal-note-card-${note.id}`}
+                            onClick={() => setSelectedNote(note)}
+                            className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
+                          >
+                            <div className="font-ea-mono flex items-center gap-3 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
+                              <span className="text-[var(--accent-text)]">{note.number}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{note.year}</span>
+                            </div>
+                            <div className="min-w-0 md:col-span-6">
+                              <h4 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[20px]">{loc.title}</h4>
+                              <p className="mt-1 line-clamp-2 text-[13.5px] leading-[1.6] text-[var(--text-muted)]">{loc.quote}</p>
+                            </div>
+                            <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase md:col-span-3 md:justify-end">
+                              <span className="text-right">{archive.readNote}</span>
+                              <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-text)]" aria-hidden="true" />
+                            </div>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
             )}
@@ -613,7 +581,6 @@ export default function JournalSection({
       <PersonalNoteModal
         note={selectedNote}
         onClose={() => setSelectedNote(null)}
-        onOpenChapter={(chapterSlug) => onOpenBook?.(chapterSlug)}
       />
 
       <BookDetailsModal

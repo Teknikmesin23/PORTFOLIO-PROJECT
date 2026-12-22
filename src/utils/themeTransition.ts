@@ -1,7 +1,7 @@
 import type { MouseEvent as ReactMouseEvent } from 'react';
 
 export const THEME_REVEAL_DURATION_MS = 260;
-export const THEME_HEADER_RIPPLE_DURATION_MS = 260;
+export const THEME_HEADER_RIPPLE_DURATION_MS = 160;
 
 export interface RevealOrigin {
   x: number;
@@ -181,10 +181,8 @@ export function runLocalThemeRipple(options: {
   cleanupActiveRipple();
   const seq = ++transitionSeq;
 
-  // Apply root theme immediately so colors respond on the very first frame
-  applyTheme();
-
   if (shouldUseReducedMotion()) {
+    applyTheme();
     return 'instant';
   }
 
@@ -196,11 +194,13 @@ export function runLocalThemeRipple(options: {
     hostEl?.querySelector<HTMLElement>('[data-theme-ripple-layer]') ?? null;
 
   if (!layerEl) {
+    applyTheme();
     return 'instant';
   }
 
   const hostRect = layerEl.getBoundingClientRect();
   if (hostRect.width <= 0 || hostRect.height <= 0) {
+    applyTheme();
     return 'instant';
   }
 
@@ -212,6 +212,8 @@ export function runLocalThemeRipple(options: {
     nextTheme
   );
 
+  // Read the geometry before changing the theme to avoid forced synchronous layout.
+  applyTheme();
   const diameter = Math.ceil(radius * 2);
   const circle = document.createElement('span');
   circle.className = 'theme-ripple-circle';

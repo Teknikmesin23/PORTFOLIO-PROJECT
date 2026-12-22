@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Globe,
   Link2,
   List,
   Moon,
@@ -19,17 +18,16 @@ import {
   X,
 } from 'lucide-react';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
-import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
+import { useThemeMode } from '@/src/context/PreferencesContext';
+import { getBookChapters, getReaderChapterLabel, type BookLanguage } from '@/src/data/ceritakuLanguages';
 import { LANGUAGE_OPTIONS } from '@/src/data/translations';
 import {
   getBookReaderStrings,
   getLocalizedBookMeta,
-  getLocalizedChapterLabel,
 } from '@/src/data/bookReaderTranslations';
 import {
   CERITAKU_BOOK_META,
   CERITAKU_BOOK_ROUTE,
-  CERITAKU_CHAPTERS,
   CERITAKU_SIGNATURE_URL,
   countBookWords,
   estimateReadingMinutes,
@@ -38,17 +36,166 @@ import {
   type BookParagraphBlock,
 } from '@/src/data/ceritakuBook';
 
+function BookLanguageFlag({ code }: { code: string }) {
+  return code === 'id' ? (
+    <svg aria-hidden="true" viewBox="0 0 60 36" className="h-3.5 w-[21px] shrink-0 rounded-[2px] border border-black/15" xmlns="http://www.w3.org/2000/svg">
+      <rect width="60" height="36" fill="#fff"/><rect width="60" height="18" fill="#ce1126"/>
+    </svg>
+  ) : (
+    <svg aria-hidden="true" viewBox="0 0 60 36" className="h-3.5 w-[21px] shrink-0 rounded-[2px] border border-black/15" xmlns="http://www.w3.org/2000/svg">
+      <rect width="60" height="36" fill="#012169"/>
+      <path d="M0 0L60 36M60 0L0 36" stroke="#fff" strokeWidth="7"/>
+      <path d="M0 0L60 36M60 0L0 36" stroke="#C8102E" strokeWidth="3.5"/>
+      <path d="M30 0V36M0 18H60" stroke="#fff" strokeWidth="11"/>
+      <path d="M30 0V36M0 18H60" stroke="#C8102E" strokeWidth="6"/>
+    </svg>
+  );
+}
+
+function getReaderViewportBand() {
+  return typeof window === 'undefined' ? 800 : Math.floor(window.innerHeight / 20) * 20;
+}
+
+function useReaderViewportBand() {
+  const [height, setHeight] = useState(getReaderViewportBand);
+  useEffect(() => {
+    let raf = 0;
+    const onResize = () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(() => setHeight(getReaderViewportBand()));
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => { window.removeEventListener('resize', onResize); if (raf) window.cancelAnimationFrame(raf); };
+  }, []);
+  return height;
+}
+
+function IntroTypedQuote({ text, reducedMotion }: { text: string; reducedMotion: boolean }) {
+  const [count, setCount] = useState(reducedMotion ? text.length : 0);
+  useEffect(() => {
+    if (reducedMotion) { setCount(text.length); return; }
+    setCount(0);
+    let n = 0;
+    const timer = window.setInterval(() => {
+      n = Math.min(text.length, n + 2);
+      setCount(n);
+      if (n >= text.length) window.clearInterval(timer);
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [text, reducedMotion]);
+  return (
+    <span className="relative block">
+      <span className="sr-only">{text}</span>
+      <span className="invisible block" aria-hidden="true">{text}</span>
+      <span className="absolute inset-0 block" aria-hidden="true">
+        {text.slice(0, count)}
+        {count < text.length && <span className="ml-0.5 inline-block h-[0.9em] w-px animate-pulse bg-current align-middle opacity-70" />}
+      </span>
+    </span>
+  );
+}
+
 const BOOKMARK_STORAGE_KEY = 'daffa_ceritaku_bookmark_slug';
 const SOUND_STORAGE_KEY = 'daffa_ceritaku_sound_enabled';
 
 type ReadMode = 'book' | 'scroll';
 type FlipDirection = 'next' | 'prev';
 
-const DESKTOP_SETTLE_MAX_MS = 560;
-const MOBILE_SETTLE_MAX_MS = 460;
+const DESKTOP_SETTLE_MAX_MS = 620;
+const MOBILE_SETTLE_MAX_MS = 510;
 const DRAG_COMPLETE_THRESHOLD = 0.22;
 const FLICK_VELOCITY_THRESHOLD = 0.45;
 const TOC_PAGE_SIZE = 6;
+
+// Join adjacent tangents to form a continuous, inextensible page arc.
+function paperBendPanels(progress: number, count: number) {
+  const p = Math.max(0, Math.min(1, progress));
+  const bend = Math.sin(Math.PI * p);
+  let x = 0;
+  let z = 0;
+  return Array.from({ length: count }, (_, index) => {
+    const u = (index + 0.5) / count;
+    const t = Math.PI * p + bend * (1.88 * (u - 0.48) + 0.20 * Math.sin(2 * Math.PI * u));
+    const panel = { x, z, degrees: t * 180 / Math.PI, u, bend };
+    x += Math.cos(t) / count;
+    z += Math.sin(t) / count;
+    return panel;
+  });
+}
+
+function CurlingPaper({
+  direction, progress, width, front, back, mobile = false,
+}: {
+  direction: 'next' | 'prev';
+  progress: number;
+  width: number;
+  front: ReactNode;
+  back?: ReactNode;
+  mobile?: boolean;
+}) {
+  const startsAtLeft = mobile || direction === 'next';
+  const edge = startsAtLeft ? 'left' : 'right';
+  const count = mobile ? 8 : 12;
+  const phase = mobile && direction === 'prev' ? 1 - progress : progress;
+  const panels = paperBendPanels(phase, count);
+  // Extend only the internal edges so anti-aliased joins cannot reveal the sheet underneath.
+  const faceMetrics = (index: number) => {
+    const before = index === 0 ? 0 : 1.05;
+    const after = index === count - 1 ? 0 : 1.05;
+    const overlap = before + after;
+    return {
+      face: { left: -before, right: -after, opacity: 1 },
+      art: {
+        width: `calc(${count * 100}% - ${count * overlap}px)`,
+        left: `calc(${-index * 100}% + ${before + index * overlap}px)`,
+      },
+    };
+  };
+  return (
+    <div
+      aria-hidden="true"
+      data-testid={`book-flip-sheet-${direction}`}
+      data-flip-progress={progress.toFixed(3)}
+      className={`br-leaf pointer-events-none absolute inset-y-0 z-30 ${mobile ? 'inset-x-0' : (startsAtLeft ? 'right-0 w-1/2' : 'left-0 w-1/2')}`}
+    >
+      {panels.map(({ x, z, degrees, u, bend }, index) => {
+        const frontIndex = startsAtLeft ? index : count - 1 - index;
+        const backIndex = count - 1 - frontIndex;
+        const frontFace = faceMetrics(frontIndex);
+        const backFace = faceMetrics(backIndex);
+        const shade = bend * (0.08 + 0.21 * Math.abs(Math.cos((degrees + 12) * Math.PI / 180)));
+        const shadeAlpha = shade.toFixed(3);
+        return (
+          <div
+            key={index}
+            data-paper-rib={index}
+            className="absolute inset-y-0"
+            style={{
+              [edge]: `${x * 100}%`,
+              width: `${100 / count}%`,
+              transformStyle: 'preserve-3d',
+              transformOrigin: `${edge} center`,
+              transform: `translateZ(${z * width}px) rotateY(${startsAtLeft ? -degrees : degrees}deg)`,
+            }}
+          >
+            <div className="br-leaf-face" style={{ ...frontFace.face, transform: 'translateZ(0.08px)' }}>
+              <div className="absolute inset-y-0" style={frontFace.art}>
+                {front}
+              </div>
+              <span className="pointer-events-none absolute inset-0" style={{ backgroundColor: `rgba(65,39,21,${shadeAlpha})`, opacity: 0.75 - u * 0.2 }} />
+            </div>
+            <div className={`br-leaf-face ${mobile ? 'br-leaf-back-blank' : ''}`} style={{ ...backFace.face, transform: 'rotateY(180deg) translateZ(0.08px)' }}>
+              <div className="absolute inset-y-0" style={backFace.art}>
+                {back}
+              </div>
+              <span className="pointer-events-none absolute inset-0" style={{ backgroundColor: `rgba(65,39,21,${shadeAlpha})` }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 interface PaginationProfile {
   charsPerLine: number;
@@ -62,12 +209,12 @@ interface PaginationProfile {
 }
 
 const SPREAD_PROFILE: PaginationProfile = {
-  charsPerLine: 52,
+  charsPerLine: 55,
   maxLines: 17.4,
   headerBaseLines: 3.1,
   signatureLines: 6.4,
   quoteOverheadLines: 1.9,
-  paragraphGapLines: 0.5,
+  paragraphGapLines: 0.65,
   questionGapLines: 0.5,
   titleLineThreshold: 28,
 };
@@ -78,21 +225,21 @@ const MOBILE_PROFILE: PaginationProfile = {
   headerBaseLines: 3.1,
   signatureLines: 6.8,
   quoteOverheadLines: 1.8,
-  paragraphGapLines: 0.5,
+  paragraphGapLines: 0.65,
   questionGapLines: 0.5,
   titleLineThreshold: 24,
 };
 
 interface BookPageModel {
   pageNumber: number;
-  kind: 'title' | 'chapter';
+  kind: 'title' | 'chapter' | 'blank';
   chapterSlug: string;
   chapterLabel: string;
   chapterTitle: string;
   chapterSubtitle?: string;
   isChapterStart: boolean;
   isChapterEnd: boolean;
-  blocks: BookParagraphBlock[];
+  blocks: (BookParagraphBlock & { continued?: boolean })[];
   reflectionQuote?: string;
   sectionType?: BookChapter['sectionType'];
 }
@@ -126,6 +273,35 @@ function estimateBlockLines(block: BookParagraphBlock, profile: PaginationProfil
   return estimateWrappedLines(block.text, profile.charsPerLine) + profile.paragraphGapLines;
 }
 
+function splitProseToFill(
+  text: string,
+  profile: PaginationProfile,
+  remainingLines: number,
+  reserveTailLines = 0,
+  minTailLines = 2,
+): [string, string] | null {
+  const lineBudget = Math.floor(remainingLines - profile.paragraphGapLines);
+  if (lineBudget < 1) return null;
+  const breaks = [...text.matchAll(/\s+/g)];
+  let lastFit: { index: number; lines: number } | undefined;
+  let sentenceFit: { index: number; lines: number } | undefined;
+  for (const boundary of breaks) {
+    const index = boundary.index ?? 0;
+    const head = text.slice(0, index).trimEnd();
+    const tail = text.slice(index).trimStart();
+    const headLines = estimateWrappedLines(head, profile.charsPerLine);
+    if (headLines > lineBudget) break;
+    const tailLines = estimateWrappedLines(tail, profile.charsPerLine);
+    const atSentenceEnd = /[.!?…][”’"')]*$/.test(head);
+    if ((headLines < 2 && !atSentenceEnd && head.split(/\s+/).length < 4) || tailLines < minTailLines || tailLines + profile.paragraphGapLines + reserveTailLines > profile.maxLines) continue;
+    lastFit = { index, lines: headLines };
+    if (atSentenceEnd) sentenceFit = lastFit;
+  }
+  if (!lastFit) return null;
+  const chosen = sentenceFit && sentenceFit.lines === lastFit.lines ? sentenceFit : lastFit;
+  return [text.slice(0, chosen.index).trimEnd(), text.slice(chosen.index).trimStart()];
+}
+
 function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile): number {
   const titleLines = estimateWrappedLines(ch.title, profile.titleLineThreshold);
   const subtitleLines = ch.subtitle
@@ -138,8 +314,10 @@ function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile)
  * Paginates the book with explicit word-wrap line estimation so every single
  * page fits comfortably inside its matte folio with zero internal scrolling.
  */
-function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPageModel[] {
-  const profile = isDesktopSpread ? SPREAD_PROFILE : MOBILE_PROFILE;
+function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false, narrowMobile = false, viewportHeight = 800): BookPageModel[] {
+  const shortfall = Math.max(0, 540 - Math.max(320, Math.min(625, viewportHeight - 164)));
+  const fittedSpread = { ...SPREAD_PROFILE, maxLines: Math.max(8.5, SPREAD_PROFILE.maxLines - shortfall / 23) };
+  const standardProfile = isDesktopSpread ? fittedSpread : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
   const pages: BookPageModel[] = [];
 
   pages.push({
@@ -157,16 +335,71 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
   let nextNum = 2;
 
   for (const ch of chapters) {
+    // Keep the rear board on the right; add a leaf only if required by parity.
+    if (isDesktopSpread && ch.slug === 'sampul-belakang') {
+      const blankCount = nextNum % 2 === 0 ? 0 : 1;
+      for (let i = 0; i < blankCount; i += 1) {
+        const isFacingCover = i === blankCount - 1;
+        const prior = pages[pages.length - 1];
+        pages.push({
+          pageNumber: nextNum++, kind: 'blank', chapterSlug: isFacingCover ? ch.slug : prior.chapterSlug,
+          chapterLabel: isFacingCover ? ch.label : prior.chapterLabel, chapterTitle: isFacingCover ? ch.title : prior.chapterTitle,
+          isChapterStart: false, isChapterEnd: false, blocks: [], sectionType: ch.sectionType,
+        });
+      }
+    }
+    const isRoomyFrontSection = ['persembahan', 'kata-pengantar', 'prolog'].includes(ch.slug);
+    const isRoomyChapter = ch.sectionType === 'chapter';
+    const profile = isDesktopSpread && roomyFront && (isRoomyFrontSection || isRoomyChapter)
+      ? { ...standardProfile, maxLines: standardProfile.maxLines + (isRoomyFrontSection ? 1 : 0.7) }
+      : standardProfile;
     const headerLines = estimateChapterHeaderLines(ch, profile);
     let currentBlocks: BookParagraphBlock[] = [];
-    let currentLines = headerLines;
+    let currentLines = ch.slug === 'daftar-isi' ? Math.min(headerLines, 3.1) : headerLines;
     let isStart = true;
 
     for (let i = 0; i < ch.paragraphs.length; i += 1) {
       const block = ch.paragraphs[i];
-      const blockLines = estimateBlockLines(block, profile);
+      const blockLines = ch.slug === 'daftar-isi' && block.kind === 'text'
+        ? 0.96
+        : estimateBlockLines(block, profile);
 
-      if (currentBlocks.length > 0 && currentLines + blockLines > profile.maxLines) {
+      const nextBlock = ch.paragraphs[i + 1];
+      // Keep a subheading with its opening paragraph and the signature with its preceding text.
+      const keepNext = nextBlock && (
+        (block.kind === 'text' && block.bold) ||
+        nextBlock.kind === 'signature-space'
+      );
+      const nextLines = keepNext && nextBlock ? estimateBlockLines(nextBlock, profile) : 0;
+      const requiredLines = nextBlock?.kind === 'signature-space'
+        ? blockLines + nextLines
+        : blockLines + nextLines <= profile.maxLines ? blockLines + nextLines : blockLines;
+
+      const beforeSignature = nextBlock?.kind === 'signature-space';
+      if (
+        block.kind === 'text' && !block.bold && (!keepNext || beforeSignature) &&
+        ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
+        currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
+      ) {
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : 2);
+        if (parts) {
+          const [head, tail] = parts;
+          pages.push({
+            pageNumber: nextNum++, kind: 'chapter', chapterSlug: ch.slug,
+            chapterLabel: ch.label, chapterTitle: ch.title, chapterSubtitle: ch.subtitle,
+            isChapterStart: isStart, isChapterEnd: false,
+            blocks: [...currentBlocks, { ...block, text: head }], sectionType: ch.sectionType,
+          });
+          const continuingBlock = { ...block, text: tail, continued: true };
+          currentBlocks = [continuingBlock];
+          currentLines = estimateBlockLines(continuingBlock, profile);
+          isStart = false;
+          continue;
+        }
+      }
+
+      // Fill the current page naturally and keep the final signature with prose.
+      if (currentBlocks.length > 0 && currentLines + requiredLines > profile.maxLines) {
         pages.push({
           pageNumber: nextNum++,
           kind: 'chapter',
@@ -310,9 +543,91 @@ const BOOK_READER_CSS = `
   letter-spacing: 0.004em;
 }
 
+.br-reading-text,
+.br-reading-text p,
+.br-reading-text .br-toc-entry,
+.br-reading-text blockquote {
+  font-family: Cambria, 'EB Garamond', Georgia, serif;
+}
+
+.br-interior-prose {
+  font-family: Cambria, 'EB Garamond', Georgia, serif;
+}
+.br-printed-contents > p + p {
+  margin-block-start: 8px;
+  margin-block-end: 0;
+}
+.br-printed-contents > p:first-child { margin-block-end: 0; }
+
+.br-language-menu {
+  background: var(--bg-surface);
+  box-shadow: 0 12px 30px rgba(0,0,0,.22);
+  opacity: 1;
+  backdrop-filter: none;
+}
+
 .br-prose-left p {
-  text-align: left;
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+  word-spacing: normal;
   overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  text-wrap: pretty;
+}
+
+@media (min-width: 1440px) {
+  .br-reading-text.br-page-chapter-prose { line-height: 1.59; }
+}
+
+.br-prose-left p.br-paragraph-start {
+  text-indent: 1.25em;
+}
+
+.br-prose-left p.text-left,
+.br-prose-left p:has([data-testid="book-toc-page-number"]) {
+  text-align: left;
+  text-indent: 0;
+}
+
+[data-testid="book-signature-block"] .br-signature-credit p {
+  text-align: center;
+  text-align-last: center;
+  text-indent: 0;
+}
+
+.br-chapter-kicker {
+  font-family: Cambria, Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #765435;
+}
+html.dark .br-chapter-kicker { color: #c6a878; }
+.br-chapter-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.br-chapter-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9a754f;
+  opacity: 0.76;
+}
+html.dark .br-chapter-ornament { color: #d7b889; }
+.br-chapter-ornament svg {
+  width: min(144px, 45%);
+  height: 14px;
+  overflow: visible;
+}
+
+@media (min-width: 1024px) and (max-height: 740px) {
+  .br-book-shell [data-testid^="book-page-body-"] { overflow-y: auto; scrollbar-width: thin; }
 }
 
 .br-perspective {
@@ -500,6 +815,36 @@ html.dark .br-corner-peel {
 }
 `;
 
+function ChapterOrnament({ className = '' }: { className?: string }) {
+  return (
+    <div className={'br-chapter-ornament ' + className} aria-hidden="true">
+      <svg viewBox="0 0 144 16" fill="none" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 8H37C48 8 54 13 61 9C65 7 63 4 60 4C55 4 55 11 63 13" />
+        <path d="M141 8H107C96 8 90 13 83 9C79 7 81 4 84 4C89 4 89 11 81 13" />
+        <path d="M72 1.5L78.5 8L72 14.5L65.5 8Z" />
+        <path d="M72 4.8L75.2 8L72 11.2L68.8 8Z" fill="currentColor" stroke="none" />
+        <circle cx="3" cy="8" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="141" cy="8" r="1.2" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+  );
+}
+
+function BackCoverQuote() {
+  const arcId = useId().replace(/:/g, '');
+  return (
+    <div lang="en" data-testid="book-back-cover-line" aria-label="The end of a chapter, not the end of my story." className="br-display-serif flex max-w-full flex-col items-center text-center font-normal italic opacity-[0.64]">
+      <svg aria-hidden="true" viewBox="0 0 290 66" className="w-[min(250px,100%)] overflow-visible" fill="currentColor">
+        <defs><path id={arcId} d="M 15 58 Q 145 3 275 58" /></defs>
+        <text fontSize="18" letterSpacing="0.6" textAnchor="middle">
+          <textPath href={'#' + arcId} startOffset="50%">The end of a chapter,</textPath>
+        </text>
+      </svg>
+      <p className="mt-1 text-[clamp(0.95rem,1.65vw,1.12rem)] leading-relaxed">not the end of my story.</p>
+    </div>
+  );
+}
+
 function SignatureArtwork({
   dateLabel,
   authorName,
@@ -507,6 +852,7 @@ function SignatureArtwork({
   statusNote,
   altPrefix,
   compact = false,
+  showSeal = false,
 }: {
   dateLabel: string;
   authorName: string;
@@ -514,16 +860,19 @@ function SignatureArtwork({
   statusNote: string;
   altPrefix: string;
   compact?: boolean;
+  showSeal?: boolean;
 }) {
   return (
     <div
       data-testid="book-signature-block"
       className={
         compact
-          ? 'br-subtle-rule mt-3 border-t pt-3 text-center'
-          : 'liquid-glass-subcard mt-8 rounded-[18px] px-6 py-7 text-center sm:px-8'
+          ? 'br-subtle-rule relative mt-3 border-t pt-3 text-right'
+          : 'liquid-glass-subcard relative mt-8 rounded-[18px] px-6 py-7 text-right sm:px-8'
       }
     >
+
+      <div className="br-signature-credit ml-auto w-fit max-w-full text-center" data-testid="book-signature-alignment">
       <p
         className={`br-prose br-muted-ink italic ${
           compact ? 'text-[11.5px]' : 'text-[14px] font-medium'
@@ -534,7 +883,7 @@ function SignatureArtwork({
 
       <div
         className={`br-subtle-rule relative mx-auto aspect-[1751/898] w-full overflow-hidden border-b pb-1 ${
-          compact ? 'mt-2 max-w-[205px]' : 'mt-3 max-w-[265px]'
+          compact ? 'mt-2 max-w-[170px]' : 'mt-3 max-w-[190px]'
         }`}
       >
         <img
@@ -545,6 +894,16 @@ function SignatureArtwork({
           referrerPolicy="no-referrer"
           className="h-full w-full select-none object-contain object-center dark:invert dark:brightness-110"
         />
+      {showSeal && (
+        <img
+          data-testid="book-author-seal"
+          src="/author-seal-certified.svg"
+          alt="Cap personal penulis ANDZ, Certified Author, 2026"
+          loading="eager"
+          decoding="async"
+          className="pointer-events-none absolute bottom-0 right-0 z-10 h-[73px] w-[73px] select-none object-contain opacity-[0.40] sm:h-[80px] sm:w-[80px]"
+        />
+      )}
       </div>
 
       <p
@@ -568,7 +927,38 @@ function SignatureArtwork({
       >
         {statusNote}
       </p>
+      </div>
     </div>
+  );
+}
+
+function SingleLineTocTitle({ title }: { title: string }) {
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const box = boxRef.current;
+    const text = textRef.current;
+    if (!box || !text) return;
+    let mounted = true;
+    const fit = () => {
+      if (!mounted) return;
+      const width = text.offsetWidth;
+      if (width && box.clientWidth) setScale(Math.min(1, box.clientWidth / width));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    observer.observe(text);
+    void document.fonts?.ready.then(fit);
+    return () => { mounted = false; observer.disconnect(); };
+  }, [title]);
+  return (
+    <span ref={boxRef} className="block min-w-0 max-w-full shrink overflow-hidden whitespace-nowrap">
+      <span ref={textRef} className="block w-max origin-left" style={{ transform: 'scaleX(' + scale + ')' }}>
+        {title}
+      </span>
+    </span>
   );
 }
 
@@ -582,20 +972,27 @@ export default function BookReaderPage({
   onBackToArchive,
 }: BookReaderPageProps) {
   const { theme, toggleTheme } = useThemeMode();
-  const { language, setLanguage } = useLocale();
+  const [language, setLanguage] = useState<BookLanguage>('en');
+  const chapters = useMemo(() => getBookChapters(language), [language]);
   const bookStrings = useMemo(() => getBookReaderStrings(language), [language]);
   const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
 
+  const isPhone = useMediaQuery('(max-width: 767px), (pointer: coarse) and (max-height: 500px)');
   const isDesktopSpread = useMediaQuery('(min-width: 1024px)');
+  const roomyFront = useMediaQuery('(min-width: 1440px)');
+  const narrowMobile = useMediaQuery('(max-width: 359px)');
   const isShortViewport = useMediaQuery('(max-height: 740px)');
+  const readerViewportHeight = useReaderViewportBand();
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
-  const totalWords = useMemo(() => countBookWords(CERITAKU_CHAPTERS), []);
+  const totalWords = useMemo(() => countBookWords(chapters), [chapters]);
   const estimatedMinutes = useMemo(() => estimateReadingMinutes(totalWords), [totalWords]);
   const initialChapter = useMemo(() => findBookChapterBySlug(initialChapterSlug), [initialChapterSlug]);
 
   const [showIntro, setShowIntro] = useState(!initialChapter);
-  const [readMode, setReadMode] = useState<ReadMode>('book');
+  const [preferredReadMode, setReadMode] = useState<ReadMode>('book');
+  const readMode: ReadMode = isPhone ? 'scroll' : preferredReadMode;
+  const [scrollChapterSlug, setScrollChapterSlug] = useState(initialChapter?.slug ?? chapters[0].slug);
   const [bookmarkSlug, setBookmarkSlug] = useState<string | null>(() => readStoredBookmark());
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => readStoredSoundEnabled());
   const [tocOpenMobile, setTocOpenMobile] = useState(false);
@@ -630,10 +1027,41 @@ export default function BookReaderPage({
   } | null>(null);
 
   const pages = useMemo(
-    () => paginateBook(CERITAKU_CHAPTERS, isDesktopSpread),
-    [isDesktopSpread]
+    () => paginateBook(chapters, isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight),
+    [chapters, isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight]
   );
   const totalPages = pages.length;
+  const tocPageNumbers = useMemo(() => {
+    const numbers = new Map<string, number>();
+    for (const chapter of chapters) {
+      if (chapter.slug === 'daftar-isi') continue;
+      const first = pages.find((p) => p.kind === 'chapter' && p.isChapterStart && p.chapterSlug === chapter.slug);
+      if (first) numbers.set(chapter.label === chapter.title ? chapter.title : chapter.label + ': ' + chapter.title, first.pageNumber);
+    }
+    return numbers;
+  }, [chapters, pages]);
+  const contentsText = (text: string, slug: string) => {
+    if (isPhone && slug === 'daftar-isi') return text;
+    const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
+    if (pageNumber === undefined) return text;
+    const chapterEntry = /^(?:Bab|Chapter) ([IVX]+): (.+)$/.exec(text);
+    const sectionEntry = !chapterEntry ? /^([^:]+): (.+)$/.exec(text) : null;
+    const entryLabel = chapterEntry ? (language === 'en' ? 'CHAPTER ' : 'BAB ') + chapterEntry[1] : '';
+    const entryTitle = chapterEntry ? chapterEntry[2] : sectionEntry ? sectionEntry[2] : text;
+    return (
+      <span className="br-toc-entry grid items-end gap-x-2 text-left text-[13px] font-normal leading-[1.15]" style={{ gridTemplateColumns: `${language === 'en' ? '5.15rem' : '3.2rem'} minmax(0,1fr) 1.8rem` }}>
+        {entryLabel && <span className="whitespace-nowrap font-semibold">{entryLabel}</span>}
+        <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
+          {sectionEntry && <span className="shrink-0 whitespace-nowrap font-semibold">{sectionEntry[1]}</span>}
+          <span className={chapterEntry || sectionEntry ? 'min-w-0 font-normal' : 'min-w-0 font-semibold'}>
+            <SingleLineTocTitle title={entryTitle} />
+          </span>
+          <span aria-hidden="true" className="mb-[0.43em] min-w-[1.75rem] flex-1 shrink-0 border-b border-dotted border-current opacity-40 sm:min-w-[2.25rem]" />
+        </span>
+        <span className="shrink-0 text-right font-semibold tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
+      </span>
+    );
+  };
 
   const findPageIndexForChapter = useCallback(
     (slug: string, spreadMode: boolean): number => {
@@ -650,7 +1078,8 @@ export default function BookReaderPage({
         typeof window !== 'undefined' && window.matchMedia
           ? window.matchMedia('(min-width: 1024px)').matches
           : false;
-      const initialPages = paginateBook(CERITAKU_CHAPTERS, spreadInit);
+      const roomyInit = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1440px)').matches : false;
+      const initialPages = paginateBook(chapters, spreadInit, roomyInit, typeof window !== 'undefined' && window.matchMedia('(max-width: 359px)').matches, getReaderViewportBand());
       const idx = initialPages.findIndex(
         (p) => p.kind === 'chapter' && p.chapterSlug === initialChapter.slug
       );
@@ -771,10 +1200,10 @@ export default function BookReaderPage({
   }, [isDesktopSpread, totalPages]);
 
   const activePage = pages[Math.min(pageCursor, totalPages - 1)] ?? pages[0];
-  const activeSlug = activePage?.chapterSlug ?? CERITAKU_CHAPTERS[0].slug;
+  const activeSlug = readMode === 'scroll' ? scrollChapterSlug : (activePage?.chapterSlug ?? chapters[0].slug);
   const activeChapterIndex = Math.max(
     0,
-    CERITAKU_CHAPTERS.findIndex((c) => c.slug === activeSlug)
+    chapters.findIndex((c) => c.slug === activeSlug)
   );
   const bookmarkedChapter = useMemo(
     () => findBookChapterBySlug(bookmarkSlug),
@@ -782,7 +1211,7 @@ export default function BookReaderPage({
   );
 
   // Keep paginated ToC synced to active chapter page when drawer opens
-  const totalTocPages = Math.ceil(CERITAKU_CHAPTERS.length / TOC_PAGE_SIZE);
+  const totalTocPages = Math.ceil(chapters.length / TOC_PAGE_SIZE);
   useEffect(() => {
     const targetPage = Math.floor(activeChapterIndex / TOC_PAGE_SIZE);
     setTocPage(Math.max(0, Math.min(targetPage, totalTocPages - 1)));
@@ -848,8 +1277,10 @@ export default function BookReaderPage({
 
       const tick = (now: number) => {
         const rawT = Math.min(1, (now - startedAt) / durationMs);
-        // Smooth velvet quintic ease-out mimicking heavy cotton paper gliding onto the stack
-        const eased = 1 - Math.pow(1 - rawT, 4);
+        // A click starts gently; a released drag keeps a responsive finish.
+        const eased = startProgress < 0.005 && endProgress === 1
+          ? rawT * rawT * (3 - 2 * rawT)
+          : 1 - Math.pow(1 - rawT, 3);
         const currentProgress = startProgress + (endProgress - startProgress) * eased;
 
         if (rawT < 1) {
@@ -1056,11 +1487,11 @@ export default function BookReaderPage({
       setTocOpenMobile(false);
       setIntroTocOpen(false);
 
-      if (opts?.switchToBook) {
+      if (opts?.switchToBook && !isPhone) {
         setReadMode('book');
       }
 
-      const mode = opts?.switchToBook ? 'book' : readMode;
+      const mode = isPhone ? 'scroll' : opts?.switchToBook ? 'book' : readMode;
       if (typeof window !== 'undefined') {
         window.history.replaceState(
           { view: 'book', chapter: target.slug },
@@ -1076,16 +1507,30 @@ export default function BookReaderPage({
         setPageCursor(findPageIndexForChapter(target.slug, isDesktopSpread));
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
+        setScrollChapterSlug(target.slug);
         window.requestAnimationFrame(() => {
           document.getElementById(`chapter-${target.slug}`)?.scrollIntoView({
-            behavior: 'smooth',
+            behavior: 'auto',
             block: 'start',
           });
         });
       }
     },
-    [cancelSettleAnimation, findPageIndexForChapter, isDesktopSpread, readMode]
+    [cancelSettleAnimation, findPageIndexForChapter, isDesktopSpread, readMode, isPhone]
   );
+
+  const toggleReadingMode = () => {
+    if (isPhone) return;
+    if (readMode === 'book') {
+      setScrollChapterSlug(activeSlug);
+      setReadMode('scroll');
+      window.requestAnimationFrame(() => document.getElementById(`chapter-${activeSlug}`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
+    } else {
+      setPageCursor(findPageIndexForChapter(activeSlug, isDesktopSpread));
+      setReadMode('book');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
 
   // Sync URL hash changes cleanly
   useEffect(() => {
@@ -1095,18 +1540,22 @@ export default function BookReaderPage({
       if (found) {
         setShowIntro(false);
         setPageCursor(findPageIndexForChapter(found.slug, isDesktopSpread));
+        setScrollChapterSlug(found.slug);
+        if (readMode === 'scroll') window.requestAnimationFrame(() => document.getElementById(`chapter-${found.slug}`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
       }
     };
     window.addEventListener('hashchange', syncHash);
     return () => window.removeEventListener('hashchange', syncHash);
-  }, [findPageIndexForChapter, isDesktopSpread]);
+  }, [findPageIndexForChapter, isDesktopSpread, readMode]);
 
   // Initial deep-link chapter jump
   useEffect(() => {
     if (initialChapter) {
       setShowIntro(false);
       setPageCursor(findPageIndexForChapter(initialChapter.slug, isDesktopSpread));
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      setScrollChapterSlug(initialChapter.slug);
+      if (readMode === 'scroll') window.requestAnimationFrame(() => document.getElementById(`chapter-${initialChapter.slug}`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
+      else window.scrollTo({ top: 0, behavior: 'auto' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialChapter]);
@@ -1134,22 +1583,32 @@ export default function BookReaderPage({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [readMode, showIntro, turnPage]);
 
-  // Reading progress in Scroll mode
+  // Update the progress and chapter label at most once per animation frame.
   useEffect(() => {
     if (showIntro || readMode !== 'scroll') return;
+    let raf = 0;
     const updateProgress = () => {
-      const scrollTop = window.scrollY;
+      raf = 0;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setScrollProgress(100);
-        return;
+      setScrollProgress(docHeight > 0 ? Math.round(Math.min(100, Math.max(0, 100 * window.scrollY / docHeight))) : 100);
+      const sections = document.querySelectorAll<HTMLElement>('[id^="chapter-"]');
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 120) current = section;
+        else break;
       }
-      setScrollProgress(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)));
+      if (current) setScrollChapterSlug(current.id.slice('chapter-'.length));
     };
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    return () => window.removeEventListener('scroll', updateProgress);
-  }, [readMode, showIntro]);
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateProgress);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [readMode, showIntro, language]);
 
   const handleToggleBookmark = (slug: string) => {
     if (bookmarkSlug === slug) {
@@ -1197,7 +1656,7 @@ export default function BookReaderPage({
   const activeLangOption =
     LANGUAGE_OPTIONS.find((opt) => opt.code === language) ?? LANGUAGE_OPTIONS[0];
 
-  const paginatedTocChapters = CERITAKU_CHAPTERS.slice(
+  const paginatedTocChapters = chapters.slice(
     tocPage * TOC_PAGE_SIZE,
     (tocPage + 1) * TOC_PAGE_SIZE
   );
@@ -1209,18 +1668,8 @@ export default function BookReaderPage({
     const gutterClass =
       side === 'left' ? 'br-gutter-left' : side === 'right' ? 'br-gutter-right' : '';
 
-    if (!page) {
-      return (
-        <div
-          className={`br-paper ${gutterClass} flex h-full flex-col items-center justify-center px-8 py-10 text-center`}
-        >
-          <div className="br-subtle-rule h-px w-10 border-t" />
-          <p className="br-prose br-muted-ink mt-4 text-[13px] italic">
-            {bookStrings.endOfChapterLine}
-          </p>
-          <div className="br-subtle-rule mt-4 h-px w-10 border-t" />
-        </div>
-      );
+    if (!page || page.kind === 'blank') {
+      return <div aria-hidden="true" data-testid="book-blank-leaf" className={`br-paper ${gutterClass} h-full`} />;
     }
 
     if (page.kind === 'title') {
@@ -1229,10 +1678,7 @@ export default function BookReaderPage({
           data-testid={`book-page-${page.pageNumber}`}
           className={`br-paper ${gutterClass} relative flex h-full flex-col justify-between overflow-hidden px-6 py-7 sm:px-9 sm:py-8`}
         >
-          <div
-            aria-hidden="true"
-            className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border"
-          />
+          <div aria-hidden="true" data-testid="book-hardcover-frame" className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border" />
           <div className="br-muted-ink text-center font-ea-mono text-[9px] tracking-[0.28em] uppercase">
             {CERITAKU_BOOK_META.storyPeriod} · {bookMeta.edition}
           </div>
@@ -1264,18 +1710,43 @@ export default function BookReaderPage({
       );
     }
 
-    const localizedChapter = getLocalizedChapterLabel(
+    const localizedChapter = getReaderChapterLabel(
       page.chapterSlug,
       language,
       page.chapterLabel,
       page.chapterTitle
     );
     const isBookmarked = bookmarkSlug === page.chapterSlug;
+    const isBackCover = page.chapterSlug === 'sampul-belakang';
+
+    if (isBackCover) {
+      return (
+        <div
+          data-testid={`book-page-${page.pageNumber}`}
+          className={`br-paper ${gutterClass} relative grid h-full place-items-center overflow-hidden px-8 py-10 sm:px-12`}
+        >
+          <div aria-hidden="true" data-testid="book-hardcover-frame" className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border" />
+          <div className="flex flex-col items-center gap-3.5" data-testid="book-back-cover-design">
+            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
+              <span className="h-px w-6 bg-current" />
+              <span className="h-1 w-1 rotate-45 bg-current" />
+              <span className="h-px w-6 bg-current" />
+            </span>
+            <BackCoverQuote />
+            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
+              <span className="h-px w-6 bg-current" />
+              <span className="h-1 w-1 rotate-45 bg-current" />
+              <span className="h-px w-6 bg-current" />
+            </span>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div
         data-testid={`book-page-${page.pageNumber}`}
-        className={`br-paper ${gutterClass} relative flex h-full flex-col justify-between overflow-hidden px-6 py-5 sm:px-8 sm:py-6 lg:px-10 lg:py-7`}
+        className={`br-paper ${gutterClass} relative flex h-full flex-col justify-between overflow-hidden px-4 py-5 sm:px-8 sm:py-6 lg:px-10 lg:py-7`}
       >
         <div
           aria-hidden="true"
@@ -1289,12 +1760,10 @@ export default function BookReaderPage({
           }`}
         >
           <span className="truncate opacity-80">
-            {side === 'left' || page.isChapterStart
-              ? CERITAKU_BOOK_META.title
-              : localizedChapter.label}
+            {page.isChapterStart || page.chapterSlug === 'daftar-isi' ? null : (side === 'left' ? CERITAKU_BOOK_META.title : localizedChapter.label)}
           </span>
           <span className="shrink-0 truncate opacity-80">
-            {side === 'left' && !page.isChapterStart
+            {side === 'left' && !page.isChapterStart && page.chapterSlug !== 'daftar-isi'
               ? localizedChapter.label
               : isBookmarked
                 ? `★ ${bookStrings.saved}`
@@ -1305,28 +1774,28 @@ export default function BookReaderPage({
         {/* Fixed no-scroll literary page body (left-aligned editorial layout) */}
         <div
           data-testid={`book-page-body-${page.pageNumber}`}
-          className="relative min-h-0 flex-1 overflow-hidden"
+          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain lg:overflow-hidden"
         >
           {page.isChapterStart && (
-            <header className="br-subtle-rule mb-4 border-b pb-3 text-left">
-              <p className="font-ea-mono text-[9px] font-semibold tracking-[0.22em] text-[var(--accent-text)] uppercase">
+            <header data-testid="book-chapter-opener" className="mb-3 pb-2 text-center">
+              {page.chapterSlug !== 'daftar-isi' && <p className="br-chapter-kicker text-[9px]">
                 {localizedChapter.label}
-              </p>
-              <h2 className="br-display-serif mt-1 text-[23px] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[26px]">
+              </p>}
+              <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-[23px] leading-[1.12] sm:text-[25px]">
                 {page.chapterTitle}
               </h2>
               {page.chapterSubtitle && (
-                <p className="br-prose br-muted-ink mt-1 text-[13.5px] italic">
+                <p className="br-prose br-interior-prose br-muted-ink mt-1 text-[13.5px] italic">
                   {page.chapterSubtitle}
                 </p>
               )}
-              <div className="mt-2.5 h-px w-8 bg-[var(--accent)]/60" />
+              <ChapterOrnament className="mt-2" />
             </header>
           )}
 
           <div
-            lang="id"
-            className="br-prose br-prose-left space-y-2.5 text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66]"
+            lang={language}
+            className={`br-prose br-reading-text ${page.sectionType === 'chapter' ? 'br-page-chapter-prose' : ''} ${page.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-3'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
           >
             {page.blocks.map((block, idx) => {
               if (block.kind === 'question') {
@@ -1335,7 +1804,7 @@ export default function BookReaderPage({
                     key={`${page.chapterSlug}-q-${idx}`}
                     className="br-display-serif py-1 text-left text-[1.12em] font-medium italic tracking-[0.005em]"
                   >
-                    {block.text}
+                    {contentsText(block.text, page.chapterSlug)}
                   </p>
                 );
               }
@@ -1347,8 +1816,9 @@ export default function BookReaderPage({
                     dateLabel={block.dateLabel}
                     authorName={block.authorName}
                     closingLine={block.closingLine}
-                    statusNote={bookStrings.signatureStatusNote}
+                    statusNote={block.statusNote}
                     altPrefix={bookStrings.signatureAltPrefix}
+                    showSeal={page.chapterSlug === 'catatan-penulis'}
                     compact
                   />
                 );
@@ -1357,11 +1827,11 @@ export default function BookReaderPage({
               return (
                 <p
                   key={`${page.chapterSlug}-p-${idx}`}
-                  className={`${block.italic ? 'italic' : ''} ${
+                  className={`${block.continued ? '' : 'br-paragraph-start'} ${block.italic ? 'italic' : ''} ${
                     block.bold ? 'font-semibold' : ''
                   }`}
                 >
-                  {block.text}
+                  {contentsText(block.text, page.chapterSlug)}
                 </p>
               );
             })}
@@ -1397,10 +1867,23 @@ export default function BookReaderPage({
       : flipState.fromCursor + 1
     : pageCursor + 1;
 
+  const activeFlipSequence = flipState?.seq;
+  const curlPageWidth = useMemo(() => {
+    const width = stageRef.current?.querySelector<HTMLElement>('.br-book-shell')?.clientWidth;
+    return width ? width / (isDesktopSpread ? 2 : 1) : 400;
+  }, [activeFlipSequence, isDesktopSpread]);
+
   const renderScrollChapter = (chapter: BookChapter) => {
     const isBookmarked = bookmarkSlug === chapter.slug;
+    const isBackCover = chapter.slug === 'sampul-belakang';
     const isCopied = copiedChapterSlug === chapter.slug;
-    const localized = getLocalizedChapterLabel(chapter.slug, language, chapter.label, chapter.title);
+    const localized = getReaderChapterLabel(chapter.slug, language, chapter.label, chapter.title);
+
+    if (isBackCover) {
+      return <section key={chapter.slug} id={`chapter-${chapter.slug}`} className="scroll-mt-24 rounded-xl border border-[var(--border-line)] bg-[var(--bg-muted)] px-6 py-14 text-center" data-testid="book-scroll-ending">
+        <p className="br-display-serif mx-auto max-w-[27ch] text-[24px] font-semibold italic leading-relaxed">{bookStrings.endOfChapterLine}</p>
+      </section>;
+    }
 
     return (
       <article
@@ -1410,10 +1893,7 @@ export default function BookReaderPage({
         className="scroll-mt-24 border-b border-[var(--border-line)] pb-14 last:border-b-0"
       >
         <header className="mb-8 border-b border-[var(--border-line)] pb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-ea-mono text-[11px] font-semibold tracking-[0.2em] text-[var(--accent-text)] uppercase">
-              {localized.label}
-            </p>
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -1452,19 +1932,21 @@ export default function BookReaderPage({
             </div>
           </div>
 
-          <h2 className="font-ea-display mt-3 text-[28px] leading-[1.12] font-black tracking-[-0.025em] text-balance text-[var(--text-ink)] sm:text-[34px]">
+          {chapter.slug !== 'daftar-isi' && <p className="br-chapter-kicker mt-2 text-center text-[11px]">{localized.label}</p>}
+          <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-center text-[28px] leading-[1.12] text-[var(--text-ink)] sm:text-[35px]">
             {chapter.title}
           </h2>
           {chapter.subtitle && (
-            <p className="br-prose mt-2 text-[15px] italic text-[var(--text-muted)] sm:text-[16px]">
+            <p className="br-prose br-interior-prose mt-2 text-center text-[15px] italic text-[var(--text-muted)] sm:text-[16px]">
               {chapter.subtitle}
             </p>
           )}
+          <ChapterOrnament className="mt-4" />
         </header>
 
         <div
-          lang="id"
-          className="br-prose br-prose-left space-y-5 text-[17.5px] leading-[1.82] text-[var(--text-ink)]"
+          lang={language}
+          className={`br-prose br-reading-text space-y-4 text-[17px] leading-[1.75] sm:space-y-5 sm:text-[17.5px] sm:leading-[1.82] text-[var(--text-ink)] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
         >
           {chapter.paragraphs.map((block, idx) => {
             if (block.kind === 'question') {
@@ -1473,7 +1955,7 @@ export default function BookReaderPage({
                   key={`${chapter.slug}-q-${idx}`}
                   className="br-display-serif py-1.5 text-left text-[1.18em] font-medium italic tracking-[0.005em]"
                 >
-                  {block.text}
+                  {contentsText(block.text, chapter.slug)}
                 </p>
               );
             }
@@ -1484,8 +1966,9 @@ export default function BookReaderPage({
                   dateLabel={block.dateLabel}
                   authorName={block.authorName}
                   closingLine={block.closingLine}
-                  statusNote={bookStrings.signatureStatusNote}
+                  statusNote={block.statusNote}
                   altPrefix={bookStrings.signatureAltPrefix}
+                  showSeal={chapter.slug === 'catatan-penulis'}
                 />
               );
             }
@@ -1493,11 +1976,11 @@ export default function BookReaderPage({
             return (
               <p
                 key={`${chapter.slug}-p-${idx}`}
-                className={`${block.italic ? 'italic' : ''} ${
+                className={`br-paragraph-start ${block.italic ? 'italic' : ''} ${
                   block.bold ? 'font-semibold' : ''
                 }`}
               >
-                {block.text}
+                {contentsText(block.text, chapter.slug)}
               </p>
             );
           })}
@@ -1506,7 +1989,7 @@ export default function BookReaderPage({
         {chapter.reflectionQuote && (
           <blockquote
             data-testid={`chapter-quote-${chapter.slug}`}
-            className="br-display-serif mt-10 border-t border-b border-[var(--border-line)] py-6 text-left text-[20px] leading-[1.58] font-medium italic text-[var(--text-ink)] sm:text-[22px]"
+            className="br-reading-text mt-10 border-t border-b border-[var(--border-line)] py-6 text-left text-[20px] leading-[1.58] font-medium italic text-[var(--text-ink)] sm:text-[22px]"
           >
             “{chapter.reflectionQuote}”
           </blockquote>
@@ -1520,7 +2003,7 @@ export default function BookReaderPage({
       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
         {paginatedTocChapters.map((ch) => {
           const active = ch.slug === activeSlug;
-          const localized = getLocalizedChapterLabel(ch.slug, language, ch.label, ch.title);
+          const localized = getReaderChapterLabel(ch.slug, language, ch.label, ch.title);
           return (
             <button
               key={ch.slug}
@@ -1598,7 +2081,7 @@ export default function BookReaderPage({
               {CERITAKU_BOOK_META.title}
             </p>
             <p className="font-ea-mono text-[9.5px] tracking-[0.08em] text-[var(--text-muted)] uppercase tabular-nums">
-              {activeChapterIndex + 1} / {CERITAKU_CHAPTERS.length} · {bookStrings.pageShort}{' '}
+              {activeChapterIndex + 1} / {chapters.length} · {bookStrings.pageShort}{' '}
               {pageCursor + 1}
               {isDesktopSpread && pageCursor + 1 < totalPages ? `–${pageCursor + 2}` : ''}
             </p>
@@ -1611,16 +2094,16 @@ export default function BookReaderPage({
           className="border-t border-[var(--border-line)] pt-3"
         >
           <p className="font-ea-mono mb-2.5 text-[9.5px] font-semibold tracking-[0.16em] text-[var(--text-muted)] uppercase">
-            {bookStrings.tocOfParts(CERITAKU_CHAPTERS.length)}
+            {bookStrings.tocOfParts(chapters.length)}
           </p>
 
-          {isShortViewport ? (
+          {isShortViewport || chapters.length > 14 ? (
             renderPaginatedTocPanel(true)
           ) : (
             <div className="grid grid-cols-2 gap-1.5 overflow-hidden">
-              {CERITAKU_CHAPTERS.map((ch) => {
+              {chapters.map((ch) => {
                 const active = ch.slug === activeSlug;
-                const localized = getLocalizedChapterLabel(
+                const localized = getReaderChapterLabel(
                   ch.slug,
                   language,
                   ch.label,
@@ -1666,6 +2149,7 @@ export default function BookReaderPage({
   return (
     <div
       data-testid="book-reader-page"
+      lang={language}
       className={`bg-[var(--bg-page)] text-[var(--text-ink)] ${
         showIntro || readMode === 'book'
           ? 'min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden lg:flex lg:flex-col'
@@ -1675,7 +2159,7 @@ export default function BookReaderPage({
       <style>{BOOK_READER_CSS}</style>
 
       {/* Sleek iOS frosted top chrome (outer chrome only — paper itself stays 100% solid matte) */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-line)] bg-[var(--bg-page)]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 shrink-0 border-b border-[var(--border-line)] bg-[var(--bg-page)]/92 backdrop-blur-md">
         <div aria-hidden="true" className="h-[2px] w-full bg-transparent">
           <div
             data-testid="book-reading-progress"
@@ -1717,25 +2201,39 @@ export default function BookReaderPage({
                 data-testid="book-lang-toggle"
                 onClick={() => setLangMenuOpen((o) => !o)}
                 aria-expanded={langMenuOpen}
-                aria-label={bookStrings.languageLabel}
-                className="liquid-glass-pill-btn inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)]"
+                aria-label={`${bookStrings.languageLabel}: ${activeLangOption.nativeName}`}
+                title={activeLangOption.nativeName}
+                className="liquid-glass-pill-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2.5 text-[10px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)]"
               >
-                <Globe className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-                <span>{activeLangOption.short}</span>
+                <span className="normal-case whitespace-nowrap">{language === 'id' ? 'Indonesia' : 'English'}</span>
+                <BookLanguageFlag code={language} />
               </button>
 
               {langMenuOpen && (
                 <div
                   data-testid="book-lang-menu"
-                  className="liquid-glass-modal absolute right-0 mt-2 w-44 overflow-hidden rounded-[16px] p-1.5 shadow-xl"
+                  className="br-language-menu absolute right-0 z-[80] mt-2 w-[208px] overflow-hidden rounded-[16px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 shadow-2xl"
                 >
-                  {LANGUAGE_OPTIONS.map((opt) => (
+                  {LANGUAGE_OPTIONS.filter((opt) => opt.code === 'en' || opt.code === 'id').map((opt) => (
                     <button
                       key={opt.code}
                       type="button"
                       data-testid={`book-lang-option-${opt.code}`}
                       onClick={() => {
-                        setLanguage(opt.code);
+                        const nextLanguage: BookLanguage = opt.code === 'id' ? 'id' : 'en';
+                        if (nextLanguage !== language) {
+                          cancelSettleAnimation();
+                          dragSessionRef.current = null;
+                          setFlipState(null);
+                          const translatedPages = paginateBook(getBookChapters(nextLanguage), isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight);
+                          const translatedIndex = pageCursor === 0 ? 0 : translatedPages.findIndex((page) => page.kind === 'chapter' && page.chapterSlug === activeSlug);
+                          const nextCursor = Math.max(0, translatedIndex);
+                          setPageCursor(isDesktopSpread ? nextCursor - (nextCursor % 2) : nextCursor);
+                          setLanguage(nextLanguage);
+                          if (!showIntro && readMode === 'scroll') {
+                            window.requestAnimationFrame(() => document.getElementById(`chapter-${activeSlug}`)?.scrollIntoView({ block: 'start' }));
+                          }
+                        }
                         setLangMenuOpen(false);
                       }}
                       className={`flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left text-[12px] transition-colors ${
@@ -1744,8 +2242,8 @@ export default function BookReaderPage({
                           : 'text-[var(--text-ink)] hover:bg-[var(--bg-muted)]'
                       }`}
                     >
-                      <span>{opt.nativeName}</span>
-                      <span className="font-ea-mono text-[9.5px] opacity-65">{opt.short}</span>
+                      <span className="min-w-0">{opt.nativeName}</span>
+                      <BookLanguageFlag code={opt.code} />
                     </button>
                   ))}
                 </div>
@@ -1754,7 +2252,7 @@ export default function BookReaderPage({
 
             {!showIntro && (
               <>
-                <button
+                {readMode === 'book' && <button
                   type="button"
                   data-testid="book-sound-toggle"
                   onClick={() => setSoundEnabled((s) => !s)}
@@ -1768,12 +2266,12 @@ export default function BookReaderPage({
                   ) : (
                     <VolumeX className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
                   )}
-                </button>
+                </button>}
 
-                <button
+                {!isPhone && <button
                   type="button"
                   data-testid="book-mode-toggle"
-                  onClick={() => setReadMode((m) => (m === 'book' ? 'scroll' : 'book'))}
+                  onClick={toggleReadingMode}
                   title={readMode === 'book' ? bookStrings.scrollMode : bookStrings.bookMode}
                   className="liquid-glass-pill-btn hidden h-9 items-center gap-1.5 rounded-full px-3 text-[10.5px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase md:inline-flex"
                 >
@@ -1788,7 +2286,7 @@ export default function BookReaderPage({
                       <span>{bookStrings.bookMode}</span>
                     </>
                   )}
-                </button>
+                </button>}
 
                 <button
                   type="button"
@@ -1832,18 +2330,18 @@ export default function BookReaderPage({
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <span className="font-ea-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--text-muted)] uppercase">
-              {bookStrings.tocOfParts(CERITAKU_CHAPTERS.length)}
+              {bookStrings.tocOfParts(chapters.length)}
             </span>
-            <button
+            {!isPhone && <button
               type="button"
               onClick={() => {
-                setReadMode((m) => (m === 'book' ? 'scroll' : 'book'));
+                toggleReadingMode();
                 setTocOpenMobile(false);
               }}
               className="liquid-glass-pill-btn rounded-full px-3 py-1 text-[10px] font-semibold uppercase text-[var(--text-ink)]"
             >
               {readMode === 'book' ? bookStrings.scrollShort : bookStrings.bookMode}
-            </button>
+            </button>}
           </div>
           <nav aria-label={bookStrings.toc}>{renderPaginatedTocPanel(false)}</nav>
         </div>
@@ -1861,12 +2359,12 @@ export default function BookReaderPage({
             className="pointer-events-none absolute top-1/2 left-1/4 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)]/[0.06] blur-3xl dark:bg-[var(--accent)]/[0.11]"
           />
 
-          <div className="relative grid w-full grid-cols-1 items-center gap-8 md:grid-cols-[minmax(220px,310px)_1fr] md:gap-12 lg:gap-16">
+          <div className="relative grid w-full grid-cols-1 items-center gap-5 md:grid-cols-[minmax(220px,310px)_1fr] md:gap-12 lg:gap-16">
             {/* Hardcover 3D Book Cover */}
-            <div className="mx-auto w-full max-w-[235px] sm:max-w-[265px] md:max-w-[300px]">
+            <div className="mx-auto w-full max-w-[190px] sm:max-w-[265px] md:max-w-[300px]">
               <button
                 type="button"
-                onClick={() => selectChapter(CERITAKU_CHAPTERS[0].slug, { switchToBook: true })}
+                onClick={() => selectChapter(chapters[0].slug, { switchToBook: true })}
                 aria-label={`${bookStrings.openBookAria} ${CERITAKU_BOOK_META.title}`}
                 className="br-cover-hover group relative block w-full cursor-pointer text-left"
               >
@@ -1883,22 +2381,22 @@ export default function BookReaderPage({
                 </div>
               </button>
               <p className="font-ea-mono mt-4 text-center text-[9.5px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
-                {bookMeta.edition} · {totalPages} {bookStrings.pagesWord} · {CERITAKU_BOOK_META.storyPeriod}
+                {bookMeta.edition} · {isPhone ? `${estimatedMinutes} ${bookStrings.minReadWord}` : `${totalPages} ${bookStrings.pagesWord}`} · {CERITAKU_BOOK_META.storyPeriod}
               </p>
             </div>
 
             {/* Minimal One-Screen Luxury Introduction */}
-            <div className="flex flex-col items-start text-left">
+            <div className="flex min-w-0 flex-col items-center text-center">
               <span className="font-ea-mono inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 py-1 text-[9.5px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase backdrop-blur-md">
                 <BookOpen className="h-3 w-3" aria-hidden="true" />
                 <span>{bookStrings.bookDetailsBadge}</span>
               </span>
 
-              <h1 className="br-display-serif mt-3.5 text-[42px] leading-[0.98] font-semibold tracking-[-0.02em] text-[var(--text-ink)] sm:text-[52px] lg:text-[58px]">
+              <h1 className="br-display-serif mt-3 text-[32px] leading-[1.06] font-semibold tracking-[-0.02em] text-[var(--text-ink)] sm:text-[52px] lg:text-[58px]">
                 {CERITAKU_BOOK_META.title}
               </h1>
 
-              <p className="br-prose mt-2 text-[19px] leading-[1.4] italic text-[var(--text-muted)] sm:text-[21px]">
+              <p className="br-prose mt-2 max-w-[52ch] text-[17px] leading-[1.4] italic text-[var(--text-muted)] sm:text-[21px]">
                 {bookMeta.subtitle}
               </p>
 
@@ -1906,16 +2404,16 @@ export default function BookReaderPage({
                 {CERITAKU_BOOK_META.author}
               </p>
 
-              <blockquote className="br-display-serif my-5 max-w-[44ch] border-y border-[var(--border-line)] py-4 text-[18.5px] leading-[1.52] font-medium italic text-[var(--text-ink)] sm:text-[20px]">
-                “{bookMeta.featuredQuote}”
+              <blockquote className="br-display-serif my-3 w-full max-w-[54ch] border-y border-[var(--border-line)] py-3 text-[16.5px] sm:my-5 sm:py-4 leading-[1.52] font-medium italic text-[var(--text-ink)] sm:text-[20px]">
+                <IntroTypedQuote text={`“${bookMeta.featuredQuote}”`} reducedMotion={prefersReducedMotion} />
               </blockquote>
 
-              <p className="br-prose max-w-[54ch] text-[15.5px] leading-[1.68] text-[var(--text-ink)]/82">
+              <p className="br-prose w-full max-w-[64ch] text-[15.5px] leading-[1.68] text-[var(--text-ink)]/82">
                 {bookMeta.description}
               </p>
 
               {/* Single-line sleek metadata chips */}
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-medium text-[var(--text-muted)]">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium text-[var(--text-muted)]">
                 <span className="liquid-glass-subcard rounded-full px-3 py-1 font-ea-mono text-[10px] tracking-[0.06em] uppercase tabular-nums">
                   {CERITAKU_BOOK_META.publicationYear}
                 </span>
@@ -1928,7 +2426,7 @@ export default function BookReaderPage({
               </div>
 
               {/* Clean action row */}
-              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   data-testid="book-intro-toc-btn"
@@ -1953,7 +2451,7 @@ export default function BookReaderPage({
                     <span>
                       {bookStrings.continueLabel}:{' '}
                       {
-                        getLocalizedChapterLabel(
+                        getReaderChapterLabel(
                           bookmarkedChapter.slug,
                           language,
                           bookmarkedChapter.label,
@@ -1967,11 +2465,11 @@ export default function BookReaderPage({
                 <button
                   type="button"
                   data-testid="book-start-reading-btn"
-                  onClick={() => selectChapter(CERITAKU_CHAPTERS[0].slug, { switchToBook: true })}
+                  onClick={() => selectChapter(chapters[0].slug, { switchToBook: true })}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-btn)] px-6 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95"
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  <span>{bookStrings.openBook}</span>
+                  <span>{isPhone ? bookStrings.readBook : bookStrings.openBook}</span>
                 </button>
               </div>
             </div>
@@ -1989,12 +2487,12 @@ export default function BookReaderPage({
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-[640px] rounded-[26px] border border-black/[0.08] bg-[#fbf8f3]/95 p-5 shadow-[0_28px_80px_rgba(0,0,0,0.24)] backdrop-blur-xl sm:p-7 dark:border-white/[0.12] dark:bg-[#1b1917]/95"
+                className="flex max-h-[calc(100dvh-2rem)] w-full max-w-[640px] flex-col overflow-hidden rounded-[26px] border border-black/[0.08] bg-[#fbf8f3]/95 p-5 shadow-[0_28px_80px_rgba(0,0,0,0.24)] backdrop-blur-xl sm:p-7 dark:border-white/[0.12] dark:bg-[#1b1917]/95"
               >
-                <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--border-line)] pb-3">
+                <div className="mb-4 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-line)] pb-3">
                   <div>
                     <p className="font-ea-mono text-[9.5px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase">
-                      {bookStrings.tocOfParts(CERITAKU_CHAPTERS.length)}
+                      {bookStrings.tocOfParts(chapters.length)}
                     </p>
                     <h2 className="br-display-serif mt-0.5 text-[24px] font-semibold text-[var(--text-ink)]">
                       {CERITAKU_BOOK_META.title}
@@ -2010,9 +2508,9 @@ export default function BookReaderPage({
                   </button>
                 </div>
 
-                <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {CERITAKU_CHAPTERS.map((ch) => {
-                    const localized = getLocalizedChapterLabel(
+                <ol className="grid min-h-0 grid-cols-1 gap-2 overflow-y-auto overscroll-contain sm:grid-cols-2">
+                  {chapters.map((ch) => {
+                    const localized = getReaderChapterLabel(
                       ch.slug,
                       language,
                       ch.label,
@@ -2029,7 +2527,7 @@ export default function BookReaderPage({
                             <span className="font-ea-mono block text-[8.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase">
                               {localized.label}
                             </span>
-                            <span className="block truncate text-[12.5px] font-medium text-[var(--text-ink)] group-hover:text-[var(--accent-text)]">
+                            <span className="block break-words text-[12.5px] font-medium leading-snug text-[var(--text-ink)] group-hover:text-[var(--accent-text)]">
                               {localized.title}
                             </span>
                           </span>
@@ -2048,10 +2546,10 @@ export default function BookReaderPage({
         </main>
       ) : readMode === 'book' ? (
         /* Full-Screen Fixed 3D Open-Book Reading Stage (zero vertical scroll on desktop) */
-        <div className="mx-auto grid w-full max-w-[1400px] flex-1 grid-cols-1 items-center gap-4 px-3 py-3 sm:px-6 sm:py-4 lg:grid-cols-12 lg:gap-7 lg:overflow-hidden lg:py-4">
+        <div className="mx-auto grid min-h-0 w-full max-w-[1400px] flex-1 grid-cols-1 items-center gap-4 px-3 py-3 sm:px-6 sm:py-4 lg:grid-cols-12 lg:gap-7 lg:overflow-hidden lg:py-2">
           {renderDesktopTocSidebar()}
 
-          <main className="flex w-full flex-col items-center lg:col-span-9">
+          <main className="flex min-h-0 w-full flex-col items-center lg:col-span-9">
             <div
               ref={stageRef}
               data-testid="book-spread-stage"
@@ -2116,7 +2614,7 @@ export default function BookReaderPage({
 
                 {/* DESKTOP TWO-PAGE OPEN SPREAD */}
                 {isDesktopSpread ? (
-                  <div className="br-book-shell relative grid h-[clamp(540px,calc(100dvh-160px),625px)] grid-cols-2 overflow-hidden rounded-[6px]">
+                  <div className="br-book-shell relative grid h-[clamp(320px,calc(100dvh-164px),625px)] grid-cols-2 overflow-hidden rounded-[6px]">
                     {/* Static Left Base Page */}
                     <div className="relative h-full overflow-hidden border-r border-black/10 dark:border-black/50">
                       {renderPageContent(pages[displayLeftIndex], 'left')}
@@ -2145,129 +2643,39 @@ export default function BookReaderPage({
                       )}
                     </div>
 
+                    {/* The seam stays fixed while the flexible paper shoulder catches light. */}
+                    {flipState && (
+                      <div
+                        aria-hidden="true"
+                        data-testid="book-spine-flex"
+                        className="pointer-events-none absolute inset-y-0 left-1/2 z-[19] -translate-x-1/2"
+                        style={{
+                          width: 12 + Math.sin(flipState.progress * Math.PI) * 57,
+                          opacity: Math.sin(flipState.progress * Math.PI) * 0.65,
+                          background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,.14) 22%, rgba(0,0,0,.29) 44%, rgba(0,0,0,.43) 50%, rgba(0,0,0,.29) 56%, rgba(255,255,255,.14) 78%, transparent 100%)',
+                        }}
+                      />
+                    )}
                     {/* Delicate stitched center spine valley */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-black/22 shadow-[0_0_8px_rgba(0,0,0,0.28)] dark:bg-black/75"
+                      className="pointer-events-none absolute inset-y-0 left-1/2 z-[31] w-px -translate-x-1/2 bg-black/22 shadow-[0_0_8px_rgba(0,0,0,0.28)] dark:bg-black/75"
                     />
 
-                    {/* Turning Folio Sheet — NEXT (silky smooth cylindrical roll, zero harsh skew) */}
-                    {flipState && flipState.direction === 'next' && (() => {
-                      const p = flipState.progress;
-                      const bend = Math.sin(p * Math.PI);
-                      const angle = -p * 180;
-                      const scaleX = 1 - bend * 0.024;
-                      const liftZ = bend * 12;
-                      const castOpacity = Math.max(0, Math.pow(1 - p, 1.3) * 0.28);
-                      const sheenOpacity = bend * 0.34;
-                      return (
-                        <>
-                          <div
-                            aria-hidden="true"
-                            style={{ opacity: castOpacity }}
-                            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 bg-gradient-to-r from-black/70 via-black/20 to-transparent"
-                          />
-                          <div
-                            key={`next-${flipState.seq}`}
-                            data-testid="book-flip-sheet-next"
-                            data-flip-progress={p.toFixed(3)}
-                            style={{
-                              transformOrigin: 'left center',
-                              transform: `rotateY(${angle}deg) scaleX(${scaleX}) translateZ(${liftZ}px)`,
-                            }}
-                            className="br-leaf pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2"
-                          >
-                            {/* Front face: old right page */}
-                            <div
-                              style={{
-                                boxShadow: `-${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
-                              }}
-                              className="br-leaf-face br-leaf-front"
-                            >
-                              {renderPageContent(pages[flipState.fromCursor + 1], 'right')}
-                              <div
-                                aria-hidden="true"
-                                style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/42 via-white/18 to-black/14"
-                              />
-                            </div>
-                            {/* Back face: new left page */}
-                            <div
-                              style={{
-                                boxShadow: `${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
-                              }}
-                              className="br-leaf-face br-leaf-back"
-                            >
-                              {renderPageContent(pages[flipState.toCursor], 'left')}
-                              <div
-                                aria-hidden="true"
-                                style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/42 via-white/18 to-black/14"
-                              />
-                            </div>
-                          </div>
-                        </>
-                      );
-                    })()}
-
-                    {/* Turning Folio Sheet — PREV (silky smooth cylindrical roll, zero harsh skew) */}
-                    {flipState && flipState.direction === 'prev' && (() => {
-                      const p = flipState.progress;
-                      const bend = Math.sin(p * Math.PI);
-                      const angle = p * 180;
-                      const scaleX = 1 - bend * 0.024;
-                      const liftZ = bend * 12;
-                      const castOpacity = Math.max(0, Math.pow(1 - p, 1.3) * 0.28);
-                      const sheenOpacity = bend * 0.34;
-                      return (
-                        <>
-                          <div
-                            aria-hidden="true"
-                            style={{ opacity: castOpacity }}
-                            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 bg-gradient-to-l from-black/70 via-black/20 to-transparent"
-                          />
-                          <div
-                            key={`prev-${flipState.seq}`}
-                            data-testid="book-flip-sheet-prev"
-                            data-flip-progress={p.toFixed(3)}
-                            style={{
-                              transformOrigin: 'right center',
-                              transform: `rotateY(${angle}deg) scaleX(${scaleX}) translateZ(${liftZ}px)`,
-                            }}
-                            className="br-leaf pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2"
-                          >
-                            {/* Front face: old left page */}
-                            <div
-                              style={{
-                                boxShadow: `${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
-                              }}
-                              className="br-leaf-face br-leaf-front"
-                            >
-                              {renderPageContent(pages[flipState.fromCursor], 'left')}
-                              <div
-                                aria-hidden="true"
-                                style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/42 via-white/18 to-black/14"
-                              />
-                            </div>
-                            {/* Back face: new right page */}
-                            <div
-                              style={{
-                                boxShadow: `-${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
-                              }}
-                              className="br-leaf-face br-leaf-back"
-                            >
-                              {renderPageContent(pages[flipState.toCursor + 1], 'right')}
-                              <div
-                                aria-hidden="true"
-                                style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/42 via-white/18 to-black/14"
-                              />
-                            </div>
-                          </div>
-                        </>
-                      );
-                    })()}
+                    {flipState && (
+                      <CurlingPaper
+                        key={flipState.seq}
+                        direction={flipState.direction}
+                        progress={flipState.progress}
+                        width={curlPageWidth}
+                        front={flipState.direction === 'next'
+                          ? renderPageContent(pages[flipState.fromCursor + 1], 'right')
+                          : renderPageContent(pages[flipState.fromCursor], 'left')}
+                        back={flipState.direction === 'next'
+                          ? renderPageContent(pages[flipState.toCursor], 'left')
+                          : renderPageContent(pages[flipState.toCursor + 1], 'right')}
+                      />
+                    )}
                   </div>
                 ) : (
                   /* MOBILE SINGLE FOLIO — silky draggable opaque double-sided sheet */
@@ -2283,84 +2691,26 @@ export default function BookReaderPage({
                       )}
                     </div>
 
-                    {flipState && flipState.direction === 'next' && (() => {
-                      const p = flipState.progress;
-                      const bend = Math.sin(p * Math.PI);
-                      const angle = -p * 180;
-                      const scaleX = 1 - bend * 0.02;
-                      return (
-                        <div
-                          key={`m-next-${flipState.seq}`}
-                          data-testid="book-flip-sheet-next"
-                          data-flip-progress={p.toFixed(3)}
-                          style={{
-                            transformOrigin: 'left center',
-                            transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
-                          }}
-                          className="br-leaf pointer-events-none absolute inset-0 z-30"
-                        >
-                          <div
-                            style={{
-                              boxShadow: `-${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
-                            }}
-                            className="br-leaf-face br-leaf-front"
-                          >
-                            {renderPageContent(pages[flipState.fromCursor], 'single')}
-                            <div
-                              aria-hidden="true"
-                              style={{ opacity: bend * 0.3 }}
-                              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/48 via-white/15 to-black/16"
-                            />
-                          </div>
-                          <div className="br-leaf-face br-leaf-back br-leaf-back-blank">
-                            <div className="br-gutter-right h-full w-full opacity-45" />
-                          </div>
-                        </div>
-                      );
-                    })()}
-
-                    {flipState && flipState.direction === 'prev' && (() => {
-                      const p = flipState.progress;
-                      const bend = Math.sin(p * Math.PI);
-                      const angle = -(1 - p) * 180;
-                      const scaleX = 1 - bend * 0.02;
-                      return (
-                        <div
-                          key={`m-prev-${flipState.seq}`}
-                          data-testid="book-flip-sheet-prev"
-                          data-flip-progress={p.toFixed(3)}
-                          style={{
-                            transformOrigin: 'left center',
-                            transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
-                          }}
-                          className="br-leaf pointer-events-none absolute inset-0 z-30"
-                        >
-                          <div
-                            style={{
-                              boxShadow: `${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
-                            }}
-                            className="br-leaf-face br-leaf-front"
-                          >
-                            {renderPageContent(pages[flipState.toCursor], 'single')}
-                            <div
-                              aria-hidden="true"
-                              style={{ opacity: bend * 0.3 }}
-                              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/48 via-white/15 to-black/16"
-                            />
-                          </div>
-                          <div className="br-leaf-face br-leaf-back br-leaf-back-blank">
-                            <div className="br-gutter-left h-full w-full opacity-45" />
-                          </div>
-                        </div>
-                      );
-                    })()}
+                    {flipState && (
+                      <CurlingPaper
+                        key={flipState.seq}
+                        direction={flipState.direction}
+                        progress={flipState.progress}
+                        width={curlPageWidth}
+                        front={renderPageContent(
+                          pages[flipState.direction === 'next' ? flipState.fromCursor : flipState.toCursor],
+                          'single'
+                        )}
+                        mobile
+                      />
+                    )}
                   </div>
                 )}
               </div>
             </div>
 
             {/* Clean iOS Navigation Controls Below Book */}
-            <div className="br-no-print mt-3 flex w-full max-w-[980px] items-center justify-between gap-2 pb-1 sm:mt-4">
+            <div className="br-no-print mt-2 flex w-full max-w-[980px] shrink-0 items-center justify-between gap-2 pb-1">
               <button
                 type="button"
                 data-testid="book-prev-chapter"
@@ -2414,12 +2764,12 @@ export default function BookReaderPage({
         </div>
       ) : (
         /* Continuous Scroll Mode (for uninterrupted vertical reading & print) */
-        <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-12">
+        <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-8 px-5 py-6 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-12">
           {renderDesktopTocSidebar()}
 
-          <main className="br-print-full mx-auto w-full max-w-[68ch] lg:col-span-9">
+          <main className="br-print-full mx-auto min-w-0 w-full max-w-[68ch] lg:col-span-9">
             <div className="space-y-16" data-testid="book-full-sequential-view">
-              {CERITAKU_CHAPTERS.map((ch) => renderScrollChapter(ch))}
+              {chapters.map((ch) => renderScrollChapter(ch))}
               <div className="br-no-print flex justify-center pt-4">
                 <button
                   type="button"

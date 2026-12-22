@@ -204,7 +204,7 @@ export const BOOK_READER_STRINGS: Record<SupportedLanguage, BookReaderStrings> =
     themeLightAria: 'Ganti ke mode terang',
     themeDarkAria: 'Ganti ke mode gelap',
     bookDetailsBadge: 'Buku / E-book',
-    personalNotesTitle: 'Fragments of Becoming',
+    personalNotesTitle: 'Fragmen Pertumbuhan',
     personalNotesSubtitle: 'Pelajaran, perenungan, dan pengingat tenang dari hidup yang masih berjalan.',
     copyrightTitle: 'Informasi Hak Cipta & Penerbitan',
   },
@@ -264,7 +264,7 @@ export const BOOK_READER_STRINGS: Record<SupportedLanguage, BookReaderStrings> =
     themeLightAria: '切换到浅色模式',
     themeDarkAria: '切换到深色模式',
     bookDetailsBadge: '书籍 / 电子书',
-    personalNotesTitle: 'Fragments of Becoming',
+    personalNotesTitle: '成长的片段',
     personalNotesSubtitle: '在仍在展开的人生中，关于成长、反思与温柔的提醒。',
     copyrightTitle: '版权与出版信息',
   },
@@ -324,7 +324,7 @@ export const BOOK_READER_STRINGS: Record<SupportedLanguage, BookReaderStrings> =
     themeLightAria: 'ライトモードへ切替',
     themeDarkAria: 'ダークモードへ切替',
     bookDetailsBadge: '書籍 / 電子書籍',
-    personalNotesTitle: 'Fragments of Becoming',
+    personalNotesTitle: '成長の断片',
     personalNotesSubtitle: '今も続く人生の中で見つけた、静かな学びと省察の記録。',
     copyrightTitle: '著作権・発行情報',
   },
@@ -384,7 +384,7 @@ export const BOOK_READER_STRINGS: Record<SupportedLanguage, BookReaderStrings> =
     themeLightAria: '라이트 모드로 전환',
     themeDarkAria: '다크 모드로 전환',
     bookDetailsBadge: '도서 / 전자책',
-    personalNotesTitle: 'Fragments of Becoming',
+    personalNotesTitle: '성장의 조각들',
     personalNotesSubtitle: '여전히 펼쳐지고 있는 삶에서 얻은 배움과 고요한 성찰.',
     copyrightTitle: '저작권 및 출판 정보',
   },
@@ -444,7 +444,7 @@ export const BOOK_READER_STRINGS: Record<SupportedLanguage, BookReaderStrings> =
     themeLightAria: 'Светлая тема',
     themeDarkAria: 'Тёмная тема',
     bookDetailsBadge: 'Книги / E-books',
-    personalNotesTitle: 'Fragments of Becoming',
+    personalNotesTitle: 'Фрагменты становления',
     personalNotesSubtitle: 'Уроки, размышления и тихие напоминания из жизни, которая всё ещё продолжается.',
     copyrightTitle: 'Авторские права и сведения об издании',
   },
@@ -458,7 +458,7 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     featuredQuote:
       'I have lost some of the most beautiful chapters of my life. Yet as long as God allows me to keep stepping forward, my story is not over yet.',
     genre: 'Autobiographical Literature, Personal Reflection, Self-Development, Spirituality',
-    languageName: 'Indonesian (English UI)',
+    languageName: 'English / Indonesian',
     plannedSigningDate: '31 December 2026',
     edition: 'First Edition',
     publisher: 'Independent Personal Publication',
@@ -470,7 +470,7 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     featuredQuote:
       'Aku telah kehilangan beberapa bab yang paling indah dalam hidupku. Namun, selama Allah masih mengizinkanku melangkah, ceritaku belum selesai.',
     genre: 'Sastra Autobiografi, Refleksi Pribadi, Pengembangan Diri, Spiritualitas',
-    languageName: 'Bahasa Indonesia',
+    languageName: 'Inggris / Indonesia',
     plannedSigningDate: '31 Desember 2026',
     edition: 'Edisi Pertama',
     publisher: 'Penerbitan Pribadi Independen',
@@ -627,670 +627,347 @@ export const LOCALIZED_CHAPTER_LABELS: Record<
   },
 };
 
-export const LOCALIZED_NOTES: Record<
-  string,
-  Partial<Record<SupportedLanguage, LocalizedNoteText>>
-> = {
-  'fragment-01': {
-    en: {
-      title: 'The Unfinished Self',
-      subtitle: 'Notes for a self still learning',
-      quote:
-        'This book is not about someone who has conquered life. It is a record of a human still learning to understand himself, accept his past, and find the courage to continue the journey.',
-      reflection:
-        'An honest opening reminder that growth does not demand perfection, only the courage to keep walking and understanding yourself.',
-      sourceLabel: 'Prologue — Before I Became Who I Am',
-      tags: ['Self-Discovery', 'Honesty', 'Journey'],
+export const LOCALIZED_NOTES: Record<string, Partial<Record<SupportedLanguage, LocalizedNoteText>>> = {
+  "fragment-01": {
+    "en": {
+      "title": "Time and the People Who Matter",
+      "subtitle": "",
+      "quote": "I used to spend too much time thinking about the future and everything I wanted to achieve to make the people I love happy. After losing Mother, I began to understand that not everything can wait until I succeed. There is time together that I can never buy back, and there is love I can now express only in prayer. Since then, I have wanted to learn to value the presence of the people who are still with me and not put off the good I can do today.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Family",
+        "Gratitude"
+      ]
     },
-    'zh-CN': {
-      title: '未完成的自我',
-      subtitle: '给仍在学习的自己',
-      quote: '这本书不是关于某个已经征服生活的人，而是记录一个仍在学习理解自己、接纳过去、并寻找继续前行勇气的人。',
-      reflection: '诚实的开篇提醒我们：成长从不要求完美，真正重要的是继续前行的勇气。',
-      sourceLabel: '序章 — 成为今天的我之前',
-      tags: ['自我探索', '诚实', '旅程'],
+    "id": {
+      "title": "Waktu dan Orang-Orang yang Berarti",
+      "subtitle": "",
+      "quote": "Dahulu aku terlalu sering berpikir tentang masa depan, tentang segala sesuatu yang ingin kucapai untuk membahagiakan orang-orang yang kusayangi. Setelah kehilangan Ibu, aku mulai memahami bahwa tidak semua hal dapat menunggu sampai aku berhasil. Ada kebersamaan yang tidak bisa dibeli kembali, dan ada kasih sayang yang kini hanya dapat kusampaikan melalui doa. Sejak itu, aku ingin belajar lebih menghargai kehadiran orang-orang yang masih bersamaku dan tidak menunda hal-hal baik yang dapat kulakukan hari ini.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Keluarga",
+        "Syukur"
+      ]
     },
-    ja: {
-      title: '未完成の自分',
-      subtitle: 'まだ学び続ける自分への記録',
-      quote: 'この本は人生を征服した誰かの話ではない。自分自身を理解し、過去を受け入れ、前へ進む勇気を見つけようと学び続ける一人の人間の記録だ。',
-      reflection: '成長に完璧さは必要ない。大切なのは歩み続け、自分自身と向き合う勇気だ。',
-      sourceLabel: '序章 — 今の私になる前に',
-      tags: ['自己発見', '誠実さ', '旅路'],
+    "zh-CN": {
+      "title": "时间与那些重要的人",
+      "subtitle": "",
+      "quote": "从前，我总是想得太远，想着自己要做到些什么，才能让所爱的人幸福。失去母亲之后，我渐渐明白，不是所有事都能等到我有所成就再去做。有些相伴的时光再也买不回来，有些爱如今也只能寄托在祈祷里。从那以后，我想学着更加珍惜仍在我身边的人，不再把今天就能做的好事留到以后。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "家庭",
+        "感恩"
+      ]
     },
-    ko: {
-      title: '미완성의 나',
-      subtitle: '여전히 배우고 있는 나를 위한 기록',
-      quote: '이 책은 삶을 정복한 누군가에 대한 이야기가 아니다. 자신을 이해하고 과거를 받아들이며 계속 걸어갈 용기를 배우는 한 사람의 기록이다.',
-      reflection: '성장은 완벽을 요구하지 않는다. 중요한 것은 자신을 이해하며 계속 나아가는 용기다.',
-      sourceLabel: '프롤로그 — 오늘의 내가 되기 전에',
-      tags: ['자기발견', '정직', '여정'],
+    "ja": {
+      "title": "時間と、大切な人たち",
+      "subtitle": "",
+      "quote": "以前の私は、未来のことばかり考えていた。大切な人たちを幸せにするために、何を成し遂げたいかということばかり。母を亡くしてから、私が何かを成し遂げるまで待ってはくれないものもあるのだと、少しずつわかってきた。いくらお金を出しても取り戻せない時間があり、今は祈りに託すことでしか届けられない愛情がある。それ以来、今もそばにいてくれる人たちをもっと大切にし、今日できることを先延ばしにしないようになりたいと思っている。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "家族",
+        "感謝"
+      ]
     },
-    ru: {
-      title: 'Незавершённое «я»',
-      subtitle: 'Заметки для того, кто всё ещё учится',
-      quote: 'Эта книга не о том, кто покорил жизнь. Это записи человека, который всё ещё учится понимать себя, принимать прошлое и находить смелость идти дальше.',
-      reflection: 'Честное напоминание в начале пути: рост не требует совершенства, нужна лишь смелость идти дальше.',
-      sourceLabel: 'Пролог — Прежде чем стать собой',
-      tags: ['Самопознание', 'Честность', 'Путь'],
+    "ko": {
+      "title": "시간과 소중한 사람들",
+      "subtitle": "",
+      "quote": "예전에는 미래를 너무 자주 생각했다. 사랑하는 사람들을 행복하게 해 주려면 무엇을 이루어야 할지 생각하곤 했다. 어머니를 잃고 나서야 모든 일이 내가 성공할 때까지 기다려 주는 것은 아니라는 사실을 조금씩 깨달았다. 아무리 돈을 주어도 되살 수 없는 시간이 있고, 이제는 기도로만 전할 수 있는 사랑이 있다. 그때부터 나는 아직 내 곁에 있는 사람들의 존재를 더 소중히 여기고, 오늘 할 수 있는 좋은 일을 미루지 않는 법을 배우고 싶어졌다.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "가족",
+        "감사"
+      ]
     },
+    "ru": {
+      "title": "Время и люди, которые для меня важны",
+      "subtitle": "",
+      "quote": "Раньше я слишком часто думал о будущем и обо всём, чего хотел добиться, чтобы порадовать близких. Потеряв маму, я начал понимать, что не всё может ждать до тех пор, пока я добьюсь успеха. Время, проведённое вместе, не купишь заново, а свою любовь я теперь могу выразить только в молитве. С тех пор я хочу научиться больше ценить тех, кто ещё рядом, и не откладывать доброе, что могу сделать сегодня.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Семья",
+        "Благодарность"
+      ]
+    }
   },
-  'fragment-02': {
-    en: {
-      title: 'The Meaning of Loss',
-      subtitle: 'What remains after goodbye',
-      quote:
-        'Some losses are never truly finished. We simply learn to keep living while carrying the love they left behind.',
-      reflection:
-        'Time does not need to erase the loss of Mother. It becomes part of how you step forward, keep praying, and treasure what remains.',
-      sourceLabel: 'Chapter I — The January That Changed Everything',
-      tags: ['Loss', 'Love', 'Acceptance'],
+  "fragment-02": {
+    "en": {
+      "title": "Love, Sincerity, and Letting Go",
+      "subtitle": "",
+      "quote": "Someone was once a beautiful part of my life and of the future I imagined. Not all those plans could come true, but I don't want our parting to erase my gratitude that we met. I've learned that loving someone also means respecting their choices, honoring boundaries, and accepting that not everything we hope for can be ours. I hope I can keep praying for good things for her without losing the courage to go on with my own life.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Love",
+        "Acceptance"
+      ]
     },
-    'zh-CN': {
-      title: '失去的意义',
-      subtitle: '告别之后留下的爱',
-      quote: '有些失去永远不会真正结束，我们只是学会带着它留下的爱继续生活。',
-      reflection: '时间不必抹去失去母亲的思念，它会成为前行、祈祷与珍惜当下的力量。',
-      sourceLabel: '第一章 — 改变一切的那个一月',
-      tags: ['失去', '爱', '接纳'],
+    "id": {
+      "title": "Cinta, Ketulusan, dan Keikhlasan",
+      "subtitle": "",
+      "quote": "Ada seseorang yang pernah menjadi bagian indah dalam hidupku dan dalam masa depan yang kubayangkan. Tidak semua rencana itu dapat terwujud, tetapi aku tidak ingin perpisahan menghapus rasa syukur atas pertemuan kami. Aku belajar bahwa mencintai juga berarti menghormati pilihan seseorang, menjaga batas, dan menerima bahwa tidak semua yang kita harapkan dapat menjadi milik kita. Semoga aku tetap mampu mendoakan kebaikan untuknya tanpa kehilangan keberanian untuk melanjutkan hidupku sendiri.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Cinta",
+        "Keikhlasan"
+      ]
     },
-    ja: {
-      title: '喪失の意味',
-      subtitle: '別れのあとに残るもの',
-      quote: '本当に終わることのない喪失がある。私たちはただ、その人が残してくれた愛を胸に生き続けることを学ぶだけだ。',
-      reflection: '母を失った想いは時間が消す必要はない。祈りを守り、残された機会を大切にする力になる。',
-      sourceLabel: '第1章 — すべてを変えた一月',
-      tags: ['喪失', '愛', '受容'],
+    "zh-CN": {
+      "title": "爱、真诚与放下",
+      "subtitle": "",
+      "quote": "有一个人，曾是我生命中美好的一部分，也曾在我想象的未来里。并非所有打算都能实现，但我不愿让离别抹去因相遇而有的感激。我渐渐懂得，爱也意味着尊重对方的选择，懂得分寸，并接受所盼望的并不都能成为自己的。愿我仍能为对方祈求福祉，也不失去继续走自己人生道路的勇气。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "爱",
+        "接纳"
+      ]
     },
-    ko: {
-      title: '상실의 의미',
-      subtitle: '이별 뒤에 남는 사랑',
-      quote: '결코 완전히 끝나지 않는 상실이 있다. 우리는 그저 남겨진 사랑을 품은 채 살아가는 법을 배울 뿐이다.',
-      reflection: '어머니를 잃은 기억은 지울 필요가 없다. 그것은 기도하고 남은 기회를 소중히 여기는 힘이 된다.',
-      sourceLabel: '1장 — 모든 것을 바꾼 1월',
-      tags: ['상실', '사랑', '수용'],
+    "ja": {
+      "title": "愛すること、誠実であること、そして手放すこと",
+      "subtitle": "",
+      "quote": "私の人生にも、思い描いていた未来にも、かつて美しい一部を占めていた人がいる。思い描いたことがすべて叶うわけではない。それでも、別れによって、出会えたことへの感謝まで失いたくはない。愛するとは、相手の選択を尊重し、踏み越えてはいけない一線を守り、望んだものすべてが手に入るわけではないと受け入れることでもあると学んだ。その人の幸せを祈りながら、自分の人生を歩き続ける勇気も失わずにいられますように。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "愛",
+        "受容"
+      ]
     },
-    ru: {
-      title: 'Смысл утраты',
-      subtitle: 'То, что остаётся после прощания',
-      quote: 'Некоторые потери никогда не заканчиваются по-настоящему. Мы просто учимся жить дальше, бережно неся любовь, которую они оставили.',
-      reflection: 'Времени не нужно стирать боль утраты: она становится частью молитвы и уважения к жизни.',
-      sourceLabel: 'Гл. I — Январь, изменивший всё',
-      tags: ['Утрата', 'Любовь', 'Принятие'],
+    "ko": {
+      "title": "사랑과 진심, 그리고 놓아 보내는 일",
+      "subtitle": "",
+      "quote": "한때 내 삶의 아름다운 일부였고, 내가 그리던 미래에도 함께 있던 사람이 있다. 그때의 계획을 모두 이루지는 못했지만, 이별이 그 사람을 만난 데 대한 감사까지 지워 버리지는 않았으면 한다. 사랑한다는 건 상대의 선택을 존중하고, 넘지 말아야 할 선을 지키며, 바라는 모든 것이 내 것이 될 수는 없음을 받아들이는 일이기도 하다는 걸 배웠다. 그 사람에게 좋은 일이 있기를 기도하면서도, 내 삶을 계속 살아갈 용기를 잃지 않기를 바란다.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "사랑",
+        "수용"
+      ]
     },
+    "ru": {
+      "title": "Любовь, искренность и умение отпустить",
+      "subtitle": "",
+      "quote": "В моей жизни был человек, который стал её прекрасной частью. Я видел её и в будущем, которое себе представлял. Не всем этим планам суждено было сбыться, но я не хочу, чтобы расставание лишило меня благодарности за нашу встречу. Я понял: любить значит ещё и уважать выбор человека, не нарушать его границ и принимать, что не всё, на что мы надеемся, может стать нашим. Надеюсь, я и впредь смогу молиться о её благополучии, не теряя мужества жить дальше своей жизнью.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Любовь",
+        "Принятие"
+      ]
+    }
   },
-  'fragment-03': {
-    en: {
-      title: 'A Different Path',
-      subtitle: 'When one door redirects the dream',
-      quote:
-        'Not every rejection ends a dream. Some of them simply change the road that leads toward it.',
-      reflection:
-        'A closed door often redirects us toward an unexpected space where a stronger version of ourselves begins to take shape.',
-      sourceLabel: 'Chapter II — The Door That Finally Opened',
-      tags: ['Rejection', 'Hope', 'Opportunity'],
+  "fragment-03": {
+    "en": {
+      "title": "Failure, Lessons, and Change",
+      "subtitle": "",
+      "quote": "I have pursued many things in earnest, but I haven't always thought them through. There were chances I missed, decisions I regret, and failures that taught me the importance of self-control. I don't want to spend my life looking back. Now I want to take responsibility for my mistakes, learn to accept help, and rebuild my life with more patient, deliberate steps.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Growth",
+        "Responsibility"
+      ]
     },
-    'zh-CN': {
-      title: '另一条道路',
-      subtitle: '被改道的梦想',
-      quote: '并非所有拒绝都会终结梦想，有些只是改变了通往梦想的道路。',
-      reflection: '一扇门关闭，往往会引导我们走向更意想不到的空间，塑造更坚强的自己。',
-      sourceLabel: '第二章 — 终于敞开的大门',
-      tags: ['拒绝', '希望', '机会'],
+    "id": {
+      "title": "Kegagalan, Pelajaran, dan Perubahan",
+      "subtitle": "",
+      "quote": "Aku pernah mengejar banyak hal dengan begitu sungguh-sungguh, tetapi tidak selalu dengan pertimbangan yang matang. Ada kesempatan yang kulewatkan, keputusan yang kusesali, dan kegagalan yang mengajarkanku pentingnya mengendalikan diri. Aku tidak ingin menghabiskan hidup dengan terus melihat ke belakang. Kini aku ingin mengambil tanggung jawab atas kesalahanku, belajar menerima pertolongan, serta membangun kembali kehidupan melalui langkah-langkah yang lebih sabar dan terarah.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Pertumbuhan",
+        "Tanggung Jawab"
+      ]
     },
-    ja: {
-      title: '別の道',
-      subtitle: '夢へと続く回り道',
-      quote: 'すべての拒絶が夢を終わらせるわけではない。ただ、そこへ至る道を変えるだけのこともある。',
-      reflection: '閉ざされた扉は、より強い自分が育まれる新しい場所へと導くことがある。',
-      sourceLabel: '第2章 — ついに開かれた扉',
-      tags: ['拒絶', '希望', '機会'],
+    "zh-CN": {
+      "title": "失败、教训与改变",
+      "subtitle": "",
+      "quote": "我曾很认真地追求许多东西，却并非每次都考虑周全。我曾错过机会，也曾为一些决定后悔；有些失败让我懂得了自我克制的重要。我不想一辈子都在回望过去。如今，我想为自己的错误负责，学着接受帮助，再以更耐心、更有方向的脚步，一点点重建自己的生活。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "成长",
+        "责任"
+      ]
     },
-    ko: {
-      title: '다른 길',
-      subtitle: '꿈으로 향하는 새로운 방향',
-      quote: '모든 거절이 꿈을 끝내는 것은 아니다. 어떤 거절은 그 꿈으로 가는 길만 바꿀 뿐이다.',
-      reflection: '닫힌 문은 종종 더 단단한 내가 만들어지는 예상치 못한 공간으로 발걸음을 이끈다.',
-      sourceLabel: '2장 — 마침내 열린 문',
-      tags: ['거절', '희망', '기회'],
+    "ja": {
+      "title": "失敗から学び、変わっていくこと",
+      "subtitle": "",
+      "quote": "私は多くのことを懸命に追い求めてきたけれど、いつもよく考えていたわけではなかった。逃した機会があり、悔やんだ決断があり、自分を律する大切さを教えてくれた失敗がある。過去を振り返ってばかりの人生にはしたくない。今は、自分の過ちに責任を持ち、人の助けを受け入れることを学びながら、焦らず、進む方向を見定めて、少しずつ人生を立て直していきたい。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "成長",
+        "責任"
+      ]
     },
-    ru: {
-      title: 'Другой путь',
-      subtitle: 'Когда отказ меняет маршрут',
-      quote: 'Не каждый отказ завершает мечту. Некоторые из них лишь меняют дорогу, ведущую к ней.',
-      reflection: 'Закрытая дверь нередко направляет нас туда, где формируется более сильная версия нас самих.',
-      sourceLabel: 'Гл. II — Дверь, которая открылась',
-      tags: ['Отказ', 'Надежда', 'Возможность'],
+    "ko": {
+      "title": "실패와 배움, 그리고 변화",
+      "subtitle": "",
+      "quote": "나는 많은 것을 진지하게 좇았지만, 늘 충분히 생각한 뒤에 행동했던 것은 아니다. 놓친 기회가 있고, 후회하는 결정이 있으며, 스스로를 다스리는 일이 얼마나 중요한지 알려 준 실패도 있다. 평생 뒤만 돌아보며 살고 싶지는 않다. 이제는 내 잘못에 책임을 지고, 도움을 받아들이는 법을 배우며, 조급해하지 않고 방향을 살피면서 한 걸음씩 삶을 다시 세워 가고 싶다.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "성장",
+        "책임"
+      ]
     },
+    "ru": {
+      "title": "Неудачи, уроки и перемены",
+      "subtitle": "",
+      "quote": "Ко многому я стремился всерьёз, но не всегда хорошо обдумывал свои шаги. Были возможности, которые я упустил, решения, о которых жалею, и неудачи, которые научили меня владеть собой. Я не хочу провести всю жизнь, оглядываясь назад. Теперь я хочу взять на себя ответственность за свои ошибки, научиться принимать помощь и заново выстроить свою жизнь, продвигаясь вперёд терпеливо и осознанно.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Рост",
+        "Ответственность"
+      ]
+    }
   },
-  'fragment-04': {
-    en: {
-      title: 'The Courage to Return',
-      subtitle: 'Redirecting without losing purpose',
-      quote:
-        'Changing direction does not mean losing your purpose. Sometimes we need a different road to find ourselves again.',
-      reflection:
-        'Re-evaluating choices and reshaping a plan takes just as much humility and courage as leaving home to chase opportunity.',
-      sourceLabel: 'Chapter III — When Life Changed the Plan',
-      tags: ['Courage', 'Education', 'Self-Discovery'],
+  "fragment-04": {
+    "en": {
+      "title": "Becoming a Better Person",
+      "subtitle": "",
+      "quote": "The farther I go, the more often I ask myself: Who am I, really? What do I want to fight for? What can I give? I want to finish my education, work hard, make my family happy, and one day build a peaceful home. But before any of that, I want to become more responsible and humble, someone who can be there for others wholeheartedly. I hope my eventual success will be about more than what I have. I hope it will also be about who I have become.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Purpose",
+        "Future"
+      ]
     },
-    'zh-CN': {
-      title: '返回的勇气',
-      subtitle: '改变方向但不迷失目标',
-      quote: '改变方向并不意味着迷失目标。有时我们需要走另一条路，才能重新找回自己。',
-      reflection: '敢于重新评估选择并调整计划，需要与出发追梦同样大的谦卑与勇气。',
-      sourceLabel: '第三章 — 当生活改变计划',
-      tags: ['勇气', '教育', '自我探索'],
+    "id": {
+      "title": "Menjadi Seseorang yang Lebih Baik",
+      "subtitle": "",
+      "quote": "Semakin jauh aku melangkah, semakin sering aku bertanya kepada diriku sendiri: siapa sebenarnya aku, apa yang ingin kuperjuangkan, dan apa yang dapat kuberikan? Aku ingin menyelesaikan pendidikan, bekerja dengan sungguh-sungguh, membahagiakan keluarga, dan membangun rumah yang penuh ketenangan suatu hari nanti. Namun, sebelum mewujudkan semua itu, aku ingin menjadi pribadi yang lebih bertanggung jawab, rendah hati, dan mampu hadir dengan tulus bagi orang lain. Semoga keberhasilanku kelak bukan hanya tentang apa yang kumiliki, tetapi juga tentang siapa diriku nantinya.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Tujuan",
+        "Masa Depan"
+      ]
     },
-    ja: {
-      title: '戻る勇気',
-      subtitle: '目的を見失わない方向転換',
-      quote: '進路を変えることは目的を失うことではない。自分自身を取り戻すために別の道を選ぶ時もある。',
-      reflection: '選択を見直し計画を練り直すことにも、夢を追って旅立つのと同じだけの勇気がいる。',
-      sourceLabel: '第3章 — 人生が計画を変えたとき',
-      tags: ['勇気', '学び', '自己発見'],
+    "zh-CN": {
+      "title": "成为更好的人",
+      "subtitle": "",
+      "quote": "走得越远，我就越常问自己：我究竟是谁？我想为什么而努力？我又能付出什么？我想完成学业，认真工作，让家人幸福，也想有朝一日建立一个安宁的家。但在实现这些愿望之前，我想先成为一个更有担当、更谦逊，也能真心陪伴他人的人。愿我将来的成就，不只在于拥有了什么，也在于成为了怎样的人。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "目标",
+        "未来"
+      ]
     },
-    ko: {
-      title: '돌아갈 용기',
-      subtitle: '목적을 잃지 않는 방향 전환',
-      quote: '방향을 바꾸는 것이 목적을 잃는 뜻은 아니다. 때로는 자신을 다시 찾기 위해 다른 길이 필요하다.',
-      reflection: '선택을 돌아보고 계획을 다시 세우는 일에도 떠날 때만큼의 겸손과 용기가 필요하다.',
-      sourceLabel: '3장 — 삶이 계획을 바꾸었을 때',
-      tags: ['용기', '배움', '자기발견'],
+    "ja": {
+      "title": "よりよい自分になるために",
+      "subtitle": "",
+      "quote": "歩みを進めるほど、自分に問いかけることが増えた。私はいったい何者なのか。何のために力を尽くしたいのか。そして、私には何ができるのか。学業を終え、真剣に働き、家族を幸せにし、いつか安らぎのある家庭を築きたい。でも、その前に、もっと責任を持ち、謙虚で、人に心から寄り添える人間になりたい。いつか何かを成し遂げたとき、手にしたものだけでなく、どんな人間になれたかにも意味を見いだせますように。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "目標",
+        "未来"
+      ]
     },
-    ru: {
-      title: 'Смелость вернуться',
-      subtitle: 'Сменить путь, не теряя цели',
-      quote: 'Сменить направление не значит потерять цель. Иногда нужен другой путь, чтобы снова найти себя.',
-      reflection: 'Пересмотреть решения и заново выстроить план требует не меньшей смелости, чем шаг в неизвестность.',
-      sourceLabel: 'Гл. III — Когда жизнь меняет план',
-      tags: ['Смелость', 'Обучение', 'Самопознание'],
+    "ko": {
+      "title": "더 나은 사람이 되는 일",
+      "subtitle": "",
+      "quote": "앞으로 걸어갈수록 내게 묻는 일이 잦아진다. 나는 과연 누구인가? 무엇을 위해 애쓰고 싶은가? 그리고 내가 내어 줄 수 있는 것은 무엇인가? 학업을 마치고 성실하게 일하며, 가족을 행복하게 해 주고, 언젠가는 평온이 깃든 집을 꾸리고 싶다. 하지만 그 모든 것을 이루기 전에, 더 큰 책임감을 지닌 겸손한 사람, 다른 이의 곁에 진심으로 있어 줄 수 있는 사람이 되고 싶다. 훗날의 성공이 내가 무엇을 가졌는지에만 달려 있지 않고, 내가 어떤 사람이 되었는지에도 의미가 있기를 바란다.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "목표",
+        "미래"
+      ]
     },
+    "ru": {
+      "title": "Стать лучше",
+      "subtitle": "",
+      "quote": "Чем дальше я иду, тем чаще спрашиваю себя: кто я на самом деле, за что хочу бороться и что могу дать другим? Я хочу закончить учёбу, усердно работать, радовать семью и однажды создать дом, где будет царить покой. Но прежде я хочу стать ответственнее и скромнее, научиться быть рядом с другими искренне и от всего сердца. Надеюсь, мой будущий успех будет определяться не только тем, что у меня есть, но и тем, каким человеком я стану.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Цель",
+        "Будущее"
+      ]
+    }
   },
-  'fragment-05': {
-    en: {
-      title: 'The Price of Ambition',
-      subtitle: 'When discipline falls behind desire',
-      quote:
-        'Success without self-control can become the beginning of ruin. Not every opportunity must be taken, and not every desire must be fulfilled.',
-      reflection:
-        'The line between boldness and recklessness is thin. Knowing when to pause is a form of maturity often learned only after falling.',
-      sourceLabel: 'Chapter IV — The Price of Ambition',
-      tags: ['Ambition', 'Discipline', 'Self-Control'],
+  "fragment-05": {
+    "en": {
+      "title": "Faith, Hope, and a Journey Not Yet Over",
+      "subtitle": "",
+      "quote": "I don't yet know what my future will look like. Not every dream has come true, and not every question has found an answer. But I want to keep trying, to be grateful when I succeed and learn when I fail, and to entrust to Allah everything beyond my control. As long as I have the chance to keep going, I want to better myself and live with stronger faith and hope. My story is not over yet.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Faith",
+        "Hope"
+      ]
     },
-    'zh-CN': {
-      title: '野心的代价',
-      subtitle: '当自律跟不上欲望',
-      quote: '没有自制力的成功可能成为毁灭的开始。不是每个机会都要抓住，也不是每个欲望都要满足。',
-      reflection: '勇敢与鲁莽之间往往只有一线之隔，懂得何时停下是一种成熟的智慧。',
-      sourceLabel: '第四章 — 野心的代价',
-      tags: ['野心', '自律', '自制'],
+    "id": {
+      "title": "Iman, Harapan, dan Perjalanan yang Belum Selesai",
+      "subtitle": "",
+      "quote": "Aku belum mengetahui seperti apa masa depanku. Tidak semua impian telah terwujud dan tidak semua pertanyaan telah menemukan jawabannya. Namun, aku ingin tetap berusaha, bersyukur ketika berhasil, dan belajar ketika gagal, sembari menyerahkan kepada Allah segala sesuatu yang berada di luar kendaliku. Selama masih diberikan kesempatan untuk melangkah, aku ingin memperbaiki diri dan menjalani kehidupan dengan iman serta harapan yang lebih kuat. Sebab ceritaku belum selesai.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Iman",
+        "Harapan"
+      ]
     },
-    ja: {
-      title: '野心の代償',
-      subtitle: '自制心のない成功の危うさ',
-      quote: '自制心のない成功は崩壊の始まりになりうる。すべての機会を掴む必要はなく、すべての欲望を満たす必要もない。',
-      reflection: '勇気と無謀の境界は薄い。立ち止まるべき時を知ることは、経験が教えてくれる成熟だ。',
-      sourceLabel: '第4章 — 野心の代償',
-      tags: ['野心', '規律', '自制心'],
+    "zh-CN": {
+      "title": "信仰、希望与未完的旅程",
+      "subtitle": "",
+      "quote": "我还不知道未来会是什么模样。并非所有梦想都已实现，也并非所有问题都找到了答案。但我想继续努力，在成功时心怀感恩，在失败时汲取教训，把力所不及的一切交托给真主。只要还有机会向前走，我就想不断完善自己，带着更坚定的信仰和更深的希望生活下去。因为我的故事还没有结束。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "信仰",
+        "希望"
+      ]
     },
-    ko: {
-      title: '야망의 대가',
-      subtitle: '절제가 빠진 욕망의 경계',
-      quote: '절제 없는 성공은 무너짐의 시작이 될 수 있다. 모든 기회를 잡아야 하는 것도, 모든 욕망을 채워야 하는 것도 아니다.',
-      reflection: '용기와 무모함의 경계는 얇다. 멈출 때를 아는 것이 성숙이다.',
-      sourceLabel: '4장 — 야망의 대가',
-      tags: ['야망', '절제', '자기통제'],
+    "ja": {
+      "title": "信仰と希望、そしてまだ終わらない旅",
+      "subtitle": "",
+      "quote": "この先、どんな未来が待っているのか、私にはまだわからない。叶っていない夢もあれば、答えの出ていない問いもある。それでも努力を続け、うまくいったときは感謝し、失敗したときは学び、自分ではどうにもならないことはアッラーに委ねたい。まだ先へ進む機会を与えられているかぎり、自分を磨き、より確かな信仰と希望を胸に生きていきたい。私の物語は、まだ終わっていないから。",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "信仰",
+        "希望"
+      ]
     },
-    ru: {
-      title: 'Цена амбиций',
-      subtitle: 'Когда желания обгоняют дисциплину',
-      quote: 'Успех без самоконтроля может стать началом падения. Не каждую возможность нужно брать, и не каждое желание нужно исполнять.',
-      reflection: 'Грань между смелостью и безрассудством тонка. Умение остановиться приходит с опытом.',
-      sourceLabel: 'Гл. IV — Цена амбиций',
-      tags: ['Амбиции', 'Дисциплина', 'Самоконтроль'],
+    "ko": {
+      "title": "믿음과 희망, 그리고 아직 끝나지 않은 여정",
+      "subtitle": "",
+      "quote": "앞으로 내 삶이 어떤 모습일지는 아직 모른다. 모든 꿈을 이룬 것도, 모든 물음에 답을 찾은 것도 아니다. 그래도 계속 애쓰고, 성공할 때는 감사하고, 실패할 때는 배우고 싶다. 내 힘으로 어쩔 수 없는 일은 알라께 맡기면서 말이다. 앞으로 나아갈 기회가 주어지는 한, 나 자신을 가다듬고 더 굳건한 믿음과 희망을 품고 살아가고 싶다. 내 이야기는 아직 끝나지 않았으니까.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "믿음",
+        "희망"
+      ]
     },
-  },
-  'fragment-06': {
-    en: {
-      title: 'Getting and Keeping',
-      subtitle: 'Two very different skills',
-      quote:
-        'I learned that the ability to obtain something is completely different from the ability to keep it.',
-      reflection:
-        'Results that arrive quickly can vanish just as fast when discipline, patience, and responsibility have not grown alongside them.',
-      sourceLabel: 'Chapter IV — The Price of Ambition',
-      tags: ['Wisdom', 'Responsibility', 'Discipline'],
-    },
-    'zh-CN': {
-      title: '获得与守护',
-      subtitle: '两种截然不同的能力',
-      quote: '我学会了：获得某样东西的能力，与守护它的能力是完全不同的。',
-      reflection: '来得很快的成果，如果缺少自律、耐心与责任感，也可能同样迅速地流失。',
-      sourceLabel: '第四章 — 野心的代价',
-      tags: ['智慧', '责任', '自律'],
-    },
-    ja: {
-      title: '得ることと守ること',
-      subtitle: 'まったく異なる二つの力',
-      quote: '何かを手に入れる能力と、それを守り続ける能力は別物だと学んだ。',
-      reflection: '早く手に入った成果は、規律と忍耐が育っていなければ同じ速さで消えてしまう。',
-      sourceLabel: '第4章 — 野心の代償',
-      tags: ['知恵', '責任', '規律'],
-    },
-    ko: {
-      title: '얻는 것과 지키는 것',
-      subtitle: '서로 다른 두 가지 능력',
-      quote: '무언가를 얻는 능력과 그것을 지키는 능력은 다르다는 것을 배웠다.',
-      reflection: '규율과 인내가 함께 자라지 않으면 빨리 얻은 것도 빨리 사라진다.',
-      sourceLabel: '4장 — 야망의 대가',
-      tags: ['지혜', '책임', '규율'],
-    },
-    ru: {
-      title: 'Получить и сохранить',
-      subtitle: 'Два разных навыка',
-      quote: 'Я понял, что умение получить что-либо сильно отличается от умения это сохранить.',
-      reflection: 'То, что приходит быстро, так же быстро уходит без дисциплины, терпения и ответственности.',
-      sourceLabel: 'Гл. IV — Цена амбиций',
-      tags: ['Мудрость', 'Ответственность', 'Дисциплина'],
-    },
-  },
-  'fragment-07': {
-    en: {
-      title: 'Love Without Possession',
-      subtitle: 'Praying from afar with peace',
-      quote:
-        'Perhaps the most mature form of love is still praying for someone, even when we are no longer part of their happiness.',
-      reflection:
-        'Pain does not have to harden into bitterness. Letting someone go while wishing them well is the calmest way to close a chapter.',
-      sourceLabel: 'Chapter V — September & All That Left',
-      tags: ['Love', 'Letting Go', 'Maturity'],
-    },
-    'zh-CN': {
-      title: '不占有的爱',
-      subtitle: '安静地祝福',
-      quote: '或许最成熟的爱，是在我们不再是对方幸福的一部分时，依然为他祈祷。',
-      reflection: '痛苦不必变成怨恨。放下并真诚祝福，是合上一章最平静的方式。',
-      sourceLabel: '第五章 — 九月与一切离去之物',
-      tags: ['爱', '放手', '成熟'],
-    },
-    ja: {
-      title: '所有しない愛',
-      subtitle: '離れても祈り続けること',
-      quote: 'おそらく最も成熟した愛とは、その人の幸せの一部でなくなっても祈り続けることだ。',
-      reflection: '痛みは憎しみに変える必要はない。手放しながら相手の幸せを願うことが、静かな区切りになる。',
-      sourceLabel: '第5章 — 九月と去っていったもの',
-      tags: ['愛', '手放すこと', '成熟'],
-    },
-    ko: {
-      title: '소유 없는 사랑',
-      subtitle: '멀리서도 건네는 기도',
-      quote: '아마 가장 성숙한 사랑은 우리가 더 이상 상대의 행복의 일부가 아니더라도 여전히 기도해주는 것일지 모른다.',
-      reflection: '아픔이 미움으로 변할 필요는 없다. 놓아주며 행복을 비는 것이 가장 평온한 마무리다.',
-      sourceLabel: '5장 — 9월과 떠나간 모든 것',
-      tags: ['사랑', '놓아줌', '성숙'],
-    },
-    ru: {
-      title: 'Любовь без обладания',
-      subtitle: 'Тихая молитва о добре',
-      quote: 'Возможно, самая зрелая форма любви заключается в том, чтобы продолжать молиться о человеке, даже когда мы больше не часть его счастья.',
-      reflection: 'Боль не обязана превращаться в горечь. Отпустить с добрым пожеланием есть самый спокойный способ закрыть главу.',
-      sourceLabel: 'Гл. V — Сентябрь и всё, что ушло',
-      tags: ['Любовь', 'Отпускание', 'Зрелость'],
-    },
-  },
-  'fragment-08': {
-    en: {
-      title: 'Chapters That Stay Beautiful',
-      subtitle: 'Gratitude without forcing return',
-      quote:
-        'I want to learn to accept that some people hold a beautiful place in our story, even if they were never meant to stay until the final page.',
-      reflection:
-        'The end of a shared season does not erase its meaning. Good memories deserve honor without forcing them back.',
-      sourceLabel: 'Chapter V — September & All That Left',
-      tags: ['Memory', 'Grace', 'Acceptance'],
-    },
-    'zh-CN': {
-      title: '依然美好的篇章',
-      subtitle: '感恩而不强求',
-      quote: '我想学会接受：有些人注定在我们的故事中拥有美好的位置，尽管并非注定留到最后一页。',
-      reflection: '一段同行的结束不会抹去它的意义，美好记忆值得温柔珍藏。',
-      sourceLabel: '第五章 — 九月与一切离去之物',
-      tags: ['记忆', '宽容', '接纳'],
-    },
-    ja: {
-      title: '美しいままの章',
-      subtitle: '無理に引き止めない感謝',
-      quote: '最後のページまで一緒にはいられなくても、物語の中に美しい場所を持つ人がいると受け入れたい。',
-      reflection: '共に過ごした時間の終わりは、その意味を消しはしない。',
-      sourceLabel: '第5章 — 九月と去っていったもの',
-      tags: ['記憶', '寛容', '受容'],
-    },
-    ko: {
-      title: '아름답게 남는 장',
-      subtitle: '붙잡지 않고 간직하는 감사',
-      quote: '마지막 페이지까지 함께 머물 운명은 아니어도, 내 이야기에 아름다운 자리를 남기는 사람이 있음을 받아들이고 싶다.',
-      reflection: '함께한 시간의 끝이 그 의미를 지우지는 않는다.',
-      sourceLabel: '5장 — 9월과 떠나간 모든 것',
-      tags: ['기억', '은혜', '수용'],
-    },
-    ru: {
-      title: 'Главы, остающиеся прекрасными',
-      subtitle: 'Благодарность без принуждения',
-      quote: 'Я хочу научиться принимать, что некоторые люди занимают прекрасное место в нашей истории, даже если им не суждено остаться до последней страницы.',
-      reflection: 'Конец общего пути не стирает его ценности, ведь добрые воспоминания достойны уважения.',
-      sourceLabel: 'Гл. V — Сентябрь и всё, что ушло',
-      tags: ['Память', 'Милосердие', 'Принятие'],
-    },
-  },
-  'fragment-09': {
-    en: {
-      title: 'The Courage to Begin Again',
-      subtitle: 'Owning mistakes to move forward',
-      quote:
-        'Starting over is nothing to be ashamed of. What is truly sad is recognizing a mistake and choosing never to change.',
-      reflection:
-        'A lowest point becomes a turning point the moment you honestly face your own mistakes and choose steadier steps.',
-      sourceLabel: 'Chapter VI — A City, a Lowest Point',
-      tags: ['Resilience', 'Growth', 'Accountability'],
-    },
-    'zh-CN': {
-      title: '重新开始的勇气',
-      subtitle: '直面错误才是转折',
-      quote: '重新开始并不可耻。真正令人难过的，是明知错误却选择从不改变。',
-      reflection: '当你诚实面对自身失误并选择更稳健的步伐，低谷就会成为转折点。',
-      sourceLabel: '第六章 — 一座城市，一个低谷',
-      tags: ['韧性', '成长', '担当'],
-    },
-    ja: {
-      title: 'やり直す勇気',
-      subtitle: '過ちを認めた時が始まり',
-      quote: 'やり直すことは恥ずかしいことではない。本当に悲しいのは、過ちに気づきながら変わらないと選ぶことだ。',
-      reflection: '自分の誤りを誠実に認めて歩み直したとき、どん底は転機へ変わる。',
-      sourceLabel: '第6章 — ひとつの街、どん底の日々',
-      tags: ['回復力', '成長', '責任'],
-    },
-    ko: {
-      title: '다시 시작할 용기',
-      subtitle: '실수를 인정하는 전환점',
-      quote: '다시 시작하는 것은 부끄러운 일이 아니다. 정말 슬픈 것은 잘못을 알면서도 변하지 않기로 선택하는 일이다.',
-      reflection: '스스로의 실수를 솔직히 마주할 때 가장 낮았던 순간은 전환점이 된다.',
-      sourceLabel: '6장 — 한 도시, 가장 낮았던 순간',
-      tags: ['회복력', '성장', '책임'],
-    },
-    ru: {
-      title: 'Смелость начать сначала',
-      subtitle: 'Признание ошибок как поворот',
-      quote: 'Начинать сначала не стыдно. По-настоящему грустно видеть ошибку и выбирать никогда не меняться.',
-      reflection: 'Низшая точка становится поворотной, когда хватает честности признать свои ошибки.',
-      sourceLabel: 'Гл. VI — Город и самая низкая точка',
-      tags: ['Стойкость', 'Рост', 'Ответственность'],
-    },
-  },
-  'fragment-10': {
-    en: {
-      title: 'Finding Myself Again',
-      subtitle: 'Rebuilding principles over possessions',
-      quote:
-        'I do not need to win back everything that was lost. I need to win back myself.',
-      reflection:
-        'Healing rarely means restoring yesterday exactly as it was; it means rebuilding calm, principles, and self-responsibility.',
-      sourceLabel: 'Chapter VI — A City, a Lowest Point',
-      tags: ['Self-Discovery', 'Healing', 'Reflection'],
-    },
-    'zh-CN': {
-      title: '重新找回自己',
-      subtitle: '重建内心秩序',
-      quote: '我不必赢回所有失去的东西，我需要赢回的是我自己。',
-      reflection: '疗愈未必是回到从前，而是重新建立平静、原则与自我担当。',
-      sourceLabel: '第六章 — 一座城市，一个低谷',
-      tags: ['自我探索', '疗愈', '反思'],
-    },
-    ja: {
-      title: '自分自身を取り戻す',
-      subtitle: '失ったものではなく軸を戻す',
-      quote: '失ったすべてを取り戻す必要はない。取り戻すべきは自分自身だ。',
-      reflection: '回復とは過去をそのまま再現することではなく、静けさと原則を築き直すことだ。',
-      sourceLabel: '第6章 — ひとつの街、どん底の日々',
-      tags: ['自己発見', '癒やし', '省察'],
-    },
-    ko: {
-      title: '다시 나를 찾는 일',
-      subtitle: '소유보다 원칙을 세우며',
-      quote: '잃어버린 모든 것을 되찾을 필요는 없다. 되찾아야 할 것은 나 자신이다.',
-      reflection: '회복은 어제를 그대로 되돌리는 것이 아니라 평온과 원칙을 다시 세우는 일이다.',
-      sourceLabel: '6장 — 한 도시, 가장 낮았던 순간',
-      tags: ['자기발견', '치유', '성찰'],
-    },
-    ru: {
-      title: 'Снова найти себя',
-      subtitle: 'Опора на принципы, а не потери',
-      quote: 'Мне не нужно возвращать всё потерянное. Мне нужно вернуть самого себя.',
-      reflection: 'Исцеление означает не возврат к прошлому, а восстановление спокойствия, принципов и ответственности.',
-      sourceLabel: 'Гл. VI — Город и самая низкая точка',
-      tags: ['Самопознание', 'Исцеление', 'Размышление'],
-    },
-  },
-  'fragment-11': {
-    en: {
-      title: 'Mastering Yourself',
-      subtitle: 'The quietest and hardest battle',
-      quote:
-        'The greatest struggle in life is not defeating others, but controlling yourself when you have the chance to cross the line.',
-      reflection:
-        'Before trying to steer the world outside, your own thoughts, feelings, and actions need honest boundaries and direction.',
-      sourceLabel: 'Chapter VII — Before Becoming Someone',
-      tags: ['Self-Control', 'Discipline', 'Personal Growth'],
-    },
-    'zh-CN': {
-      title: '掌控自己',
-      subtitle: '最安静也最难的战斗',
-      quote: '人生最大的考验不是战胜别人，而是在有机会越界时依然能够克制自己。',
-      reflection: '在尝试掌控外界之前，先为自己的想法、情绪与行动建立诚实的边界。',
-      sourceLabel: '第七章 — 成为某个人之前',
-      tags: ['自制', '自律', '成长'],
-    },
-    ja: {
-      title: '自分自身を律する',
-      subtitle: '最も静かで難しい戦い',
-      quote: '人生最大の戦いは他者に勝つことではなく、一線を越えられる瞬間に自分を律することだ。',
-      reflection: '外の世界を動かす前に、まず自分の思考と行動に誠実な境界を引くことが大切だ。',
-      sourceLabel: '第7章 — 何者かになる前に',
-      tags: ['自制心', '規律', '成長'],
-    },
-    ko: {
-      title: '자신을 다스리는 일',
-      subtitle: '가장 조용하고 어려운 싸움',
-      quote: '인생에서 가장 큰 싸움은 남을 이기는 것이 아니라, 선을 넘을 수 있는 순간 자신을 통제하는 일이다.',
-      reflection: '외부를 바꾸기 전에 먼저 자신의 생각과 감정에 정직한 경계를 세워야 한다.',
-      sourceLabel: '7장 — 누군가가 되기 전에',
-      tags: ['자기통제', '규율', '성장'],
-    },
-    ru: {
-      title: 'Владеть собой',
-      subtitle: 'Самая тихая и трудная битва',
-      quote: 'Величайшая борьба в жизни состоит не в том, чтобы победить других, а в том, чтобы сдержать себя тогда, когда есть возможность перейти черту.',
-      reflection: 'Прежде чем управлять внешним миром, нужно выстроить честные границы для собственных мыслей и поступков.',
-      sourceLabel: 'Гл. VII — Прежде чем стать кем-то',
-      tags: ['Самоконтроль', 'Дисциплина', 'Рост'],
-    },
-  },
-  'fragment-12': {
-    en: {
-      title: 'Three Essential Questions',
-      subtitle: 'Anchor points for identity',
-      quote:
-        'Who am I truly? What do I genuinely want to fight for? And what can I give back to this life?',
-      reflection:
-        'Three anchoring questions so identity is measured not merely by titles or possessions, but by principles and kindness.',
-      sourceLabel: 'Chapter VII — Before Becoming Someone',
-      tags: ['Purpose', 'Identity', 'Contribution'],
-    },
-    'zh-CN': {
-      title: '三个核心问题',
-      subtitle: '定位人生的锚点',
-      quote: '我究竟是谁？我真正想为之奋斗的是什么？我又能为这个世界带来什么？',
-      reflection: '这三个问题提醒我们：身份不应只靠头衔与拥有衡量，更取决于坚守的原则与善意。',
-      sourceLabel: '第七章 — 成为某个人之前',
-      tags: ['目标', '身份', '贡献'],
-    },
-    ja: {
-      title: '三つの本質的な問い',
-      subtitle: '生き方を支える碇',
-      quote: '私は本当は何者か。心から守りたいものは何か。そしてこの人生に何を返せるか。',
-      reflection: '肩書きや所有物ではなく、信条と優しさで自分を測るための三つの問い。',
-      sourceLabel: '第7章 — 何者かになる前に',
-      tags: ['目的', 'アイデンティティ', '貢献'],
-    },
-    ko: {
-      title: '세 가지 본질적 질문',
-      subtitle: '삶의 닻이 되는 물음',
-      quote: '나는 진정 누구인가? 진심으로 지켜내고 싶은 것은 무엇인가? 그리고 이 삶에 무엇을 돌려줄 수 있는가?',
-      reflection: '직함과 소유가 아닌 원칙과 선의로 나를 정의하기 위한 세 가지 기준이다.',
-      sourceLabel: '7장 — 누군가가 되기 전에',
-      tags: ['목적', '정체성', '기여'],
-    },
-    ru: {
-      title: 'Три главных вопроса',
-      subtitle: 'Точки опоры для личности',
-      quote: 'Кто я на самом деле? За что я искренне хочу бороться? И что я могу отдать этой жизни?',
-      reflection: 'Три вопроса, чтобы измерять себя не титулами и вещами, а принципами и добротой.',
-      sourceLabel: 'Гл. VII — Прежде чем стать кем-то',
-      tags: ['Смысл', 'Личность', 'Вклад'],
-    },
-  },
-  'fragment-13': {
-    en: {
-      title: 'The Art of Becoming',
-      subtitle: 'Growing into who you aim to be',
-      quote:
-        'May this time I succeed not only in achieving something, but also in becoming someone.',
-      reflection:
-        'The lasting measure of success is not only how fast a goal is reached, but whether your character, wisdom, and blessings endure.',
-      sourceLabel: 'Chapter VIII — For the Years Ahead',
-      tags: ['Becoming', 'Success', 'Personal Growth'],
-    },
-    'zh-CN': {
-      title: '成为的艺术',
-      subtitle: '不止达成目标，更成为更好的人',
-      quote: '愿这一次，我不仅成功达成某些目标，也真正成长为一个值得尊敬的人。',
-      reflection: '更长久的成功衡量标准，不只是抵达速度，而是品格、智慧与初心能否延续。',
-      sourceLabel: '第八章 — 致即将到来的岁月',
-      tags: ['成长', '成功', '自我提升'],
-    },
-    ja: {
-      title: '何者かになること',
-      subtitle: '達成よりも在り方を磨く',
-      quote: '今度こそ何かを成し遂げるだけでなく、確かな人間へと成長できますように。',
-      reflection: '真の成功とは速さではなく、知識と品格を保ち続けられるかどうかにある。',
-      sourceLabel: '第8章 — これからの年へ向けて',
-      tags: ['成長', '成功', '自己研鑽'],
-    },
-    ko: {
-      title: '되어감의 기술',
-      subtitle: '성취를 넘어 어떤 사람이 되는가',
-      quote: '이번에는 무언가를 이루는 데 그치지 않고, 진정한 한 사람으로 성장할 수 있기를.',
-      reflection: '오래가는 성공은 속도가 아니라 태도와 지혜를 지켜낼 수 있는가에 달려 있다.',
-      sourceLabel: '8장 — 다가올 날들을 위하여',
-      tags: ['성장', '성공', '자기계발'],
-    },
-    ru: {
-      title: 'Искусство становления',
-      subtitle: 'Расти не только к целям, но и внутри',
-      quote: 'Пусть на этот раз мне удастся не только чего-то достичь, но и стать достойным человеком.',
-      reflection: 'Подлинная мера успеха определяется не скоростью достижения, а умением сохранить характер и мудрость.',
-      sourceLabel: 'Гл. VIII — Для будущих лет',
-      tags: ['Становление', 'Успех', 'Рост'],
-    },
-  },
-  'fragment-14': {
-    en: {
-      title: 'My Story Is Not Over Yet',
-      subtitle: 'The next page stays open',
-      quote:
-        'I have lost some of the most beautiful chapters of my life. Yet as long as God allows me to keep stepping forward, my story is not over yet.',
-      reflection:
-        'One collapsed plan is never the final page. As long as there is a chance to improve, the next page remains open.',
-      sourceLabel: 'Epilogue — My Story Is Not Over Yet',
-      tags: ['Hope', 'Faith', 'Life Journey'],
-    },
-    'zh-CN': {
-      title: '我的故事尚未结束',
-      subtitle: '下一页永远敞开',
-      quote: '我曾失去生命中最美好的一些篇章。但只要上天仍允许我继续前行，我的故事就尚未结束。',
-      reflection: '一个计划的崩塌从来不是整本书的终章，只要仍有机会改变，下一页就依然敞开。',
-      sourceLabel: '尾声 — 我的故事尚未结束',
-      tags: ['希望', '信念', '人生旅程'],
-    },
-    ja: {
-      title: '私の物語はまだ終わらない',
-      subtitle: '次のページはいつも開かれている',
-      quote: '人生で最も美しいいくつかの章を失った。それでも前へ進める限り、私の物語はまだ終わっていない。',
-      reflection: '一つの計画が崩れても本の終わりではない。学び直せる限り、次のページは開いている。',
-      sourceLabel: '終章 — 私の物語はまだ終わらない',
-      tags: ['希望', '信仰', '人生の旅'],
-    },
-    ko: {
-      title: '나의 이야기는 끝나지 않았다',
-      subtitle: '다음 페이지는 늘 열려 있다',
-      quote: '삶의 가장 아름다운 몇몇 장을 잃었다. 하지만 계속 걸어갈 수 있는 한 나의 이야기는 아직 끝나지 않았다.',
-      reflection: '한 계획의 무너짐은 책의 마지막이 아니다. 다시 배울 기회가 있는 한 다음 장은 열려 있다.',
-      sourceLabel: '에필로그 — 나의 이야기는 끝나지 않았다',
-      tags: ['희망', '신념', '삶의 여정'],
-    },
-    ru: {
-      title: 'Моя история ещё не окончена',
-      subtitle: 'Следующая страница открыта',
-      quote: 'Я потерял несколько самых прекрасных глав своей жизни. Но пока Бог позволяет мне идти вперёд, моя история ещё не окончена.',
-      reflection: 'Рухнувший план не означает конец книги. Пока есть шанс стать лучше, следующая страница открыта.',
-      sourceLabel: 'Эпилог — Моя история не окончена',
-      tags: ['Надежда', 'Вера', 'Жизненный путь'],
-    },
-  },
-  'fragment-15': {
-    en: {
-      title: 'A Quiet Prayer',
-      subtitle: 'Strength, clarity, and steady faith',
-      quote:
-        'I do not ask for a perfect life. I ask for a strong heart when tested, a clear mind when making decisions, and steady faith when things do not go as hoped.',
-      reflection:
-        'The simplest closing prayer: steadiness of heart, clarity of thought, and faith that endures through every season of change.',
-      sourceLabel: 'Closing Prayer — To You I Entrust Everything',
-      tags: ['Faith', 'Prayer', 'Strength'],
-    },
-    'zh-CN': {
-      title: '静默的祈祷',
-      subtitle: '坚定、清醒与信仰',
-      quote: '我不祈求完美的人生，只祈求在考验中拥有坚定的心、做决定时拥有清醒的头脑，并在不如意时保持不变的信念。',
-      reflection: '最朴素的结尾祈祷：心志坚定、思路清明，在变化中守护信仰。',
-      sourceLabel: '祈祷 — 我将一切托付于您',
-      tags: ['信念', '祈祷', '力量'],
-    },
-    ja: {
-      title: '静かな祈り',
-      subtitle: '強さと澄んだ心と揺るがない信仰',
-      quote: '完璧な人生は求めない。試練に耐える強い心、決断する時の澄んだ思考、そして期待通りに進まない時にも揺るがない信仰を願う。',
-      reflection: '最も穏やかな結びの祈り。心の強さと冷静さ、そして変わらぬ誠実さ。',
-      sourceLabel: '祈り — すべてを委ねる祈り',
-      tags: ['信仰', '祈り', '強さ'],
-    },
-    ko: {
-      title: '고요한 기도',
-      subtitle: '단단한 마음과 맑은 생각',
-      quote: '완벽한 삶을 바라지 않는다. 시험 앞에서 강한 마음, 결정 앞에서 맑은 생각, 뜻대로 되지 않을 때도 흔들리지 않는 믿음을 구한다.',
-      reflection: '가장 단순한 맺음의 기도: 흔들리지 않는 마음, 명료한 판단, 지켜내는 신념.',
-      sourceLabel: '기도 — 모든 것을 맡기는 기도',
-      tags: ['믿음', '기도', '힘'],
-    },
-    ru: {
-      title: 'Тихая молитва',
-      subtitle: 'Крепкое сердце и ясный ум',
-      quote: 'Я не прошу идеальной жизни. Я прошу крепкого сердца в испытаниях, ясного ума в решениях и твёрдой веры, когда всё идёт не так, как хотелось.',
-      reflection: 'Самая простая молитва в финале: стойкость сердца, ясность мыслей и верность себе.',
-      sourceLabel: 'Молитва — Тебе я вверяю всё',
-      tags: ['Вера', 'Молитва', 'Сила'],
-    },
-  },
+    "ru": {
+      "title": "Вера, надежда и незавершённый путь",
+      "subtitle": "",
+      "quote": "Я пока не знаю, каким будет моё будущее. Не все мечты сбылись и не на все вопросы нашлись ответы. Но я хочу и дальше стараться, быть благодарным, когда у меня получается, учиться на неудачах и вверять Аллаху всё, что от меня не зависит. Пока у меня есть возможность идти вперёд, я хочу работать над собой и жить с более крепкой верой и надеждой. Ведь моя история ещё не закончена.",
+      "reflection": "",
+      "sourceLabel": "",
+      "tags": [
+        "Вера",
+        "Надежда"
+      ]
+    }
+  }
 };
 
 export function getBookReaderStrings(language: SupportedLanguage): BookReaderStrings {
@@ -1321,8 +998,8 @@ export function getLocalizedNote(
   if (localized) return localized;
   if (language === 'id') {
     return {
-      title: note.englishTitle,
-      subtitle: note.indonesianTitle,
+      title: note.indonesianTitle,
+      subtitle: '',
       quote: note.quote,
       reflection: note.reflection,
       sourceLabel: note.sourceLabel,

@@ -114,7 +114,6 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((next: ThemeMode) => {
     applyRootTheme(next);
-    persistTheme(next);
     setThemeState(next);
   }, []);
 
@@ -127,7 +126,6 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       nextTheme: next,
       applyTheme: () => {
         applyRootTheme(next);
-        persistTheme(next);
         setThemeState(next);
       },
     });
