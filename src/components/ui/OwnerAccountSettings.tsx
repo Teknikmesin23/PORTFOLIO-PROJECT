@@ -1,19 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyRound, Loader2, LockKeyhole, RefreshCw, ShieldCheck, UserPlus } from 'lucide-react';
-import ModeratorManager from '@/src/components/ui/ModeratorManager';
+import { BadgeCheck, ChevronDown, Eye, EyeOff, KeyRound, Loader2, Pencil, RefreshCw, ShieldCheck, UserPlus, UserRoundX } from 'lucide-react';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
-import StudioPinSettings from './StudioPinSettings';
 import { getSupabaseClient } from '@/src/utils/supabaseComments';
 import { useLocale } from '@/src/context/PreferencesContext';
 
 type Moderator = {user_id:string;email:string;display_name:string;avatar_url:string|null};
-type Pending = 'create'|'reset'|null;
-type Busy = Pending|'list'|'profile';
-const glass='liquid-glass-card rounded-[18px] border border-[var(--border-line)] p-4 sm:p-5';
-const field='min-w-0 w-full mt-1 rounded-xl border border-[var(--border-line)] bg-[var(--bg-muted)]/35 px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)] disabled:opacity-60';
-const button='liquid-glass-pill-btn inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-45';
 const strong=(p:string)=>p.length>=12&&p.length<=128&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/[0-9]/.test(p)&&/[^A-Za-z0-9\s]/.test(p);
-const verified=(data:unknown)=>Boolean(data&&typeof data==='object'&&(data as {is_admin?:unknown}).is_admin===true);
 const validEmail=(e:string)=>e.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 type Copy = {
@@ -50,164 +42,60 @@ function parseList(value:unknown):Moderator[]{
     return {user_id:r.user_id,email:r.email,display_name:r.display_name,avatar_url:typeof r.avatar_url==='string'?r.avatar_url:null};
   });
 }
-export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
- const {language}=useLocale(),t=copies[language]??copies.en,pt=profileCopies[language]??profileCopies.en;
- const pinClient=getSupabaseClient();
- const [email,setEmail]=useState(''),[displayName,setDisplayName]=useState(''),[modPassword,setModPassword]=useState(''),[modConfirm,setModConfirm]=useState(''),[ownerPassword,setOwnerPassword]=useState('');
- const [mode,setMode]=useState<'create'|'reset'>('create'),[selected,setSelected]=useState('');
- const [roster,setRoster]=useState<Moderator[]>([]),[loaded,setLoaded]=useState(false);
- const [profileTarget,setProfileTarget]=useState<string|null>(null),[profileName,setProfileName]=useState(''),[profileAvatar,setProfileAvatar]=useState('');
- const [pending,setPending]=useState<Pending>(null),[busy,setBusy]=useState<Busy>(null);
- const [error,setError]=useState<'match'|'invalid'|'owner'|'moderator'|'list'|'blocked'|'profile-invalid'|'profile'|null>(null);
- const [notice,setNotice]=useState<'owner'|'create'|'reset'|'profile'|null>(null);
- const lock=useRef(false),alive=useRef(true),readLock=useRef(false),rosterVersion=useRef(0);
- const clearMod=()=>{setOwnerPassword('');setModPassword('');setModConfirm('');};
- const clearSecrets=()=>{clearMod();};
- useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
- const refresh=useCallback(async()=>{
-   if(lock.current)return;
-   lock.current=true;rosterVersion.current++;setBusy('list');setError(null);
-   try{
-     const client=getSupabaseClient();if(!client)throw new Error('Missing client');
-     const result=await client.rpc('owner_list_comment_moderators');if(result.error)throw result.error;
-     const list=parseList(result.data);
-     if(alive.current){setRoster(list);setLoaded(true);setSelected(current=>list.some(m=>m.user_id===current)?current:list[0]?.user_id??'');}
-   }catch{if(alive.current){setRoster([]);setLoaded(false);setError('list');}}
-   finally{lock.current=false;if(alive.current)setBusy(null);}
- },[]);
- useEffect(()=>{void refresh();},[refresh]);
- useEffect(()=>{
-   const timer=window.setInterval(async()=>{
-     if(document.visibilityState!=='visible'||pending||lock.current||readLock.current)return;
-     const client=getSupabaseClient();if(!client)return;
-     readLock.current=true;const version=rosterVersion.current;
-     try{
-       const result=await client.rpc('owner_list_comment_moderators');
-       if(result.error)return;
-       const rows=parseList(result.data);
-       if(alive.current&&!lock.current&&version===rosterVersion.current){
-         setRoster(rows);setLoaded(true);
-         setSelected(current=>rows.some(m=>m.user_id===current)?current:rows[0]?.user_id??'');
-       }
-     }catch{/* Keep the last confirmed list; manual Refresh exposes an error. */}
-     finally{readLock.current=false;}
-   },15000);
-   return()=>window.clearInterval(timer);
- },[pending]);
- const startModerator=()=>{
-   setError(null);setNotice(null);
-   if(!loaded||(mode==='create'&&roster.length!==0)||(mode==='reset'&&!roster.some(m=>m.user_id===selected))){setError('blocked');clearMod();return;}
-   if(mode==='create'&&((email.trim()!==''&&!validEmail(email.trim()))||displayName.trim().length<2||displayName.trim().length>80)){setError('invalid');clearMod();return;}
-   if(!ownerPassword||!strong(modPassword)||modPassword!==modConfirm){setError('match');clearMod();return;}
-   setPending(mode);
+
+type Mode='create'|'reset'|'profile'|'recovery'|null;
+const pinOk=(s:string)=>/^\d{6}$/.test(s)&&! /^(\d)\1{5}$/.test(s)&&!['123456','654321','012345','543210','123123','112233','121212'].includes(s);
+const extra={
+ en:{pin:'Six-digit PIN',repeat:'Confirm PIN',newPin:'Reset PIN',active:'Active moderator',none:'No active moderator',create:'Create moderator',advanced:'Advanced (optional)',remove:'Remove access',recovery:'Reset recovery password',pinLength:'Enter exactly six digits, numbers only.',pinWeak:'Avoid repeated or easily guessed codes.',pinMatch:'PINs do not match.',verify:'Existing admin password',approve:'I confirm this account action.',success:'Saved successfully.',error:'Action not confirmed. Refresh and check the account before retrying.',status:'PIN enabled',statusOff:'PIN not enabled',unavailable:'Account status unavailable. Refresh to continue.',show:'Show password',hide:'Hide password',removeConfirm:'Remove this moderator’s access? Existing public replies will remain.'},
+ id:{pin:'PIN enam angka',repeat:'Konfirmasi PIN',newPin:'Reset PIN',active:'Moderator aktif',none:'Belum ada moderator aktif',create:'Buat moderator',advanced:'Lanjutan (opsional)',remove:'Cabut akses',recovery:'Reset kata sandi pemulihan',pinLength:'Masukkan tepat enam angka, tanpa huruf.',pinWeak:'Hindari PIN berulang atau mudah ditebak.',pinMatch:'PIN tidak cocok.',verify:'Kata sandi admin yang sudah ada',approve:'Saya menyetujui tindakan akun ini.',success:'Berhasil disimpan.',error:'Tindakan belum terkonfirmasi. Muat ulang dan periksa akun sebelum mengulang.',status:'PIN aktif',statusOff:'PIN belum aktif',unavailable:'Status akun belum tersedia. Muat ulang untuk melanjutkan.',show:'Tampilkan sandi',hide:'Sembunyikan sandi',removeConfirm:'Cabut akses moderator ini? Balasan publik sebelumnya tetap ada.'},
+ 'zh-CN':{pin:'六位 PIN',repeat:'确认 PIN',newPin:'重置 PIN',active:'当前版主',none:'没有活跃版主',create:'创建版主',advanced:'高级（可选）',remove:'撤销访问',recovery:'重置恢复密码',pinLength:'请输入六位数字。',pinWeak:'避免重复或易猜的数字。',pinMatch:'PIN 不匹配。',verify:'现有管理员密码',approve:'我确认此账户操作。',success:'保存成功。',error:'操作未确认，请刷新后检查。',status:'PIN 已启用',statusOff:'PIN 未启用',unavailable:'账户状态不可用，请刷新。',show:'显示密码',hide:'隐藏密码',removeConfirm:'撤销此版主访问权限？公开回复将保留。'},
+ ja:{pin:'6桁のPIN',repeat:'PINの確認',newPin:'PINをリセット',active:'有効なモデレーター',none:'モデレーター未登録',create:'モデレーターを作成',advanced:'詳細（任意）',remove:'アクセスを解除',recovery:'復旧パスワードをリセット',pinLength:'数字6桁を入力してください。',pinWeak:'推測しやすい数字は避けてください。',pinMatch:'PINが一致しません。',verify:'現在の管理者パスワード',approve:'このアカウント操作を確認します。',success:'保存しました。',error:'操作を確認できません。更新して確認してください。',status:'PIN有効',statusOff:'PIN未設定',unavailable:'アカウントの状態を更新してください。',show:'パスワードを表示',hide:'パスワードを非表示',removeConfirm:'このモデレーターのアクセスを解除しますか？公開返信は残ります。'},
+ ko:{pin:'6자리 PIN',repeat:'PIN 확인',newPin:'PIN 재설정',active:'활성 댓글 관리자',none:'활성 댓글 관리자 없음',create:'댓글 관리자 만들기',advanced:'고급 (선택 사항)',remove:'액세스 제거',recovery:'복구 암호 재설정',pinLength:'숫자 6자리를 입력하세요.',pinWeak:'쉽게 추측할 수 있는 번호는 피하세요.',pinMatch:'PIN이 일치하지 않습니다.',verify:'기존 관리자 비밀번호',approve:'이 계정 작업을 확인합니다.',success:'저장되었습니다.',error:'작업이 확인되지 않았습니다. 새로고침 후 확인하세요.',status:'PIN 활성화',statusOff:'PIN 비활성화',unavailable:'계정 상태를 새로고침하세요.',show:'비밀번호 표시',hide:'비밀번호 숨기기',removeConfirm:'이 관리자의 접근 권한을 제거하시겠습니까? 공개 답글은 유지됩니다.'},
+ ru:{pin:'Шестизначный PIN',repeat:'Подтвердить PIN',newPin:'Сбросить PIN',active:'Активный модератор',none:'Нет активного модератора',create:'Создать модератора',advanced:'Дополнительно (необязательно)',remove:'Отозвать доступ',recovery:'Сбросить пароль восстановления',pinLength:'Введите ровно шесть цифр.',pinWeak:'Избегайте простых и повторяющихся цифр.',pinMatch:'PIN не совпадает.',verify:'Текущий пароль администратора',approve:'Подтверждаю действие с аккаунтом.',success:'Сохранено.',error:'Действие не подтверждено. Обновите и проверьте аккаунт.',status:'PIN включён',statusOff:'PIN не настроен',unavailable:'Обновите состояние аккаунта.',show:'Показать пароль',hide:'Скрыть пароль',removeConfirm:'Отозвать доступ модератора? Публичные ответы останутся.'}
+};
+export default function OwnerAccountSettings(_props:{onSignOut:()=>void}){
+ const {language}=useLocale(),t=copies[language]??copies.en,pt=profileCopies[language]??profileCopies.en,c=extra[language]??extra.en;
+ const [roster,setRoster]=useState<Moderator[]>([]),[loaded,setLoaded]=useState(false),[pinStatus,setPinStatus]=useState<{user_id:string;pin_enabled:boolean}|null|undefined>(undefined),[mode,setMode]=useState<Mode>(null),[target,setTarget]=useState<string|null>(null),[name,setName]=useState(''),[avatar,setAvatar]=useState(''),[email,setEmail]=useState(''),[pin,setPin]=useState(''),[repeat,setRepeat]=useState(''),[credential,setCredential]=useState(''),[confirm,setConfirm]=useState(false),[show,setShow]=useState(false),[advanced,setAdvanced]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[pinError,setPinError]=useState('');
+ const alive=useRef(true),locked=useRef(false),revision=useRef(0);
+ const active=roster[0]||null,actualMode=active?mode:'create';
+ const clear=()=>{setPin('');setRepeat('');setCredential('');setConfirm(false);setShow(false);setPinError('');};
+ const refresh=useCallback(async()=>{const client=getSupabaseClient();if(!client)return;const version=revision.current;
+  try{const [r,p]=await Promise.all([client.rpc('owner_list_comment_moderators'),client.functions.invoke('studio-pin-settings',{body:{action:'status'}})]);if(!alive.current||revision.current!==version)return;if(r.error)throw r.error;const rows=parseList(r.data);if(rows.length>1)throw Error();setRoster(rows);setLoaded(true);const mod=p.data?.moderator;if(p.error||!p.data?.ok||p.data.role!=='owner'||(rows[0]?.user_id||null)!==(mod?.user_id||null)){setPinStatus(undefined);return;}setPinStatus(mod?{user_id:mod.user_id,pin_enabled:mod.pin_enabled===true}:null);
+  }catch{if(alive.current&&revision.current===version){setLoaded(false);setPinStatus(undefined);}}},[]);
+ useEffect(()=>{alive.current=true;void refresh();const timer=window.setInterval(()=>{if(!document.hidden&&!locked.current)void refresh();},15000);return()=>{alive.current=false;clearInterval(timer);};},[refresh]);
+ const select=(next:Mode)=>{clear();setError('');setNotice('');setMode(next);setTarget(active?.user_id||null);setName(next==='profile'?active?.display_name||'':'');setAvatar(next==='profile'?active?.avatar_url||'':'');setEmail('');setAdvanced(false);};
+ const run=async(job:()=>Promise<void>)=>{if(locked.current)return;locked.current=true;revision.current++;setBusy(true);setError('');setNotice('');try{await job();if(alive.current){setNotice(c.success);setMode(null);setTarget(null);setName('');setAvatar('');setEmail('');setAdvanced(false);}}catch{if(alive.current)setError(c.error);}finally{clear();locked.current=false;if(alive.current){setBusy(false);void refresh();}}};
+ const submit=(e:React.FormEvent)=>{e.preventDefault();if(busy||!loaded||!actualMode)return;const client=getSupabaseClient();if(!client)return;const currentId=active?.user_id||null;if(actualMode!=='create'&&(!target||currentId!==target)){setError(c.unavailable);return;}
+  if(actualMode==='profile'){if(name.trim().length<2||name.trim().length>80||avatar.trim()&&!validAvatar(avatar.trim())){setError(pt.invalid);return;}const body={p_user_id:target,p_display_name:name.trim(),p_avatar_url:avatar.trim()||null};void run(async()=>{const r=await client.rpc('owner_update_comment_moderator',body);if(r.error)throw r.error;});return;}
+  if(!confirm||!credential)return;if(actualMode==='create'&&(currentId||name.trim().length<2||name.trim().length>80||email.trim()&&!validEmail(email.trim()))){setError(t.invalid);return;}
+  if(actualMode==='recovery'){if(!strong(pin)||pin!==repeat){setError(t.match);return;}const body={action:'reset',user_id:target,password:pin,owner_password:credential};clear();void run(async()=>{const r=await client.functions.invoke('owner-moderator-account',{body});if(r.error||r.data?.ok===false||r.data?.error)throw Error();});return;}
+  if(pinStatus===undefined||!pinOk(pin)||pin!==repeat){setError(c.pinLength);return;}const body={action:actualMode==='create'?'provision':'set-moderator',credential_type:'password',credential,new_pin:pin,target_user_id:target,display_name:name.trim(),email:email.trim()};clear();void run(async()=>{const r=await client.functions.invoke('studio-pin-settings',{body});if(r.error||!r.data?.ok)throw Error();});
  };
- async function execute(){
-   const action=pending;
-   if(!action||lock.current)return;
-   lock.current=true;rosterVersion.current++;setBusy(action);setError(null);setNotice(null);
-   // Secrets remain in local component state and transient request variables only.
-   try{
-     const client=getSupabaseClient();if(!client)throw new Error('Missing client');
-       const body=action==='create'
-         ?{action:'create',...(email.trim()?{email:email.trim().toLowerCase()}:{}),display_name:displayName.trim(),password:modPassword,owner_password:ownerPassword}
-         :{action:'reset',user_id:selected,password:modPassword,owner_password:ownerPassword};
-       const result=await client.functions.invoke('owner-moderator-account',{body});
-       const response=result.data as {error?:unknown;ok?:boolean}|null;
-       if(result.error||response?.error||response?.ok===false)throw new Error('Moderator account update failed');
-       if(alive.current){setNotice(action);setPending(null);clearSecrets();if(action==='create'){setEmail('');setDisplayName('');}}
-       try{
-         const list=await client.rpc('owner_list_comment_moderators');
-         if(list.error)throw list.error;
-         const rows=parseList(list.data);
-         if(alive.current){setRoster(rows);setLoaded(true);setSelected(rows[0]?.user_id??'');}
-       }catch{if(alive.current){setLoaded(false);setRoster([]);setError('list');}}
-   }catch{
-     if(alive.current){setError('moderator');setPending(null);}
-   }finally{
-     lock.current=false;
-     if(alive.current){clearSecrets();setBusy(null);setPending(null);}
-   }
- }
- const cancel=()=>{setPending(null);clearSecrets();};
- const startProfile=(moderator:Moderator)=>{
-   setError(null);setNotice(null);setProfileTarget(moderator.user_id);setProfileName(moderator.display_name);setProfileAvatar(moderator.avatar_url??'');
- };
- async function saveProfile(){
-   if(lock.current||!profileTarget)return;
-   const name=profileName.trim(),avatar=profileAvatar.trim(),target=profileTarget;
-   if(name.length<2||name.length>80||(avatar!==''&&!validAvatar(avatar))){setError('profile-invalid');setNotice(null);return;}
-   if(!loaded||!roster.some(m=>m.user_id===target)){setError('profile');setNotice(null);return;}
-   lock.current=true;rosterVersion.current++;setBusy('profile');setError(null);setNotice(null);
-   try{
-     const client=getSupabaseClient();if(!client)throw new Error('Missing client');
-     const result=await client.rpc('owner_update_comment_moderator',{p_user_id:target,p_display_name:name,p_avatar_url:avatar||null});
-     if(result.error)throw result.error;
-     if(alive.current){
-       setRoster(rows=>rows.map(m=>m.user_id===target?{...m,display_name:name,avatar_url:avatar||null}:m));
-       setNotice('profile');setProfileTarget(null);setProfileName('');setProfileAvatar('');
-     }
-   }catch{if(alive.current)setError('profile');}
-   finally{lock.current=false;if(alive.current)setBusy(null);}
- }
- const cancelProfile=()=>{setProfileTarget(null);setProfileName('');setProfileAvatar('');};
- const disabled=Boolean(busy||pending);
- const errors={match:t.match,invalid:t.invalid,owner:t.ownerError,moderator:t.modError,list:t.listError,blocked:t.blocked,'profile-invalid':pt.invalid,profile:pt.error};
- const notices={owner:t.done,create:t.successCreate,reset:t.successReset,profile:pt.success};
- const pass=(label:string,value:string,change:(v:string)=>void,autocomplete:'current-password'|'new-password')=>(
-   <label className="block text-xs font-semibold">{label}<input type="password" value={value} onChange={e=>change(e.target.value)} className={field} autoComplete={autocomplete} maxLength={128} disabled={disabled}/></label>
- );
- return <section className="space-y-4" aria-label={t.title} data-testid="owner-account-settings">
-   <header><h2 className="font-ea-display flex items-center gap-2 text-xl font-bold"><ShieldCheck size={21} className="text-[var(--accent)]"/>{t.title}</h2><p className="mt-1 text-sm text-[var(--text-muted)]">{t.subtitle}</p></header>
-   {error&&<p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/5 p-3 text-sm text-red-600 dark:text-red-400">{errors[error]}</p>}
-   {notice&&<p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700 dark:text-emerald-400">{notices[notice]}</p>}
-   <article className={glass+' space-y-3'}>
-     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 text-sm font-bold"><UserPlus size={16} className="text-[var(--accent)]"/>{t.moderator}</h3><a className={button} href="/moderator" target="_blank" rel="noopener noreferrer">{t.login}</a></div>
-     <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.modDesc}</p>
-     <div className="rounded-xl border border-[var(--border-line)] p-3">
-       <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">{t.roster}</p><button className={button} type="button" disabled={disabled} onClick={()=>void refresh()}><RefreshCw size={13}/>{t.refresh}</button></div>
-       {busy==='list'?<p role="status" className="mt-2 flex items-center gap-2 text-xs"><Loader2 size={14} className="animate-spin"/>{t.loading}</p>:loaded&&roster.length===0?<p className="mt-2 text-xs text-[var(--text-muted)]">{t.none}</p>:roster.map(m=><div key={m.user_id} className="mt-3 flex flex-wrap items-center justify-between gap-2">
-         <div className="flex min-w-0 items-center gap-3">
-           {m.avatar_url&&validAvatar(m.avatar_url)?<img src={m.avatar_url} alt="" referrerPolicy="no-referrer" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-full border border-[var(--border-line)] object-cover"/>:<span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[var(--border-line)] bg-[var(--bg-muted)] text-sm font-bold text-[var(--accent)]">{m.display_name.charAt(0).toUpperCase()}</span>}
-           <div className="min-w-0"><p className="break-words text-sm font-semibold">{m.display_name}</p><p className="break-all text-xs text-[var(--text-muted)]">{m.email.toLowerCase().endsWith('@example.invalid')?t.technicalAccount:m.email}</p></div>
-         </div>
-         <button type="button" disabled={disabled} className={button} onClick={()=>startProfile(m)}>{pt.edit}</button>
-       </div>)}
-       {profileTarget&&<div className="mt-3 space-y-3 rounded-xl border border-[var(--border-line)] p-3" aria-label={pt.title}>
-         <h4 className="text-xs font-bold">{pt.title}</h4>
-         <label className="block text-xs font-semibold">{t.name}<input type="text" value={profileName} onChange={e=>setProfileName(e.target.value)} autoComplete="off" maxLength={80} className={field} disabled={disabled}/></label>
-         <label className="block text-xs font-semibold">{pt.avatar}<input type="url" value={profileAvatar} onChange={e=>setProfileAvatar(e.target.value)} autoComplete="off" maxLength={2048} className={field} disabled={disabled}/></label>
-         <p className="text-xs text-[var(--text-muted)]">{pt.avatarHint}</p>
-         <div className="flex flex-wrap gap-2">
-           <button type="button" disabled={disabled||!roster.some(m=>m.user_id===profileTarget)} className={button+' bg-[var(--accent-btn)] text-white'} onClick={()=>void saveProfile()}>{busy==='profile'&&<Loader2 size={13} className="animate-spin"/>}{pt.save}</button>
-           <button type="button" className={button} disabled={disabled} onClick={cancelProfile}>{t.cancel}</button>
-         </div>
-       </div>}
-     </div>
-     <div className="flex flex-wrap gap-2"><button type="button" className={button+(mode==='create'?' bg-[var(--accent-btn)] text-white':'')} aria-pressed={mode==='create'} disabled={disabled} onClick={()=>{clearMod();setMode('create');setError(null);}}>{t.create}</button><button type="button" className={button+(mode==='reset'?' bg-[var(--accent-btn)] text-white':'')} aria-pressed={mode==='reset'} disabled={disabled||roster.length===0} onClick={()=>{clearMod();setMode('reset');setError(null);}}>{t.reset}</button></div>
-     {mode==='create'&&roster.length>0?<p className="rounded-xl border border-orange-500/30 p-3 text-xs text-[var(--text-muted)]">{t.limit}</p>:mode==='create'?<div className="grid gap-3 sm:grid-cols-2">
-       <label className="text-xs font-semibold">{t.email}<input type="email" autoComplete="off" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} className={field} disabled={disabled||!loaded}/></label>
-       <label className="text-xs font-semibold">{t.name}<input type="text" autoComplete="off" maxLength={80} value={displayName} onChange={e=>setDisplayName(e.target.value)} className={field} disabled={disabled||!loaded}/></label>
-     </div>:<label className="text-xs font-semibold">{t.choose}<select value={selected} onChange={e=>setSelected(e.target.value)} disabled={disabled||!loaded} className={field}>{roster.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name} · {m.email.toLowerCase().endsWith('@example.invalid')?t.technicalAccount:m.email}</option>)}</select></label>}
-     {(mode==='reset'||roster.length===0)&&<>
-       <div className="grid gap-3 sm:grid-cols-2">{pass(t.temporary,modPassword,setModPassword,'new-password')}{pass(t.repeat,modConfirm,setModConfirm,'new-password')}</div>
-       {pass(t.current,ownerPassword,setOwnerPassword,'current-password')}
-       <p className="text-xs text-[var(--text-muted)]">{t.strength}</p>
-       <button type="button" className={button+' bg-[var(--accent-btn)] text-white'} disabled={disabled||!loaded||(mode==='create'&&roster.length>0)||(mode==='reset'&&roster.length===0)} onClick={startModerator}>{mode==='create'?t.create:t.reset}</button>
-     </>}
-   </article>
-   {pending&&<div className="sticky bottom-2 z-20 rounded-xl border border-orange-500/40 bg-[var(--bg-page)] p-4 shadow-lg" role="group" aria-label={pending==='create'?t.confirmCreate:t.confirmReset}>
-     <p className="text-sm font-bold">{pending==='create'?t.confirmCreate:t.confirmReset}</p>
-     {pending==='create'&&<p className="mt-1 break-all text-xs">{displayName.trim()} · {email.trim()||t.technicalAccount}</p>}
-     {pending==='reset'&&<p className="mt-1 break-all text-xs">{roster.find(m=>m.user_id===selected)?.display_name}</p>}
-     <div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={busy!==null} className={button+' bg-[var(--accent-btn)] text-white'} onClick={()=>void execute()}>{busy&&<Loader2 size={14} className="animate-spin"/>}{t.confirm}</button><button className={button} type="button" disabled={busy!==null} onClick={cancel}>{t.cancel}</button></div>
-   </div>}
-   <div className="space-y-1">
-     <h3 className="text-sm font-bold">{pt.removeTitle}</h3>
-     <p className="text-xs leading-relaxed text-[var(--text-muted)]">{pt.removeDesc}</p>
-     <ModeratorManager/>
-   </div>
-   <ModeratorShortcutSettings/>
-   {pinClient&&<StudioPinSettings client={pinClient} role="owner" onSignOut={onSignOut}/>}
-   <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.security}</p>
+ const revoke=()=>{const client=getSupabaseClient();if(!client||!active||!window.confirm(c.removeConfirm))return;const id=active.user_id;void run(async()=>{const r=await client.rpc('owner_revoke_comment_moderator',{p_user_id:id});if(r.error)throw r.error;});};
+ const pinChange=(v:string,set:(v:string)=>void)=>{if(actualMode==='recovery'){set(v.slice(0,128));return;}if(!/^\d*$/.test(v)||v.length>6){setPinError(c.pinLength);return;}setPinError(v.length===6?'':c.pinLength);set(v);};
+ const field='w-full min-w-0 rounded-xl border border-[var(--border-line)] bg-[var(--bg-page)] px-3 py-2.5 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/30 disabled:opacity-60';
+ const label='grid min-w-0 gap-1.5 text-xs font-semibold text-[var(--text-ink)]';
+ const button='liquid-glass-pill-btn inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-[var(--text-ink)] disabled:opacity-45';
+ const primary=button+' bg-[var(--accent-btn)] !text-white';
+ const isPin=actualMode==='create'||actualMode==='reset',canPin=pinStatus!==undefined&&pinOk(pin)&&pin===repeat;
+ return <section className="space-y-5" aria-label={t.title} data-testid="owner-account-settings">
+ <header><h2 className="flex items-center gap-2 text-xl font-bold"><ShieldCheck size={21} className="text-[var(--accent)]"/>{t.title}</h2><p className="mt-1 text-sm text-[var(--text-muted)]">{t.subtitle}</p></header>
+ <article className="liquid-glass-card rounded-[22px] border border-[var(--border-line)] p-4 sm:p-5 space-y-4">
+  <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--accent)]"><UserPlus size={21}/></span><div><h3 className="font-semibold text-sm">{t.moderator}</h3><p className="text-xs text-[var(--text-muted)]">{loaded?(active?c.active:c.none):c.unavailable}</p></div></div><button type="button" className={button} disabled={busy} aria-label={t.refresh} title={t.refresh} onClick={()=>void refresh()}><RefreshCw size={15}/></button></div>
+  {error&&<p role="alert" className="rounded-xl bg-red-500/10 p-3 text-xs text-red-600 dark:text-red-300">{error}</p>}{notice&&<p role="status" className="rounded-xl bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300">{notice}</p>}
+  {!loaded?<p className="text-xs text-[var(--text-muted)]">{c.unavailable}</p>:active&&<div className="rounded-2xl border border-[var(--border-line)] bg-[var(--bg-page)] p-3 flex flex-wrap items-center gap-3"><div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-[#f5f5f6] text-lg font-bold text-slate-800 border border-[var(--border-line)]">{active.avatar_url&&validAvatar(active.avatar_url)?<img src={active.avatar_url} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover"/>:active.display_name.charAt(0).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="flex items-center gap-1.5 break-all text-sm font-semibold">{active.display_name}<BadgeCheck size={17} className="text-teal-500" aria-label={c.active}/></p><p className="text-xs text-[var(--text-muted)]">{pinStatus===undefined?c.unavailable:pinStatus?.pin_enabled?c.status:c.statusOff}</p></div><div className="flex flex-wrap gap-2 w-full"><button type="button" className={button} disabled={busy} onClick={()=>select('profile')}><Pencil size={14}/>{pt.edit}</button><button type="button" className={button} disabled={busy||pinStatus===undefined} onClick={()=>select('reset')}><KeyRound size={14}/>{c.newPin}</button><button type="button" className={button+' !text-red-600 dark:!text-red-300'} disabled={busy} onClick={revoke}><UserRoundX size={14}/>{c.remove}</button></div></div>}
+  {loaded&&actualMode&&<form onSubmit={submit} className="space-y-3" aria-label={actualMode==='create'?c.create:actualMode==='reset'?c.newPin:actualMode==='profile'?pt.title:c.recovery}>
+    {actualMode==='create'&&<><label className={label}>{t.name}<input className={field} value={name} onChange={e=>setName(e.target.value)} maxLength={80} autoComplete="off" required disabled={busy}/></label><button type="button" className="flex gap-1.5 items-center text-xs text-[var(--text-muted)]" aria-expanded={advanced} onClick={()=>setAdvanced(!advanced)}><ChevronDown size={13} className={advanced?'rotate-180':''}/>{c.advanced}</button>{advanced&&<label className={label}>{t.email}<input className={field} type="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} autoComplete="off" disabled={busy}/></label>}</>}
+    {actualMode==='profile'?<><label className={label}>{t.name}<input className={field} value={name} onChange={e=>setName(e.target.value)} maxLength={80} required disabled={busy}/></label><label className={label}>{pt.avatar}<input type="url" className={field} value={avatar} onChange={e=>setAvatar(e.target.value)} maxLength={2048} disabled={busy}/></label></>:<>
+      <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-3"><label className={label}>{isPin?c.pin:t.newPassword}<input type="password" inputMode={isPin?'numeric':undefined} className={field} value={pin} onChange={e=>pinChange(e.target.value,setPin)} autoComplete="new-password" required disabled={busy}/></label><label className={label}>{isPin?c.repeat:t.repeat}<input type="password" inputMode={isPin?'numeric':undefined} className={field} value={repeat} onChange={e=>pinChange(e.target.value,setRepeat)} autoComplete="new-password" required disabled={busy}/></label></div>
+      {isPin&&(pinError||pin.length===6&&!pinOk(pin)||repeat.length===6&&repeat!==pin)&&<p role="alert" className="text-xs text-red-600 dark:text-red-300">{pinError||(!pinOk(pin)?c.pinWeak:c.pinMatch)}</p>}{actualMode==='recovery'&&<p className="text-xs text-[var(--text-muted)]">{t.strength}</p>}
+      <label className={label}>{c.verify}<span className="flex items-center gap-2"><input type={show?'text':'password'} className={field} value={credential} onChange={e=>setCredential(e.target.value)} autoComplete="current-password" maxLength={256} required disabled={busy}/><button type="button" className={button+' shrink-0'} aria-label={show?c.hide:c.show} title={show?c.hide:c.show} onClick={()=>setShow(!show)}>{show?<EyeOff size={16}/>:<Eye size={16}/>}</button></span></label>
+      <label className="flex items-start gap-2 text-xs text-[var(--text-ink)]"><input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={confirm} onChange={e=>setConfirm(e.target.checked)} disabled={busy}/>{c.approve}</label>
+    </>}
+    <div className="flex flex-wrap gap-2"><button type="submit" className={primary} disabled={busy||(actualMode==='profile'?name.trim().length<2:!confirm||!credential||(actualMode==='recovery'?!strong(pin)||pin!==repeat:!canPin)||(actualMode==='create'&&name.trim().length<2))}>{busy&&<Loader2 size={14} className="animate-spin"/>}{actualMode==='profile'?pt.save:actualMode==='create'?c.create:actualMode==='reset'?c.newPin:c.recovery}</button>{active&&<button type="button" className={button} disabled={busy} onClick={()=>select(null)}>{t.cancel}</button>}</div>
+  </form>}
+  {loaded&&active&&!actualMode&&<details className="border-t border-[var(--border-line)] pt-3"><summary className="cursor-pointer text-xs text-[var(--text-muted)]">{c.advanced}</summary><button type="button" className={button+' mt-2'} disabled={busy} onClick={()=>select('recovery')}>{c.recovery}</button></details>}
+  <a className="text-xs text-[var(--accent)] font-semibold" href="/moderator" target="_blank" rel="noopener noreferrer">{t.login} ↗</a>
+ </article><ModeratorShortcutSettings/>
  </section>;
 }
