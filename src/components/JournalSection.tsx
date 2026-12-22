@@ -398,7 +398,7 @@ export default function JournalSection({
               </article>
             )}
 
-            {/* Personal Notes Collection: Fragments of Becoming (15 Balanced Editorial Entries) */}
+            {/* Personal Notes Collection: Fragments of Becoming (Five stand-alone reflections) */}
             {filteredPersonalNotes.length > 0 && (
               <div data-testid="fragments-of-becoming-section">
                 <div className="mb-5 flex flex-col gap-1.5 border-b border-[var(--border-line)] pb-4 sm:flex-row sm:items-end sm:justify-between">
@@ -406,7 +406,7 @@ export default function JournalSection({
                     <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.2em] text-[var(--accent-text)] uppercase">
                       {bookStrings.personalNotesEyebrow} · {FRAGMENTS_OF_BECOMING_NOTES.length} {bookStrings.notesWord}
                     </p>
-                    <h3 className="font-ea-display mt-1 text-2xl font-black tracking-[-0.025em] text-[var(--text-ink)] sm:text-[26px]">
+                    <h3 className="mt-1 font-serif text-[29px] font-semibold leading-tight tracking-[-0.025em] text-[var(--text-ink)] sm:text-[35px]">
                       {bookStrings.personalNotesTitle}
                     </h3>
                     <p className="mt-1 font-serif text-[14.5px] italic text-[var(--text-muted)]">
@@ -428,18 +428,17 @@ export default function JournalSection({
                             type="button"
                             data-testid={`personal-note-card-${note.id}`}
                             onClick={() => setSelectedNote(note)}
-                            className="group grid w-full grid-cols-1 items-center gap-2.5 px-4 py-4 text-left transition-colors hover:bg-[var(--bg-muted)]/45 focus-visible:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
+                            className="group grid w-full grid-cols-[42px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 focus-visible:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-[80px_minmax(0,1fr)_170px] md:items-center md:gap-5 lg:py-6"
                           >
-                            <div className="font-ea-mono flex min-w-0 flex-wrap items-center gap-2 text-[11px] font-semibold tracking-[0.08em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
-                              <span className="shrink-0 text-[var(--accent-text)]">{String(note.number).padStart(2, '0')} / {String(FRAGMENTS_OF_BECOMING_NOTES.length).padStart(2, '0')}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>{loc.sourceLabel.split('—')[0].trim()}</span>
+                            <div className="flex min-w-0 flex-col items-start gap-1 text-[var(--text-muted)] tabular-nums">
+                              <span className="font-serif text-[28px] leading-none font-medium text-[var(--accent-text)] sm:text-[34px]">{note.number}</span>
+                              <span className="font-ea-mono text-[10px] text-[var(--text-muted)]">/ {String(FRAGMENTS_OF_BECOMING_NOTES.length).padStart(2, '0')}</span>
                             </div>
-                            <div className="min-w-0 md:col-span-6">
-                              <h4 className="text-[17px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[19px]">{loc.title}</h4>
-                              <p className="mt-0.5 text-[13px] leading-snug text-[var(--text-muted)]">{loc.subtitle}</p>
+                            <div className="min-w-0">
+                              <h4 className="font-serif text-[21px] leading-[1.18] font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[24px]">{loc.title}</h4>
+                              <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.55] text-[var(--text-muted)]">{loc.quote}</p>
                             </div>
-                            <div className="font-ea-mono flex min-w-0 items-center justify-between gap-3 text-[10.5px] tracking-[0.06em] text-[var(--text-muted)] md:col-span-3 md:justify-end">
+                            <div className="font-ea-mono col-start-2 flex min-w-0 items-center justify-between gap-3 text-[10.5px] tracking-[0.04em] text-[var(--text-muted)] md:col-start-auto md:justify-end">
                               <span className="min-w-0 leading-snug md:text-right">{loc.tags.slice(0, 2).join(' · ')}</span>
                               <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--text-ink)] uppercase transition-colors group-hover:text-[var(--accent-text)]">
                                 {archive.readNote}
@@ -584,7 +583,6 @@ export default function JournalSection({
       <PersonalNoteModal
         note={selectedNote}
         onClose={() => setSelectedNote(null)}
-        onOpenChapter={(chapterSlug) => onOpenBook?.(chapterSlug)}
       />
 
       <BookDetailsModal

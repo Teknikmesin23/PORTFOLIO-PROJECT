@@ -157,7 +157,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · Curated Index & Source Shelf',
     sectionTitle: 'Reading & Notes Archive',
     sectionSubtitle:
-      'Curated archive featuring Ceritaku Belum Selesai, published journal articles, official Berkshire Hathaway shareholder letters, and 15 personal reflections.',
+      'Curated archive featuring Ceritaku Belum Selesai, published journal articles, official Berkshire Hathaway shareholder letters, and 5 personal reflections.',
     searchPlaceholder: 'Search titles, authors, years, filenames...',
     clearSearch: 'Clear',
     emptyTitle: 'No archive entries match your current filter.',
@@ -246,7 +246,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · Indeks Bacaan & Sumber Resmi',
     sectionTitle: 'Arsip Bacaan & Catatan',
     sectionSubtitle:
-      'Arsip pilihan yang memuat buku Ceritaku Belum Selesai, artikel jurnal ilmiah, surat resmi pemegang saham Berkshire Hathaway, serta 15 catatan pribadi.',
+      'Arsip pilihan yang memuat buku Ceritaku Belum Selesai, artikel jurnal ilmiah, surat resmi pemegang saham Berkshire Hathaway, serta 5 catatan pribadi.',
     searchPlaceholder: 'Cari judul, penulis, tahun, nama file...',
     clearSearch: 'Hapus',
     emptyTitle: 'Tidak ada entri arsip yang cocok dengan filter saat ini.',
@@ -335,7 +335,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · 阅读索引与官方资料',
     sectionTitle: '阅读与笔记档案',
     sectionSubtitle:
-      '精选档案收录《Ceritaku Belum Selesai》、已发表期刊论文、伯克希尔·哈撒韦官方致股东信以及 15 篇个人随笔笔记。',
+      '精选档案收录《Ceritaku Belum Selesai》、已发表期刊论文、伯克希尔·哈撒韦官方致股东信以及 5 篇个人随笔笔记。',
     searchPlaceholder: '搜索标题、作者、年份、文件名...',
     clearSearch: '清除',
     emptyTitle: '当前筛选条件下没有匹配的档案条目。',
@@ -424,7 +424,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · 資料索引・公式アーカイブ',
     sectionTitle: '読書・ノートアーカイブ',
     sectionSubtitle:
-      '『Ceritaku Belum Selesai』、学術論文、バークシャー・ハサウェイ公式株主書簡、そして 15 編の個人メモを収録したアーカイブです。',
+      '『Ceritaku Belum Selesai』、学術論文、バークシャー・ハサウェイ公式株主書簡、そして 5 編の個人メモを収録したアーカイブです。',
     searchPlaceholder: 'タイトル、著者、年、ファイル名を検索...',
     clearSearch: 'クリア',
     emptyTitle: '現在の条件に一致する項目はありません。',
@@ -513,7 +513,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · 큐레이션 인덱스 & 공식 자료',
     sectionTitle: '독서 및 노트 아카이브',
     sectionSubtitle:
-      '《Ceritaku Belum Selesai》, 학술 논문, 버크셔 해서웨이 공식 주주서한, 그리고 15편의 개인 노트를 담은 아카이브입니다.',
+      '《Ceritaku Belum Selesai》, 학술 논문, 버크셔 해서웨이 공식 주주서한, 그리고 5편의 개인 노트를 담은 아카이브입니다.',
     searchPlaceholder: '제목, 저자, 연도, 파일명 검색...',
     clearSearch: '지우기',
     emptyTitle: '현재 필터 조건에 일치하는 아카이브 항목이 없습니다.',
@@ -602,7 +602,7 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
     sectionKicker: '06 · Индекс чтения и первоисточники',
     sectionTitle: 'Архив чтения и заметок',
     sectionSubtitle:
-      'Избранный архив: книга Ceritaku Belum Selesai, научные публикации, официальные письма акционерам Berkshire Hathaway и 15 личных заметок.',
+      'Избранный архив: книга Ceritaku Belum Selesai, научные публикации, официальные письма акционерам Berkshire Hathaway и 5 личных заметок.',
     searchPlaceholder: 'Поиск по названию, автору, году, файлу...',
     clearSearch: 'Сбросить',
     emptyTitle: 'Нет записей, соответствующих выбранному фильтру.',

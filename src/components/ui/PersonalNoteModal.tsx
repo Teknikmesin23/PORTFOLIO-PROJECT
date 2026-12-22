@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, Check, Copy, Share2, X } from 'lucide-react';
+import { BookOpen, Check, Copy, Share2, X } from 'lucide-react';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
 import { getBookChapters } from '@/src/data/ceritakuLanguages';
 import { useLocale } from '@/src/context/PreferencesContext';
@@ -7,6 +7,7 @@ import {
   CERITAKU_BOOK_META,
   countBookWords,
   estimateReadingMinutes,
+  FRAGMENTS_OF_BECOMING_NOTES,
   type PersonalNoteEntry,
 } from '@/src/data/ceritakuBook';
 import {
@@ -18,13 +19,11 @@ import {
 interface PersonalNoteModalProps {
   note: PersonalNoteEntry | null;
   onClose: () => void;
-  onOpenChapter: (chapterSlug: string) => void;
 }
 
 export function PersonalNoteModal({
   note,
   onClose,
-  onOpenChapter,
 }: PersonalNoteModalProps) {
   const { language } = useLocale();
   const s = useMemo(() => getBookReaderStrings(language), [language]);
@@ -53,7 +52,7 @@ export function PersonalNoteModal({
   if (!note) return null;
 
   const loc = getLocalizedNote(note, language);
-  const shareText = `“${loc.quote}”\n— ${note.attribution}`;
+  const shareText = `${loc.title}\n\n${loc.quote}\n\n— ${note.attribution}`;
 
   const handleCopy = async () => {
     try {
@@ -68,12 +67,12 @@ export function PersonalNoteModal({
   const handleShare = async () => {
     const shareUrl =
       typeof window !== 'undefined'
-        ? `${window.location.origin}/books/ceritaku-belum-selesai#${note.chapterSlug}`
+        ? `${window.location.origin}/#journal`
         : '';
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `${loc.title} — ${CERITAKU_BOOK_META.title}`,
+          title: `${loc.title} — ${s.personalNotesTitle}`,
           text: shareText,
           url: shareUrl,
         });
@@ -103,7 +102,7 @@ export function PersonalNoteModal({
       onClick={onClose}
     >
       <div
-        className="liquid-glass-card relative max-h-[90svh] w-full max-w-xl overflow-y-auto rounded-[24px] p-6 text-[var(--text-ink)] sm:p-9"
+        className="liquid-glass-card relative max-h-[calc(100dvh-2rem)] w-full max-w-[740px] overflow-y-auto overscroll-contain rounded-[26px] p-6 text-[var(--text-ink)] sm:p-9"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -116,38 +115,21 @@ export function PersonalNoteModal({
         </button>
 
         <p className="font-ea-mono pr-12 text-[11px] font-semibold tracking-[0.2em] text-[var(--accent-text)] uppercase tabular-nums">
-          {s.personalNotesTitle} · {s.noteWord} {note.number} / 15
+          {s.personalNotesTitle} · {s.noteWord} {note.number} / {String(FRAGMENTS_OF_BECOMING_NOTES.length).padStart(2, '0')}
         </p>
 
         <h2
           id="personal-note-modal-title"
-          className="font-ea-display mt-2.5 pr-10 text-2xl leading-[1.12] font-black tracking-[-0.025em] text-[var(--text-ink)] sm:text-[28px]"
+          className="mt-3 pr-8 font-serif text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-[var(--text-ink)] sm:text-[37px]"
         >
           {loc.title}
         </h2>
-        <p className="mt-1 font-serif text-[16px] italic text-[var(--text-muted)]">
-          {loc.subtitle}
-        </p>
-
-        <div className="my-6 border-y border-[var(--border-line)] py-6">
-          <blockquote className="font-serif text-[19.5px] leading-[1.68] font-medium text-[var(--text-ink)] sm:text-[21px]">
-            “{loc.quote}”
-          </blockquote>
-          <p className="mt-4 font-ea-mono text-[10.5px] tracking-[0.06em] text-[var(--text-muted)]">
-            — {note.attribution}
-          </p>
-        </div>
-
-        <p className="text-[14px] leading-[1.7] text-[var(--text-ink)]/82">
-          {loc.reflection}
-        </p>
-
-        <p className="mt-4 text-[12.5px] text-[var(--text-muted)]">
-          {s.sourceLabel}:{' '}
-          <span className="font-medium text-[var(--text-ink)]">{loc.sourceLabel}</span>
-        </p>
-
-        <p className="font-ea-mono mt-1.5 text-[10.5px] tracking-[0.08em] text-[var(--text-muted)] uppercase">
+        <div className="my-5 h-px w-16 bg-[var(--accent)]/70" aria-hidden="true" />
+        <article lang={language} className="font-serif text-[17px] leading-[1.8] text-[var(--text-ink)] sm:text-[20px] sm:leading-[1.82]">
+          <p className="break-words first-letter:font-semibold">{loc.quote}</p>
+        </article>
+        <p className="mt-5 border-t border-[var(--border-line)] pt-4 text-right font-serif text-[14px] italic text-[var(--text-muted)]">— {note.attribution}</p>
+        <p className="font-ea-mono mt-2 text-[10.5px] tracking-[0.08em] text-[var(--text-muted)] uppercase">
           {loc.tags.join(' · ')}
         </p>
 
@@ -182,19 +164,7 @@ export function PersonalNoteModal({
             </button>
           </div>
 
-          <button
-            type="button"
-            data-testid={`personal-note-source-link-${note.id}`}
-            onClick={() => {
-              onClose();
-              onOpenChapter(note.chapterSlug);
-            }}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_10px_22px_-12px_rgba(255,72,41,0.65)] transition-opacity hover:opacity-92"
-          >
-            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{s.openSourceChapter}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          <button type="button" onClick={onClose} className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[var(--accent-btn)] px-5 text-[11px] font-semibold tracking-[0.1em] text-white uppercase transition-opacity hover:opacity-92">{s.close}</button>
         </div>
       </div>
     </div>

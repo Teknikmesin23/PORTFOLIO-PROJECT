@@ -86,7 +86,7 @@ export const CERITAKU_BOOK_META: BookMetadata = {
     'Ceritaku Belum Selesai merupakan sebuah perjalanan autobiografis tentang seorang pemuda yang berusaha memahami kehidupan melalui kehilangan, ambisi, kegagalan, cinta, dan keberanian untuk memulai kembali. Berawal dari sebuah kabar duka pada Januari 2022, kisah ini menelusuri perjalanan pendidikan, perjuangan finansial, perubahan arah hidup, hingga perenungan tentang arti keberhasilan yang sesungguhnya. Sebuah pengingat bahwa manusia tidak harus memiliki kehidupan yang sempurna untuk tetap memiliki alasan memperjuangkan hari esok.',
   featuredQuote:
     'Aku telah kehilangan beberapa bab yang paling indah dalam hidupku. Namun, selama Allah masih mengizinkanku melangkah, ceritaku belum selesai.',
-  attribution: 'Ananda Nur Daffa Zain — Ceritaku Belum Selesai (2026)',
+  attribution: 'Ananda Nur Daffa Zain (2026)',
 };
 
 export const CERITAKU_CHAPTERS: BookChapter[] = [
@@ -999,246 +999,90 @@ export const FRAGMENTS_OF_BECOMING_META = {
 
 export const FRAGMENTS_OF_BECOMING_NOTES: PersonalNoteEntry[] = [
   {
-    id: 'fragment-01',
-    number: '01',
-    code: 'NOTE-01',
-    year: '2026',
-    englishTitle: 'The Unfinished Self',
-    indonesianTitle: 'Catatan untuk Diri yang Masih Belajar',
-    quote:
-      'Buku ini bukan tentang seseorang yang telah berhasil menaklukkan kehidupan. Ini adalah catatan tentang seorang manusia yang masih belajar memahami dirinya sendiri, menerima masa lalunya, dan menemukan keberanian untuk melanjutkan perjalanan.',
-    reflection:
-      'Pengakuan jujur di awal cerita bahwa proses tumbuh tidak menuntut kesempurnaan—yang penting adalah keberanian untuk terus berjalan dan memahami diri sendiri.',
-    sourceLabel: 'Prologue — Sebelum Aku Menjadi Diriku Hari Ini',
-    chapterSlug: 'prolog',
-    tags: ['Self-Discovery', 'Honesty', 'Journey'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
+    "id": "fragment-01",
+    "number": "01",
+    "code": "NOTE-01",
+    "year": "2026",
+    "englishTitle": "Time and the People Who Matter",
+    "indonesianTitle": "Waktu dan Orang-Orang yang Berarti",
+    "quote": "Dahulu aku terlalu sering berpikir tentang masa depan, tentang segala sesuatu yang ingin kucapai untuk membahagiakan orang-orang yang kusayangi. Setelah kehilangan Ibu, aku mulai memahami bahwa tidak semua hal dapat menunggu sampai aku berhasil. Ada kebersamaan yang tidak bisa dibeli kembali, dan ada kasih sayang yang kini hanya dapat kusampaikan melalui doa. Sejak itu, aku ingin belajar lebih menghargai kehadiran orang-orang yang masih bersamaku dan tidak menunda hal-hal baik yang dapat kulakukan hari ini.",
+    "reflection": "",
+    "sourceLabel": "",
+    "chapterSlug": "",
+    "tags": [
+      "Keluarga",
+      "Syukur"
+    ],
+    "attribution": "Ananda Nur Daffa Zain (2026)"
   },
   {
-    id: 'fragment-02',
-    number: '02',
-    code: 'NOTE-02',
-    year: '2026',
-    englishTitle: 'The Meaning of Loss',
-    indonesianTitle: 'Makna Sebuah Kehilangan',
-    quote:
-      'Ada kehilangan yang tidak pernah benar-benar selesai. Kita hanya belajar melanjutkan kehidupan sambil membawa cinta yang ditinggalkannya.',
-    reflection:
-      'Kehilangan Ibu tidak harus dihapus oleh waktu. Ia menjadi bagian dari cara melangkah, menjaga doa, dan menghargai setiap kesempatan yang masih tersisa.',
-    sourceLabel: "Bab III · Pagi Ketika Duniaku Berubah",
-    chapterSlug: "bab-3",
-    tags: ['Loss', 'Love', 'Acceptance'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
+    "id": "fragment-02",
+    "number": "02",
+    "code": "NOTE-02",
+    "year": "2026",
+    "englishTitle": "Love, Sincerity, and Letting Go",
+    "indonesianTitle": "Cinta, Ketulusan, dan Keikhlasan",
+    "quote": "Ada seseorang yang pernah menjadi bagian indah dalam hidupku dan dalam masa depan yang kubayangkan. Tidak semua rencana itu dapat terwujud, tetapi aku tidak ingin perpisahan menghapus rasa syukur atas pertemuan kami. Aku belajar bahwa mencintai juga berarti menghormati pilihan seseorang, menjaga batas, dan menerima bahwa tidak semua yang kita harapkan dapat menjadi milik kita. Semoga aku tetap mampu mendoakan kebaikan untuknya tanpa kehilangan keberanian untuk melanjutkan hidupku sendiri.",
+    "reflection": "",
+    "sourceLabel": "",
+    "chapterSlug": "",
+    "tags": [
+      "Cinta",
+      "Keikhlasan"
+    ],
+    "attribution": "Ananda Nur Daffa Zain (2026)"
   },
   {
-    id: 'fragment-03',
-    number: '03',
-    code: 'NOTE-03',
-    year: '2026',
-    englishTitle: 'A Different Path',
-    indonesianTitle: 'Jalan yang Berbeda',
-    quote:
-      'Tidak semua penolakan mengakhiri sebuah impian. Sebagian di antaranya hanya mengubah jalan menuju impian tersebut.',
-    reflection:
-      'Pintu yang tertutup di satu tempat sering kali mengarahkan langkah ke ruang baru yang sebelumnya tidak terbayangkan, tempat versi diri yang lebih kuat mulai terbentuk.',
-    sourceLabel: "Bab IV · Pintu yang Akhirnya Terbuka",
-    chapterSlug: "bab-4",
-    tags: ['Rejection', 'Hope', 'Opportunity'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
+    "id": "fragment-03",
+    "number": "03",
+    "code": "NOTE-03",
+    "year": "2026",
+    "englishTitle": "Failure, Lessons, and Change",
+    "indonesianTitle": "Kegagalan, Pelajaran, dan Perubahan",
+    "quote": "Aku pernah mengejar banyak hal dengan begitu sungguh-sungguh, tetapi tidak selalu dengan pertimbangan yang matang. Ada kesempatan yang kulewatkan, keputusan yang kusesali, dan kegagalan yang mengajarkanku pentingnya mengendalikan diri. Aku tidak ingin menghabiskan hidup dengan terus melihat ke belakang. Kini aku ingin mengambil tanggung jawab atas kesalahanku, belajar menerima pertolongan, serta membangun kembali kehidupan melalui langkah-langkah yang lebih sabar dan terarah.",
+    "reflection": "",
+    "sourceLabel": "",
+    "chapterSlug": "",
+    "tags": [
+      "Pertumbuhan",
+      "Tanggung Jawab"
+    ],
+    "attribution": "Ananda Nur Daffa Zain (2026)"
   },
   {
-    id: 'fragment-04',
-    number: '04',
-    code: 'NOTE-04',
-    year: '2026',
-    englishTitle: 'The Courage to Return',
-    indonesianTitle: 'Keberanian untuk Kembali',
-    quote:
-      'Mengubah arah perjalanan bukan berarti kehilangan tujuan. Ada kalanya kita perlu mengambil jalan yang berbeda untuk menemukan kembali diri sendiri.',
-    reflection:
-      'Berani mengevaluasi pilihan dan kembali menyusun rencana membutuhkan kerendahan hati yang sama besarnya dengan berani berangkat mengejar kesempatan.',
-    sourceLabel: "Bab V · Sejauh Apa Aku Harus Pergi?",
-    chapterSlug: "bab-5",
-    tags: ['Courage', 'Education', 'Self-Discovery'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
+    "id": "fragment-04",
+    "number": "04",
+    "code": "NOTE-04",
+    "year": "2026",
+    "englishTitle": "Becoming a Better Person",
+    "indonesianTitle": "Menjadi Seseorang yang Lebih Baik",
+    "quote": "Semakin jauh aku melangkah, semakin sering aku bertanya kepada diriku sendiri: siapa sebenarnya aku, apa yang ingin kuperjuangkan, dan apa yang dapat kuberikan? Aku ingin menyelesaikan pendidikan, bekerja dengan sungguh-sungguh, membahagiakan keluarga, dan membangun rumah yang penuh ketenangan suatu hari nanti. Namun, sebelum mewujudkan semua itu, aku ingin menjadi pribadi yang lebih bertanggung jawab, rendah hati, dan mampu hadir dengan tulus bagi orang lain. Semoga keberhasilanku kelak bukan hanya tentang apa yang kumiliki, tetapi juga tentang siapa diriku nantinya.",
+    "reflection": "",
+    "sourceLabel": "",
+    "chapterSlug": "",
+    "tags": [
+      "Tujuan",
+      "Masa Depan"
+    ],
+    "attribution": "Ananda Nur Daffa Zain (2026)"
   },
   {
-    id: 'fragment-05',
-    number: '05',
-    code: 'NOTE-05',
-    year: '2026',
-    englishTitle: 'The Price of Ambition',
-    indonesianTitle: 'Harga Sebuah Ambisi',
-    quote:
-      'Keberhasilan tanpa pengendalian diri dapat menjadi awal dari sebuah kehancuran. Tidak semua kesempatan harus diambil, dan tidak semua keinginan harus dipenuhi.',
-    reflection:
-      'Batas antara keberanian dan kenekatan tipis sekali. Mengerti kapan harus berhenti adalah bentuk kedewasaan yang sering kali baru dipahami setelah jatuh.',
-    sourceLabel: "Bab VII · Harga dari Sebuah Ambisi",
-    chapterSlug: "bab-7",
-    tags: ['Ambition', 'Discipline', 'Self-Control'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-06',
-    number: '06',
-    code: 'NOTE-06',
-    year: '2026',
-    englishTitle: 'Getting and Keeping',
-    indonesianTitle: 'Memperoleh dan Menjaga',
-    quote:
-      'Aku belajar bahwa kemampuan memperoleh sesuatu berbeda dengan kemampuan menjaganya.',
-    reflection:
-      'Hasil yang datang cepat dapat hilang sama cepatnya bila fondasi disiplin, kesabaran, dan tanggung jawab belum ikut bertumbuh.',
-    sourceLabel: "Bab VII · Harga dari Sebuah Ambisi",
-    chapterSlug: "bab-7",
-    tags: ['Wisdom', 'Responsibility', 'Discipline'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-07',
-    number: '07',
-    code: 'NOTE-07',
-    year: '2026',
-    englishTitle: 'Love Without Possession',
-    indonesianTitle: 'Mencintai Tanpa Memiliki',
-    quote:
-      'Barangkali bentuk cinta yang paling dewasa adalah tetap mendoakan seseorang, bahkan ketika kita tidak lagi menjadi bagian dari kebahagiaannya.',
-    reflection:
-      'Rasa sakit tidak harus berubah menjadi kebencian. Mengikhlaskan seseorang sambil tetap mendoakan kebaikannya adalah cara paling tenang untuk menutup sebuah bab.',
-    sourceLabel: "Bab IX · September dan Segala Sesuatu yang Pergi",
-    chapterSlug: "bab-9",
-    tags: ['Love', 'Letting Go', 'Maturity'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-08',
-    number: '08',
-    code: 'NOTE-08',
-    year: '2026',
-    englishTitle: 'Chapters That Stay Beautiful',
-    indonesianTitle: 'Tempat Indah yang Tak Selamanya Tinggal',
-    quote:
-      'Aku ingin belajar menerima bahwa beberapa orang memang memiliki tempat yang indah dalam cerita kita, meskipun tidak ditakdirkan untuk tinggal hingga halaman terakhir.',
-    reflection:
-      'Berakhirnya sebuah kebersamaan tidak menghapus makna yang pernah ada di dalamnya. Kenangan baik tetap layak dihargai tanpa memaksanya kembali.',
-    sourceLabel: "Bab IX · September dan Segala Sesuatu yang Pergi",
-    chapterSlug: "bab-9",
-    tags: ['Memory', 'Grace', 'Acceptance'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-09',
-    number: '09',
-    code: 'NOTE-09',
-    year: '2026',
-    englishTitle: 'The Courage to Begin Again',
-    indonesianTitle: 'Keberanian untuk Memulai Kembali',
-    quote:
-      'Memulai kembali bukanlah sesuatu yang memalukan. Yang lebih menyedihkan adalah menyadari kesalahan, tetapi memilih untuk tidak pernah berubah.',
-    reflection:
-      'Titik terendah berubah menjadi titik balik saat seseorang berani jujur mengakui kesalahannya sendiri dan memilih langkah yang lebih terukur.',
-    sourceLabel: "Bab X · Di Kota yang Jauh dari Rumah",
-    chapterSlug: "bab-10",
-    tags: ['Resilience', 'Growth', 'Accountability'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-10',
-    number: '10',
-    code: 'NOTE-10',
-    year: '2026',
-    englishTitle: 'Finding Myself Again',
-    indonesianTitle: 'Menemukan Kembali Diriku',
-    quote:
-      'Aku tidak harus mendapatkan kembali semua yang pernah hilang. Aku harus mendapatkan kembali diriku sendiri.',
-    reflection:
-      'Pemulihan tidak selalu berarti mengembalikan keadaan persis seperti dulu, melainkan membangun kembali ketenangan, prinsip, dan tanggung jawab diri.',
-    sourceLabel: "Bab X · Di Kota yang Jauh dari Rumah",
-    chapterSlug: "bab-10",
-    tags: ['Self-Discovery', 'Healing', 'Reflection'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-11',
-    number: '11',
-    code: 'NOTE-11',
-    year: '2026',
-    englishTitle: 'Mastering Yourself',
-    indonesianTitle: 'Mengendalikan Diri Sendiri',
-    quote:
-      'Perjuangan terbesar dalam kehidupan bukanlah mengalahkan orang lain, melainkan mengendalikan diri ketika kita memiliki kesempatan untuk melampaui batas.',
-    reflection:
-      'Sebelum mengatur sesuatu di luar diri, pikiran, perasaan, dan tindakan sendiri harus lebih dulu diberi arah serta batasan yang jujur.',
-    sourceLabel: "Bab XI · Di Antara Terang dan Gelap",
-    chapterSlug: "bab-11",
-    tags: ['Self-Control', 'Discipline', 'Personal Growth'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-12',
-    number: '12',
-    code: 'NOTE-12',
-    year: '2026',
-    englishTitle: 'Three Essential Questions',
-    indonesianTitle: 'Tiga Pertanyaan Kehidupan',
-    leadItalic: 'Who am I? What do I want? What can I give?',
-    quote:
-      'Siapa sebenarnya diriku? Apa yang sungguh-sungguh ingin kuperjuangkan? Dan apa yang dapat kuberikan kepada kehidupan ini?',
-    reflection:
-      'Tiga pertanyaan jangkar agar identitas tidak lagi hanya diukur dari pencapaian atau kepemilikan, melainkan dari prinsip dan kebaikan yang dipegang.',
-    sourceLabel: "Bab XI · Di Antara Terang dan Gelap",
-    chapterSlug: "bab-11",
-    tags: ['Purpose', 'Identity', 'Contribution'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-13',
-    number: '13',
-    code: 'NOTE-13',
-    year: '2026',
-    englishTitle: 'The Art of Becoming',
-    indonesianTitle: 'Seni Menjadi Seseorang',
-    quote:
-      'Semoga kali ini aku tidak hanya berhasil mencapai sesuatu, tetapi juga berhasil menjadi seseorang.',
-    reflection:
-      'Ukuran keberhasilan yang lebih tahan lama bukan sekadar seberapa cepat tujuan tercapai, tetapi apakah ilmu, rezeki, dan sikap kita mampu dijaga.',
-    sourceLabel: "Bab XII · Sebuah Rumah yang Kelak Ingin Kubangun",
-    chapterSlug: "bab-12",
-    tags: ['Becoming', 'Success', 'Personal Growth'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-14',
-    number: '14',
-    code: 'NOTE-14',
-    year: '2026',
-    englishTitle: 'My Story Is Not Over Yet',
-    indonesianTitle: 'Ceritaku Belum Selesai',
-    quote:
-      'Aku telah kehilangan beberapa bab yang paling indah dalam hidupku. Namun, selama Allah masih mengizinkanku melangkah, ceritaku belum selesai.',
-    reflection:
-      'Satu rencana yang runtuh bukanlah akhir buku. Selama masih ada kesempatan untuk memperbaiki diri, halaman berikutnya selalu terbuka.',
-    sourceLabel: 'Epilogue — Ceritaku Belum Selesai',
-    chapterSlug: 'epilog',
-    tags: ['Hope', 'Faith', 'Life Journey'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
-  {
-    id: 'fragment-15',
-    number: '15',
-    code: 'NOTE-15',
-    year: '2026',
-    englishTitle: 'A Quiet Prayer',
-    indonesianTitle: 'Sebuah Doa dalam Keheningan',
-    quote:
-      'Aku tidak meminta kehidupan yang sempurna. Aku memohon hati yang kuat ketika diuji, pikiran yang jernih ketika mengambil keputusan, serta keimanan yang tetap terjaga ketika segala sesuatu tidak berjalan sesuai harapan.',
-    reflection:
-      'Doa penutup yang paling sederhana: keteguhan hati, kejernihan berpikir, dan iman yang tetap utuh di tengah perubahan hidup.',
-    sourceLabel: 'Closing Prayer — Kepada-Mu Aku Menitipkan Segalanya',
-    chapterSlug: 'doa',
-    tags: ['Faith', 'Prayer', 'Strength'],
-    attribution: FRAGMENTS_OF_BECOMING_META.attribution,
-  },
+    "id": "fragment-05",
+    "number": "05",
+    "code": "NOTE-05",
+    "year": "2026",
+    "englishTitle": "Faith, Hope, and a Journey Not Yet Over",
+    "indonesianTitle": "Iman, Harapan, dan Perjalanan yang Belum Selesai",
+    "quote": "Aku belum mengetahui seperti apa masa depanku. Tidak semua impian telah terwujud dan tidak semua pertanyaan telah menemukan jawabannya. Namun, aku ingin tetap berusaha, bersyukur ketika berhasil, dan belajar ketika gagal, sembari menyerahkan kepada Allah segala sesuatu yang berada di luar kendaliku. Selama masih diberikan kesempatan untuk melangkah, aku ingin memperbaiki diri dan menjalani kehidupan dengan iman serta harapan yang lebih kuat. Sebab ceritaku belum selesai.",
+    "reflection": "",
+    "sourceLabel": "",
+    "chapterSlug": "",
+    "tags": [
+      "Iman",
+      "Harapan"
+    ],
+    "attribution": "Ananda Nur Daffa Zain (2026)"
+  }
 ];
 
 export function countBookWords(chapters: BookChapter[] = CERITAKU_CHAPTERS): number {
