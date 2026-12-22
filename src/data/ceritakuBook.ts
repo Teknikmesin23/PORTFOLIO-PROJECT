@@ -771,15 +771,39 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Setelah melewati beberapa kegagalan, aku punya pertanyaan yang berbeda tentang keberhasilan. Dahulu aku bertanya seberapa jauh aku bisa sampai. Sekarang aku juga ingin tahu siapa yang kutinggalkan, apa yang kukorbankan, dan apakah aku masih mengenali diriku setelah mencapai sesuatu yang kuinginkan."
+        "text": "Di penghujung tahun 2026, aku mulai melihat kembali perjalanan yang telah membawaku sampai di sini. Beberapa tahun terakhir memberiku banyak hal yang dahulu tidak pernah kubayangkan, tetapi juga mengambil berbagai hal yang ingin kupertahankan. Aku pernah mengenal kebahagiaan, kehilangan, keberhasilan, dan kekecewaan dalam waktu yang relatif berdekatan. Ketika melihat semuanya kembali, aku menyadari bahwa selama ini aku telah menjadi seseorang yang begitu sibuk mengejar masa depan, sampai tidak selalu memiliki waktu untuk memahami kehidupan yang sedang kujalani."
       },
       {
         "kind": "text",
-        "text": "Siapa aku ketika tidak sedang berprestasi? Apa yang benar-benar ingin kubangun, selain sesuatu yang terlihat mengagumkan? Apa yang bisa kuberikan, bahkan bila penghasilanku belum seperti yang kuharapkan? Pertanyaan-pertanyaan itu tidak menghapus kesulitanku. Tetapi jawabannya mulai mengubah cara aku memilih pekerjaan, belajar, dan memperlakukan orang yang hadir ketika keadaanku tidak baik."
+        "text": "Aku pernah memiliki banyak target yang ingin kucapai dalam usia yang masih muda. Aku ingin menyelesaikan pendidikan dengan cepat, memiliki penghasilan sendiri, dan mewujudkan impian-impian yang dahulu terasa begitu jauh. Tidak ada yang salah dengan keinginan itu. Namun, dalam perjalanan mengejarnya, aku mulai kehilangan kemampuan untuk membedakan antara sesuatu yang benar-benar kubutuhkan dan sesuatu yang hanya ingin segera kumiliki. Aku terlalu sering merasa bahwa apa yang telah kucapai masih belum cukup."
       },
       {
         "kind": "text",
-        "text": "Aku tidak ingin memuliakan kerugian. Ada hal yang tentu lebih baik tidak kuulangi. Yang masih bisa kulakukan ialah mengambil pelajarannya tanpa menjadikan satu kesalahan sebagai nama lain untuk diriku. Aku ingin bekerja dengan rencana yang masuk akal, berdoa tanpa menuntut jawaban tertentu, dan mengingat bahwa keberanian terkadang berarti mengubah cara, bukan menambah kecepatan."
+        "text": "Ada saat ketika aku merasa hidupku berjalan dengan baik karena beberapa keinginan berhasil kuwujudkan. Pada saat lain, ketika hasil itu kembali hilang, aku merasa seolah-olah tidak memiliki apa pun yang bisa kubanggakan. Aku terlalu mudah mengukur diriku berdasarkan hal-hal yang sedang kumiliki. Padahal, keberhasilan dan kegagalan merupakan keadaan yang dapat berubah, sementara kehidupan yang harus kujalani jauh lebih luas daripada keduanya. Aku mulai bertanya kepada diriku sendiri tentang tiga hal yang selama ini jarang benar-benar kupikirkan."
+      },
+      {
+        "kind": "text",
+        "text": "Who am I? Siapa aku sebenarnya ketika tidak sedang memperoleh pencapaian yang dapat kubanggakan? Aku adalah seorang anak yang masih merindukan ibunya, seorang adik, seorang mahasiswa yang masih berjuang untuk menyelesaikan pendidikan, dan seseorang yang pernah membuat berbagai keputusan yang tidak selalu tepat. Aku memiliki impian, tetapi juga memiliki keterbatasan. Aku tidak ingin lagi menilai seluruh diriku hanya dari satu keberhasilan atau satu kegagalan yang pernah kualami."
+      },
+      {
+        "kind": "text",
+        "text": "What do I want? Apa yang sesungguhnya ingin kubangun melalui semua usaha ini? Aku tetap ingin memiliki kehidupan yang lebih baik, tetapi kini aku mulai memahami bahwa kehidupan yang baik tidak hanya diukur dari kecepatan mencapainya. Aku ingin memiliki penghasilan yang dapat kujaga, pendidikan yang menjadi bekal untuk masa depan, dan ketenangan ketika menjalani hari-hari. Aku ingin mampu bertanggung jawab atas pilihanku, tanpa harus terus-menerus membuktikan sesuatu kepada orang lain."
+      },
+      {
+        "kind": "text",
+        "text": "What can I give? Apa yang dapat kuberikan kepada orang-orang yang telah hadir dalam hidupku? Aku pernah sangat ingin membahagiakan Ibu, dan keinginan itu masih menjadi bagian dari diriku meskipun beliau telah tiada. Kini, masih ada Ayah, kakakku, sahabat-sahabat, dan orang-orang yang telah memberikan dukungan dalam berbagai bentuk. Aku ingin mampu membalas kebaikan mereka, bukan hanya melalui materi, tetapi juga dengan menjadi seseorang yang dapat dipercaya, hadir ketika dibutuhkan, dan bertanggung jawab atas kehidupannya sendiri."
+      },
+      {
+        "kind": "text",
+        "text": "Pertanyaan-pertanyaan itu belum bisa kujawab dengan sempurna. Ada banyak kebiasaan yang masih harus kuperbaiki, keputusan yang perlu kupikirkan lebih matang, dan tanggung jawab yang belum kuselesaikan. Aku tidak ingin menganggap seluruh perjalanan sulitku sebagai sesuatu yang harus terjadi agar aku dapat menjadi lebih baik. Ada kesalahan yang seandainya bisa kuhindari tentu akan lebih baik. Namun, karena aku tidak dapat mengubah apa yang telah berlalu, aku ingin menggunakan pengalaman itu untuk menentukan bagaimana seharusnya aku menjalani hari-hari berikutnya."
+      },
+      {
+        "kind": "text",
+        "text": "Aku juga ingin kembali mendekatkan diri kepada Allah, bukan hanya ketika menginginkan sesuatu atau sedang menghadapi kesulitan. Ada banyak hal yang selama ini kupinta dalam doa, tetapi aku belum selalu mampu menerima ketika jawaban yang datang berbeda dari harapanku. Kini aku ingin belajar berusaha dengan sungguh-sungguh, bersyukur atas apa yang masih kumiliki, dan menerima bahwa tidak semua hal berada dalam kendaliku. Aku masih jauh dari seseorang yang sempurna, tetapi aku ingin terus berusaha memperbaiki diri tanpa kehilangan harapan."
+      },
+      {
+        "kind": "text",
+        "text": "Pada akhirnya, aku tidak ingin mengakhiri tahun ini dengan berpura-pura bahwa seluruh persoalan telah selesai. Aku masih berada dalam perjalanan yang sama, hanya saja mulai melihatnya dengan cara yang berbeda. Ada masa lalu yang tidak dapat kuulang, dan ada masa depan yang belum dapat kupastikan. Di antara keduanya, aku masih memiliki hari ini untuk memperbaiki sesuatu, sekecil apa pun. Aku ingin membawa pemahaman itu menuju tahun yang baru, bersama impian-impian yang kini ingin kuperjuangkan dengan lebih sabar dan terarah."
       }
     ]
   },
