@@ -359,15 +359,39 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Senin, 3 Januari 2022. Aku masih duduk di kelas sebelas ketika kabar dari rumah sakit datang. Kemudian kabar duka itu terdengar melalui pengeras suara masjid. Ibu telah berpulang. Kalimat itu bisa terdengar jelas, bahkan saat orang yang mendengarnya belum sanggup menerima apa artinya."
+        "text": "Awal tahun 2022 semestinya menjadi permulaan yang menyenangkan. Aku masih duduk di kelas sebelas SMA, dan kehidupan perlahan kembali menemukan iramanya setelah masa pandemi. Banyak hal yang ingin kulakukan, banyak rencana yang ingin kuwujudkan, dan seseorang yang kembali hadir dalam hidupku membuat hari-hari terasa lebih berarti. Aku menyambut tahun itu dengan harapan yang sederhana, tanpa mengetahui bahwa baru tiga hari berjalan, aku akan menghadapi kenyataan yang tidak pernah siap kuterima."
       },
       {
         "kind": "text",
-        "text": "Aku baru mengerti sebagian artinya dalam hari-hari setelahnya. Aku masih bisa menemui orang lain dan menjalani hal-hal yang biasa kulakukan, tetapi tidak lagi punya tempat yang sama untuk menceritakannya. Kesedihan tidak selalu datang dalam bentuk tangis. Kadang ia hanya muncul sebagai keinginan untuk menceritakan sesuatu, disusul ingatan bahwa orang yang ingin mendengarnya sudah tidak bisa kutemui."
+        "text": "Senin, 3 Januari 2022, sekitar pukul sembilan pagi, kabar dari rumah sakit datang. Tidak lama kemudian, kabar duka itu terdengar melalui pengeras suara masjid. Ibu telah berpulang. Kata-kata itu begitu singkat, tetapi maknanya jauh lebih besar daripada apa pun yang mampu kupahami saat itu. Rasanya sulit menerima bahwa seseorang yang selama ini menjadi bagian begitu penting dalam kehidupanku tidak akan lagi hadir di hari-hari berikutnya."
       },
       {
         "kind": "text",
-        "text": "Namanya Ika Sulistyani. Semakin jauh aku berjalan dari pagi itu, semakin banyak hal yang ingin kusampaikan kepadanya. Ada kalanya aku hanya ingin kembali menjadi anaknya, bukan seseorang yang harus tahu cara menyelesaikan semua masalah. Aku tidak bisa memperoleh hari itu kembali. Aku bisa, setidaknya, berhenti menganggap rindu sebagai sesuatu yang harus lekas selesai."
+        "text": "Sejak kabar itu datang, rumah kami mulai dipenuhi kesibukan. Di tengah kesedihan, keluarga harus mempersiapkan segala sesuatu untuk pemakaman Ibu. Teman-temanku dari SMA turut memberikan sumbangan, sementara teman-teman dan para guru datang ke rumah untuk menyampaikan belasungkawa. Di tengah suasana duka, perhatian mereka menjadi sesuatu yang sangat berarti bagiku dan keluarga. Kehadiran mereka membuatku menyadari bahwa di saat-saat tersulit dalam kehidupan, masih ada orang-orang yang bersedia meluangkan waktu untuk menemani dan memberikan kekuatan."
+      },
+      {
+        "kind": "text",
+        "text": "Ibu telah lama hidup dengan penyakit jantung yang dideritanya sejak kecil. Di balik kondisi kesehatannya, ia tetap menjalani kehidupan dan tanggung jawabnya sebagai seorang ibu dan guru. Aku masih mengingat masa ketika ia mengajar kami di kelas enam, saat aku dan gadis itu masih begitu malu untuk saling berbicara. Kenangan itu kini terasa berbeda. Dahulu, kehadiran Ibu merupakan sesuatu yang begitu biasa dalam hidupku; kini, justru hal-hal biasa itulah yang paling ingin kurasakan kembali."
+      },
+      {
+        "kind": "text",
+        "text": "Seiring berjalannya waktu, aku mulai memahami bahwa kehilangan tidak berakhir ketika hari berkabung berlalu. Ia hadir dalam keseharian, dalam keinginan untuk menceritakan sesuatu, dalam sebuah pencapaian yang ingin kubagikan, dan dalam saat-saat ketika aku hanya ingin kembali menjadi seorang anak. Aku masih harus bersekolah, masih harus menjalani kehidupan, sementara ada bagian dalam diriku yang perlahan belajar menerima bahwa rumah tidak lagi terasa sama."
+      },
+      {
+        "kind": "text",
+        "text": "Di usia ketika aku masih berusaha memahami diriku sendiri, kehidupan mengajarkanku tentang sesuatu yang jauh lebih besar daripada yang kubayangkan. Aku mulai belajar mengambil keputusan dan menghadapi persoalan-persoalan yang sebelumnya tidak pernah terlalu kupikirkan. Bukan berarti aku tidak lagi memiliki keluarga atau orang-orang yang menyayangiku. Namun, sejak kepergian Ibu, aku mulai mengerti bahwa suatu hari nanti aku harus mampu berdiri dengan kakiku sendiri, bahkan ketika tempat yang paling kurindukan tidak lagi bisa kudatangi seperti dulu."
+      },
+      {
+        "kind": "text",
+        "text": "Aku juga mulai memandang masa depanku dengan cara yang berbeda. Di balik setiap cita-cita, ada keinginan untuk menjadi seseorang yang dapat membuat Ibu bangga, meskipun ia tidak lagi bisa menyaksikan perjalanan itu secara langsung. Aku ingin melanjutkan pendidikan, memperjuangkan impian, dan menjalani kehidupan sebaik yang mampu kulakukan. Tentu saja, keinginan itu tidak membuat segalanya menjadi mudah. Masih ada kesedihan yang harus kuterima dan banyak hal yang belum kupahami."
+      },
+      {
+        "kind": "text",
+        "text": "Seandainya waktu dapat memberiku kesempatan untuk bertemu dengannya sekali lagi, mungkin bukan sebuah pencapaian besar yang pertama-tama ingin kuceritakan. Aku hanya ingin duduk di dekatnya dan berbicara tentang hari-hariku, sebagaimana seorang anak yang masih memiliki tempat untuk pulang. Kini, ketika ada sesuatu yang ingin kusampaikan, aku belajar menitipkannya kepada Allah melalui doa. Semoga setiap langkah baik yang kuusahakan menjadi bagian dari caraku menghormati cinta yang telah Ibu berikan."
+      },
+      {
+        "kind": "text",
+        "text": "Pagi itu tidak menghentikan perjalanan hidupku, tetapi mengubah cara aku menjalaninya. Aku membawa rindu yang tidak selalu dapat kuungkapkan, bersama harapan yang masih ingin kuperjuangkan. Ketika akhirnya memasuki tahun terakhir di bangku sekolah, aku mulai memikirkan jalan yang akan kutempuh setelah lulus. Aku belum tahu berapa banyak penolakan yang menungguku, atau seberapa jauh kehidupan akan membawaku dari rumah. Yang kutahu, aku harus tetap melangkah."
       }
     ]
   },
