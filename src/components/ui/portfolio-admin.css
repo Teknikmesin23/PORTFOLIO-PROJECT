@@ -630,3 +630,28 @@
  .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu .pa-section-trigger>span{font-size:13px!important}
  .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu .pa-menu-kicker{font-size:11px!important}
 }
+
+/* One continuous navigation list: no category heading, separator or broken rhythm. */
+.pa-unified-nav button:nth-child(11){--pa-icon-color:#a86f27;--pa-icon-bright:#edbb6d}
+.pa-unified-nav button:nth-child(12){--pa-icon-color:#1d9462;--pa-icon-bright:#66db9b}
+.pa-unified-nav button:nth-child(13){--pa-icon-color:#c04476;--pa-icon-bright:#ff8fb8}
+.pa-unified-nav button:nth-child(14){--pa-icon-color:#3574be;--pa-icon-bright:#80baff}
+@media(min-width:901px){
+ .pa-shell .pa-layout .pa-fixed-menu .pa-unified-nav{flex:1 1 0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(14,minmax(0,1fr))!important;align-content:stretch!important;align-items:center!important;min-height:0!important;gap:0!important;margin:0!important;padding:0!important;border:0!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu .pa-unified-nav{justify-items:stretch!important}
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu .pa-unified-nav{justify-items:center!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(27px,calc((100dvh - 156px)/15),40px)}
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(27px,calc((100dvh - 144px)/15),40px)}
+}
+@media(min-width:901px) and (max-height:760px){
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(25px,calc((100dvh - 145px)/15),34px)}
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(25px,calc((100dvh - 140px)/15),34px)}
+}
+@media(min-width:901px) and (max-height:610px){
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(20px,calc((100dvh - 135px)/15),28px)}
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(20px,calc((100dvh - 130px)/15),28px)}
+}
+.pa-shell .pa-main{animation:pa-studio-switch .18s cubic-bezier(.2,.75,.25,1) both}
+@keyframes pa-studio-switch{from{opacity:.72;transform:translateY(3px)}to{opacity:1;transform:none}}
+.pa-shell .pa-unified-nav button{transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s cubic-bezier(.2,.75,.25,1)}
+@media(prefers-reduced-motion:reduce){.pa-shell .pa-main,.pa-shell .pa-unified-nav button{animation:none!important;transition:none!important}}
