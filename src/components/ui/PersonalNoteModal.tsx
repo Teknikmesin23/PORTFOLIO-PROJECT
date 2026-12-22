@@ -129,9 +129,6 @@ export function PersonalNoteModal({
           <p className="break-words hyphens-auto text-justify [text-align-last:start] [text-wrap:pretty] first-letter:font-semibold">{loc.quote}</p>
         </article>
         <p className="mt-5 border-t border-[var(--border-line)] pt-4 text-right font-serif text-[14px] italic text-[var(--text-muted)]">— {note.attribution}</p>
-        <p className="font-ea-mono mt-2 text-[10.5px] tracking-[0.08em] text-[var(--text-muted)] uppercase">
-          {loc.tags.join(' · ')}
-        </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">

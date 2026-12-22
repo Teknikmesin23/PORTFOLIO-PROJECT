@@ -418,8 +418,9 @@ export default function JournalSection({
                   </p>
                 </div>
 
-                <div className="liquid-glass-card overflow-hidden rounded-[24px]" data-testid="personal-notes-list">
-                  <ul className="divide-y divide-[var(--border-line)]">
+                <div data-testid="personal-notes-list" className="liquid-glass-card relative overflow-hidden rounded-[30px] p-2 sm:p-3">
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent dark:via-white/20" />
+                  <ul className="relative divide-y divide-[var(--border-line)]/70">
                     {filteredPersonalNotes.map((note) => {
                       const loc = getLocalizedNote(note, language);
                       return (
@@ -428,23 +429,19 @@ export default function JournalSection({
                             type="button"
                             data-testid={`personal-note-card-${note.id}`}
                             onClick={() => setSelectedNote(note)}
-                            className="group grid w-full grid-cols-[42px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 focus-visible:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-[80px_minmax(0,1fr)_170px] md:items-center md:gap-5 lg:py-6"
+                            className="group grid w-full grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[22px] px-3 py-4 text-left transition-[background-color,box-shadow] duration-200 hover:bg-[var(--bg-surface)]/80 hover:shadow-sm focus-visible:bg-[var(--bg-surface)]/80 sm:grid-cols-[54px_minmax(0,1fr)_92px] sm:gap-5 sm:px-5 sm:py-5 lg:grid-cols-[62px_minmax(0,1fr)_104px] lg:px-6"
                           >
-                            <div className="flex min-w-0 flex-col items-start gap-1 text-[var(--text-muted)] tabular-nums">
-                              <span className="font-serif text-[28px] leading-none font-medium text-[var(--accent-text)] sm:text-[34px]">{note.number}</span>
-                              <span className="font-ea-mono text-[10px] text-[var(--text-muted)]">/ {String(FRAGMENTS_OF_BECOMING_NOTES.length).padStart(2, '0')}</span>
-                            </div>
+                            <span className="grid h-10 w-10 place-items-center rounded-[14px] border border-[var(--border-line)] bg-[var(--bg-surface)]/70 text-[var(--accent-text)] shadow-sm sm:h-12 sm:w-12 sm:rounded-[17px]">
+                              <span className="font-ea-mono text-[13px] font-semibold tabular-nums tracking-tight sm:text-[15px]">{note.number}</span>
+                            </span>
                             <div className="min-w-0">
-                              <h4 className="font-serif text-[21px] leading-[1.18] font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[24px]">{loc.title}</h4>
-                              <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.55] text-[var(--text-muted)]">{loc.quote}</p>
+                              <h4 className="font-serif text-[21px] leading-[1.18] font-semibold tracking-[-0.025em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[24px] lg:text-[25px]">{loc.title}</h4>
+                              <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.6] text-[var(--text-muted)] sm:text-[14px]">{loc.quote}</p>
                             </div>
-                            <div className="font-ea-mono col-start-2 flex min-w-0 items-center justify-between gap-3 text-[10.5px] tracking-[0.04em] text-[var(--text-muted)] md:col-start-auto md:justify-end">
-                              <span className="min-w-0 leading-snug md:text-right">{loc.tags.slice(0, 2).join(' · ')}</span>
-                              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--text-ink)] uppercase transition-colors group-hover:text-[var(--accent-text)]">
-                                {archive.readNote}
-                                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                              </span>
-                            </div>
+                            <span className="liquid-glass-pill-btn col-start-2 inline-flex min-h-[35px] w-fit items-center justify-center gap-1.5 justify-self-end rounded-full px-4 text-[11px] font-semibold tracking-[0.05em] text-[var(--accent-text)] uppercase transition-colors group-hover:border-[var(--accent)]/40 group-hover:bg-[var(--accent)]/10 sm:col-start-auto sm:min-h-10 sm:w-full">
+                              {archive.readNote}
+                              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none" aria-hidden="true" />
+                            </span>
                           </button>
                         </li>
                       );
