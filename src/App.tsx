@@ -46,8 +46,8 @@ const VisitorStatsPanel = lazy(() => import('@/src/components/VisitorStatsPanel'
 const AdminLoginDialog = lazy(() => import('@/src/components/ui/AdminLoginDialog'));
 const PhosphorCrt404 = lazy(() => import('@/src/components/ui/phosphor-crt-404'));
 
-const HERO_PORTRAIT_WIDTHS = [480, 640, 768, 960, 1280] as const;
-const HERO_PORTRAIT_SIZES = '(max-width: 639px) 84vw, (max-width: 1023px) 58vw, 40vw';
+const HERO_PORTRAIT_WIDTHS = [480, 560, 640, 768, 960, 1280] as const;
+const HERO_PORTRAIT_SIZES = '(max-width: 639px) 70vw, (max-width: 1023px) 58vw, 40vw';
 
 const isCaptureMode = () =>
   typeof window !== 'undefined' && /[?&]capture=1/.test(window.location.search);
@@ -100,37 +100,39 @@ export default function App() {
     loadLocalExperienceStore()
   );
 
-  // Defer remote experience-record sync until idle so Supabase stays out of initial paint
+  // Sync remote experience records when their section is approaching, or immediately for direct links/admin.
   useEffect(() => {
-    if (showCvPage) return;
+    if (showCvPage || showBookPage || showNotFound) return;
     let cancelled = false;
+    let requested = false;
+    let observer: IntersectionObserver | undefined;
     const runFetch = () => {
-      if (cancelled) return;
+      if (cancelled || requested) return;
+      requested = true;
+      observer?.disconnect();
       void fetchExperienceRecordsFromSupabase().then((remote) => {
         if (cancelled || !remote) return;
         if (Object.keys(remote.overrides).length > 0 || remote.deletedIds.length > 0) {
           setExperienceStore(remote);
           saveLocalExperienceStore(remote);
         }
-      });
+      }).catch(() => { /* cached or original entries stay available */ });
     };
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    const handle =
-      typeof w.requestIdleCallback === 'function'
-        ? { type: 'idle' as const, id: w.requestIdleCallback(runFetch, { timeout: 2600 }) }
-        : { type: 'timeout' as const, id: window.setTimeout(runFetch, 2000) };
+    const targeted = () => /^#(?:books|research-publications|experience-records|project-development)$/.test(window.location.hash);
+    const onHashChange = () => { if (targeted()) runFetch(); };
+    const section = document.getElementById('books');
+    if (isAdminVerified || targeted() || !section || typeof IntersectionObserver === 'undefined') runFetch();
+    else {
+      observer = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) runFetch(); }, {rootMargin:'650px 0px'});
+      observer.observe(section);
+    }
+    window.addEventListener('hashchange', onHashChange);
     return () => {
       cancelled = true;
-      if (handle.type === 'idle' && typeof w.cancelIdleCallback === 'function') {
-        w.cancelIdleCallback(handle.id);
-      } else {
-        window.clearTimeout(handle.id);
-      }
+      observer?.disconnect();
+      window.removeEventListener('hashchange', onHashChange);
     };
-  }, [showCvPage]);
+  }, [showCvPage, showBookPage, showNotFound, isAdminVerified]);
 
   const { merged: experienceWorks, overriddenIds: overriddenExperienceIds } = useMemo(
     () => mergeExperienceRecords(PORTFOLIO_WORKS, experienceStore),
