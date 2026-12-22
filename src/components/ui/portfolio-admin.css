@@ -455,3 +455,32 @@
 @media(prefers-reduced-motion:reduce){.pa-shell .pa-splitter span{transition:none}}
 
 .pc-mail-list-top .pc-icon[aria-pressed=true]{background:var(--pa-glass-selected);color:var(--accent-text);border-color:var(--pa-glass-selected-line)}.pc-new-post{border:0!important;flex:1;align-content:center;gap:8px}.pc-new-post svg{color:var(--accent-text)}
+
+/* Compact sidebar: one exact vertical centerline shared by every icon. */
+@media(min-width:901px){
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:8px 0!important}
+ .pa-shell .pa-layout.pa-compact-nav .pa-nav-window-controls{display:grid!important;place-items:center;width:100%;margin:0 0 8px!important;padding:0!important;gap:0}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start;width:100%;margin:0!important;padding:0!important;gap:3px!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger{
+ display:grid!important;place-items:center!important;justify-items:center!important;align-content:center!important;justify-content:center!important;
+ width:38px!important;height:33px!important;min-width:38px!important;min-height:33px!important;max-width:38px!important;max-height:33px!important;
+ padding:0!important;margin:0 auto!important;gap:0!important;box-sizing:border-box!important;border-radius:10px!important;
+ }
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button>svg,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger>svg:first-child{
+ display:block!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:0!important;margin:0!important;box-sizing:border-box!important;flex:none!important;stroke-width:1.85;background:transparent!important;justify-self:center!important;align-self:center!important
+ }
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button>span,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger>span,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger>svg:last-child{display:none!important;width:0!important}
+ .pa-shell .pa-layout.pa-compact-nav .pa-menu-kicker{display:none!important}
+ .pa-shell .pa-layout.pa-compact-nav .pa-shortcuts{width:38px!important;align-self:center!important;border-top:1px solid var(--pa-glass-line)!important;padding-top:7px!important;margin-top:7px!important}
+}
+@media(min-width:901px) and (max-height:760px){
+ .pa-shell .pa-layout.pa-compact-nav .pa-nav-window-controls{margin-bottom:5px!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts){gap:2px!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger{height:29px!important;min-height:29px!important;max-height:29px!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button>svg,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger>svg:first-child{width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important}
+ .pa-shell .pa-layout.pa-compact-nav .pa-shortcuts{padding-top:5px!important;margin-top:5px!important}
+}
+@media(min-width:901px) and (max-height:625px){
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts){gap:1px!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger{height:25px!important;min-height:25px!important;max-height:25px!important}
+}
