@@ -131,6 +131,32 @@ function estimateBlockLines(block: BookParagraphBlock, profile: PaginationProfil
   return estimateWrappedLines(block.text, profile.charsPerLine) + profile.paragraphGapLines;
 }
 
+function splitProseToFill(
+  text: string,
+  profile: PaginationProfile,
+  remainingLines: number,
+): [string, string] | null {
+  const lineBudget = Math.floor(remainingLines - profile.paragraphGapLines);
+  if (lineBudget < 2) return null;
+  const breaks = [...text.matchAll(/\s+/g)];
+  let lastFit: { index: number; lines: number } | undefined;
+  let sentenceFit: { index: number; lines: number } | undefined;
+  for (const boundary of breaks) {
+    const index = boundary.index ?? 0;
+    const head = text.slice(0, index).trimEnd();
+    const tail = text.slice(index).trimStart();
+    const headLines = estimateWrappedLines(head, profile.charsPerLine);
+    if (headLines > lineBudget) break;
+    const tailLines = estimateWrappedLines(tail, profile.charsPerLine);
+    if (headLines < 2 || tailLines < 2 || tailLines + profile.paragraphGapLines > profile.maxLines) continue;
+    lastFit = { index, lines: headLines };
+    if (/[.!?…]$/.test(head)) sentenceFit = lastFit;
+  }
+  if (!lastFit) return null;
+  const chosen = sentenceFit && sentenceFit.lines >= lastFit.lines - 1 ? sentenceFit : lastFit;
+  return [text.slice(0, chosen.index).trimEnd(), text.slice(chosen.index).trimStart()];
+}
+
 function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile): number {
   const titleLines = estimateWrappedLines(ch.title, profile.titleLineThreshold);
   const subtitleLines = ch.subtitle
@@ -181,6 +207,28 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
       const requiredLines = blockLines + nextLines <= profile.maxLines
         ? blockLines + nextLines
         : blockLines;
+
+      if (
+        block.kind === 'text' && !block.bold && !keepNext &&
+        ch.slug !== 'daftar-isi' && ch.sectionType !== 'closing' && ch.sectionType !== 'copyright' &&
+        currentLines + blockLines > profile.maxLines
+      ) {
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines);
+        if (parts) {
+          const [head, tail] = parts;
+          pages.push({
+            pageNumber: nextNum++, kind: 'chapter', chapterSlug: ch.slug,
+            chapterLabel: ch.label, chapterTitle: ch.title, chapterSubtitle: ch.subtitle,
+            isChapterStart: isStart, isChapterEnd: false,
+            blocks: [...currentBlocks, { ...block, text: head }], sectionType: ch.sectionType,
+          });
+          const continuingBlock = { ...block, text: tail };
+          currentBlocks = [continuingBlock];
+          currentLines = estimateBlockLines(continuingBlock, profile);
+          isStart = false;
+          continue;
+        }
+      }
 
       if (currentBlocks.length > 0 && currentLines + requiredLines > profile.maxLines) {
         pages.push({
