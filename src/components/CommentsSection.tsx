@@ -706,7 +706,7 @@ export default function CommentsSection({
     editing={isEditingOwner} editError={editError} onEdit={async(item,body)=>{if(!isAdminVerified||!item.isAdmin||item.isDeleted||isEditingOwner)return false;setEditError(null);setIsEditingOwner(true);try{const result=await adminEditOwnCommentRemote(item.id,body);updateClockOffsetFromServer(result.serverNow);setComments(prev=>upsertCommentSorted(prev,result.comment));onAdminChange?.();return true;}catch{setEditError(copy.adminErrorActionFailed);return false;}finally{setIsEditingOwner(false);}}}
 
     message={message} onMessage={v=>{setMessage(v);if(formErrors.message)setFormErrors(prev=>({...prev,message:undefined}));}} onSubmit={handleSubmit} submitting={isSubmitting}
-    submitError={submitError||(formErrors.message?(formErrors.message==='too_long'?copy.errorMessageTooLong:copy.errorMessageRequired):null)} submitSuccess={submitSuccess}
+    submitError={submitError||(formErrors.message?(formErrors.message==='too_long'?copy.errorMessageTooLong:copy.errorMessageRequired):null)} submitSuccess={submitSuccess} activeThreadId={activeThreadId}
     renderReactions={renderReactionsForComment}
   /></Suspense>;
 

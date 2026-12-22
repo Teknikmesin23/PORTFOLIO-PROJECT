@@ -453,3 +453,5 @@
 }
 @media(max-width:900px){.pa-shell .pa-nav-window-controls{display:none!important}}
 @media(prefers-reduced-motion:reduce){.pa-shell .pa-splitter span{transition:none}}
+
+.pc-mail-list-top .pc-icon[aria-pressed=true]{background:var(--pa-glass-selected);color:var(--accent-text);border-color:var(--pa-glass-selected-line)}.pc-new-post{border:0!important;flex:1;align-content:center;gap:8px}.pc-new-post svg{color:var(--accent-text)}
