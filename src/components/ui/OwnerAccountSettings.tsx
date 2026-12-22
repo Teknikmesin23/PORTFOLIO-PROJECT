@@ -101,7 +101,7 @@ export default function OwnerAccountSettings(_props:{onSignOut:()=>void}){
     </>}
     <div className="studio-account-form-actions"><button type="submit" className={primary} disabled={busy||avatarPreparing}>{busy&&<Loader2 size={14} className="animate-spin"/>}{actualMode==='profile'?pt.save:actualMode==='create'?c.create:actualMode==='reset'?c.newPin:c.recovery}</button>{active&&<button type="button" className={button} disabled={busy} onClick={()=>select(null)}>{t.cancel}</button>}</div>
   </form>}
-  <div className="studio-account-footer">{loaded&&active&&!actualMode&&<details><summary>{c.advanced}</summary><button type="button" className={button+' mt-2'} disabled={busy} onClick={()=>select('recovery')}>{c.recovery}</button></details>}<a href="/moderator" target="_blank" rel="noopener noreferrer">{t.login} ↗</a></div>
+  <div className="studio-account-footer">{loaded&&active&&!actualMode&&<details><summary>{c.advanced}</summary><button type="button" className={button+' mt-2'} disabled={busy} onClick={()=>select('recovery')}>{c.recovery}</button></details>}<a href="/moderator?signin=1" target="_self">{t.login} ↗</a></div>
  </article><ModeratorShortcutSettings/>
  </section>;
 }

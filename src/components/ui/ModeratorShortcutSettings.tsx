@@ -103,6 +103,6 @@ export default function ModeratorShortcutSettings({roles=['owner','moderator']}:
     {status&&<p role={status.kind==='error'?'alert':'status'} className={'text-xs '+(status.kind==='error'?'text-red-600 dark:text-red-400':'text-emerald-700 dark:text-emerald-400')}>{status.message}</p>}
     <p className="studio-shortcut-note">{t.instructions} {t.browser}</p>
     <p className="studio-shortcut-note studio-shortcut-security"><ShieldCheck size={15} aria-hidden className="mt-0.5 shrink-0 text-[var(--accent)]"/><span>{t.notAuth}</span></p>
-    <div className="studio-shortcut-links">{roles.includes('owner')&&<a className={pill} href="/admin" target="_blank" rel="noopener noreferrer">{t.directOwner}<ExternalLink size={13}/></a>}{roles.includes('moderator')&&<a className={pill} href="/moderator" target="_blank" rel="noopener noreferrer">{t.directModerator}<ExternalLink size={13}/></a>}</div>
+    <div className="studio-shortcut-links">{roles.includes('owner')&&<a className={pill} href="/admin?signin=1" target="_self">{t.directOwner}<ExternalLink size={13}/></a>}{roles.includes('moderator')&&<a className={pill} href="/moderator?signin=1" target="_self">{t.directModerator}<ExternalLink size={13}/></a>}</div>
   </section>;
 }
