@@ -271,27 +271,39 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Di antara begitu banyak teman yang kukenal semasa sekolah dasar, ada seorang gadis yang tidak pernah benar-benar kuajak berbicara. Anehnya, justru dialah yang meninggalkan salah satu kenangan paling melekat dalam ingatanku. Pada masa ketika dunia hanya berkisar tentang sekolah, pelajaran, dan waktu bermain, aku mulai mengenal sebuah perasaan yang belum sepenuhnya kupahami. Kehadiran seseorang ternyata bisa membuat hari-hari yang biasa terasa sedikit lebih istimewa."
+        "text": "Aku pertama kali melihatnya ketika masih duduk di bangku kelas satu sekolah dasar. Di antara wajah-wajah baru yang kukenal, ada seorang gadis yang entah mengapa begitu menarik perhatianku. Di mataku, dialah gadis tercantik di ruang kelas itu. Aku belum memahami apa itu jatuh cinta, bahkan belum cukup mengerti bagaimana seseorang bisa memiliki perasaan terhadap orang lain. Namun, setiap kali melihatnya, ada rasa senang yang tidak dapat kujelaskan, disertai sebuah keinginan sederhana untuk menjaganya."
       },
       {
         "kind": "text",
-        "text": "Aku bukanlah anak yang sulit bergaul. Bersama teman-teman yang lain, aku bisa bercanda, berbicara, dan bermain dengan leluasa. Namun, entah mengapa, semua keberanian itu seperti menghilang setiap kali melihatnya. Aku terlalu pemalu untuk menyapanya, bahkan untuk sekadar menatapnya pun aku sering kali tidak berani. Padahal, di balik rasa gugup itu, aku tahu bahwa perasaan suka kami bukanlah sesuatu yang hanya kurasakan seorang diri."
+        "text": "Seiring berjalannya waktu, aku semakin akrab dengan teman-teman di sekolah. Aku bisa bermain, bercanda, dan berbicara dengan mereka tanpa merasa canggung. Akan tetapi, semua itu terasa berbeda ketika menyangkut dirinya. Gadis yang begitu ingin kukenal justru menjadi orang yang paling sulit kusapa. Bahkan untuk sekadar menatap wajahnya, aku sering kali kehilangan keberanian. Ada sesuatu tentang dirinya yang membuatku begitu pemalu, padahal bersama orang lain aku dapat menjadi diriku sendiri dengan begitu leluasa."
       },
       {
         "kind": "text",
-        "text": "Ketika duduk di kelas lima, kami mulai saling berkirim surat melalui teman-teman yang dekat dengan kami. Surat darinya biasanya disampaikan oleh teman perempuannya kepadaku, sementara aku juga menitipkan balasanku melalui teman. Begitulah cara kami berkomunikasi. Tanpa percakapan langsung, tanpa harus saling berhadapan, kami mengenal perasaan satu sama lain melalui tulisan. Selembar kertas menjadi tempat bagi kata-kata yang tidak sanggup kami sampaikan dengan suara."
+        "text": "Tahun-tahun berikutnya berjalan dengan berbagai cerita kecil yang mewarnai masa kanak-kanakku. Aku mulai belajar bertanggung jawab, bersikap tegas, dan memahami bahwa tidak semua persoalan harus diselesaikan dengan pertengkaran. Di tengah proses itu, perasaanku kepadanya tidak banyak berubah. Meski tidak berani dekat dengannya, aku selalu ingin memastikan bahwa ia baik-baik saja. Ketika ada teman yang bersikap jahil, aku tidak ingin membiarkannya merasa terganggu. Itulah satu-satunya cara yang saat itu kupahami untuk menunjukkan kepedulianku."
       },
       {
         "kind": "text",
-        "text": "Meskipun tidak berani mendekatinya, bukan berarti aku tidak peduli. Aku tetap ingin menjaganya, terutama ketika ada teman-teman yang mungkin bersikap jahil kepadanya. Bagiku, menyukai seseorang tidak harus membuatku selalu berada di dekatnya atau berlaku sesuka hatiku terhadapnya. Aku ingin ia merasa nyaman, dan aku tidak ingin perasaan yang kumiliki menjadi alasan untuk mengganggunya. Ada batas yang berusaha kujaga, bahkan ketika aku sendiri belum sepenuhnya memahami arti cinta."
+        "text": "Ketika naik ke kelas lima, aku mulai berubah menjadi anak yang lebih tenang. Aku semakin memahami bahwa tidak semua persoalan harus diselesaikan dengan pertengkaran. Bersikap tegas tidak berarti harus selalu melawan, sebagaimana menjaga seseorang tidak harus berarti selalu berada di dekatnya. Di tahun yang sama, rasa suka yang selama ini begitu sulit kuungkapkan akhirnya menemukan sebuah jalan melalui sesuatu yang sederhana: surat."
       },
       {
         "kind": "text",
-        "text": "Kami masih terlalu kecil untuk memahami sebuah hubungan sebagaimana orang dewasa memahaminya. Tidak ada keberanian untuk menjalani hubungan sebagaimana orang yang sedang berpacaran. Yang ada hanyalah dua anak yang saling menyukai, beberapa teman yang menjadi perantara, dan kebahagiaan sederhana ketika sebuah surat sampai kepada orang yang dituju. Mungkin justru karena kesederhanaannya, kenangan itu masih begitu berarti bagiku hingga hari ini."
+        "text": "Kami mulai saling berkirim surat melalui teman-teman yang dekat dengan kami. Surat darinya biasanya disampaikan oleh salah seorang teman perempuannya kepadaku, sementara aku menitipkan balasanku melalui teman. Lucu rasanya jika kuingat sekarang. Kami berada di sekolah yang sama, sering melihat satu sama lain, tetapi harus menggunakan selembar kertas agar dapat saling berkomunikasi."
       },
       {
         "kind": "text",
-        "text": "Waktu kemudian membawa kami meninggalkan bangku sekolah dasar. Surat-surat itu perlahan menjadi bagian dari masa kecil, sementara kehidupan membawa kami menempuh jalan masing-masing. Aku tidak pernah membayangkan bahwa gadis yang dahulu begitu sulit kusapa akan kembali hadir dalam perjalananku. Saat itu, aku hanyalah seorang anak pemalu yang diam-diam ingin menjaganya, dengan perasaan yang jauh lebih besar daripada keberaniannya."
+        "text": "Aku tidak lagi mengingat dengan pasti setiap kata yang pernah tertulis dalam surat-surat itu. Namun, aku masih mengingat betapa menyenangkannya menerima sebuah surat darinya, dan betapa gugupnya ketika harus memikirkan balasannya. Melalui surat, kami bisa menyampaikan hal-hal yang tidak sanggup kami bicarakan secara langsung. Di usia yang begitu muda, kami hanya memahami bahwa kami saling menyukai. Tidak ada hubungan seperti orang yang sedang berpacaran, tidak ada pula janji besar tentang masa depan. Kami hanya menikmati perasaan itu dengan cara yang sederhana."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika naik ke kelas enam, kebiasaan saling berkirim surat masih berlanjut. Pada masa itu, Ibu juga menjadi guru yang mengajar kami. Ia mengenal gadis itu dan, seingatku, mengetahui adanya perasaan di antara kami. Kedekatan dengan keluarga masing-masing membuat kenangan masa sekolah dasar tersebut terasa semakin hangat. Namun, meski keadaan di sekitar kami begitu akrab, rasa malu dalam diriku tidak pernah benar-benar hilang. Sampai akhir masa sekolah dasar, aku tetap belum memiliki keberanian untuk mengajaknya berbicara secara langsung."
+      },
+      {
+        "kind": "text",
+        "text": "Barangkali itulah yang membuat kisah ini berbeda. Aku menyukainya tanpa harus selalu berada di dekatnya, ingin menjaganya tanpa merasa berhak atas dirinya, dan belajar bahwa perasaan tidak harus dipaksakan agar dapat memiliki arti. Di balik banyaknya kata yang pernah kutuliskan untuknya, tetap ada satu keberanian yang belum kumiliki, yakni menyampaikan perasaanku ketika ia berada tepat di hadapanku."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika masa sekolah dasar berakhir, kehidupan membawa kami menuju jalan masing-masing. Surat-surat itu pun menjadi bagian dari masa kecil yang menyisakan begitu banyak kenangan. Aku tidak pernah menyangka bahwa gadis di ruang kelas yang dahulu begitu sulit kusapa akan kembali hadir dalam perjalananku. Saat itu, aku mengira kisah kami telah selesai bersama berakhirnya masa sekolah dasar, tanpa mengetahui bahwa waktu masih menyimpan sesuatu yang lain untuk kami."
       }
     ]
   },
