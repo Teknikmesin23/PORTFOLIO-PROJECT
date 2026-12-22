@@ -1407,17 +1407,7 @@ export default function BookReaderPage({
       side === 'left' ? 'br-gutter-left' : side === 'right' ? 'br-gutter-right' : '';
 
     if (!page) {
-      return (
-        <div
-          className={`br-paper ${gutterClass} flex h-full flex-col items-center justify-center px-8 py-10 text-center`}
-        >
-          <div className="br-subtle-rule h-px w-10 border-t" />
-          <p className="br-prose br-muted-ink mt-4 text-[13px] italic">
-            {bookStrings.endOfChapterLine}
-          </p>
-          <div className="br-subtle-rule mt-4 h-px w-10 border-t" />
-        </div>
-      );
+      return <div aria-hidden="true" data-testid="book-blank-leaf" className={`br-paper ${gutterClass} h-full`} />;
     }
 
     if (page.kind === 'title') {
@@ -1627,25 +1617,7 @@ export default function BookReaderPage({
     const localized = getReaderChapterLabel(chapter.slug, language, chapter.label, chapter.title);
 
     if (isBackCover) {
-      return (
-        <article key={chapter.slug} id={`chapter-${chapter.slug}`} data-testid={`book-chapter-${chapter.slug}`} className="grid min-h-[48vh] scroll-mt-24 place-items-center px-6">
-          <div className="flex flex-col items-center gap-3.5" data-testid="book-back-cover-design">
-            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
-              <span className="h-px w-6 bg-current" />
-              <span className="h-1 w-1 rotate-45 bg-current" />
-              <span className="h-px w-6 bg-current" />
-            </span>
-            <p lang="en" data-testid="book-back-cover-line" className="br-display-serif max-w-[30ch] text-center text-[clamp(0.95rem,1.65vw,1.12rem)] font-normal italic leading-relaxed opacity-[0.64]">
-              {chapter.paragraphs[0]?.kind === 'text' ? chapter.paragraphs[0].text : null}
-            </p>
-            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
-              <span className="h-px w-6 bg-current" />
-              <span className="h-1 w-1 rotate-45 bg-current" />
-              <span className="h-px w-6 bg-current" />
-            </span>
-          </div>
-        </article>
-      );
+      return <div key={chapter.slug} id={`chapter-${chapter.slug}`} aria-hidden="true" className="scroll-mt-24" />;
     }
 
     return (
