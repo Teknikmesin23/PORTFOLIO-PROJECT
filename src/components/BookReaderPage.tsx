@@ -416,6 +416,8 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
     : { dispose: () => {} };
   const tocMeasurement = viewportWidth >= 768 ? makeProseLineMeasure((isDesktopSpread ? proseWidth : singleProseWidth) - 70, viewportWidth >= 1024 ? 15.4 : 14.8, language) : { dispose: () => {} };
   const measureToc = 'measure' in tocMeasurement ? tocMeasurement.measure : undefined;
+  const tocTitleMeasurement = viewportWidth >= 768 ? makeProseLineMeasure((isDesktopSpread ? proseWidth : singleProseWidth) - (language === 'en' ? 147 : 116), viewportWidth >= 1024 ? 15.4 : 14.8, language) : { dispose: () => {} };
+  const measureTocTitle = 'measure' in tocTitleMeasurement ? tocTitleMeasurement.measure : undefined;
   const measureProse = 'measure' in measurement ? measurement.measure : undefined;
   const canJustifyTail = undefined;
   try {
@@ -482,7 +484,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
     for (let i = 0; i < flowBlocks.length; i += 1) {
       const block = flowBlocks[i];
       const blockLines = ch.slug === 'daftar-isi' && block.kind === 'text'
-        ? (measureToc?.(block.text, false, false, true) ?? estimateWrappedLines(block.text, Math.max(20, profile.charsPerLine - 10))) * (1.5 / 1.66) + profile.paragraphGapLines
+        ? (Math.max(measureToc?.(block.text, false, false, true) ?? estimateWrappedLines(block.text, Math.max(20, profile.charsPerLine - 10)), /^(?:Bab|Chapter) [IVX]+: /.test(block.text) ? measureTocTitle?.(block.text.replace(/^(?:Bab|Chapter) [IVX]+: /, ''), false, false) ?? 1 : 1)) * (1.5 / 1.66) + 0.23
         : estimateBlockLines(block, profile);
 
       const nextBlock = flowBlocks[i + 1];
@@ -602,6 +604,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
   } finally {
     measurement.dispose();
     tocMeasurement.dispose();
+    tocTitleMeasurement.dispose();
   }
 }
 
@@ -779,7 +782,7 @@ const BOOK_READER_CSS = `
   font-family: Cambria, 'EB Garamond', Georgia, serif;
 }
 .br-printed-contents > p + p {
-  margin-block-start: 8px;
+  margin-block-start: 4px;
   margin-block-end: 0;
 }
 .br-printed-contents > p:first-child { margin-block-end: 0; }
@@ -837,7 +840,8 @@ html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inlin
   font-family: Cambria, Georgia, serif;
   font-weight: 600;
   letter-spacing: 0.24em;
-  text-transform: uppercase;
+  text-transform: none;
+  font-style: normal;
   color: #765435;
 }
 html.dark .br-chapter-kicker { color: #c6a878; }
@@ -845,7 +849,8 @@ html.dark .br-chapter-kicker { color: #c6a878; }
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
   letter-spacing: 0.055em;
-  text-transform: uppercase;
+  text-transform: none;
+  font-style: normal;
   text-wrap: balance;
 }
 .br-chapter-ornament {
@@ -1251,15 +1256,14 @@ export default function BookReaderPage({
     if (pageNumber === undefined) return slug === 'daftar-isi' ? text : renderKeyPassage(text, slug, language);
     const chapterEntry = /^(?:Bab|Chapter) ([IVX]+): (.+)$/.exec(text);
     const sectionEntry = !chapterEntry ? /^([^:]+): (.+)$/.exec(text) : null;
-    const entryLabel = chapterEntry ? (language === 'en' ? 'CHAPTER ' : 'BAB ') + chapterEntry[1] : '';
+    const entryLabel = chapterEntry ? (language === 'en' ? 'Chapter ' : 'Bab ') + chapterEntry[1] : '';
     const entryTitle = chapterEntry ? chapterEntry[2] : sectionEntry ? sectionEntry[2] : text;
     return (
-      <span className="br-toc-entry grid grid-cols-[minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left font-normal leading-[1.5]">
-        <span className="flex min-w-0 items-end gap-2">
-          <span className="min-w-0 break-words">
-            {(entryLabel || sectionEntry) && <span className="font-semibold">{entryLabel || sectionEntry?.[1]}{' '}</span>}
-            <span className={chapterEntry || sectionEntry ? 'font-normal' : 'font-semibold'}>{entryTitle}</span>
-          </span>
+      <span className="br-toc-entry grid items-end gap-x-2 text-left font-normal leading-[1.5]" style={{ gridTemplateColumns: `${language === 'en' ? '5.5rem' : '3.6rem'} minmax(0,1fr) 1.8rem` }}>
+        {entryLabel && <span className="self-start whitespace-nowrap font-semibold">{entryLabel}</span>}
+        <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
+          {sectionEntry && <span className="shrink-0 self-start whitespace-nowrap font-semibold">{sectionEntry[1]}</span>}
+          <span className={chapterEntry || sectionEntry ? 'min-w-0 break-words font-normal' : 'min-w-0 break-words font-semibold'}>{entryTitle}</span>
           <span aria-hidden="true" className="mb-[0.43em] min-w-[1rem] flex-1 shrink-0 border-b border-dotted border-current opacity-40" />
         </span>
         <span className="shrink-0 text-right font-semibold tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
@@ -2228,7 +2232,7 @@ export default function BookReaderPage({
               }`}
             >
               <span className="min-w-0">
-                <span className="font-ea-mono block text-[9px] tracking-[0.12em] uppercase opacity-75">
+                <span className="font-ea-mono block text-[9px] tracking-[0.12em] opacity-75">
                   {localized.label}
                 </span>
                 <span className="block truncate">{localized.title}</span>
@@ -2384,7 +2388,7 @@ export default function BookReaderPage({
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="font-ea-mono block truncate text-[8.5px] tracking-[0.1em] uppercase opacity-80">
+                      <span className="font-ea-mono block truncate text-[8.5px] tracking-[0.1em] opacity-80">
                         {localized.label}
                       </span>
                       <span className="block truncate text-[11px] leading-snug">
