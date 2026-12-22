@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -752,6 +752,21 @@ html.dark .br-corner-peel {
   }
 }
 `;
+
+function BackCoverQuote() {
+  const arcId = useId().replace(/:/g, '');
+  return (
+    <div lang="en" data-testid="book-back-cover-line" aria-label="The end of a chapter, not the end of my story." className="br-display-serif flex max-w-full flex-col items-center text-center font-normal italic opacity-[0.64]">
+      <svg aria-hidden="true" viewBox="0 0 290 66" className="w-[min(250px,100%)] overflow-visible" fill="currentColor">
+        <defs><path id={arcId} d="M 15 58 Q 145 3 275 58" /></defs>
+        <text fontSize="18" letterSpacing="0.6" textAnchor="middle">
+          <textPath href={'#' + arcId} startOffset="50%">The end of a chapter,</textPath>
+        </text>
+      </svg>
+      <p className="mt-1 text-[clamp(0.95rem,1.65vw,1.12rem)] leading-relaxed">not the end of my story.</p>
+    </div>
+  );
+}
 
 function SignatureArtwork({
   dateLabel,
@@ -1605,9 +1620,7 @@ export default function BookReaderPage({
               <span className="h-1 w-1 rotate-45 bg-current" />
               <span className="h-px w-6 bg-current" />
             </span>
-            <p lang="en" data-testid="book-back-cover-line" className="br-display-serif max-w-[30ch] text-center text-[clamp(0.95rem,1.65vw,1.12rem)] font-normal italic leading-relaxed opacity-[0.64]">
-              {page.blocks[0]?.kind === 'text' ? page.blocks[0].text : null}
-            </p>
+            <BackCoverQuote />
             <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
               <span className="h-px w-6 bg-current" />
               <span className="h-1 w-1 rotate-45 bg-current" />
