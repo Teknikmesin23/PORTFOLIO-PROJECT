@@ -894,9 +894,8 @@
 .pa-shell .pa-dashboard-avatar,.pa-shell .pc-avatar:has(img),.moderator-studio .moderator-studio-avatar:has(img){background:#f7f6f2!important;border-color:rgba(255,255,255,.78)!important}
 .pa-shell .pc-owner .pc-avatar img,.pa-shell .pc-owner-thread .pc-avatar img,.moderator-studio .moderator-studio-avatar img{object-fit:contain!important;object-position:center!important;padding:1px;box-sizing:border-box}
 .dark .pa-shell .pa-dashboard-avatar,.dark .pa-shell .pc-avatar:has(img),.dark .moderator-studio .moderator-studio-avatar:has(img){background:#f3f5f7!important;box-shadow:0 0 0 1px #e7eef299,0 0 9px -4px #e7eef2aa!important;border-color:#d2dce7!important}
-.pa-unified-nav button:nth-child(16){--pa-icon-color:#967045;--pa-icon-bright:#e9bb80}
 @media(min-width:901px){
- .pa-shell .pa-layout .pa-fixed-menu .pa-unified-nav{grid-template-rows:repeat(16,minmax(0,1fr))!important}
+ .pa-shell .pa-layout .pa-fixed-menu .pa-unified-nav{grid-template-rows:repeat(15,minmax(0,1fr))!important}
  .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(24px,calc((100dvh - 156px)/17),36px)}
  .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(24px,calc((100dvh - 144px)/17),36px)}
 }
