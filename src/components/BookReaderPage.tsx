@@ -67,7 +67,7 @@ interface PaginationProfile {
 }
 
 const SPREAD_PROFILE: PaginationProfile = {
-  charsPerLine: 52,
+  charsPerLine: 55,
   maxLines: 17.4,
   headerBaseLines: 3.1,
   signatureLines: 6.4,
@@ -154,7 +154,7 @@ function splitProseToFill(
     if (atSentenceEnd) sentenceFit = lastFit;
   }
   if (!lastFit) return null;
-  const chosen = sentenceFit && sentenceFit.lines >= lastFit.lines - 1 ? sentenceFit : lastFit;
+  const chosen = sentenceFit && sentenceFit.lines === lastFit.lines ? sentenceFit : lastFit;
   return [text.slice(0, chosen.index).trimEnd(), text.slice(chosen.index).trimStart()];
 }
 
