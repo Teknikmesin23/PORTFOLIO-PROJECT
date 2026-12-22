@@ -55,6 +55,37 @@ const DRAG_COMPLETE_THRESHOLD = 0.22;
 const FLICK_VELOCITY_THRESHOLD = 0.45;
 const TOC_PAGE_SIZE = 6;
 
+const paperFlexTextures = (['left', 'right'] as const).map((edge) => {
+  const start = edge === 'right' ? '0' : '1';
+  const end = edge === 'right' ? '1' : '0';
+  const texture = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">' +
+    '<defs><linearGradient id="b" x1="' + start + '" x2="' + end + '" y1="0" y2="0">' +
+    '<stop offset="0" stop-color="#808080"/><stop offset=".40" stop-color="#808080"/>' +
+    '<stop offset=".68" stop-color="#8a9080"/><stop offset=".86" stop-color="#9da880"/>' +
+    '<stop offset="1" stop-color="#c1df80"/></linearGradient></defs>' +
+    '<rect width="128" height="128" fill="url(#b)"/></svg>';
+  return { edge, source: 'data:image/svg+xml,' + encodeURIComponent(texture) };
+});
+
+function PaperFlexFilters({ progress }: { progress: number }) {
+  const scale = Math.sin(progress * Math.PI) * 24;
+  return (
+    <svg aria-hidden="true" width="0" height="0" className="pointer-events-none absolute">
+      <defs>
+        {paperFlexTextures.map(({ edge, source }) => (
+          <filter
+            key={edge} id={'br-paper-flex-' + edge} x="0%" y="0%" width="100%" height="100%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feImage href={source} x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="flexTexture" />
+            <feDisplacementMap in="SourceGraphic" in2="flexTexture" scale={scale} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        ))}
+      </defs>
+    </svg>
+  );
+}
+
 function paperCurlEdge(progress: number, freeEdge: 'left' | 'right') {
   const bending = Math.sin(progress * Math.PI);
   if (bending < 0.001) return undefined;
@@ -2222,6 +2253,7 @@ export default function BookReaderPage({
                 flipState?.isDragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
             >
+              {flipState && <PaperFlexFilters progress={flipState.progress} />}
               {/* Soft ambient desk shadow under linen binding */}
               <div
                 aria-hidden="true"
@@ -2339,6 +2371,7 @@ export default function BookReaderPage({
                             {/* Front face: old right page */}
                             <div
                               style={{
+                                filter: bend > 0.015 ? 'url(#br-paper-flex-right)' : undefined,
                                 clipPath: paperCurlEdge(p, 'right'),
                                 boxShadow: `-${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
                               }}
@@ -2354,6 +2387,7 @@ export default function BookReaderPage({
                             {/* Back face: new left page */}
                             <div
                               style={{
+                                filter: bend > 0.015 ? 'url(#br-paper-flex-left)' : undefined,
                                 clipPath: paperCurlEdge(p, 'left'),
                                 boxShadow: `${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
                               }}
@@ -2400,6 +2434,7 @@ export default function BookReaderPage({
                             {/* Front face: old left page */}
                             <div
                               style={{
+                                filter: bend > 0.015 ? 'url(#br-paper-flex-left)' : undefined,
                                 clipPath: paperCurlEdge(p, 'left'),
                                 boxShadow: `${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
                               }}
@@ -2415,6 +2450,7 @@ export default function BookReaderPage({
                             {/* Back face: new right page */}
                             <div
                               style={{
+                                filter: bend > 0.015 ? 'url(#br-paper-flex-right)' : undefined,
                                 clipPath: paperCurlEdge(p, 'right'),
                                 boxShadow: `-${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
                               }}
@@ -2464,6 +2500,7 @@ export default function BookReaderPage({
                         >
                           <div
                             style={{
+                              filter: bend > 0.015 ? 'url(#br-paper-flex-right)' : undefined,
                               clipPath: paperCurlEdge(p, 'right'),
                                 boxShadow: `-${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
                             }}
@@ -2501,6 +2538,7 @@ export default function BookReaderPage({
                         >
                           <div
                             style={{
+                              filter: bend > 0.015 ? 'url(#br-paper-flex-right)' : undefined,
                               clipPath: paperCurlEdge(p, 'right'),
                                 boxShadow: `${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
                             }}
