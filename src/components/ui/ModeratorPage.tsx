@@ -30,12 +30,12 @@ const COPY = {
 } as const;
 
 const PIN_COPY = {
-  en: { invalid:"Enter exactly six digits (0–9), with no letters or spaces.", label:'Six-digit PIN', hint:'Enter your six-digit moderator PIN.', recovery:'Recovery password', usePin:'Use PIN instead', failed:'Sign-in failed. Check your credentials and try again.', changeRecovery:'Change recovery password' },
-  id: { invalid:"Masukkan tepat enam digit (0–9), tanpa huruf atau spasi.", label:'PIN enam digit', hint:'Masukkan PIN moderator enam digit Anda.', recovery:'Kata sandi pemulihan', usePin:'Gunakan PIN', failed:'Gagal masuk. Periksa kredensial Anda dan coba lagi.', changeRecovery:'Ganti kata sandi pemulihan' },
-  'zh-CN': { invalid:"请输入恰好六位数字（0–9），不含字母或空格。", label:'六位 PIN', hint:'请输入六位版主 PIN。', recovery:'恢复密码', usePin:'改用 PIN', failed:'登录失败，请检查凭据并重试。', changeRecovery:'更改恢复密码' },
-  ja: { invalid:"数字（0–9）をちょうど6桁入力してください。文字や空白は使用できません。", label:'6桁のPIN', hint:'6桁のモデレーターPINを入力してください。', recovery:'復旧用パスワード', usePin:'PINを使用', failed:'ログインできませんでした。認証情報を確認して再試行してください。', changeRecovery:'復旧用パスワードの変更' },
-  ko: { invalid:"문자나 공백 없이 숫자(0–9) 6자리를 입력하세요.", label:'6자리 PIN', hint:'6자리 모더레이터 PIN을 입력하세요.', recovery:'복구 비밀번호', usePin:'PIN 사용', failed:'로그인에 실패했습니다. 자격 증명을 확인하고 다시 시도하세요.', changeRecovery:'복구 비밀번호 변경' },
-  ru: { invalid:"Введите ровно шесть цифр (0–9), без букв и пробелов.", label:'Шестизначный PIN', hint:'Введите шестизначный PIN модератора.', recovery:'Пароль восстановления', usePin:'Использовать PIN', failed:'Не удалось войти. Проверьте данные и повторите попытку.', changeRecovery:'Сменить пароль восстановления' },
+  en: { invalid:"Enter exactly six digits (0–9), with no letters or spaces.", label:'Six-digit PIN', hint:'Enter your six-digit moderator PIN.', recovery:'Recovery password', usePin:'Use PIN instead', failed:'Incorrect PIN. Please try again.', changeRecovery:'Change recovery password' },
+  id: { invalid:"Masukkan tepat enam digit (0–9), tanpa huruf atau spasi.", label:'PIN enam digit', hint:'Masukkan PIN moderator enam digit Anda.', recovery:'Kata sandi pemulihan', usePin:'Gunakan PIN', failed:'PIN salah. Silakan coba lagi.', changeRecovery:'Ganti kata sandi pemulihan' },
+  'zh-CN': { invalid:"请输入恰好六位数字（0–9），不含字母或空格。", label:'六位 PIN', hint:'请输入六位版主 PIN。', recovery:'恢复密码', usePin:'改用 PIN', failed:'PIN 错误，请重试。', changeRecovery:'更改恢复密码' },
+  ja: { invalid:"数字（0–9）をちょうど6桁入力してください。文字や空白は使用できません。", label:'6桁のPIN', hint:'6桁のモデレーターPINを入力してください。', recovery:'復旧用パスワード', usePin:'PINを使用', failed:'PIN が正しくありません。もう一度お試しください。', changeRecovery:'復旧用パスワードの変更' },
+  ko: { invalid:"문자나 공백 없이 숫자(0–9) 6자리를 입력하세요.", label:'6자리 PIN', hint:'6자리 모더레이터 PIN을 입력하세요.', recovery:'복구 비밀번호', usePin:'PIN 사용', failed:'PIN이 올바르지 않습니다. 다시 시도하세요.', changeRecovery:'복구 비밀번호 변경' },
+  ru: { invalid:"Введите ровно шесть цифр (0–9), без букв и пробелов.", label:'Шестизначный PIN', hint:'Введите шестизначный PIN модератора.', recovery:'Пароль восстановления', usePin:'Использовать PIN', failed:'Неверный PIN. Попробуйте снова.', changeRecovery:'Сменить пароль восстановления' },
 } as const;
 
 const PASSWORD_COPY = {
@@ -162,7 +162,7 @@ export default function ModeratorPage() {
   const [showPassword,setShowPassword]=useState(false);
   const [loginVerified,setLoginVerified]=useState(false);
   const loginInputRef=useRef<HTMLInputElement>(null);
-  const loginCopy=({en:['Moderator Verification','Identity verified','Opening Moderator Studio…','Show password','Hide password','Cancel'],id:['Verifikasi Moderator','Identitas terverifikasi','Membuka Moderator Studio…','Tampilkan sandi','Sembunyikan sandi','Batal'],'zh-CN':['版主入口','身份已验证','正在打开版主工作室…','显示密码','隐藏密码','取消'],ja:['モデレーターアクセス','本人確認が完了しました','モデレーター画面を開いています…','パスワード表示','パスワード非表示','キャンセル'],ko:['모더레이터 접근','본인 확인 완료','모더레이터 스튜디오를 여는 중…','비밀번호 표시','비밀번호 숨기기','취소'],ru:['Доступ модератора','Личность подтверждена','Открываем студию модератора…','Показать пароль','Скрыть пароль','Отмена']} as const)[language];
+  const loginCopy=({en:['Moderator Verification','Identity verified','Opening Moderator Studio…','Show password','Hide password','Close'],id:['Verifikasi Moderator','Identitas terverifikasi','Membuka Moderator Studio…','Tampilkan sandi','Sembunyikan sandi','Tutup'],'zh-CN':['版主入口','身份已验证','正在打开版主工作室…','显示密码','隐藏密码','取消'],ja:['モデレーターアクセス','本人確認が完了しました','モデレーター画面を開いています…','パスワード表示','パスワード非表示','キャンセル'],ko:['모더레이터 접근','본인 확인 완료','모더레이터 스튜디오를 여는 중…','비밀번호 표시','비밀번호 숨기기','취소'],ru:['Доступ модератора','Личность подтверждена','Открываем студию модератора…','Показать пароль','Скрыть пароль','Отмена']} as const)[language];
   useEffect(()=>{if(!loginVerified)return;const timer=window.setTimeout(()=>setLoginVerified(false),650);return()=>window.clearTimeout(timer);},[loginVerified]);
   const [recoveryMode,setRecoveryMode]=useState(false);
   const [pinError,setPinError]=useState(false);
@@ -696,12 +696,12 @@ export default function ModeratorPage() {
                 </div>
                 {!recoveryMode && (pinError || pinShort) && <div role="alert" className="av-error"><AlertCircle size={16}/><span>{pinError?pinLengthText[1]:pinLengthText[0]}</span></div>}
                 {passwordChanged && <p role="status" className="moderator-studio-status mt-3">{passwordCopy.success}</p>}
-                {(!client || error) && <div role="alert" className="av-error"><AlertCircle size={16}/><span>{!client ? copy.unavailable : error === 'loginFailed' ? pinCopy.failed : copy[error!]}</span></div>}
+                {(!client || error) && <div role="alert" className="av-error"><AlertCircle size={16}/><span>{!client ? copy.unavailable : error === 'loginFailed' ? (recoveryMode?copy.loginFailed:pinCopy.failed) : copy[error!]}</span></div>}
                 <button type="submit" disabled={busy||!client} className="av-submit">{busy?<><Loader2 size={17} className="av-spinner" aria-hidden="true"/>{copy.loading}</>:<>{copy.signIn}<ArrowRight size={17} aria-hidden="true"/></>}</button>
-                <button type="button" disabled={busy} className="av-cancel" onClick={()=>{setPassword('');setShowPassword(false);setPinError(false);setPinShort(false);setError(null);setPasswordChanged(false);setRecoveryMode(v=>!v);}}>{recoveryMode ? pinCopy.usePin : pinCopy.recovery}</button>
                 <button type="button" disabled={busy} className="av-cancel" onClick={()=>window.location.assign('/')}>{loginCopy[5]}</button>
               </form>}
             </div>
+            {!loginVerified&&<button type="button" disabled={busy} className="ms-recovery-switch" onClick={()=>{setPassword('');setShowPassword(false);setPinError(false);setPinShort(false);setError(null);setPasswordChanged(false);setRecoveryMode(v=>!v);}}>{recoveryMode ? pinCopy.usePin : pinCopy.recovery}</button>}
           </section>
         ) : (
           <div className={"moderator-studio-workspace"+(compactNav?" ms-compact":"")}>

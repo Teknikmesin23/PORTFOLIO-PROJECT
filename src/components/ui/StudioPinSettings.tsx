@@ -1,4 +1,6 @@
 import {useEffect,useState} from 'react';
+import {AlertCircle} from 'lucide-react';
+import './admin-login-dialog.css';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {useLocale} from '@/src/context/PreferencesContext';
 type Role='owner'|'moderator';
@@ -24,9 +26,9 @@ export default function StudioPinSettings({client,role,onSignOut}:{client:Supaba
  <label>Verify identity<select value={kind} onChange={e=>{setKind(e.target.value as 'pin'|'password');setCredential('');setConfirm(false);}}>{role==='moderator'&&status.pin_enabled&&action==='set-own'&&<option value="pin">Current PIN</option>}<option value="password">Recovery password</option></select></label>
  {input(credential,setCredential,kind==='pin'?'Current PIN':'Recovery password',kind==='pin')}
  {action==='provision'&&<><label>Moderator name<input maxLength={80} required value={name} onChange={e=>setName(e.target.value)}/></label><label>Account email (optional)<input type="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label><small>One moderator only. If no email is entered, a technical account is created. Only the owner can reset a forgotten PIN.</small></>}
- {<>{input(pin,setPin,'New PIN',true)}{input(again,setAgain,'Confirm new PIN',true)}{pin.length===6&&!valid(pin)&&<small role="alert">Choose a different PIN.</small>}{again.length===6&&again!==pin&&<small role="alert">PINs do not match.</small>}</>}
+ {<>{input(pin,setPin,'New PIN',true)}{input(again,setAgain,'Confirm new PIN',true)}{pin.length===6&&!valid(pin)&&<div role="alert" className="av-error"><AlertCircle size={16}/><span>Choose a different PIN.</span></div>}{again.length===6&&again!==pin&&<div role="alert" className="av-error"><AlertCircle size={16}/><span>PINs do not match.</span></div>}</>}
  <label style={{display:'flex',gap:8,alignItems:'center'}}><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/>I confirm {action==='provision'?'creation of one comments-only moderator account':action==='set-moderator'?'resetting the selected moderator PIN':'this PIN change'}.</label>
  <button type="submit" disabled={busy||!confirm||!credential}>{busy?'Verifying…':'Save PIN settings'}</button>
  {action==='set-moderator'&&<small>PIN reset does not necessarily end existing sessions; remove moderator access if immediate revocation is needed.</small>}</form>}
- {validation&&<p role="alert" style={{fontSize:13,margin:0}}>{validation}</p>}{notice&&<p role="status" style={{fontSize:13,margin:0}}>{notice}</p>}</section>;
+ {validation&&<div role="alert" className="av-error"><AlertCircle size={16}/><span>{validation}</span></div>}{notice&&<p role="status" style={{fontSize:13,margin:0}}>{notice}</p>}</section>;
 }
