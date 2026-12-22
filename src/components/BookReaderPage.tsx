@@ -480,7 +480,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
     for (let i = 0; i < flowBlocks.length; i += 1) {
       const block = flowBlocks[i];
       const blockLines = ch.slug === 'daftar-isi' && block.kind === 'text'
-        ? 0.94
+        ? (viewportWidth >= 1280 ? 0.75 : 0.94)
         : estimateBlockLines(block, profile);
 
       const nextBlock = flowBlocks[i + 1];
@@ -520,7 +520,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       }
 
       // Fill the current page naturally and keep the final signature with prose.
-      if (currentBlocks.length > 0 && (currentLines + requiredLines > profile.maxLines || (ch.slug === 'daftar-isi' && currentBlocks.length >= 12))) {
+      if (currentBlocks.length > 0 && currentLines + requiredLines > profile.maxLines) {
         emit({
           pageNumber: nextNum++,
           kind: 'chapter',
