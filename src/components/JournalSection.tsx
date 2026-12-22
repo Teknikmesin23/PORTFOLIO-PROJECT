@@ -351,7 +351,7 @@ function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:Sup
       <div className="flex h-full min-h-0 flex-col">
         <header className="flex flex-wrap items-center gap-2 border-b border-[var(--border-line)] p-3 sm:p-5">
           <div className="min-w-0 flex-1"><h2 id="journal-pdf-title" className="font-ea-display line-clamp-2 text-[13px] font-semibold leading-snug sm:text-base">{doc.title}</h2><p className="mt-1 text-[11px] text-[var(--text-muted)]">{meta.journal} · {record.pages}</p></div>
-          <a href={original} target="_blank" rel="noopener noreferrer" className="liquid-glass-pill-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-full px-3 text-[11px] font-semibold"><ExternalLink className="h-3 w-3" aria-hidden="true"/>{ORIGINAL_PDF_COPY[language]}</a>
+          <a href={original} target="_self" className="liquid-glass-pill-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-full px-3 text-[11px] font-semibold"><ExternalLink className="h-3 w-3" aria-hidden="true"/>{ORIGINAL_PDF_COPY[language]}</a>
           <button type="button" onClick={onClose} autoFocus aria-label={detail[1]} className="liquid-glass-pill-btn inline-flex h-10 w-10 items-center justify-center rounded-full"><X className="h-5 w-5" aria-hidden="true"/></button>
         </header>
         {pdfResult.status==='ready' && pdfResult.url ? <iframe src={officialViewer ? pdfResult.url : pdfResult.url+'#view=FitH'} title={doc.title} data-testid="journal-pdf-iframe" className="block min-h-0 w-full flex-1 border-0 bg-white" referrerPolicy={officialViewer ? "strict-origin-when-cross-origin" : "no-referrer"} /> :
