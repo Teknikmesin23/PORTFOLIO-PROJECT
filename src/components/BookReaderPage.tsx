@@ -421,13 +421,13 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
     ...SPREAD_PROFILE,
     charsPerLine: Math.max(30, Math.min(63, Math.floor(proseWidth / 7.6))),
     measureProse, canJustifyTail,
-    maxLines: Math.max(7.5, availableTextHeight / 25.564),
+    maxLines: Math.max(7.5, (availableTextHeight + 10) / 25.564),
     paragraphGapLines: 10 / 25.564,
     headerBaseLines: 3.9,
     signatureLines: 7.8,
     titleLineThreshold: Math.max(19, Math.min(30, Math.floor(proseWidth / 15))),
   };
-  const standardProfile = isDesktopSpread ? fittedSpread : viewportWidth >= 768 ? {...MOBILE_PROFILE, measureProse, canJustifyTail, maxLines: Math.max(12, (singleShellHeight - 112) / 24.272), paragraphGapLines: 10 / 24.272, headerBaseLines: 3.9, signatureLines: 7.8} : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
+  const standardProfile = isDesktopSpread ? fittedSpread : viewportWidth >= 768 ? {...MOBILE_PROFILE, measureProse, canJustifyTail, maxLines: Math.max(12, (singleShellHeight - 102) / 24.272), paragraphGapLines: 10 / 24.272, headerBaseLines: 3.9, signatureLines: 7.8} : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
   const pages: BookPageModel[] = [];
 
   pages.push({
@@ -459,9 +459,12 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       }
     }
     const isRoomyChapter = ch.sectionType === 'chapter';
-    const profile = isDesktopSpread && roomyFront && isRoomyChapter
-      ? { ...standardProfile, maxLines: Math.max(7.5, availableTextHeight / 24.486) , paragraphGapLines: 10 / 24.486 }
+    const roomyProfile = isDesktopSpread && roomyFront && isRoomyChapter
+      ? { ...standardProfile, maxLines: Math.max(7.5, (availableTextHeight + 10) / 24.486) , paragraphGapLines: 10 / 24.486 }
       : standardProfile;
+    const profile = (ch.slug === 'daftar-isi' || ch.paragraphs.some(block => block.kind === 'signature-space')) && (isDesktopSpread || viewportWidth >= 768)
+      ? { ...roomyProfile, maxLines: roomyProfile.maxLines - roomyProfile.paragraphGapLines }
+      : roomyProfile;
     const headerLines = estimateChapterHeaderLines(ch, profile);
     const baseHeader = ch.slug === 'daftar-isi' ? Math.min(headerLines, 3.1) : headerLines;
     let currentBlocks: BookPageModel['blocks'] = [];
