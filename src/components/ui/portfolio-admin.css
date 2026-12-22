@@ -230,3 +230,8 @@
 .pa-fixed-menu{background:color-mix(in srgb,var(--bg-surface) 89%,var(--bg-page));box-shadow:inset 0 1px 0 #ffffff12,var(--pa-elevation)}
 .pa-quicknav button[aria-pressed=true]{background:color-mix(in srgb,var(--accent-soft) 82%,var(--bg-surface));box-shadow:inset 0 1px 0 #ffffff12}
 .pc-dock-row{background:color-mix(in srgb,var(--bg-surface) 92%,var(--bg-page));box-shadow:inset 0 1px 2px #00000005}
+
+.pa-theme-toggle{width:33px;height:33px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;color:var(--text-ink)}
+.dark .pc-danger{color:#ef9292!important}.dark .pa-verified{color:#8bc9a3;background:color-mix(in srgb,#44986a 13%,var(--bg-surface))}.dark .state-visible{color:#8bc9a3}.dark .state-hidden{color:#efbd76}.dark .state-deleted{color:#e58d8d}
+.dark .pc-owner .pc-message{background:color-mix(in srgb,var(--accent-soft) 75%,var(--bg-surface));color:var(--text-ink)}
+@media(max-width:500px){.pa-theme-toggle{width:30px;height:30px}.pa-header-actions{flex-wrap:wrap}}
