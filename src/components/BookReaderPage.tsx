@@ -299,7 +299,7 @@ function makeProseLineMeasure(proseWidth: number, fontSize: number, language: st
   probe.style.cssText = 'position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;contain:layout style paint;width:' + Math.max(120, proseWidth - 4) + 'px';
   probe.setAttribute('aria-hidden', 'true');
   probe.lang = language;
-  paragraph.style.cssText = 'margin:0;padding:0;box-sizing:border-box;font-family:Cambria,"EB Garamond",Georgia,serif;font-size:' + fontSize + 'px;line-height:' + lineHeight + 'px;letter-spacing:0.004em;text-align:justify;text-align-last:start;word-spacing:normal;overflow-wrap:break-word;hyphens:auto;text-wrap:pretty;';
+  paragraph.style.cssText = 'margin:0;padding:0;box-sizing:border-box;font-family:Cambria,"EB Garamond",Georgia,serif;font-size:' + fontSize + 'px;line-height:' + lineHeight + 'px;letter-spacing:0.004em;text-align:justify;text-align-last:start;word-spacing:normal;overflow-wrap:break-word;hyphens:auto;text-wrap:wrap;';
   paragraph.style.setProperty('hyphenate-limit-chars', '6 3 3');
   probe.append(paragraph);
   document.body.append(probe);
@@ -329,7 +329,7 @@ function makeProseLineMeasure(proseWidth: number, fontSize: number, language: st
     const last = rects.at(-1);
     // Justify the final line of a continued paragraph only when it was already
     // nearly full. Never stretch a sparse line into wide gaps between words.
-    return !!last && last.width >= paragraph.clientWidth * 0.83;
+    return !!last && last.width >= paragraph.clientWidth * 0.90;
   };
   return { measure, canJustifyTail, dispose: () => probe.remove() };
 }
@@ -694,7 +694,7 @@ const BOOK_READER_CSS = `
   overflow-wrap: break-word;
   hyphens: auto;
   hyphenate-limit-chars: 6 3 3;
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
 
 @media (min-width: 1440px) {
