@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
-import { BOOK_PORTFOLIO_COPY, BookDetailsModal, PersonalNoteModal } from '@/src/components/ui/PersonalNoteModal';
+import { BOOK_PORTFOLIO_COPY } from '@/src/data/bookPortfolioCopy';
 import { useLocale } from '@/src/context/PreferencesContext';
 import { BERKSHIRE_LETTERS } from '@/src/data/berkshireLetters';
 import {
@@ -41,6 +41,9 @@ import {
 } from '@/src/data/readingArchive';
 import type { BerkshireLetterEntry } from '@/src/utils/berkshire';
 import type { EssayItem } from '@/src/utils/portfolio';
+
+const BookDetailsModal = lazy(() => import('@/src/components/ui/PersonalNoteModal').then(m => ({ default: m.BookDetailsModal })));
+const PersonalNoteModal = lazy(() => import('@/src/components/ui/PersonalNoteModal').then(m => ({ default: m.PersonalNoteModal })));
 
 interface JournalSectionProps {
   onSelectEssay?: (essay: EssayItem) => void;
@@ -578,16 +581,10 @@ export default function JournalSection({
         )}
       </div>
 
-      <PersonalNoteModal
-        note={selectedNote}
-        onClose={() => setSelectedNote(null)}
-      />
-
-      <BookDetailsModal
-        isOpen={bookDetailsOpen}
-        onClose={() => setBookDetailsOpen(false)}
-        onReadBook={() => onOpenBook?.(null)}
-      />
+      <Suspense fallback={null}>
+        {selectedNote && <PersonalNoteModal note={selectedNote} onClose={() => setSelectedNote(null)} />}
+        {bookDetailsOpen && <BookDetailsModal isOpen={bookDetailsOpen} onClose={() => setBookDetailsOpen(false)} onReadBook={() => onOpenBook?.(null)} />}
+      </Suspense>
     </section>
   );
 }

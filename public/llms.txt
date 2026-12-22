@@ -1,0 +1,14 @@
+# Ananda Nur Daffa Zain — Portfolio
+
+> A public mechanical engineering portfolio featuring academic and industrial experience, research publications, engineering projects, and a reading archive.
+
+## Public pages
+
+- [Portfolio](https://myzainportfolio.netlify.app/): Professional overview and academic background.
+- [Publications and experience](https://myzainportfolio.netlify.app/#books): Research, industrial experience, and engineering projects.
+- [Reading and notes archive](https://myzainportfolio.netlify.app/#journal): Published books, articles, and personal notes.
+- [Curriculum vitae](https://myzainportfolio.netlify.app/cv): Professional and academic qualifications.
+
+## Access
+
+This site provides public information; no agent tools, privileged APIs, or administrative resources are advertised by this catalog.
