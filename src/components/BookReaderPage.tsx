@@ -1470,6 +1470,19 @@ export default function BookReaderPage({
     const isBookmarked = bookmarkSlug === page.chapterSlug;
     const isBackCover = page.chapterSlug === 'sampul-belakang';
 
+    if (isBackCover) {
+      return (
+        <div
+          data-testid={`book-page-${page.pageNumber}`}
+          className={`br-paper ${gutterClass} relative grid h-full place-items-center overflow-hidden px-8 py-10 sm:px-12`}
+        >
+          <p lang="en" data-testid="book-back-cover-line" className="br-display-serif max-w-[24ch] text-center text-[clamp(1.35rem,3vw,1.9rem)] italic leading-snug">
+            {page.blocks[0]?.kind === 'text' ? page.blocks[0].text : null}
+          </p>
+        </div>
+      );
+    }
+
     return (
       <div
         data-testid={`book-page-${page.pageNumber}`}
@@ -1600,6 +1613,16 @@ export default function BookReaderPage({
     const isBackCover = chapter.slug === 'sampul-belakang';
     const isCopied = copiedChapterSlug === chapter.slug;
     const localized = getReaderChapterLabel(chapter.slug, language, chapter.label, chapter.title);
+
+    if (isBackCover) {
+      return (
+        <article key={chapter.slug} id={`chapter-${chapter.slug}`} data-testid={`book-chapter-${chapter.slug}`} className="grid min-h-[48vh] scroll-mt-24 place-items-center px-6">
+          <p lang="en" data-testid="book-back-cover-line" className="br-display-serif max-w-[24ch] text-center text-[clamp(1.35rem,3vw,1.9rem)] italic leading-snug">
+            {chapter.paragraphs[0]?.kind === 'text' ? chapter.paragraphs[0].text : null}
+          </p>
+        </article>
+      );
+    }
 
     return (
       <article
