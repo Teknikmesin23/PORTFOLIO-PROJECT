@@ -7,7 +7,7 @@ import { getSupabaseClient } from '@/src/utils/supabaseComments';
 import { useLocale } from '@/src/context/PreferencesContext';
 
 type Moderator = {user_id:string;email:string;display_name:string;avatar_url:string|null};
-type Pending = 'owner'|'create'|'reset'|null;
+type Pending = 'create'|'reset'|null;
 type Busy = Pending|'list'|'profile';
 const glass='liquid-glass-card rounded-[18px] border border-[var(--border-line)] p-4 sm:p-5';
 const field='min-w-0 w-full mt-1 rounded-xl border border-[var(--border-line)] bg-[var(--bg-muted)]/35 px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)] disabled:opacity-60';
@@ -53,7 +53,6 @@ function parseList(value:unknown):Moderator[]{
 export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
  const {language}=useLocale(),t=copies[language]??copies.en,pt=profileCopies[language]??profileCopies.en;
  const pinClient=getSupabaseClient();
- const [current,setCurrent]=useState(''),[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const [email,setEmail]=useState(''),[displayName,setDisplayName]=useState(''),[modPassword,setModPassword]=useState(''),[modConfirm,setModConfirm]=useState(''),[ownerPassword,setOwnerPassword]=useState('');
  const [mode,setMode]=useState<'create'|'reset'>('create'),[selected,setSelected]=useState('');
  const [roster,setRoster]=useState<Moderator[]>([]),[loaded,setLoaded]=useState(false);
@@ -62,9 +61,8 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
  const [error,setError]=useState<'match'|'invalid'|'owner'|'moderator'|'list'|'blocked'|'profile-invalid'|'profile'|null>(null);
  const [notice,setNotice]=useState<'owner'|'create'|'reset'|'profile'|null>(null);
  const lock=useRef(false),alive=useRef(true),readLock=useRef(false),rosterVersion=useRef(0);
- const clearOwner=()=>{setCurrent('');setNewPassword('');setConfirmPassword('');};
  const clearMod=()=>{setOwnerPassword('');setModPassword('');setModConfirm('');};
- const clearSecrets=()=>{clearOwner();clearMod();};
+ const clearSecrets=()=>{clearMod();};
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  const refresh=useCallback(async()=>{
    if(lock.current)return;
@@ -96,11 +94,6 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
    },15000);
    return()=>window.clearInterval(timer);
  },[pending]);
- const startOwner=()=>{
-   setError(null);setNotice(null);
-   if(!current||!strong(newPassword)||newPassword!==confirmPassword||current===newPassword){setError('match');clearOwner();return;}
-   setPending('owner');
- };
  const startModerator=()=>{
    setError(null);setNotice(null);
    if(!loaded||(mode==='create'&&roster.length!==0)||(mode==='reset'&&!roster.some(m=>m.user_id===selected))){setError('blocked');clearMod();return;}
@@ -115,27 +108,6 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
    // Secrets remain in local component state and transient request variables only.
    try{
      const client=getSupabaseClient();if(!client)throw new Error('Missing client');
-     if(action==='owner'){
-       const original=await client.auth.getUser();
-       const user=original.data.user;if(original.error||!user?.id||!user.email)throw new Error('No authenticated owner');
-       const before=await client.rpc('verify_admin_status');
-       if(before.error||!verified(before.data))throw new Error('Owner verification failed');
-       const auth=await client.auth.signInWithPassword({email:user.email,password:current});
-       if(auth.error||auth.data.user?.id!==user.id){
-         if(!auth.error){await client.auth.signOut({scope:'local'}).catch(()=>undefined);onSignOut();}
-         throw new Error('Reauthentication failed');
-       }
-       const after=await client.rpc('verify_admin_status');
-       if(after.error||!verified(after.data)){
-         await client.auth.signOut({scope:'local'}).catch(()=>undefined);
-         onSignOut();
-         throw new Error('Owner verification failed');
-       }
-       const result=await client.auth.updateUser({password:newPassword});
-       if(result.error||result.data.user?.id!==user.id)throw new Error('Password update failed');
-       if(alive.current){setNotice('owner');setPending(null);clearSecrets();}
-       try{await client.auth.signOut({scope:'global'});}finally{onSignOut();}
-     }else{
        const body=action==='create'
          ?{action:'create',...(email.trim()?{email:email.trim().toLowerCase()}:{}),display_name:displayName.trim(),password:modPassword,owner_password:ownerPassword}
          :{action:'reset',user_id:selected,password:modPassword,owner_password:ownerPassword};
@@ -149,9 +121,8 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
          const rows=parseList(list.data);
          if(alive.current){setRoster(rows);setLoaded(true);setSelected(rows[0]?.user_id??'');}
        }catch{if(alive.current){setLoaded(false);setRoster([]);setError('list');}}
-     }
    }catch{
-     if(alive.current){setError(action==='owner'?'owner':'moderator');setPending(null);}
+     if(alive.current){setError('moderator');setPending(null);}
    }finally{
      lock.current=false;
      if(alive.current){clearSecrets();setBusy(null);setPending(null);}
@@ -190,14 +161,6 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
    {error&&<p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/5 p-3 text-sm text-red-600 dark:text-red-400">{errors[error]}</p>}
    {notice&&<p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700 dark:text-emerald-400">{notices[notice]}</p>}
    <article className={glass+' space-y-3'}>
-     <h3 className="flex items-center gap-2 text-sm font-bold"><LockKeyhole size={16} className="text-[var(--accent)]"/>{t.owner}</h3>
-     <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.ownerDesc}</p>
-     {pass(t.current,current,setCurrent,'current-password')}
-     <div className="grid gap-3 sm:grid-cols-2">{pass(t.newPassword,newPassword,setNewPassword,'new-password')}{pass(t.repeat,confirmPassword,setConfirmPassword,'new-password')}</div>
-     <p className="text-xs text-[var(--text-muted)]">{t.strength}</p>
-     <button type="button" disabled={disabled} onClick={startOwner} className={button+' bg-[var(--accent-btn)] text-white'}><KeyRound size={14}/>{t.change}</button>
-   </article>
-   <article className={glass+' space-y-3'}>
      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 text-sm font-bold"><UserPlus size={16} className="text-[var(--accent)]"/>{t.moderator}</h3><a className={button} href="/moderator" target="_blank" rel="noopener noreferrer">{t.login}</a></div>
      <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.modDesc}</p>
      <div className="rounded-xl border border-[var(--border-line)] p-3">
@@ -232,8 +195,8 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
        <button type="button" className={button+' bg-[var(--accent-btn)] text-white'} disabled={disabled||!loaded||(mode==='create'&&roster.length>0)||(mode==='reset'&&roster.length===0)} onClick={startModerator}>{mode==='create'?t.create:t.reset}</button>
      </>}
    </article>
-   {pending&&<div className="sticky bottom-2 z-20 rounded-xl border border-orange-500/40 bg-[var(--bg-page)] p-4 shadow-lg" role="group" aria-label={pending==='owner'?t.confirmOwner:pending==='create'?t.confirmCreate:t.confirmReset}>
-     <p className="text-sm font-bold">{pending==='owner'?t.confirmOwner:pending==='create'?t.confirmCreate:t.confirmReset}</p>
+   {pending&&<div className="sticky bottom-2 z-20 rounded-xl border border-orange-500/40 bg-[var(--bg-page)] p-4 shadow-lg" role="group" aria-label={pending==='create'?t.confirmCreate:t.confirmReset}>
+     <p className="text-sm font-bold">{pending==='create'?t.confirmCreate:t.confirmReset}</p>
      {pending==='create'&&<p className="mt-1 break-all text-xs">{displayName.trim()} · {email.trim()||t.technicalAccount}</p>}
      {pending==='reset'&&<p className="mt-1 break-all text-xs">{roster.find(m=>m.user_id===selected)?.display_name}</p>}
      <div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={busy!==null} className={button+' bg-[var(--accent-btn)] text-white'} onClick={()=>void execute()}>{busy&&<Loader2 size={14} className="animate-spin"/>}{t.confirm}</button><button className={button} type="button" disabled={busy!==null} onClick={cancel}>{t.cancel}</button></div>
