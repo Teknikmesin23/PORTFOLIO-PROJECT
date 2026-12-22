@@ -136,3 +136,16 @@
 .pc-reply-panel{margin-top:10px}
 @media(max-width:900px){.pa-layout.pa-comments-only{height:calc(100dvh - 68px)}.pa-comments-only .pa-controls{display:flex}.pc-summary>div{padding:11px}.pc-summary strong{font-size:22px}.pc-comment{padding:13px}.pc-replies{padding:8px}.pc-reply{padding:10px}.pc-filter button{padding:7px 8px}}
 @media(max-width:500px){.pa-layout.pa-comments-only{height:calc(100dvh - 110px)}.pc-summary{gap:5px}.pc-summary span{font-size:10px}.pc-summary>div{padding:10px 7px}}
+
+/* Messages-style moderation inbox. Single author composer follows the feed. */
+.pc-inbox{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 230px)}
+.pc-inbox-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--pa-muted);font-size:12px}
+.pc-inbox-toolbar>span,.pc-inbox-toolbar>button{display:inline-flex;align-items:center;gap:7px}
+.pc-inbox .pc-thread{border-radius:14px}.pc-inbox .pc-threads{gap:10px}.pc-inbox .pc-comment{padding:13px 16px}.pc-inbox .pc-message{margin:8px 0;line-height:1.58}
+.pc-inbox .pc-replies{padding:0 12px 0 30px;border-top:1px solid var(--pa-hairline)}.pc-inbox .pc-reply{padding:12px 14px;border-left:2px solid var(--pa-hairline)}
+.pc-inbox .pc-dock{position:sticky;bottom:0;z-index:12;margin-top:auto;margin-bottom:0;background:var(--pa-surface);box-shadow:0 -10px 24px -20px #0005,0 1px 3px #0001;padding:10px 12px}
+.pc-composer-label{font-size:11px;color:var(--pa-muted)}.pc-inbox .pc-dock textarea{min-height:54px;max-height:180px}
+.pc-quote{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:7px 10px}
+.pc-quote>div{min-width:0}.pc-quote strong{font-size:11px}.pc-quote p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--pa-muted);margin:3px 0 0}.pc-quote button{padding:5px 8px}
+.pc-inbox .pc-reactions{margin-top:5px}.pc-inbox .pc-state{min-height:160px}
+@media(max-width:500px){.pc-inbox{min-height:calc(100dvh - 260px)}.pc-inbox .pc-replies{padding-left:14px}.pc-inbox .pc-comment{padding:11px}.pc-inbox .pc-dock{padding:9px}}

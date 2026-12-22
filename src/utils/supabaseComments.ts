@@ -540,6 +540,15 @@ export async function adminDeleteCommentRemote(
   return parseDeleteCommentPayload(data as Record<string, unknown>, commentId);
 }
 
+export async function adminEditOwnCommentRemote(commentId:string,message:string):Promise<{comment:VisitorComment;serverNow:string}>{
+ const client=getSupabaseClient();if(!client)throw new Error('Supabase is not configured');
+ const {data,error}=await client.rpc('admin_edit_own_comment',{p_comment_id:commentId,p_message:message});
+ if(error||!data||typeof data!=='object')throw new Error(error?.message||'Failed to edit owner message');
+ const payload=data as {comment?:CommentRow;server_now?:string};
+ if(!payload.comment||payload.comment.is_admin!==true)throw new Error('Invalid owner comment response');
+ return {comment:normalizeCommentRecord(payload.comment),serverNow:String(payload.server_now??new Date().toISOString())};
+}
+
 export async function adminTogglePinCommentRemote(
   commentId: string,
   pinned?: boolean

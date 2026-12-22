@@ -1286,3 +1286,33 @@ where c.status='visible' or not c.created;
 $$;
 revoke all on function public.get_portfolio_content_config() from public;
 grant execute on function public.get_portfolio_content_config() to anon,authenticated;
+
+
+-- Owner-authored comments and replies can only be edited by verified admin.
+create or replace function public.admin_edit_own_comment(p_comment_id uuid, p_message text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  updated_row public.comments;
+begin
+  if auth.uid() is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: admin verification required' using errcode = '42501';
+  end if;
+  if p_comment_id is null or p_message is null or char_length(btrim(p_message)) < 1 or char_length(p_message) > 1000 then
+    raise exception 'Invalid comment message' using errcode = '22023';
+  end if;
+  update public.comments
+     set message = p_message
+   where id = p_comment_id and is_admin is true and is_deleted is false
+   returning * into updated_row;
+  if not found then
+    raise exception 'Only owner-authored active comments can be edited' using errcode = '42501';
+  end if;
+  return jsonb_build_object('comment',to_jsonb(updated_row),'server_now',now());
+end;
+$function$;
+revoke all on function public.admin_edit_own_comment(uuid,text) from public,anon;
+grant execute on function public.admin_edit_own_comment(uuid,text) to authenticated;

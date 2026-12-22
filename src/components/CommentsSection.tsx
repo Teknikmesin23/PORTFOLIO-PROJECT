@@ -76,6 +76,7 @@ import {
   AdminSessionExpiredError,
   SchemaMigrationPendingError,
   adminDeleteCommentRemote,
+  adminEditOwnCommentRemote,
   adminTogglePinCommentRemote,
   deleteOwnCommentRemote,
   fetchVisitorComments,
@@ -149,6 +150,8 @@ export default function CommentsSection({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pinningId, setPinningId] = useState<string | null>(null);
+  const [editError,setEditError]=useState<string|null>(null);
+  const [isEditingOwner,setIsEditingOwner]=useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // iOS Emoji picker + caret tracking + avatar input ref
@@ -699,7 +702,9 @@ export default function CommentsSection({
     onPin={item=>void handleAdminPinToggle(item)} pinningId={pinningId}
     confirmDeleteId={confirmDeleteId} deletingId={deletingId} onDeleteRequest={item=>{setDeleteError(null);setConfirmDeleteId(item.id);}} onDeleteCancel={()=>setConfirmDeleteId(null)} onDeleteConfirm={item=>void handleConfirmDelete(item)}
     onReply={item=>{setReplyError(null);setReplyTarget(prev=>prev?.id===item.id?null:item);}} replyId={replyTarget?.id||null}
-    replyPanel={replyTarget?<ReplyComposerPanel key={replyTarget.id} targetAuthor={replyTarget.authorName} initialName={authorName} isAdminVerified visitorAvatarUrl={visitorAvatarUrl} isProcessingAvatar={isProcessingAvatar} avatarError={avatarError} onSelectAvatarFile={file=>void handleAvatarFileSelect(file)} onRemoveAvatar={handleRemoveAvatar} copy={copy} isSubmitting={isSubmittingReply} errorText={replyError} onCancel={()=>{setReplyTarget(null);setReplyError(null);}} onSubmit={(replyAuthor,replyBody)=>handleReplySubmit(replyTarget,replyAuthor,replyBody)}/>:null}
+    replyTarget={replyTarget} replySubmitting={isSubmittingReply} replyError={replyError} onReplyCancel={()=>{setReplyTarget(null);setReplyError(null);}} onReplySubmit={(target,body)=>handleReplySubmit(target,ADMIN_DISPLAY_NAME,body)}
+    editing={isEditingOwner} editError={editError} onEdit={async(item,body)=>{if(!isAdminVerified||!item.isAdmin||item.isDeleted||isEditingOwner)return false;setEditError(null);setIsEditingOwner(true);try{const result=await adminEditOwnCommentRemote(item.id,body);updateClockOffsetFromServer(result.serverNow);setComments(prev=>upsertCommentSorted(prev,result.comment));onAdminChange?.();return true;}catch{setEditError(copy.adminErrorActionFailed);return false;}finally{setIsEditingOwner(false);}}}
+
     message={message} onMessage={v=>{setMessage(v);if(formErrors.message)setFormErrors(prev=>({...prev,message:undefined}));}} onSubmit={handleSubmit} submitting={isSubmitting}
     submitError={submitError||(formErrors.message?(formErrors.message==='too_long'?copy.errorMessageTooLong:copy.errorMessageRequired):null)} submitSuccess={submitSuccess}
     renderReactions={renderReactionsForComment}
