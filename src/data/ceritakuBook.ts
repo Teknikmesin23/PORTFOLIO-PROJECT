@@ -137,12 +137,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
         "text": "Bila kamu menemukan sedikit dari dirimu di halaman-halaman ini, semoga buku ini menemanimu tanpa menggurui. Kita tidak harus pulih dengan kecepatan yang sama untuk sama-sama tetap bergerak."
       },
       {
-        "kind": "text",
-        "text": "Balikpapan, 25 Desember 2026"
-      },
-      {
-        "kind": "text",
-        "text": "Ananda Nur Daffa Zain"
+        "kind": "signature-space",
+        "dateLabel": "Balikpapan, 25 Desember 2026",
+        "authorName": "Ananda Nur Daffa Zain",
+        "closingLine": "",
+        "statusNote": ""
       }
     ]
   },
