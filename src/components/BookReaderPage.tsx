@@ -665,7 +665,14 @@ export default function BookReaderPage({
   }, [pages]);
   const contentsText = (text: string, slug: string) => {
     const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
-    return pageNumber === undefined ? text : text + ' · ' + pageNumber;
+    if (pageNumber === undefined) return text;
+    return (
+      <span className="flex items-end gap-2 text-left">
+        <span className="min-w-0">{text}</span>
+        <span aria-hidden="true" className="mb-[0.43em] min-w-2 flex-1 border-b border-dotted border-current opacity-40" />
+        <span className="shrink-0 tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
+      </span>
+    );
   };
 
   const findPageIndexForChapter = useCallback(
