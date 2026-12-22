@@ -39,6 +39,8 @@ const copy:Record<string,Copy> = {
 
 export default function ModeratorManager() {
   const { language } = useLocale();
+  const technicalLabel=({en:'Generated technical account',id:'Akun teknis otomatis','zh-CN':'自动生成的技术账户',ja:'自動生成された技術アカウント',ko:'자동 생성된 기술 계정',ru:'Автоматическая техническая учётная запись'} as const)[language]||'Generated technical account';
+  const visibleEmail=(email:string)=>email.endsWith('@example.invalid')?technicalLabel:email;
   const t = copy[language] ?? copy.en;
   const [open, setOpen] = useState(false);
   const [moderators,setModerators] = useState<Moderator[]>([]);
@@ -134,7 +136,7 @@ export default function ModeratorManager() {
         </div>
         {pending&&<div className="rounded-xl border border-orange-500/40 bg-orange-500/5 p-3" role="group" aria-label={pending.type==='grant'?t.confirmGrant:t.confirmRevoke}>
           <p className="text-sm font-semibold">{pending.type==='grant'?t.confirmGrant:t.confirmRevoke}</p>
-          <p className="mt-1 break-all text-xs text-[var(--text-muted)]">{pending.type==='grant'?pending.displayName+' · '+pending.email:pending.moderator.display_name+' · '+pending.moderator.email}</p>
+          <p className="mt-1 break-all text-xs text-[var(--text-muted)]">{pending.type==='grant'?pending.displayName+' · '+pending.email:pending.moderator.display_name+' · '+visibleEmail(pending.moderator.email)}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" disabled={busy!==null} onClick={()=>void confirm()} className={button+' bg-[var(--accent-btn)] text-white'}>{busy&&<Loader2 size={13} className="animate-spin" aria-hidden="true"/>}{t.confirm}</button>
             <button type="button" onClick={()=>setPending(null)} disabled={busy!==null} className={button}>{t.cancel}</button>
@@ -145,7 +147,7 @@ export default function ModeratorManager() {
         <div aria-busy={busy==='list'} className="divide-y divide-[var(--border-line)] rounded-xl border border-[var(--border-line)]">
           {busy==='list'?<p role="status" className="flex items-center gap-2 p-3 text-xs text-[var(--text-muted)]"><Loader2 size={14} className="animate-spin" aria-hidden="true"/>{t.loading}</p>:loaded&&moderators.length===0?<p className="p-3 text-xs text-[var(--text-muted)]">{t.empty}</p>:moderators.map(m=>(
             <div key={m.user_id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 p-3">
-              <div className="min-w-0"><p className="break-words text-sm font-semibold">{m.display_name}</p><p className="break-all text-xs text-[var(--text-muted)]">{m.email}</p></div>
+              <div className="min-w-0"><p className="break-words text-sm font-semibold">{m.display_name}</p><p className="break-all text-xs text-[var(--text-muted)]">{visibleEmail(m.email)}</p></div>
               <button type="button" disabled={Boolean(busy||pending)} onClick={()=>{setError(null);setNotice(null);setPending({type:'revoke',moderator:m});}} className={button+' text-red-600 dark:text-red-400'}><UserRoundX size={14} aria-hidden="true"/>{t.revoke}</button>
             </div>
           ))}

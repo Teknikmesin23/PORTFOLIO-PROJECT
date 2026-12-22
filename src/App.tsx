@@ -18,11 +18,11 @@ import { getArchiveStrings } from '@/src/data/readingArchive';
 import { PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '@/src/styles/editorialAssets';
 import {
   INITIAL_ADMIN_SHORTCUT_STATE,
-  advanceAdminShortcut,
   isEditableEventTarget,
-  moderatorShortcutSequence,
   type AdminShortcutState,
 } from '@/src/utils/adminTriggers';
+import {advanceStudioShortcut,readStudioShortcut,matchesStudioModifiers,STUDIO_SHORTCUT_CHANGE_EVENT} from '@/src/utils/studioShortcuts';
+import {isModeratorScreenEligible} from '@/src/utils/studioDevice';
 import { buildCloudinarySrcSet, optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 import {
   deleteExperienceRecordInSupabase,
@@ -238,57 +238,27 @@ export default function App() {
     };
   }, []);
 
-  // Hidden desktop admin trigger: hold Shift and press D -> Z within 3 seconds
-  useEffect(() => {
-    if (showCvPage || showAdminPage || isStudioFrame() || /^\/moderator\/?$/i.test(window.location.pathname)) return;
-    let state: AdminShortcutState = { ...INITIAL_ADMIN_SHORTCUT_STATE };
-    let moderatorState:AdminShortcutState={...INITIAL_ADMIN_SHORTCUT_STATE};
-
-    const reset = () => {
-      state = { ...INITIAL_ADMIN_SHORTCUT_STATE };
-      moderatorState={...INITIAL_ADMIN_SHORTCUT_STATE};
+  // Studio shortcuts are local navigation preferences; the login gate still verifies identity.
+  useEffect(()=>{
+    if(showCvPage||showAdminPage||isStudioFrame()||/^\/moderator\/?$/i.test(window.location.pathname))return;
+    let state:AdminShortcutState={...INITIAL_ADMIN_SHORTCUT_STATE},modState:AdminShortcutState={...INITIAL_ADMIN_SHORTCUT_STATE};
+    const reset=()=>{state={...INITIAL_ADMIN_SHORTCUT_STATE};modState={...INITIAL_ADMIN_SHORTCUT_STATE};};
+    const onKeyDown=(event:KeyboardEvent)=>{
+      const editable=isEditableEventTarget(event.target)||isEditableEventTarget(document.activeElement);
+      const input={key:event.key,code:event.code,shiftKey:event.shiftKey,ctrlKey:event.ctrlKey,altKey:event.altKey,metaKey:event.metaKey,repeat:event.repeat,nowMs:Date.now(),isEditableTarget:editable};
+      const ownerConfig=readStudioShortcut('owner'),moderatorConfig=readStudioShortcut('moderator');
+      const owner=advanceStudioShortcut(state,input,ownerConfig),moderator=advanceStudioShortcut(modState,input,moderatorConfig);
+      state=owner.nextState;modState=moderator.nextState;
+      if(moderator.triggered&&!adminLoginOpen&&isModeratorScreenEligible()){event.preventDefault();reset();window.location.assign('/moderator');return;}
+      if(owner.triggered&&!adminLoginOpen){event.preventDefault();reset();if(isAdminVerified)openAdminPage();else setAdminLoginOpen(true);}
     };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      const editable =
-        isEditableEventTarget(event.target) || isEditableEventTarget(document.activeElement);
-
-      const result = advanceAdminShortcut(state, {
-        key: event.key,
-        shiftKey: event.shiftKey,
-        ctrlKey: event.ctrlKey,
-        altKey: event.altKey,
-        metaKey: event.metaKey,
-        repeat: event.repeat,
-        nowMs: Date.now(),
-        isEditableTarget: editable,
-      });
-      state = result.nextState;
-      const mod=advanceAdminShortcut(moderatorState,{key:event.key,shiftKey:event.shiftKey,ctrlKey:event.ctrlKey,altKey:event.altKey,metaKey:event.metaKey,repeat:event.repeat,nowMs:Date.now(),isEditableTarget:editable},moderatorShortcutSequence());
-      moderatorState=mod.nextState;
-      if(mod.triggered&&!adminLoginOpen&&window.matchMedia('(min-width:768px)').matches){event.preventDefault();window.location.assign('/moderator');return;}
-
-      if (result.triggered && !adminLoginOpen) {
-        event.preventDefault();
-        if(isAdminVerified)openAdminPage();else setAdminLoginOpen(true);
-      }
+    const onKeyUp=(event:KeyboardEvent)=>{
+      if(!matchesStudioModifiers(event,readStudioShortcut('owner')))state={...INITIAL_ADMIN_SHORTCUT_STATE};
+      if(!matchesStudioModifiers(event,readStudioShortcut('moderator')))modState={...INITIAL_ADMIN_SHORTCUT_STATE};
     };
-
-    const onKeyUp = (event: KeyboardEvent) => {
-      if (event.key === 'Shift' || !event.shiftKey) {
-        reset();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', reset);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', reset);
-    };
-  }, [showCvPage, showAdminPage, adminLoginOpen,isAdminVerified]);
+    window.addEventListener('keydown',onKeyDown);window.addEventListener('keyup',onKeyUp);window.addEventListener('blur',reset);window.addEventListener(STUDIO_SHORTCUT_CHANGE_EVENT,reset);window.addEventListener('storage',reset);
+    return()=>{window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);window.removeEventListener('blur',reset);window.removeEventListener(STUDIO_SHORTCUT_CHANGE_EVENT,reset);window.removeEventListener('storage',reset);};
+  },[showCvPage,showAdminPage,adminLoginOpen,isAdminVerified]);
 
   const openAdminPage=()=>{if(!isAdminRoute())window.history.pushState({view:'admin'},'','/admin');setShowAdminPage(true);setShowCvPage(false);setShowBookPage(false);setShowNotFound(false);setMenuOpen(false);setModal(null);window.scrollTo(0,0);};
   const returnFromAdmin=(section?:string)=>{window.history.pushState({view:'portfolio'},'','/'+(section?'#'+section:''));setShowAdminPage(false);setAdminLoginOpen(false);requestAnimationFrame(()=>{if(section)document.getElementById(section)?.scrollIntoView({block:'start'});else window.scrollTo(0,0);});};

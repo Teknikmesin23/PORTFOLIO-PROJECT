@@ -191,3 +191,13 @@
 }
 
 .moderator-studio-settings-card .moderator-studio-verified-avatar { margin: 0; }
+
+.moderator-studio-settings{gap:16px!important}
+.moderator-studio-settings-card{padding:18px!important}
+.moderator-studio-settings-shortcuts{grid-column:1/-1;min-width:0}
+.moderator-studio-filters{display:flex;flex-direction:column;gap:7px;margin:8px 0 10px;flex:none}
+.moderator-studio-filters .moderator-studio-input{min-height:34px;padding:7px 9px;font-size:12px}
+.moderator-studio-composer textarea{resize:none;scrollbar-width:none}
+.moderator-studio-composer textarea::-webkit-scrollbar{display:none}
+
+.moderator-studio-private-room{display:flex;flex-direction:column;height:min(74dvh,760px);min-height:460px;overflow:hidden}

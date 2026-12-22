@@ -1720,3 +1720,44 @@ end;
 $$;
 revoke all on function public.consume_moderator_login_budget(text) from public,anon,authenticated,service_role;
 grant execute on function public.consume_moderator_login_budget(text) to service_role;
+
+
+-- Owner editing of canonical active moderator profile (no Auth account mutation).
+create or replace function public.owner_list_comment_moderators()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+ if auth.uid() is null or not public.is_verified_admin() then
+  raise exception 'Forbidden: owner verification required' using errcode='42501';
+ end if;
+ return coalesce((select jsonb_agg(jsonb_build_object(
+  'user_id',m.user_id,'email',u.email,'display_name',m.display_name,'avatar_url',m.avatar_url
+ ) order by lower(m.display_name),m.user_id) from public.comment_moderators m join auth.users u on u.id=m.user_id),'[]'::jsonb);
+end;
+$$;
+revoke all on function public.owner_list_comment_moderators() from public,anon;
+grant execute on function public.owner_list_comment_moderators() to authenticated;
+
+create or replace function public.owner_update_comment_moderator(p_user_id uuid,p_display_name text,p_avatar_url text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+ clean_name text:=btrim(coalesce(p_display_name,''));
+ clean_avatar text:=nullif(btrim(coalesce(p_avatar_url,'')),'');
+ updated public.comment_moderators;
+begin
+ if auth.uid() is null or not public.is_verified_admin() then
+   raise exception 'Forbidden: owner verification required' using errcode='42501';
+ end if;
+ if p_user_id is null or char_length(clean_name) not between 1 and 80
+   or lower(clean_name) in ('developer project','admin','owner','moderator')
+   or not public.is_valid_moderator_avatar_url(clean_avatar) then
+   raise exception 'Invalid moderator profile' using errcode='22023';
+ end if;
+ update public.comment_moderators m set display_name=clean_name,avatar_url=clean_avatar,updated_at=now()
+ where m.user_id=p_user_id and exists(select 1 from auth.users u where u.id=m.user_id and u.email_confirmed_at is not null)
+ returning m.* into updated;
+ if not found then raise exception 'Active moderator not found' using errcode='42501'; end if;
+ return jsonb_build_object('user_id',updated.user_id,'display_name',updated.display_name,'avatar_url',updated.avatar_url);
+end;
+$$;
+revoke all on function public.owner_update_comment_moderator(uuid,text,text) from public,anon;
+grant execute on function public.owner_update_comment_moderator(uuid,text,text) to authenticated;

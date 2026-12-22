@@ -17,7 +17,9 @@ const words={
 const isRole=(role:unknown):role is Role=>role==='owner'||role==='moderator';
 export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
  const {language}=useLocale(),copy=words[language]||words.en;
+ const activeLabel=({en:'Room active',id:'Ruang aktif','zh-CN':'房间已启用',ja:'ルーム有効',ko:'활성 채팅방',ru:'Комната активна'} as const)[language]||'Room active';
  const [room,setRoom]=useState<Room|null>(null),[ready,setReady]=useState(false),[loading,setLoading]=useState(true),[messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const authUserRef=useRef<string|null>(null);
  const sequence=useRef(0),roomRef=useRef<Room|null>(null),sendLock=useRef(false),feedRef=useRef<HTMLDivElement|null>(null);
  const clear=useCallback(()=>{roomRef.current=null;setRoom(null);setMessages([]);setDraft('');setReady(false);},[]);
  const refresh=useCallback(async()=>{
@@ -40,7 +42,7 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
  useEffect(()=>{void refresh();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void refresh();},10000);
   const onFocus=()=>{if(document.visibilityState==='visible')void refresh();};
   document.addEventListener('visibilitychange',onFocus);
-  const {data:authListener}=client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sequence.current++;clear();setLoading(false);}else if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED')window.setTimeout(()=>void refresh(),0);});
+  const {data:authListener}=client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){authUserRef.current=null;sequence.current++;clear();setLoading(false);}else if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){const uid=session?.user.id||null;if(uid!==authUserRef.current){authUserRef.current=uid;sequence.current++;clear();setLoading(true);}if(uid)window.setTimeout(()=>void refresh(),0);}else if(event==='TOKEN_REFRESHED')window.setTimeout(()=>void refresh(),0);});
   return()=>{sequence.current++;window.clearInterval(timer);document.removeEventListener('visibilitychange',onFocus);authListener.subscription.unsubscribe();};
  },[client,clear,refresh]);
  useEffect(()=>{if(!room||!ready)return;const channel=client.channel('private-moderator-room-'+room.room_id).on('postgres_changes',{event:'INSERT',schema:'public',table:'private_moderator_chat_messages',filter:'room_id=eq.'+room.room_id},()=>{if(document.visibilityState==='visible')void refresh();}).subscribe();return()=>{void client.removeChannel(channel);};},[client,room,ready,refresh]);
@@ -56,7 +58,7 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
   }catch{setError(copy.failed);}finally{sendLock.current=false;setBusy(false);}
  };
  return <section className="private-studio-room" aria-label={copy.title}>
-  <header className="private-room-header"><span className="private-room-lock"><LockKeyhole size={18}/></span><div><strong>{copy.title}</strong><small>{copy.desc}</small></div><button type="button" className="liquid-glass-pill-btn" title={copy.refresh} aria-label={copy.refresh} onClick={()=>void refresh()}><RefreshCw size={16}/></button></header>
+  <header className="private-room-header"><span className="private-room-lock"><LockKeyhole size={18}/></span><div><strong>{copy.title}</strong><small>{copy.desc}</small></div>{ready&&room&&<span className="private-room-active" role="status"><span aria-hidden="true"/>{activeLabel}</span>}<button type="button" className="liquid-glass-pill-btn" title={copy.refresh} aria-label={copy.refresh} onClick={()=>void refresh()}><RefreshCw size={16}/></button></header>
   {loading?<div className="private-room-empty" role="status">{copy.loading}</div>:!ready||!room?<div className="private-room-empty"><LockKeyhole size={30}/><p>{error||copy.inactive}</p></div>:<>
    <div ref={feedRef} className="private-room-feed" role="log" aria-live="polite">{messages.length===0?<div className="private-room-empty"><MessageCircle size={26}/><p>{copy.empty}</p></div>:messages.map(m=><article className={'private-room-message '+(m.sender_role===room.role?'is-mine':'')+' role-'+m.sender_role} key={m.id}><div className="private-room-author"><ShieldCheck size={13}/>{m.sender_role==='owner'?copy.owner:copy.moderator}<time>{new Date(m.created_at).toLocaleTimeString(language,{hour:'2-digit',minute:'2-digit'})}</time></div><p>{m.body}</p></article>)}</div>
    {error&&<p className="private-room-error" role="alert">{error}</p>}

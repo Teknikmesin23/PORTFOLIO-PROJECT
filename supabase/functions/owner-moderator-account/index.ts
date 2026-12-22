@@ -52,7 +52,9 @@ Deno.serve(async (req: Request) => {
     const {action,password,owner_password,email,display_name,user_id}=body;
     if((action!=="create"&&action!=="reset")||!passwordOK(password)||typeof owner_password!=="string"||!owner_password||owner_password.length>256)
       return json({ok:false,error:"Invalid account request. Use a strong new password."},400,origin);
-    const cleanEmail=typeof email==="string"?email.trim().toLowerCase():"";
+    const suppliedEmail=typeof email==="string"?email.trim().toLowerCase():"";
+    if(action==="create"&&email!==undefined&&typeof email!=="string")return json({ok:false,error:"Invalid account request."},400,origin);
+    const cleanEmail=action==="create"&&!suppliedEmail?"moderator-"+crypto.randomUUID()+"@example.invalid":suppliedEmail;
     const cleanName=typeof display_name==="string"?display_name.trim():"";
     if(action==="create"&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)||cleanEmail.length>254||cleanName.length<2||cleanName.length>80||["developer project","admin","owner","moderator"].includes(cleanName.toLowerCase())))
       return json({ok:false,error:"A valid moderator email and display name are required."},400,origin);
@@ -78,7 +80,7 @@ Deno.serve(async (req: Request) => {
     // Owner provisions a new credentialed identity; this does not send an email or prove mailbox ownership.
     // Existing emails are rejected by Auth; never update or grant an existing account automatically.
     const {data:created,error:createError}=await admin.auth.admin.createUser({email:cleanEmail,password,email_confirm:true});
-    if(createError||!created.user?.id)return json({ok:false,error:"Unable to create a new account. Existing email addresses are not overwritten."},409,origin);
+    if(createError||!created.user?.id)return json({ok:false,error:"Unable to create a new account. Existing email addresses are not overwritten; try a valid email if the generated technical identifier is not accepted."},409,origin);
     const createdId=created.user.id;
     const {data:granted,error:grantError}=await reauth.rpc("owner_set_comment_moderator",{p_email:cleanEmail,p_display_name:cleanName});
     if(!grantError&&granted?.user_id===createdId)return json({ok:true},200,origin);

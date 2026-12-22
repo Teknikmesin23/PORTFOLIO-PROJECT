@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare } from 'lucide-react';
 import PrivateModeratorChat from './PrivateModeratorChat';
+import ModeratorShortcutSettings from './ModeratorShortcutSettings';
+import {isModeratorScreenEligible} from '@/src/utils/studioDevice';
 import { useLocale } from '@/src/context/PreferencesContext';
 import {
   buildCommentThreads,
@@ -139,8 +141,10 @@ export default function ModeratorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [notice, setNotice] = useState(false);
-  const [wideEnough, setWideEnough] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
+  const [wideEnough, setWideEnough] = useState(() => isModeratorScreenEligible());
   const [view, setView] = useState<StudioView>('comments');
+  const [threadSearch,setThreadSearch]=useState('');
+  const [threadFilter,setThreadFilter]=useState<'all'|'admin'|'visitor'|'needs'>('all');
   const [profileName, setProfileName] = useState('');
   const [profileAvatar, setProfileAvatar] = useState('');
   const [profileError, setProfileError] = useState<'profileInvalid' | 'profileFailed' | null>(null);
@@ -181,7 +185,17 @@ export default function ModeratorPage() {
   const comments = useMemo(() => rows.map(normalizeCommentRecord), [rows]);
   const threads = useMemo(() => buildCommentThreads(comments), [comments]);
   const moderatorIds = useMemo(() => new Set(rows.filter((row) => row.is_moderator === true && !row.is_deleted).map((row) => row.id)), [rows]);
-  const selected = threads.find((thread) => thread.root.id === selectedId) ?? threads[0] ?? null;
+  const filters=({en:['Search discussions','All','Admin','Visitors','Needs reply','No matching discussions'],id:['Cari diskusi','Semua','Admin','Pengunjung','Perlu balasan','Tidak ada diskusi yang cocok'],'zh-CN':['搜索讨论','全部','管理员','访客','待回复','无匹配讨论'],ja:['ディスカッションを検索','すべて','管理者','訪問者','要返信','一致する議論なし'],ko:['토론 검색','전체','관리자','방문자','답변 필요','일치하는 토론 없음'],ru:['Поиск обсуждений','Все','Админ','Посетители','Нужен ответ','Нет совпадений']} as const)[language];
+  const visibleThreads=useMemo(()=>threads.filter(thread=>{
+    const all=[thread.root,...thread.replies];
+    const last=[...all].filter(m=>!m.isDeleted).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0];
+    if(threadFilter==='admin'&&!thread.root.isAdmin)return false;
+    if(threadFilter==='visitor'&&thread.root.isAdmin)return false;
+    if(threadFilter==='needs'&&(!last||last.isAdmin||last.isModerator||thread.root.isDeleted))return false;
+    const q=threadSearch.trim().toLowerCase();
+    return !q||all.some(m=>[m.authorName,m.message,m.replyToAuthor||''].join(' ').toLowerCase().includes(q));
+  }),[threads,threadFilter,threadSearch]);
+  const selected = visibleThreads.find((thread) => thread.root.id === selectedId) ?? visibleThreads[0] ?? null;
   const selectedComments = selected ? [selected.root, ...selected.replies] : [];
   const replyTarget = selected?.root.isDeleted ? null : (selectedComments.find((comment) => comment.id === targetId && !comment.isDeleted) ?? selectedComments.find((comment) => !comment.isDeleted) ?? null);
 
@@ -218,10 +232,11 @@ export default function ModeratorPage() {
 
   useEffect(() => {
     const query = window.matchMedia('(min-width: 768px)');
-    const listener = () => setWideEnough(query.matches);
+    const listener = () => setWideEnough(isModeratorScreenEligible());
     listener();
     query.addEventListener('change', listener);
-    return () => query.removeEventListener('change', listener);
+    window.addEventListener('resize',listener);
+    return () => {query.removeEventListener('change', listener);window.removeEventListener('resize',listener);};
   }, []);
   useEffect(() => {
     if (!wideEnough && (identity || locked.current)) {
@@ -273,7 +288,7 @@ export default function ModeratorPage() {
 
   const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!client || !wideEnough || !window.matchMedia('(min-width: 768px)').matches || locked.current || !password) return;
+    if (!client || !wideEnough || !isModeratorScreenEligible() || locked.current || !password) return;
     locked.current = true;
     const version = ++sequence.current;
     setBusy(true);
@@ -297,7 +312,7 @@ export default function ModeratorPage() {
         access_token: session.access_token,
         refresh_token: session.refresh_token,
       });
-      if (!mounted.current || version !== sequence.current || !window.matchMedia('(min-width: 768px)').matches) {
+      if (!mounted.current || version !== sequence.current || !isModeratorScreenEligible()) {
         await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
         return;
       }
@@ -643,10 +658,11 @@ export default function ModeratorPage() {
               {view === 'comments' && (
                 <div className="moderator-studio-discussions">
                   <section aria-labelledby="moderator-discussions-title" className="moderator-studio-thread-list">
-                    <h3 id="moderator-discussions-title" className="moderator-studio-panel-label">{copy.threads} ({threads.length})</h3>
+                    <h3 id="moderator-discussions-title" className="moderator-studio-panel-label">{copy.threads} ({visibleThreads.length})</h3>
+                    <div className="moderator-studio-filters"><input type="search" aria-label={filters[0]} placeholder={filters[0]} value={threadSearch} onChange={event=>setThreadSearch(event.target.value)} className="moderator-studio-input"/><select aria-label={filters[1]} value={threadFilter} onChange={event=>setThreadFilter(event.target.value as typeof threadFilter)} className="moderator-studio-input">{(['all','admin','visitor','needs'] as const).map((v,i)=><option key={v} value={v}>{filters[i+1]}</option>)}</select></div>
                     <div className="moderator-studio-scroll moderator-studio-thread-scroll">
-                      {threads.length === 0 && <p className="py-5 text-sm text-[var(--text-muted)]">{busy ? copy.loading : copy.empty}</p>}
-                      {threads.map((thread) => (
+                      {visibleThreads.length === 0 && <p className="py-5 text-sm text-[var(--text-muted)]">{busy ? copy.loading : threads.length?filters[5]:copy.empty}</p>}
+                      {visibleThreads.map((thread) => (
                         <button type="button" key={thread.root.id} disabled={busy} onClick={() => selectDiscussion(thread.root.id)}
                           aria-pressed={selected?.root.id === thread.root.id} className="moderator-studio-thread">
                           <StudioAvatar name={thread.root.authorName} url={thread.root.avatarUrl} className="moderator-studio-avatar-sm" />
@@ -670,7 +686,7 @@ export default function ModeratorPage() {
                         {replyTarget ? (
                           <form onSubmit={handleReply} className="moderator-studio-composer">
                             <label className="block text-sm font-semibold" htmlFor="moderator-reply-input">{copy.replyTo} {replyTarget.authorName}</label>
-                            <textarea id="moderator-reply-input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={3} disabled={busy} className="moderator-studio-input mt-2 resize-y" />
+                            <textarea id="moderator-reply-input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={3} disabled={busy} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();if(draft.trim()&&!busy)event.currentTarget.form?.requestSubmit();}}} className="moderator-studio-input mt-2 resize-none" />
                             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs text-[var(--text-muted)]">{draft.length}/{COMMENT_MAX_LENGTH}</span>
                               <button type="submit" disabled={busy || !draft.trim()} className="moderator-studio-primary"><Send size={15} aria-hidden="true" />{copy.send}</button>
@@ -727,6 +743,7 @@ export default function ModeratorPage() {
                       </div>
                     </form>
                   </section>
+                  <div className="moderator-studio-settings-shortcuts"><ModeratorShortcutSettings roles={['moderator']}/></div>
                 </div>
               )}
             </section>
