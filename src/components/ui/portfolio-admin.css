@@ -606,3 +606,7 @@
 .pc-emoji-popover::-webkit-scrollbar{display:none}
 .pc-emoji-popover [data-testid="ios-emoji-picker"]{width:100%!important;max-width:100%!important}
 .pc-emoji-popover .EmojiPickerReact{width:100%!important;max-width:100%!important}
+
+/* Compact messaging compose field grows with content and never shows a resize grip/bar. */
+.pa-shell .pc-inbox .pc-dock textarea{resize:none!important;min-height:30px;max-height:120px;overflow-y:auto!important;scrollbar-width:none;-ms-overflow-style:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.pa-shell .pc-inbox .pc-dock textarea::-webkit-scrollbar{display:none}
