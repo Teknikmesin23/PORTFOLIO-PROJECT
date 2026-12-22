@@ -1,8 +1,8 @@
 import './portfolio-admin.css';
 import './moderator-studio.css';
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import PrivateModeratorChat from './PrivateModeratorChat';
 import StudioNavGlyph from './StudioNavGlyph';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
@@ -139,6 +139,13 @@ async function readPublicComments(client: SupabaseClient): Promise<PublicComment
 
 export default function ModeratorPage() {
   const { language } = useLocale();
+  const [studioTheme,setStudioTheme]=useState<'light'|'dark'>(()=>{try{const v=localStorage.getItem('daffa_studio_theme');if(v==='dark'||v==='light')return v;}catch{}return document.documentElement.dataset.theme==='dark'?'dark':'light';});
+  useEffect(()=>{const root=document.documentElement;const previous={theme:root.dataset.theme,dark:root.classList.contains('dark'),light:root.classList.contains('light'),scheme:root.style.colorScheme};root.dataset.theme=studioTheme;root.classList.toggle('dark',studioTheme==='dark');root.classList.toggle('light',studioTheme==='light');root.style.colorScheme=studioTheme;try{localStorage.setItem('daffa_studio_theme',studioTheme);}catch{}return()=>{if(previous.theme===undefined)delete root.dataset.theme;else root.dataset.theme=previous.theme;root.classList.toggle('dark',previous.dark);root.classList.toggle('light',previous.light);root.style.colorScheme=previous.scheme;};},[studioTheme]);
+  const [compactNav,setCompactNav]=useState(false);
+  const [listWidth,setListWidth]=useState(34);
+  const [resizing,setResizing]=useState(false);
+  const splitRef=useRef<HTMLDivElement|null>(null);
+  const moveSplit=(clientX:number)=>{const box=splitRef.current?.getBoundingClientRect();if(box&&box.width>0)setListWidth(Math.max(24,Math.min(58,100*(clientX-box.left)/box.width)));};
   const copy = COPY[language] ?? COPY.en;
   const passwordCopy = PASSWORD_COPY[language] ?? PASSWORD_COPY.en;
   const pinCopy = PIN_COPY[language] ?? PIN_COPY.en;
@@ -199,7 +206,7 @@ export default function ModeratorPage() {
   }, [client]);
 
   const comments = useMemo(() => rows.map(normalizeCommentRecord), [rows]);
-  const threads = useMemo(() => buildCommentThreads(comments), [comments]);
+  const threads = useMemo(() => [...buildCommentThreads(comments)].sort((a,b)=>Number(b.root.isAdmin&&!b.root.isDeleted)-Number(a.root.isAdmin&&!a.root.isDeleted)||Date.parse(b.root.createdAt)-Date.parse(a.root.createdAt)), [comments]);
   const moderatorIds = useMemo(() => new Set(rows.filter((row) => row.is_moderator === true && !row.is_deleted).map((row) => row.id)), [rows]);
   const filters=({en:['Search discussions','All','Admin','Visitors','Needs reply','No matching discussions'],id:['Cari diskusi','Semua','Admin','Pengunjung','Perlu balasan','Tidak ada diskusi yang cocok'],'zh-CN':['搜索讨论','全部','管理员','访客','待回复','无匹配讨论'],ja:['ディスカッションを検索','すべて','管理者','訪問者','要返信','一致する議論なし'],ko:['토론 검색','전체','관리자','방문자','답변 필요','일치하는 토론 없음'],ru:['Поиск обсуждений','Все','Админ','Посетители','Нужен ответ','Нет совпадений']} as const)[language];
   const visibleThreads=useMemo(()=>threads.filter(thread=>{
@@ -566,21 +573,18 @@ export default function ModeratorPage() {
     const moderator = !comment.isDeleted && moderatorIds.has(comment.id);
     const isOwnModeratorComment = moderator && comment.authorName === identity?.displayName;
     return (
-      <article key={comment.id} className={`moderator-studio-message ${moderator ? 'moderator-studio-message-verified' : ''}`}>
+      <article key={comment.id} className={`moderator-studio-message ${!comment.isDeleted&&comment.isAdmin ? 'ms-owner-message' : moderator ? 'moderator-studio-message-verified' : ''}`}>
         <StudioAvatar name={comment.authorName} url={comment.avatarUrl ?? (isOwnModeratorComment ? identity?.avatarUrl ?? null : null)} className="moderator-studio-avatar-sm" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="break-words text-sm font-bold">{comment.authorName}</span>
+            <span className={'break-words text-sm font-bold '+(!comment.isDeleted&&comment.isAdmin?'ea-admin-shimmer-text ms-owner-name':moderator?'ms-moderator-name':'')}>{comment.authorName}</span>
             {!comment.isDeleted && (comment.isAdmin || moderator) && (
-              <span className={moderator ? 'moderator-studio-badge' : 'moderator-studio-owner-badge'}>
-                {moderator && <CheckCircle2 size={12} aria-hidden="true"/>}
-                {comment.isAdmin ? copy.admin : copy.moderator}
-              </span>
+              <BadgeCheck size={17} className={'ms-verified-check '+(comment.isAdmin?'ms-owner-check':'ms-moderator-check')} aria-label={comment.isAdmin?copy.admin:studioCopy.verified} />
             )}
             <time dateTime={comment.createdAt} className="ml-auto text-[10px] text-[var(--text-muted)]">{formatDate(comment.createdAt)}</time>
           </div>
           {comment.replyToAuthor && !comment.isDeleted && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{copy.replyTo} {comment.replyToAuthor}</p>}
-          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>
+          <p className="ms-chat-bubble mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>
           {!comment.isDeleted && !selected?.root.isDeleted && (
             <button type="button" disabled={busy} aria-pressed={replyTarget?.id === comment.id} onClick={() => selectReply(comment)}
               className={`moderator-studio-chip mt-3 ${replyTarget?.id === comment.id ? 'moderator-studio-chip-selected' : ''}`}>
@@ -593,21 +597,18 @@ export default function ModeratorPage() {
   };
 
   return (
-    <main data-testid="moderator-page" className="moderator-studio">
+    <main data-testid="moderator-page" className="moderator-studio pa-shell cv-studio-stage">
       <div className="moderator-studio-shell">
-        <header className="moderator-studio-topbar">
-          <div className="moderator-studio-brand">
-            <div className="moderator-studio-brand-icon"><ShieldCheck size={26} strokeWidth={1.8} aria-hidden="true" /></div>
-            <div>
-              <p className="moderator-studio-eyebrow">PRIVATE WORKSPACE</p>
-              <h1 className="moderator-studio-title">MODERATOR STUDIO</h1>
-            </div>
+        <header className="pa-header liquid-glass-chrome ms-header">
+          <div className="pa-brand">
+            <span className="pa-logo"><img src="https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png" width="44" height="44" alt="DAFFA ZAIN" /></span>
+            <h1 className="ms-brand-title">MODERATOR STUDIO</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <a href="/" className="moderator-studio-chip"><ArrowLeft size={16} aria-hidden="true" />{copy.back}</a>
-            {identity && wideEnough && (
-              <button type="button" disabled={busy} onClick={() => void endSession()} className="moderator-studio-chip"><LogOut size={15} aria-hidden="true" />{copy.signOut}</button>
-            )}
+          <div className="pa-header-actions">
+            <button type="button" className="pa-button pa-theme-toggle" aria-label={studioTheme==='dark'?'Switch to light mode':'Switch to dark mode'} title={studioTheme==='dark'?'Light mode':'Dark mode'} onClick={()=>setStudioTheme(v=>v==='dark'?'light':'dark')}>{studioTheme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>
+            {identity&&wideEnough&&<span className="pa-verified"><BadgeCheck size={15}/>{studioCopy.verified}</span>}
+            <a href="/" className="pa-button"><ArrowLeft size={14}/><span>{copy.back}</span></a>
+            {identity && wideEnough && <button type="button" disabled={busy} onClick={() => void endSession()} className="pa-button">{copy.signOut}</button>}
           </div>
         </header>
 
@@ -643,31 +644,26 @@ export default function ModeratorPage() {
             <p className="mt-5 border-t border-[var(--border-line)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">{copy.restricted}</p>
           </section>
         ) : (
-          <div className="moderator-studio-workspace">
+          <div className={"moderator-studio-workspace"+(compactNav?" ms-compact":"")}>
             <aside className="moderator-studio-sidebar moderator-studio-panel">
-              <div className="moderator-studio-profile-card">
-                <div className="moderator-studio-verified-avatar">
-                  <StudioAvatar name={identity.displayName} url={identity.avatarUrl} />
-                  <span className="moderator-studio-verified-orb" title={studioCopy.verified}><CheckCircle2 size={15} aria-hidden="true" /></span>
-                </div>
-                <h2 className="mt-3 break-words text-base font-bold leading-tight">{identity.displayName}</h2>
-                <span className="moderator-studio-badge mt-2"><CheckCircle2 size={12} aria-hidden="true" />{studioCopy.verified}</span>
+              <div className="ms-sidebar-heading">
+                <button type="button" className="ms-dashboard-toggle" aria-label={compactNav?'Expand sidebar':'Collapse sidebar to icons'} title={compactNav?'Expand sidebar':'Collapse sidebar to icons'} aria-expanded={!compactNav} onClick={()=>setCompactNav(v=>!v)}>
+                  <div className="ms-dashboard-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl}/></div>
+                  <span>Dashboard</span>{compactNav?<PanelLeftOpen size={14}/>:<PanelLeftClose size={14}/>}
+                </button>
               </div>
-              <div className="moderator-studio-nav-label">{studioCopy.dashboard}</div>
               <nav aria-label={studioCopy.dashboard} className="moderator-studio-nav">
-                <button type="button" disabled={busy} aria-current={view === 'comments' ? 'page' : undefined} onClick={() => openView('comments')}><StudioNavGlyph name="legacy-comments"/><span>{studioCopy.workspace}</span><span className="moderator-studio-count">{threads.length}</span></button>
-                <button type="button" disabled={busy} aria-current={view === 'private' ? 'page' : undefined} onClick={() => openView('private')}><StudioNavGlyph name="private-room"/><span>{studioCopy.privateRoom}</span></button>
-                <button type="button" disabled={busy} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => openView('settings')}><StudioNavGlyph name="legacy-settings"/><span>{studioCopy.settings}</span></button>
+                <button type="button" disabled={busy} title={studioCopy.workspace} aria-label={studioCopy.workspace} aria-current={view === 'comments' ? 'page' : undefined} onClick={() => openView('comments')}><StudioNavGlyph name="legacy-comments"/><span>{studioCopy.workspace}</span><span className="moderator-studio-count">{threads.length}</span></button>
+                <button type="button" disabled={busy} title={studioCopy.privateRoom} aria-label={studioCopy.privateRoom} aria-current={view === 'private' ? 'page' : undefined} onClick={() => openView('private')}><StudioNavGlyph name="private-room"/><span>{studioCopy.privateRoom}</span></button>
+                <button type="button" disabled={busy} title={studioCopy.settings} aria-label={studioCopy.settings} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => openView('settings')}><StudioNavGlyph name="legacy-settings"/><span>{studioCopy.settings}</span></button>
               </nav>
-              <p className="moderator-studio-sidebar-note">{copy.restricted}</p>
+              <div className="ms-account-footer"><div className="moderator-studio-verified-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl}/></div><div className="min-w-0"><strong className="ms-moderator-name">{identity.displayName}</strong><BadgeCheck size={15} className="ms-verified-check ms-moderator-check" aria-label={studioCopy.verified}/><small>{copy.moderator}</small></div></div>
             </aside>
 
             <section className="moderator-studio-content moderator-studio-panel">
               <div className="moderator-studio-content-header">
                 <div className="min-w-0">
-                  <p className="moderator-studio-eyebrow">{studioCopy.dashboard}</p>
-                  <h2 className="mt-1 text-2xl font-black tracking-tight">{view === 'comments' ? studioCopy.workspace : view === 'private' ? studioCopy.privateRoom : studioCopy.settings}</h2>
-                  {view === 'comments' && <p className="mt-1 text-xs text-[var(--text-muted)]">{copy.subtitle}</p>}
+                  <h2 className="ms-page-title">{view === 'comments' ? studioCopy.workspace : view === 'private' ? studioCopy.privateRoom : studioCopy.settings}</h2>
                 </div>
                 {view === 'comments' && <button type="button" disabled={busy} onClick={() => void refresh()} className="moderator-studio-chip"><RefreshCw size={15} className={busy ? 'animate-spin' : ''} aria-hidden="true" />{copy.refresh}</button>}
               </div>
@@ -676,18 +672,18 @@ export default function ModeratorPage() {
               {notice && view === 'comments' && <p role="status" className="moderator-studio-status mx-4 mt-3">{copy.sent}</p>}
 
               {view === 'comments' && (
-                <div className="moderator-studio-discussions">
+                <div ref={splitRef} className={"moderator-studio-discussions"+(resizing?" ms-resizing":"")} style={{"--ms-list-width":listWidth+"%"} as CSSProperties}>
                   <section aria-labelledby="moderator-discussions-title" className="moderator-studio-thread-list">
                     <h3 id="moderator-discussions-title" className="moderator-studio-panel-label">{copy.threads} ({visibleThreads.length})</h3>
-                    <div className="moderator-studio-filters"><input type="search" aria-label={filters[0]} placeholder={filters[0]} value={threadSearch} onChange={event=>setThreadSearch(event.target.value)} className="moderator-studio-input"/><select aria-label={filters[1]} value={threadFilter} onChange={event=>setThreadFilter(event.target.value as typeof threadFilter)} className="moderator-studio-input">{(['all','admin','visitor','needs'] as const).map((v,i)=><option key={v} value={v}>{filters[i+1]}</option>)}</select></div>
+                    <div className="moderator-studio-filters"><input type="search" aria-label={filters[0]} placeholder={filters[0]} value={threadSearch} onChange={event=>setThreadSearch(event.target.value)} className="moderator-studio-input"/><select title={filters[1]} aria-label={filters[1]} value={threadFilter} onChange={event=>setThreadFilter(event.target.value as typeof threadFilter)} className="moderator-studio-input">{(['all','admin','visitor','needs'] as const).map((v,i)=><option key={v} value={v}>{filters[i+1]}</option>)}</select></div>
                     <div className="moderator-studio-scroll moderator-studio-thread-scroll">
                       {visibleThreads.length === 0 && <p className="py-5 text-sm text-[var(--text-muted)]">{busy ? copy.loading : threads.length?filters[5]:copy.empty}</p>}
                       {visibleThreads.map((thread) => (
                         <button type="button" key={thread.root.id} disabled={busy} onClick={() => selectDiscussion(thread.root.id)}
-                          aria-pressed={selected?.root.id === thread.root.id} className="moderator-studio-thread">
+                          aria-pressed={selected?.root.id === thread.root.id} className={"moderator-studio-thread"+(thread.root.isAdmin&&!thread.root.isDeleted?" ms-owner-thread":"")}>
                           <StudioAvatar name={thread.root.authorName} url={thread.root.avatarUrl} className="moderator-studio-avatar-sm" />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-bold">{thread.root.authorName}</span>
+                            <span className="ms-thread-name"><span className={'truncate font-bold '+(thread.root.isAdmin&&!thread.root.isDeleted?'ea-admin-shimmer-text ms-owner-name':'')}>{thread.root.authorName}</span>{thread.root.isAdmin&&!thread.root.isDeleted&&<BadgeCheck size={15} className="ms-verified-check ms-owner-check" aria-label={copy.admin}/>}</span>
                             <span className="mt-1 block line-clamp-2 break-words text-xs leading-relaxed text-[var(--text-muted)]">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
                             <span className="mt-1.5 block text-[10px] font-semibold text-[var(--text-muted)]">{thread.replies.length} {copy.replies}</span>
                           </span>
@@ -695,8 +691,9 @@ export default function ModeratorPage() {
                       ))}
                     </div>
                   </section>
+                  <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={24} aria-valuemax={58} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(24,Math.min(58,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?24:58);}}} onDoubleClick={()=>setListWidth(34)}><span/></div>
                   <section aria-label={studioCopy.conversation} className="moderator-studio-conversation">
-                    <h3 className="moderator-studio-panel-label">{studioCopy.conversation}</h3>
+                    <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name">{selected.root.authorName}{selected.root.isAdmin&&!selected.root.isDeleted&&<BadgeCheck size={15} className="ms-verified-check ms-owner-check" aria-label={copy.admin}/>}</strong><small>{selected.replies.length} {copy.replies}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
                     {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
                       <>
                         <div className="moderator-studio-scroll moderator-studio-message-scroll">
