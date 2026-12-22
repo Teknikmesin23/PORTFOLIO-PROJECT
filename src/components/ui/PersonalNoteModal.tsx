@@ -304,41 +304,41 @@ export function BookDetailsModal({
             <p className="mt-1.5 text-[13px] font-semibold tracking-wide text-[var(--text-ink)]">
               {CERITAKU_BOOK_META.author}
             </p>
-            <p className="mt-3 font-ea-mono text-[10.5px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">{labels.synopsis}</p>
+            <p className="mt-3 text-left font-ea-mono text-[10.5px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">{labels.synopsis}</p>
             <p className="book-detail-copy mt-1.5 text-left text-[13.5px] leading-[1.55] text-[var(--text-ink)]/90">
               {synopsis}
             </p>
           </div>
-        <dl className="book-detail-copy mt-3 grid grid-cols-2 gap-1.5 text-center text-[12px] sm:grid-cols-3">
-              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+        <dl className="book-detail-copy mt-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-line)] bg-[var(--bg-muted)]/30 p-1.5 text-center text-[12px] sm:grid-cols-3">
+              <div className="rounded-xl border border-[var(--border-line)]/60 px-2 py-2">
                 <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
                   {s.pubYear}
                 </dt>
                 <dd className="mt-0.5 font-semibold">{CERITAKU_BOOK_META.publicationYear}</dd>
               </div>
-              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+              <div className="rounded-xl border border-[var(--border-line)]/60 px-2 py-2">
                 <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
                   {s.storyPeriod}
                 </dt>
                 <dd className="mt-0.5 font-semibold">{CERITAKU_BOOK_META.storyPeriod}</dd>
               </div>
-              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+              <div className="rounded-xl border border-[var(--border-line)]/60 px-2 py-2">
                 <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-                  {s.languageLabel}
+                  {s.publisher}
                 </dt>
-                <dd className="mt-0.5 font-semibold">{bookMeta.languageName}</dd>
+                <dd className="mt-0.5 font-semibold">{bookMeta.publisher}</dd>
               </div>
-              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+              <div className="rounded-xl border border-[var(--border-line)]/60 px-2 py-2">
                 <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">{labels.chapters}</dt>
                 <dd className="mt-0.5 font-semibold">12</dd>
               </div>
-              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+              <div className="rounded-xl border border-[var(--border-line)]/60 px-2 py-2">
                 <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
                   {s.location}
                 </dt>
                 <dd className="mt-0.5 font-medium">{CERITAKU_BOOK_META.location}</dd>
               </div>
-              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+              <div className="rounded-xl border border-[var(--border-line)]/60 px-2 py-2">
                 <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
                   {s.plannedSigning}
                 </dt>
@@ -357,15 +357,16 @@ export function BookDetailsModal({
               </div>
             </div>
 
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-[var(--text-muted)]">
-              {s.genreLabel}: {bookMeta.genre} · {s.publisher}: {bookMeta.publisher}
-            </p>
+            <div className="mt-3">
+              <p className="font-ea-mono mb-1.5 text-center text-[10px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">{s.genreLabel}</p>
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                {bookMeta.genre.split(/[,·、・]/).map(genre => genre.trim()).filter(Boolean).map(genre => (
+                  <span key={genre} className="flex min-h-8 items-center justify-center rounded-full border border-[var(--border-line)] bg-[var(--bg-muted)]/35 px-2 text-center text-[11px] font-medium leading-tight text-[var(--text-ink)]">{genre}</span>
+                ))}
+              </div>
+            </div>
 
-            <p className="font-ea-mono mt-1.5 text-center text-[9px] leading-relaxed tracking-[0.08em] text-[var(--text-muted)] uppercase">
-              {CERITAKU_BOOK_META.tags.join(' · ')}
-            </p>
-
-            <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[var(--border-line)] pt-3">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-[var(--border-line)] pt-3">
               <button
                 type="button"
                 onClick={onClose}
