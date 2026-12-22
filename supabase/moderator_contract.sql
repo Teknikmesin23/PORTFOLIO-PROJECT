@@ -187,13 +187,13 @@ returns jsonb language sql stable set search_path = '' as $fn$
   select jsonb_build_object(
     'room_id',v.room_id,'revision',v.revision,'created_at',v.created_at,
     'activated_at',v.activated_at,'expires_at',v.expires_at,
+    'remaining_seconds',case when v.expires_at is null then null else greatest(0,ceil(extract(epoch from v.expires_at-server_time))) end,
     'status',case when v.activated_at is not null then
       case when v.expires_at <= server_time then 'expired' else 'active' end
       when v.owner_signed_at is not null or v.moderator_signed_at is not null then 'partially_signed'
       else 'draft' end
   ) || case when include_detail then jsonb_build_object(
     'draft',v.draft,
-    'remaining_seconds',case when v.expires_at is null then null else greatest(0,ceil(extract(epoch from v.expires_at-server_time))) end,
     'owner_signature',case when v.owner_signed_at is null then null else jsonb_build_object(
       'role','owner','signed_at',v.owner_signed_at,'revision',v.revision,
       'png_data_url','data:image/png;base64,'||replace(encode(v.owner_signature_png,'base64'),chr(10),'')) end,
@@ -238,17 +238,26 @@ returns jsonb language plpgsql stable security definer set search_path = '' as $
 declare
   a record;
   v private_moderator_chat_internal.contract_versions;
+  effective_version private_moderator_chat_internal.contract_versions;
   server_time timestamptz := statement_timestamp();
 begin
   select * into a from private_moderator_chat_internal.current_assignment();
   if not found then
-    return jsonb_build_object('ready',false,'role',null,'room_id',null,'contract',null,'server_now',server_time);
+    return jsonb_build_object('ready',false,'role',null,'room_id',null,'contract',null,'effective_contract',null,'server_now',server_time);
   end if;
   select * into v from private_moderator_chat_internal.contract_versions cv
     where cv.room_id=a.room_id and cv.owner_id=a.owner_id and cv.moderator_id=a.moderator_id
     order by cv.revision desc limit 1;
+  -- A new draft cannot cancel the current agreement. Only a fully signed
+  -- new revision supersedes the preceding fully signed revision.
+  select * into effective_version from private_moderator_chat_internal.contract_versions cv
+    where cv.room_id=a.room_id and cv.owner_id=a.owner_id and cv.moderator_id=a.moderator_id
+      and cv.activated_at is not null
+    order by cv.revision desc limit 1;
   return jsonb_build_object('ready',true,'role',a.viewer_role,'room_id',a.room_id,
     'contract',case when v.revision is null then null else private_moderator_chat_internal.contract_json(v,server_time) end,
+    'effective_contract',case when effective_version.revision is null then null
+      else private_moderator_chat_internal.contract_json(effective_version,server_time,false) end,
     'server_now',server_time);
 end;
 $fn$;
@@ -369,7 +378,8 @@ begin
     select jsonb_agg(private_moderator_chat_internal.contract_json(v.row_value,server_time,false) order by v.created_at desc,v.revision desc)
     from (
       select cv as row_value,cv.created_at,cv.revision from private_moderator_chat_internal.contract_versions cv
-      where cv.owner_id=subject and (cv.room_id,cv.revision) is distinct from (a.room_id,current_revision)
+      where cv.owner_id=subject and (cv.owner_signed_at is not null or cv.moderator_signed_at is not null)
+        and (cv.room_id,cv.revision) is distinct from (a.room_id,current_revision)
       order by cv.created_at desc,cv.revision desc
       limit least(50,greatest(1,coalesce(p_limit,20)))
     ) v
@@ -388,7 +398,8 @@ begin
     raise exception 'Only the owner may view contract history' using errcode='42501';
   end if;
   select * into v from private_moderator_chat_internal.contract_versions cv
-    where cv.owner_id=subject and cv.room_id=p_room_id and cv.revision=p_revision;
+    where cv.owner_id=subject and cv.room_id=p_room_id and cv.revision=p_revision
+      and (cv.owner_signed_at is not null or cv.moderator_signed_at is not null);
   if not found then raise exception 'Contract version is not available' using errcode='42501'; end if;
   return private_moderator_chat_internal.contract_json(v,statement_timestamp());
 end;

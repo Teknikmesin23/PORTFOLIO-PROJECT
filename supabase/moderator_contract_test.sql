@@ -111,8 +111,10 @@ begin
     raise exception 'new version inherited signatures';
   end if;
   if (public.moderator_contract_history_version(room,1)->'draft'->>'scope') is distinct from 'Fixture scope'
-     or public.moderator_contract_history(20)->0->>'revision' is distinct from '1' then
-    raise exception 'signed archive not preserved';
+     or public.moderator_contract_history(20)->0->>'revision' is distinct from '1'
+     or public.moderator_contract_state()->'effective_contract'->>'revision' is distinct from '1'
+     or public.moderator_contract_state()->'effective_contract' ? 'owner_signature' then
+    raise exception 'signed archive/effective agreement not preserved or oversized';
   end if;
   begin perform public.moderator_contract_sign(room,1,true,current_setting('fixture.contract_png'));
     raise exception 'stale revision signature accepted'; exception when serialization_failure then null; end;
@@ -131,7 +133,7 @@ select set_config('request.jwt.claims','{"role":"authenticated","sub":"30000000-
 do $test$
 declare room uuid := '40000000-0000-4000-8000-000000000001';r jsonb := public.moderator_contract_state();
 begin
-  if r->>'ready' is distinct from 'true' or r->>'contract' is not null or r->>'room_id'=room::text then
+  if r->>'ready' is distinct from 'true' or r->>'contract' is not null or r->>'effective_contract' is not null or r->>'room_id'=room::text then
     raise exception 'replacement inherited previous contract';
   end if;
   begin perform public.moderator_contract_history_version(room,1);
@@ -139,7 +141,12 @@ begin
 end $test$;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"30000000-0000-4000-8000-000000000001"}',true);
 do $test$ begin
-  if jsonb_array_length(public.moderator_contract_history(20)) <> 2 then raise exception 'owner archive missing prior assignment'; end if;
+  if jsonb_array_length(public.moderator_contract_history(20)) <> 1
+     or public.moderator_contract_state()->>'effective_contract' is not null then
+    raise exception 'owner archive leaked unsigned draft or effective agreement crossed assignments';
+  end if;
+  begin perform public.moderator_contract_history_version('40000000-0000-4000-8000-000000000001',2);
+    raise exception 'unsigned autosave accessible through archive detail'; exception when insufficient_privilege then null; end;
 end $test$;
 reset role;
 -- Explicit calendar math and archive immutability checks independent of wall clock.
