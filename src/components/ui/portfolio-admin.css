@@ -543,3 +543,41 @@
  .pa-shell .pa-layout.pa-compact-nav .pa-shortcuts{padding-top:5px!important;margin-top:3px!important}
 }
 @media(prefers-reduced-motion:reduce){.pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button{transition:none!important}}
+
+/* Expanded rail follows the same evenly distributed rhythm as compact mode. */
+@media(min-width:901px){
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{
+ --pa-expanded-row:clamp(27px,calc((100dvh - 208px)/15),40px);
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;gap:0;padding:12px 11px 11px!important;
+ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif
+ }
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-nav-window-controls{flex:none;margin:0 0 7px!important;padding:0!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-section-trigger{height:36px;min-height:36px;font-size:13px!important;font-weight:650;letter-spacing:0;padding:7px 8px}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-menu-kicker{flex:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:11px!important;font-weight:650;letter-spacing:0;margin:8px 8px 5px!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts){display:grid!important;grid-template-columns:minmax(0,1fr);min-height:0;align-items:center;align-content:stretch;gap:0!important;margin:0!important;padding:0!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-quicknav{flex:10 1 0;grid-template-rows:repeat(10,minmax(0,1fr))}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-shortcuts{flex:4 1 0;grid-template-rows:repeat(4,minmax(0,1fr))}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button{
+ width:100%!important;height:var(--pa-expanded-row)!important;min-height:var(--pa-expanded-row)!important;max-height:var(--pa-expanded-row)!important;
+ display:grid!important;grid-template-columns:26px minmax(0,1fr);align-items:center;justify-content:start;justify-items:start;gap:8px;padding:5px 8px!important;
+ margin:0!important;border-radius:10px;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif!important;letter-spacing:-.005em;line-height:1.2
+ }
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.2}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button>svg{
+ width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;padding:3px!important;box-sizing:border-box!important;justify-self:center;align-self:center;margin:0!important;border-radius:6px;stroke-width:2;color:var(--pa-icon-color,var(--accent-text))!important;background:color-mix(in srgb,var(--pa-icon-color,var(--accent-text)) 12%,transparent)!important
+ }
+}
+@media(min-width:901px) and (max-height:760px){
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(24px,calc((100dvh - 188px)/15),32px);padding:8px 9px 8px!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-section-trigger{height:31px;min-height:31px}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-menu-kicker{margin:5px 7px 3px!important;font-size:10.5px!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button{font-size:12px!important;padding:3px 7px!important;gap:6px}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button>svg{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:2px!important}
+}
+@media(min-width:901px) and (max-height:610px){
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(20px,calc((100dvh - 166px)/15),27px);padding:5px 7px!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-section-trigger{height:27px;min-height:27px;font-size:12px!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-menu-kicker{margin:4px 6px 2px!important;font-size:10px!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button{font-size:11px!important;padding:2px 6px!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button>svg{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;padding:1px!important}
+}
