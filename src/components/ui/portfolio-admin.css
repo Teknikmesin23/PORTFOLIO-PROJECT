@@ -753,3 +753,10 @@
  .pa-shell .pa-site-preview .pa-preview-toolbar{height:40px;min-height:40px;max-height:40px}
  .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu .pa-section-trigger{height:32px;min-height:32px}
 }
+
+/* Legacy admin pills retain readable selected and primary labels in both studio themes. */
+.pa-shell .pa-legacy button.liquid-glass-pill-btn[aria-pressed=true]{background:var(--pa-glass-selected)!important;color:var(--text-ink)!important;border:1px solid var(--pa-glass-selected-line)!important;box-shadow:var(--pa-glass-shine)!important;font-weight:700}
+.pa-shell .pa-legacy button.liquid-glass-pill-btn.text-white:not([aria-pressed]){background:var(--accent-btn)!important;color:#fff!important;border:1px solid var(--accent-btn)!important}
+.pa-shell .pa-legacy button.liquid-glass-pill-btn[aria-pressed=true]:hover{filter:brightness(.97)}
+.dark .pa-shell .pa-legacy button.liquid-glass-pill-btn[aria-pressed=true]:hover{filter:brightness(1.08)}
+.pa-shell .pa-legacy button.liquid-glass-pill-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
