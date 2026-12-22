@@ -497,6 +497,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       const beforeSignature = nextBlock?.kind === 'signature-space';
       if (
         block.kind === 'text' && !block.bold && (!keepNext || beforeSignature) &&
+        !(beforeSignature && ch.slug === 'kata-pengantar') &&
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
