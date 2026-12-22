@@ -55,7 +55,7 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
  const pinClient=getSupabaseClient();
  const [current,setCurrent]=useState(''),[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const [email,setEmail]=useState(''),[displayName,setDisplayName]=useState(''),[modPassword,setModPassword]=useState(''),[modConfirm,setModConfirm]=useState(''),[ownerPassword,setOwnerPassword]=useState('');
- const [mode,setMode]=useState<'create'|'reset'>('reset'),[selected,setSelected]=useState('');
+ const [mode,setMode]=useState<'create'|'reset'>('create'),[selected,setSelected]=useState('');
  const [roster,setRoster]=useState<Moderator[]>([]),[loaded,setLoaded]=useState(false);
  const [profileTarget,setProfileTarget]=useState<string|null>(null),[profileName,setProfileName]=useState(''),[profileAvatar,setProfileAvatar]=useState('');
  const [pending,setPending]=useState<Pending>(null),[busy,setBusy]=useState<Busy>(null);
@@ -220,13 +220,16 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
          </div>
        </div>}
      </div>
-     <p className="rounded-xl border border-[var(--border-line)] p-3 text-xs text-[var(--text-muted)]">Akun moderator baru dibuat melalui menu Contract setelah calon moderator dan pemilik menandatangani perjanjian.</p>
-     {roster.length>0&&<>
-       <label className="text-xs font-semibold">{t.choose}<select value={selected} onChange={e=>setSelected(e.target.value)} disabled={disabled||!loaded} className={field}>{roster.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
+     <div className="flex flex-wrap gap-2"><button type="button" className={button+(mode==='create'?' bg-[var(--accent-btn)] text-white':'')} aria-pressed={mode==='create'} disabled={disabled} onClick={()=>{clearMod();setMode('create');setError(null);}}>{t.create}</button><button type="button" className={button+(mode==='reset'?' bg-[var(--accent-btn)] text-white':'')} aria-pressed={mode==='reset'} disabled={disabled||roster.length===0} onClick={()=>{clearMod();setMode('reset');setError(null);}}>{t.reset}</button></div>
+     {mode==='create'&&roster.length>0?<p className="rounded-xl border border-orange-500/30 p-3 text-xs text-[var(--text-muted)]">{t.limit}</p>:mode==='create'?<div className="grid gap-3 sm:grid-cols-2">
+       <label className="text-xs font-semibold">{t.email}<input type="email" autoComplete="off" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} className={field} disabled={disabled||!loaded}/></label>
+       <label className="text-xs font-semibold">{t.name}<input type="text" autoComplete="off" maxLength={80} value={displayName} onChange={e=>setDisplayName(e.target.value)} className={field} disabled={disabled||!loaded}/></label>
+     </div>:<label className="text-xs font-semibold">{t.choose}<select value={selected} onChange={e=>setSelected(e.target.value)} disabled={disabled||!loaded} className={field}>{roster.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name} · {m.email.toLowerCase().endsWith('@example.invalid')?t.technicalAccount:m.email}</option>)}</select></label>}
+     {(mode==='reset'||roster.length===0)&&<>
        <div className="grid gap-3 sm:grid-cols-2">{pass(t.temporary,modPassword,setModPassword,'new-password')}{pass(t.repeat,modConfirm,setModConfirm,'new-password')}</div>
        {pass(t.current,ownerPassword,setOwnerPassword,'current-password')}
        <p className="text-xs text-[var(--text-muted)]">{t.strength}</p>
-       <button type="button" className={button+' bg-[var(--accent-btn)] text-white'} disabled={disabled||!loaded||!selected} onClick={startModerator}>{t.reset}</button>
+       <button type="button" className={button+' bg-[var(--accent-btn)] text-white'} disabled={disabled||!loaded||(mode==='create'&&roster.length>0)||(mode==='reset'&&roster.length===0)} onClick={startModerator}>{mode==='create'?t.create:t.reset}</button>
      </>}
    </article>
    {pending&&<div className="sticky bottom-2 z-20 rounded-xl border border-orange-500/40 bg-[var(--bg-page)] p-4 shadow-lg" role="group" aria-label={pending==='owner'?t.confirmOwner:pending==='create'?t.confirmCreate:t.confirmReset}>
