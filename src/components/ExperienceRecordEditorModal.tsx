@@ -13,6 +13,7 @@ import type { SupportedLanguage, WorkItem } from '@/src/utils/portfolio';
 
 interface ExperienceRecordEditorModalProps {
   isOpen: boolean;
+  embedded?:boolean;
   editingWork: WorkItem | null;
   language: SupportedLanguage;
   onClose: () => void;
@@ -21,7 +22,7 @@ interface ExperienceRecordEditorModalProps {
 }
 
 export default function ExperienceRecordEditorModal({
-  isOpen,
+  isOpen,embedded=false,
   editingWork,
   language,
   onClose,
@@ -42,7 +43,7 @@ export default function ExperienceRecordEditorModal({
   }, [isOpen, editingWork]);
 
   useEffect(() => {
-    if (!isOpen || typeof document === 'undefined') return;
+    if (!isOpen || embedded || typeof document === 'undefined') return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (event: KeyboardEvent) => {
@@ -53,7 +54,7 @@ export default function ExperienceRecordEditorModal({
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose,embedded]);
 
   if (!isOpen) return null;
 
@@ -102,15 +103,15 @@ export default function ExperienceRecordEditorModal({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
+      role={embedded?undefined:"dialog"}
+      aria-modal={embedded?undefined:true}
       aria-labelledby="exp-editor-title"
-      className="fixed inset-0 z-[98] flex items-center justify-center bg-black/75 p-3.5 backdrop-blur-[4px] sm:p-6"
-      onClick={onClose}
+      className={embedded?"pa-record-editor":"fixed inset-0 z-[98] flex items-center justify-center bg-black/75 p-3.5 backdrop-blur-[4px] sm:p-6"}
+      onClick={embedded?undefined:onClose}
     >
       <div
         data-testid="experience-editor-modal"
-        className="liquid-glass-card relative flex max-h-[92svh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] text-[var(--text-ink)]"
+        className={embedded?"pa-record-editor-card":"liquid-glass-card relative flex max-h-[92svh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] text-[var(--text-ink)]"}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="liquid-glass-chrome flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border-line)] px-5 py-4 sm:px-7">
@@ -121,7 +122,7 @@ export default function ExperienceRecordEditorModal({
             >
               {editingWork ? labels.modalEditTitle : labels.modalAddTitle}
             </h2>
-            <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{labels.subtitleHint}</p>
+            {!embedded&&<p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{labels.subtitleHint}</p>}
           </div>
           <button
             type="button"
@@ -133,10 +134,10 @@ export default function ExperienceRecordEditorModal({
           </button>
         </header>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7">
+        <form onSubmit={handleSubmit} className={embedded?"pa-record-form":"flex min-h-0 flex-1 flex-col overflow-hidden"}>
+          <div className={embedded?"pa-record-fields":"min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7"}>
             {/* Live Plain Hardcover Preview + Palette Picker */}
-            <div className="liquid-glass-subcard flex flex-col items-center gap-5 rounded-[18px] p-4 sm:flex-row sm:items-center sm:p-5">
+            <details className={embedded?"pa-record-cover-details":"liquid-glass-subcard rounded-[18px] p-4"} open={!embedded}><summary>{labels.previewLabel} · {labels.paletteLabel}</summary><div className="flex flex-wrap items-center gap-4 pt-3">
               <div className="flex shrink-0 flex-col items-center">
                 <div
                   className="relative aspect-[100/140] w-[112px] overflow-hidden rounded-[2px_7px_7px_2px]"
@@ -221,7 +222,7 @@ export default function ExperienceRecordEditorModal({
                   })}
                 </div>
               </div>
-            </div>
+            </div></details>
 
             {error && (
               <p
@@ -408,7 +409,7 @@ export default function ExperienceRecordEditorModal({
             </div>
           </div>
 
-          <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-line)] px-5 py-3.5 sm:px-7">
+          <footer className={embedded?"pa-record-footer":"flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-line)] px-5 py-3.5 sm:px-7"}>
             <div>
               {editingWork && onDelete && (
                 !confirmDelete ? (

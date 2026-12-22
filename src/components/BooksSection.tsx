@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, Eye, FolderCode, Pencil, Plus } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Eye, FolderCode, Pencil, Plus,Search } from 'lucide-react';
 
 import LiveProjectFrame from '@/src/components/LiveProjectFrame';
 import {
@@ -66,6 +66,7 @@ export default function BooksSection({
   const [category, setCategory] = useState<Section03Filter>(adminOnly?'Experience':'All');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingWork, setEditingWork] = useState<WorkItem | null>(null);
+  const [recordQuery,setRecordQuery]=useState('');
   const [adminToast, setAdminToast] = useState<string | null>(null);
 
   const localizeWork = (work: WorkItem): WorkItem => {
@@ -449,6 +450,9 @@ export default function BooksSection({
     );
   };
 
+  if(adminOnly){if(!isAdminVerified||!onSaveExperienceWork)return null;const records=(externalExperienceWorks??defaultExperienceWorks).filter(w=>w.category!=='Publications'&&(!recordQuery||[w.title,w.year,w.subtitle].join(' ').toLowerCase().includes(recordQuery.toLowerCase())));
+    return <div className="pa-record-manager">{adminToast&&<p role="status" className="pa-record-toast">{adminToast}</p>}{editorOpen?<Suspense fallback={<p>Loading editor…</p>}><ExperienceRecordEditorModal embedded isOpen editingWork={editingWork} language={language} onClose={()=>setEditorOpen(false)} onSave={handleSaveBook} onDelete={onDeleteExperienceWork?handleDeleteBook:undefined}/></Suspense>:<><div className="pa-record-toolbar"><label className="pa-search"><Search size={16}/><input aria-label="Search experience records" placeholder="Search records…" value={recordQuery} onChange={e=>setRecordQuery(e.target.value)}/></label><button className="pa-button pa-primary" onClick={handleOpenAdd}><Plus size={16}/> {adminLabels.addBook}</button></div><div className="pa-record-list">{records.length?records.map(w=><article key={w.id} className="pa-record-row"><span className="pa-record-cover" style={{background:w.colors?.cover||'var(--accent-soft)',color:w.colors?.type||'var(--accent-text)',borderLeftColor:w.colors?.spine||'var(--accent)'}}><BookOpen size={17}/></span><div><strong>{localizeWork(w).title}</strong><small>{[w.year,w.label].filter(Boolean).join(' · ')}</small></div><button className="pa-button pa-icon-action" onClick={()=>handleOpenEdit(w)} aria-label={'Edit '+w.title} title={adminLabels.editBook}><Pencil size={16}/></button></article>):<p className="pa-record-empty">No records found.</p>}</div></>}</div>;
+  }
   return (
     <section
       id="books"
