@@ -843,3 +843,13 @@
 /* The reaction picker is a sibling of More, never nested in its portal stack. */
 .pa-shell .pc-inline-reactions{display:inline-flex;align-items:center;min-width:0;max-width:100%;margin:0;gap:3px}
 .pa-shell .pc-inline-reactions>*{margin:0}
+
+/* Original dimensional app-style pictograms — no external icon images. */
+.pa-shell .pa-unified-nav .pa-nav-art{position:relative;display:grid;place-items:center;isolation:isolate;width:24px;height:24px;min-width:24px;min-height:24px;justify-self:center;align-self:center;border-radius:7px;background:linear-gradient(155deg,color-mix(in srgb,var(--pa-icon-color) 55%,white),var(--pa-icon-color) 46%,color-mix(in srgb,var(--pa-icon-color) 76%,#203144));border:1px solid color-mix(in srgb,var(--pa-icon-color) 45%,white);box-shadow:inset 0 1px 1px #ffffffa8,inset 0 -2px 3px #0002,0 3px 6px -3px #0006;box-sizing:border-box;font-style:normal;overflow:hidden}
+.pa-shell .pa-unified-nav .pa-nav-art::before{content:"";position:absolute;inset:1px 1px 50%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#ffffff52,transparent);pointer-events:none;z-index:0}
+.pa-shell .pa-unified-nav .pa-nav-art svg{position:relative;z-index:1;width:17px!important;height:17px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;color:#fff!important;filter:drop-shadow(0 1px 1px #0004);stroke:none!important;overflow:visible}
+.dark .pa-shell .pa-unified-nav .pa-nav-art{background:linear-gradient(155deg,color-mix(in srgb,var(--pa-icon-color) 80%,#4c5970),color-mix(in srgb,var(--pa-icon-color) 75%,#18213a) 55%,color-mix(in srgb,var(--pa-icon-color) 55%,#121723));border-color:color-mix(in srgb,var(--pa-icon-color) 72%,#768699)}
+.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art{width:27px;height:27px;min-width:27px;min-height:27px;border-radius:8px}
+.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art svg{width:19px!important;height:19px!important}
+@media(min-width:901px) and (max-height:760px){.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art{width:24px;height:24px;min-width:24px;min-height:24px}.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art svg{width:17px!important;height:17px!important}}
+@media(min-width:901px) and (max-height:610px){.pa-shell .pa-unified-nav .pa-nav-art,.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art{width:20px;height:20px;min-width:20px;min-height:20px;border-radius:6px}.pa-shell .pa-unified-nav .pa-nav-art svg,.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art svg{width:14px!important;height:14px!important}}
