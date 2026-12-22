@@ -655,15 +655,55 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Tidak lama setelah KKN selesai, pada awal September, kedekatan yang sudah lama kujaga tidak bisa dilanjutkan seperti sebelumnya. Aku sempat ingin menemukan satu sebab yang dapat kuperbaiki, seolah hubungan sepanjang itu bisa dikembalikan hanya dengan memilih kata-kata yang tepat. Tetapi keputusan orang lain tidak pernah menjadi sesuatu yang berhak kuubah hanya karena aku masih ingin bertahan."
+        "text": "Setelah KKN berakhir, aku berharap September akan memberiku kesempatan untuk menata kembali kehidupan. Ada banyak hal yang masih harus kuselesaikan, mulai dari perkuliahan hingga persoalan pribadi yang selama beberapa bulan terakhir cukup menyita pikiranku. Di antara semua itu, aku masih memiliki seseorang yang sudah begitu lama kukenal. Kehadirannya terasa akrab, seolah menjadi bagian dari kehidupan yang akan terus berjalan bersama waktu."
       },
       {
         "kind": "text",
-        "text": "Sulit menerima bahwa dua ingatan yang bertentangan bisa sama-sama benar. Ada masa ketika aku merasa begitu senang mengenalnya; ada pula hari ketika mengingatnya terasa berat. Salah satu tidak membatalkan yang lain. Surat-surat dari masa kecil itu tetap pernah membuatku bahagia, walau tidak membawa kami ke masa depan yang dahulu kubayangkan."
+        "text": "Rabu, 2 September 2026. Malam sudah mendekati pergantian hari ketika, sekitar pukul setengah dua belas, sebuah pesan darinya membawa kabar yang tidak pernah ingin kuterima. Kedekatan yang selama bertahun-tahun kami jalani akhirnya harus berakhir. Gadis yang kukenal sejak bangku sekolah dasar itu tidak lagi ingin melanjutkan perjalanan kami seperti sebelumnya. Malam itu, aku harus mulai menerima sebuah kenyataan yang selama ini tidak pernah benar-benar kubayangkan."
       },
       {
         "kind": "text",
-        "text": "Merelakan, bagiku, bukan menghapus masa lalu agar bisa maju. Ia lebih mirip berhenti meminta masa lalu mengubah jawabannya. Aku bisa mendoakan kebaikan untuknya tanpa menjadikan doa itu syarat agar kami dipertemukan kembali."
+        "text": "Aku teringat ruang kelas tempat pertama kali aku melihatnya. Dahulu, untuk menyampaikan sesuatu kepadanya saja aku harus menitipkan surat melalui teman-teman. Kami sempat berjauhan ketika melanjutkan sekolah di tempat yang berbeda, kemudian dipertemukan kembali pada masa SMA. Dari seorang anak yang begitu pemalu, aku akhirnya memiliki keberanian untuk menghubunginya dan mengenalnya lebih dekat. Bertahun-tahun kemudian, semua kenangan itu kembali hadir saat aku harus menerima bahwa perjalanan kami mungkin memang sampai di sini."
+      },
+      {
+        "kind": "text",
+        "text": "Tidak pernah ada sebuah pernyataan resmi yang menandai awal kedekatan kami. Kami hanya saling mengenal, berbagi cerita, dan menjalani hari-hari sebagaimana adanya. Namun, bukan berarti aku tidak pernah memikirkan masa depan bersamanya. Justru ada sebuah keinginan yang sejak lama kusimpan, yang belum sempat kusampaikan dengan sungguh-sungguh. Aku ingin menjalani hubungan yang lebih serius ketika kami sudah cukup siap untuk menghadapinya."
+      },
+      {
+        "kind": "text",
+        "text": "Selama menjalani pendidikan, aku sering membayangkan sebuah hari ketika kami telah menyelesaikan perjuangan masing-masing. Aku ingin datang ke kampusnya, mungkin menghadiri seminar hasil atau menyaksikan hari wisudanya. Aku ingin melihatnya tersenyum ketika sampai pada salah satu pencapaian yang telah lama ia perjuangkan. Setelah kami sama-sama lulus, aku berharap memiliki keberanian dan kesiapan untuk menyampaikan niatku kepadanya. Aku tidak ingin sekadar menjalani hubungan tanpa arah, melainkan datang dengan kesungguhan untuk melangkah bersama menuju sesuatu yang lebih serius."
+      },
+      {
+        "kind": "text",
+        "text": "Namun, hari yang kubayangkan itu belum sempat tiba. Perpisahan datang ketika kami masih berada di tengah perjalanan pendidikan masing-masing. Ada banyak hal yang akhirnya tidak pernah kusampaikan, termasuk rencana yang selama ini hanya kusimpan dalam pikiranku sendiri. Aku tidak tahu bagaimana ia akan menanggapinya jika aku memiliki kesempatan untuk berbicara. Mungkin itulah yang membuatnya begitu sulit diterima: aku bukan hanya kehilangan kebersamaan yang telah kami jalani, tetapi juga sebuah masa depan yang baru sebatas kuimpikan."
+      },
+      {
+        "kind": "text",
+        "text": "Pada hari-hari setelah malam itu, aku masih terbiasa memikirkan hal-hal yang dahulu ingin kuceritakan kepadanya. Ada kalanya aku bertanya kepada diriku sendiri apakah selama ini aku sudah cukup baik dalam menjaganya, atau apakah ada sesuatu yang seharusnya kusampaikan lebih awal. Namun, sebanyak apa pun pertanyaan yang muncul, aku tidak dapat memaksa waktu untuk kembali. Ia memiliki kehidupannya sendiri dan berhak menentukan jalan yang ingin ditempuhnya, sebagaimana aku pun harus belajar menentukan jalanku."
+      },
+      {
+        "kind": "text",
+        "text": "Beberapa hari kemudian, aku sempat memperoleh hasil yang cukup besar dari usahaku sendiri. Sekilas, kehidupan terasa kembali menawarkan kesempatan untuk mewujudkan beberapa impian yang sempat tertunda. Aku mulai menyusun rencana lagi, berharap keadaan yang sebelumnya terasa begitu berat perlahan akan membaik. Namun, seperti yang pernah terjadi sebelumnya, aku belum cukup mampu menjaga apa yang telah kuperoleh. Tidak lama kemudian, banyak hal yang sempat berada dalam jangkauanku kembali hilang."
+      },
+      {
+        "kind": "text",
+        "text": "September terasa begitu panjang bagiku. Dalam satu bulan, aku harus menerima berakhirnya sebuah kedekatan yang telah berlangsung selama bertahun-tahun, sekaligus menghadapi runtuhnya beberapa rencana yang sedang kuperjuangkan. Aku pernah mengira bahwa memiliki sesuatu yang besar dapat membuat kesedihan lainnya terasa lebih kecil. Namun, saat itu aku mulai memahami bahwa tidak semua hal yang hilang memiliki pengganti. Ada kenangan yang tetap kembali meskipun aku berusaha memenuhi hari-hariku dengan berbagai kesibukan."
+      },
+      {
+        "kind": "text",
+        "text": "Aku tidak ingin mengingatnya hanya melalui malam ketika kami berpisah. Sebelum hari itu, kami pernah memiliki masa-masa yang menyenangkan. Ada surat-surat kecil dari masa sekolah dasar, pertemuan kembali saat SMA, dan berbagai perjalanan yang telah kami lalui seiring bertambahnya usia. Semua itu tetap menjadi bagian dari hidupku, meskipun pada akhirnya kami tidak sampai di tempat yang dahulu kubayangkan. Perpisahan tidak menghapus kenyataan bahwa aku pernah begitu bahagia mengenalnya."
+      },
+      {
+        "kind": "text",
+        "text": "Hingga saat ini, ada bagian dari diriku yang masih merindukannya. Terkadang aku membayangkan bagaimana kabarnya, bagaimana ia menjalani perkuliahan, dan apakah semua hal yang sedang diperjuangkannya berjalan dengan baik. Aku masih berharap ia dapat menyelesaikan pendidikan dan meraih apa yang selama ini diinginkannya. Hanya saja, sekarang aku harus belajar menyampaikan harapan itu melalui doa, tanpa merasa berhak untuk selalu menjadi bagian dari kehidupannya."
+      },
+      {
+        "kind": "text",
+        "text": "Aku belum sepenuhnya tahu bagaimana akhir dari semua perasaan ini. Ada hari ketika kenangan itu terasa ringan, dan ada pula ketika aku masih bertanya-tanya tentang apa yang belum sempat terjadi di antara kami. Namun, aku tidak ingin menjadikan perpisahan sebagai alasan untuk membenci atau membuktikan sesuatu kepadanya. Aku ingin belajar menjadi lebih dewasa, menyelesaikan tanggung jawabku, dan memperbaiki kehidupanku karena memang itulah yang perlu kulakukan, terlepas dari siapa yang kelak masih berjalan bersamaku."
+      },
+      {
+        "kind": "text",
+        "text": "Setelah September berlalu, kehidupan tidak berhenti menungguku pulih. Masih ada pendidikan yang harus kuselesaikan dan berbagai persoalan yang perlu kuhadapi. Sebuah kesempatan menjalani kerja praktik kemudian membawaku menuju kota yang jauh dari rumah. Aku pergi dengan membawa banyak hal yang belum selesai, termasuk kenangan tentang gadis itu dan harapan untuk kembali menemukan arah. Aku tidak mengetahui apa yang menungguku di kota tersebut, tetapi aku tahu bahwa aku perlu terus melangkah."
       }
     ]
   },
