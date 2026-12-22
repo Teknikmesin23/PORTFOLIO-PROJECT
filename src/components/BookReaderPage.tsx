@@ -420,7 +420,14 @@ const BOOK_READER_CSS = `
   letter-spacing: 0.004em;
 }
 
-.br-prose-left p:not(.br-signature-credit p), .br-toc-entry {
+.br-reading-text,
+.br-reading-text p,
+.br-reading-text .br-toc-entry,
+.br-reading-text blockquote {
+  font-family: Cambria, 'EB Garamond', Georgia, serif;
+}
+
+.br-interior-prose {
   font-family: Cambria, 'EB Garamond', Georgia, serif;
 }
 .br-printed-contents > p + p {
@@ -1529,7 +1536,7 @@ export default function BookReaderPage({
                 {page.chapterTitle}
               </h2>
               {page.chapterSubtitle && (
-                <p className="br-prose br-muted-ink mt-1 text-[13.5px] italic">
+                <p className="br-prose br-interior-prose br-muted-ink mt-1 text-[13.5px] italic">
                   {page.chapterSubtitle}
                 </p>
               )}
@@ -1539,7 +1546,7 @@ export default function BookReaderPage({
 
           <div
             lang="id"
-            className={`br-prose ${page.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-3'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
+            className={`br-prose br-reading-text ${page.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-3'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
           >
             {page.blocks.map((block, idx) => {
               if (block.kind === 'question') {
@@ -1674,7 +1681,7 @@ export default function BookReaderPage({
             {chapter.title}
           </h2>
           {chapter.subtitle && (
-            <p className="br-prose mt-2 text-center text-[15px] italic text-[var(--text-muted)] sm:text-[16px]">
+            <p className="br-prose br-interior-prose mt-2 text-center text-[15px] italic text-[var(--text-muted)] sm:text-[16px]">
               {chapter.subtitle}
             </p>
           )}
@@ -1682,7 +1689,7 @@ export default function BookReaderPage({
 
         <div
           lang="id"
-          className={`br-prose space-y-5 text-[17.5px] leading-[1.82] text-[var(--text-ink)] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
+          className={`br-prose br-reading-text space-y-5 text-[17.5px] leading-[1.82] text-[var(--text-ink)] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
         >
           {chapter.paragraphs.map((block, idx) => {
             if (block.kind === 'question') {
@@ -1724,7 +1731,7 @@ export default function BookReaderPage({
         {chapter.reflectionQuote && (
           <blockquote
             data-testid={`chapter-quote-${chapter.slug}`}
-            className="br-display-serif mt-10 border-t border-b border-[var(--border-line)] py-6 text-left text-[20px] leading-[1.58] font-medium italic text-[var(--text-ink)] sm:text-[22px]"
+            className="br-reading-text mt-10 border-t border-b border-[var(--border-line)] py-6 text-left text-[20px] leading-[1.58] font-medium italic text-[var(--text-ink)] sm:text-[22px]"
           >
             “{chapter.reflectionQuote}”
           </blockquote>
