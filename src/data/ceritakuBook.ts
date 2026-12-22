@@ -817,15 +817,51 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Ketika membayangkan 2027, aku tidak ingin menyusun daftar yang isinya hanya hal-hal yang harus kubuktikan. Aku tetap ingin menyelesaikan pendidikan dan membangun penghasilan yang lebih stabil. Tetapi aku ingin melakukannya dengan cara yang tidak memaksaku mengorbankan kesehatan, ketenangan, atau orang yang kelak akan berjalan bersamaku."
+        "text": "Setelah menuliskan kembali perjalanan hidupku hingga penghujung tahun 2026, aku sering bertanya-tanya tentang kehidupan seperti apa yang sesungguhnya ingin kubangun. Dahulu, jawabanku terasa cukup sederhana. Aku ingin menyelesaikan pendidikan, memiliki penghasilan yang baik, membahagiakan keluarga, dan suatu hari nanti membangun kehidupan bersama seseorang yang kucintai. Impian-impian itu masih ada sampai sekarang, tetapi perjalanan yang telah kulewati membuatku memandang semuanya dengan cara yang berbeda."
       },
       {
         "kind": "text",
-        "text": "Bila suatu hari aku menikah, aku ingin paham bahwa rumah tangga tidak dirawat oleh niat baik saja. Ia dirawat saat seseorang memilih mendengar, mengaku salah, dan datang kembali untuk membicarakan hal yang belum selesai. Bila aku dikaruniai anak, aku tidak ingin mereka merasa harus berhasil dulu supaya layak didengar. Aku ingin putriku mengetahui nilai dirinya, dan putraku tahu bahwa meminta pertolongan bukan hal yang memalukan. Keduanya berhak mendapat rumah yang sama hangatnya."
+        "text": "Aku pernah menjadi seorang anak yang begitu pemalu, menyimpan perasaan kepada seorang gadis yang kukenal di ruang kelas. Saat itu, aku belum memahami arti mencintai seseorang selain sebuah keinginan sederhana untuk menjaganya. Tahun-tahun kemudian mempertemukan kami kembali dan memberiku kesempatan untuk mengenalnya dengan lebih dekat. Meskipun pada akhirnya perjalanan kami tidak berakhir sebagaimana yang kuharapkan, aku tetap bersyukur pernah mengenal perasaan itu. Ada banyak hal tentang diriku yang baru kupahami setelah belajar menyayangi seseorang dan kemudian belajar menerima kepergiannya."
       },
       {
         "kind": "text",
-        "text": "Aku tidak bisa berjanji akan selalu menjadi orang yang sabar. Aku bisa berusaha tidak mewariskan luka yang enggan kupelajari. Dan jika Allah mengizinkanku sampai ke Tanah Suci, aku ingin membawa nama Ibu dalam doaku. Bukan untuk menyelesaikan rindu, tetapi sebagai caraku tetap mengajaknya dalam perjalanan yang belum sempat kami tempuh bersama."
+        "text": "Aku juga pernah memiliki sebuah rumah yang terasa begitu utuh karena di dalamnya ada Ibu. Kehadirannya merupakan bagian dari keseharian yang dahulu tidak pernah terlalu kupikirkan, hingga suatu pagi aku harus menerima kenyataan bahwa ia tidak akan kembali. Sejak saat itu, aku mulai memahami bahwa rumah bukan hanya sebuah tempat dengan dinding dan atap. Rumah juga merupakan perasaan ketika seseorang dapat pulang, bercerita, dan merasa diterima bahkan ketika sedang tidak baik-baik saja. Perasaan itulah yang kelak ingin kubangun kembali dalam kehidupanku sendiri."
+      },
+      {
+        "kind": "text",
+        "text": "Jika Allah mengizinkanku menapaki usia dewasa dengan waktu yang cukup panjang, aku ingin menjadi seseorang yang lebih siap untuk memikul tanggung jawab. Ada Ayah dan kakakku yang masih ingin kubahagiakan, serta orang-orang yang telah banyak membantu ketika aku berada dalam kesulitan. Aku tidak ingin menunggu sampai memiliki segalanya untuk menunjukkan rasa terima kasih kepada mereka. Ada begitu banyak cara untuk menghargai seseorang selama ia masih dapat merasakannya, dan aku tidak ingin kembali memahami arti kesempatan hanya setelah kesempatan itu pergi."
+      },
+      {
+        "kind": "text",
+        "text": "Memasuki tahun 2027, salah satu impian terdekatku adalah menyelesaikan pendidikan. Aku masih ingin memperjuangkan target kelulusan yang telah kususun sejak awal memasuki bangku kuliah. Perjalanan menuju ke sana tidak berlangsung seperti yang kurencanakan, mulai dari pengalaman belajar di luar negeri hingga keputusan kembali melanjutkan pendidikan di Indonesia. Namun, aku tidak ingin terus mengukur diriku berdasarkan jalan yang pernah berubah. Aku ingin menyelesaikan apa yang telah kumulai dengan kemampuan terbaik yang masih kumiliki."
+      },
+      {
+        "kind": "text",
+        "text": "Aku juga ingin membangun kehidupan yang lebih mandiri, dengan cara yang lebih matang daripada sebelumnya. Aku pernah memperoleh sesuatu dengan cepat, kehilangan banyak hal, lalu mencoba mengembalikannya dengan keputusan yang tidak selalu tepat. Pengalaman itu membuatku mengerti bahwa mempunyai penghasilan saja tidak cukup jika aku belum tahu cara mengelola dan menjaganya. Aku tetap memiliki berbagai impian yang ingin kuwujudkan, tetapi aku tidak ingin terburu-buru mencapainya dengan mengorbankan pendidikan, kesehatan, ketenangan, atau kepercayaan orang-orang yang menyayangiku."
+      },
+      {
+        "kind": "text",
+        "text": "Suatu hari nanti, jika Allah mempertemukanku dengan seseorang yang bersedia menjalani kehidupan bersamaku, aku ingin datang dengan kesiapan yang lebih baik. Aku ingin sebuah hubungan yang tidak hanya dibangun dari rasa suka, tetapi juga dari kesungguhan untuk saling mengenal, menghormati, dan bertanggung jawab. Aku ingin belajar berbicara ketika ada sesuatu yang mengganggu pikiranku, mendengarkan ketika ia memiliki pandangan yang berbeda, serta berani mengakui kesalahan ketika aku tidak memperlakukannya sebagaimana mestinya."
+      },
+      {
+        "kind": "text",
+        "text": "Aku tidak membayangkan sebuah rumah tangga yang selalu dipenuhi kebahagiaan tanpa pernah menghadapi persoalan. Setiap orang memiliki kekurangan, dan aku pun masih memiliki banyak hal yang perlu kupelajari. Yang kuinginkan adalah sebuah rumah tempat kami dapat membicarakan kesulitan tanpa saling menjatuhkan, tempat perbedaan tidak selalu dianggap sebagai ancaman, dan tempat kami berdua memiliki ruang untuk terus bertumbuh. Aku ingin menjadi seseorang yang dapat diandalkan, bukan karena tidak pernah merasa lelah, melainkan karena bersedia menjalankan tanggung jawabnya."
+      },
+      {
+        "kind": "text",
+        "text": "Jika kelak aku dikaruniai anak, aku ingin mereka tumbuh dalam rumah yang membuat mereka merasa aman untuk menjadi diri sendiri. Aku ingin putriku memahami bahwa ia berharga tanpa harus membuktikan dirinya kepada siapa pun, dan aku ingin putraku mengetahui bahwa menjadi kuat tidak berarti harus menyimpan setiap kesedihan sendirian. Aku ingin hadir dalam proses mereka belajar, mendengarkan cerita-cerita kecil mereka, dan memberi mereka kesempatan untuk menemukan jalan masing-masing. Tidak semua impian mereka harus menjadi impianku, dan tidak semua pilihan mereka harus sama dengan pilihanku."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika membayangkan rumah itu, aku kembali teringat kepada Ibu. Ada banyak hal yang ingin kuteruskan dari kasih sayang yang pernah kuterima darinya. Aku tidak dapat membawanya kembali ke dalam kehidupan ini, tetapi aku masih dapat mengenang dan menghormatinya melalui caraku memperlakukan orang lain. Jika suatu hari aku diberi kesempatan untuk sampai ke Tanah Suci, aku ingin membawa namanya dalam doa-doaku. Sebuah perjalanan yang dahulu ingin kutempuh bersamanya, dan kini hanya dapat kujalani sambil membawa kerinduan yang masih tersimpan."
+      },
+      {
+        "kind": "text",
+        "text": "Barangkali tidak semua harapan yang kutuliskan akan terwujud persis sebagaimana yang kubayangkan. Aku sudah cukup sering melihat sebuah rencana berubah, sebuah kesempatan datang terlambat, dan seseorang yang begitu berarti memilih pergi. Karena itu, aku ingin belajar memperjuangkan impian tanpa melupakan bahwa Allah mengetahui hal-hal yang tidak dapat kuketahui. Aku ingin berusaha dengan sungguh-sungguh, menerima perubahan dengan hati yang lebih lapang, dan tidak berhenti menjadi manusia yang masih dapat belajar dari setiap perjalanan."
+      },
+      {
+        "kind": "text",
+        "text": "Rumah yang kelak ingin kubangun bukan sekadar tentang tempat tinggal, keluarga, atau hal-hal yang dapat kulihat secara nyata. Sebelum sampai ke sana, aku ingin terlebih dahulu menata kehidupan dalam diriku sendiri. Aku ingin menjadi anak yang lebih baik, seorang manusia yang lebih bertanggung jawab, dan seseorang yang mampu hadir dengan tulus bagi orang-orang yang kelak menjadi bagian dari hidupnya. Aku belum mengetahui kapan semua itu dapat kuwujudkan, tetapi aku masih memiliki kesempatan untuk memulainya dari hal-hal yang dapat kulakukan hari ini. Selama Allah masih memberiku waktu untuk belajar, memperbaiki diri, dan melangkah, aku ingin terus memperjuangkan kehidupan itu."
       }
     ]
   },
