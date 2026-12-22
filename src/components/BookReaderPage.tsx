@@ -497,7 +497,6 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       const beforeSignature = nextBlock?.kind === 'signature-space';
       if (
         block.kind === 'text' && !block.bold && (!keepNext || beforeSignature) &&
-        !(ch.slug === 'kata-pengantar' && (beforeSignature ? requiredLines : blockLines) <= profile.maxLines) &&
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
@@ -655,7 +654,7 @@ function useMediaQuery(query: string): boolean {
 
 function sentenceHeading(value: string): string {
   if (/^(Bab|Chapter) [IVX]+$/.test(value)) return value;
-  const lower = value.toLocaleLowerCase().replace(/\b(allah|taiwan|indonesia|september)\b/gi, word => word[0].toUpperCase() + word.slice(1)).replace(/\bKepada-mu\b/gi, 'kepada-Mu');
+  const lower = value.toLocaleLowerCase().replace(/\b(allah|taiwan|indonesia|september)\b/gi, word => word[0].toUpperCase() + word.slice(1)).replace(/\bKepada-mu\b/gi, 'kepada-Mu').replace(/\bi\b/g, 'I');
   return lower ? lower[0].toUpperCase() + lower.slice(1) : lower;
 }
 function sentenceToc(value: string): string {
