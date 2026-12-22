@@ -615,8 +615,8 @@ function SignatureArtwork({
       </p>
 
       <div
-        className={`br-subtle-rule relative ml-auto aspect-[1751/898] w-full overflow-hidden border-b pb-1 ${
-          compact ? 'mt-2 max-w-[205px]' : 'mt-3 max-w-[265px]'
+        className={`br-subtle-rule relative mx-auto aspect-[1751/898] w-full overflow-hidden border-b pb-1 ${
+          compact ? 'mt-2 max-w-[170px]' : 'mt-3 max-w-[190px]'
         }`}
       >
         <img
