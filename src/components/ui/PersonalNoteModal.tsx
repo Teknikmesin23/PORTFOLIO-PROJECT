@@ -237,13 +237,13 @@ export function BookDetailsModal({
   const indonesianWords = countBookWords(getBookChapters('id'));
   const isId = language === 'id';
   const labels = isId ? {
-    synopsis: 'Tentang Buku', chapters: 'Bab Utama', editions: 'Pilihan Bahasa', en: 'Bahasa Inggris', id: 'Bahasa Indonesia', default: 'Utama',
+    synopsis: 'Abstrak', chapters: 'Bab Utama', editions: 'Pilihan Bahasa', en: 'Bahasa Inggris', id: 'Bahasa Indonesia', default: 'Utama',
   } : {
-    synopsis: 'About the Book', chapters: 'Main Chapters', editions: 'Reading Languages', en: 'English', id: 'Indonesian', default: 'Default',
+    synopsis: 'Abstract', chapters: 'Main Chapters', editions: 'Reading Languages', en: 'English', id: 'Indonesian', default: 'Default',
   };
   const synopsis = isId
-    ? 'Ceritaku Belum Selesai adalah novel autobiografis yang menelusuri perjalanan hidup sejak masa kanak-kanak hingga penghujung tahun 2026. Dalam dua belas bab, kisah ini bergerak dari cinta pertama di ruang kelas, kehilangan Ibu, perjuangan pendidikan, pengalaman di luar negeri, ambisi dan kegagalan, hingga proses memahami diri sendiri. Di tengah perubahan, perpisahan, dan harapan yang belum terwujud, perjalanan ini mengajak pembaca merenungkan arti pulang, iman, kedewasaan, serta keberanian untuk membangun kembali kehidupan dan menatap masa depan.'
-    : 'Ceritaku Belum Selesai (My Story Is Not Over Yet) is an autobiographical novel tracing a life from childhood to the close of 2026. Across twelve chapters, the story moves from a first love in the classroom and the loss of a mother to the pursuit of education, life abroad, ambition, setbacks, and the search for self-understanding. Amid change, separation, and unfulfilled hopes, it reflects on the meaning of home, faith, maturity, and the courage to rebuild a life and look toward the future.';
+    ? 'Ceritaku Belum Selesai adalah novel autobiografis yang menelusuri perjalanan hidup dari masa kanak-kanak hingga akhir 2026. Melalui dua belas bab, kisah ini merangkai cinta pertama, kehilangan Ibu, perjuangan pendidikan, pengalaman di luar negeri, ambisi, kegagalan, dan pencarian jati diri. Di tengah perubahan dan perpisahan, buku ini merefleksikan makna kedewasaan, iman, serta keberanian untuk menerima masa lalu dan membangun masa depan.'
+    : 'Ceritaku Belum Selesai (My Story Is Not Over Yet) is an autobiographical novel tracing a life from childhood to the close of 2026. Across twelve chapters, it explores first love, the loss of a mother, education, life abroad, ambition, setbacks, and self-discovery. Amid change and separation, the book reflects on maturity, faith, and the courage to accept the past and build a future.';
 
   return (
     <div
