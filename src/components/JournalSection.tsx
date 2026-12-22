@@ -317,16 +317,10 @@ export default function JournalSection({
 
                   <div className="min-w-0 w-full">
                     {/* Crisp iOS Liquid Glass Eyebrow Badges */}
-                    <div className="grid grid-cols-2 items-stretch gap-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.65fr)_minmax(0,1.65fr)]">
-                      <span className="font-ea-mono inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full text-center border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 py-1 text-[11.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none">
+                    <div className="flex items-center gap-2">
+                      <span className="font-ea-mono inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full text-center border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-4 py-1 text-[11.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none">
                         <BookOpen className="h-3 w-3" aria-hidden="true" />
                         <span>{archive.categories.books}</span>
-                      </span>
-                      <span className="liquid-glass-subcard font-ea-mono inline-flex min-h-9 items-center justify-center rounded-full text-center px-2.5 py-1 text-[10.5px] font-medium tracking-[0.1em] text-[var(--text-muted)] uppercase tabular-nums">
-                        {CERITAKU_BOOK_META.publicationYear}
-                      </span>
-                      <span className="liquid-glass-subcard font-ea-mono inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-medium tracking-[0.08em] text-[var(--text-muted)] uppercase col-span-2 xl:col-span-1">
-                        {bookMeta.languageName}
                       </span>
                     </div>
 
