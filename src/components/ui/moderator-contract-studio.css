@@ -30,3 +30,5 @@
  body:has(#moderator-contract-print) #moderator-contract-print{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;max-width:none!important;overflow:visible!important;margin:0!important;border:0!important;box-shadow:none!important}
  body:has(#moderator-contract-print) .pa-shell,body:has(#moderator-contract-print) .pa-layout,body:has(#moderator-contract-print) .pa-main,body:has(#moderator-contract-print) .pa-legacy,body:has(#moderator-contract-print) .moderator-studio-content{overflow:visible!important;display:block!important;height:auto!important;max-height:none!important;position:static!important}
 }
+
+.contract-sample{display:flex;flex-direction:column;gap:12px}.contract-sample .contract-status-pill{background:#d8a94915;border-color:#c49a554f}.contract-sample .contract-status-pill svg{color:#a77a32}

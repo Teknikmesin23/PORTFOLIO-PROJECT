@@ -52,6 +52,7 @@ const fieldClass='mt-1 min-w-0 w-full rounded-xl border border-[var(--border-lin
 const units:Record<ContractFields['duration_unit'],string>={days:'hari',months:'bulan',years:'tahun'};
 const statusLabels:Record<string,string>={
   draft:'Draf',
+  sample:'Contoh tampilan · bukan kontrak tersimpan',
   pending:'Menunggu tanda tangan',
   partially_signed:'Menunggu tanda tangan kedua',
   pending_owner:'Menunggu tanda tangan pemilik',
