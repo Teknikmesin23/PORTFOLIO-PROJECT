@@ -19,17 +19,16 @@ import {
   X,
 } from 'lucide-react';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
-import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
+import { useThemeMode } from '@/src/context/PreferencesContext';
+import { getBookChapters, getReaderChapterLabel, type BookLanguage } from '@/src/data/ceritakuLanguages';
 import { LANGUAGE_OPTIONS } from '@/src/data/translations';
 import {
   getBookReaderStrings,
   getLocalizedBookMeta,
-  getLocalizedChapterLabel,
 } from '@/src/data/bookReaderTranslations';
 import {
   CERITAKU_BOOK_META,
   CERITAKU_BOOK_ROUTE,
-  CERITAKU_CHAPTERS,
   CERITAKU_SIGNATURE_URL,
   countBookWords,
   estimateReadingMinutes,
@@ -37,11 +36,6 @@ import {
   type BookChapter,
   type BookParagraphBlock,
 } from '@/src/data/ceritakuBook';
-
-function getReaderChapterLabel(...args: Parameters<typeof getLocalizedChapterLabel>) {
-  const localized = getLocalizedChapterLabel(...args);
-  return { ...localized, title: args[3] };
-}
 
 function IntroTypedQuote({ text, reducedMotion }: { text: string; reducedMotion: boolean }) {
   const [count, setCount] = useState(reducedMotion ? text.length : 0);
@@ -57,7 +51,8 @@ function IntroTypedQuote({ text, reducedMotion }: { text: string; reducedMotion:
     return () => window.clearInterval(timer);
   }, [text, reducedMotion]);
   return (
-    <span className="relative block" aria-label={text}>
+    <span className="relative block">
+      <span className="sr-only">{text}</span>
       <span className="invisible block" aria-hidden="true">{text}</span>
       <span className="absolute inset-0 block" aria-hidden="true">
         {text.slice(0, count)}
@@ -927,7 +922,8 @@ export default function BookReaderPage({
   onBackToArchive,
 }: BookReaderPageProps) {
   const { theme, toggleTheme } = useThemeMode();
-  const { language, setLanguage } = useLocale();
+  const [language, setLanguage] = useState<BookLanguage>('en');
+  const chapters = useMemo(() => getBookChapters(language), [language]);
   const bookStrings = useMemo(() => getBookReaderStrings(language), [language]);
   const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
 
@@ -936,7 +932,7 @@ export default function BookReaderPage({
   const isShortViewport = useMediaQuery('(max-height: 740px)');
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
-  const totalWords = useMemo(() => countBookWords(CERITAKU_CHAPTERS), []);
+  const totalWords = useMemo(() => countBookWords(chapters), [chapters]);
   const estimatedMinutes = useMemo(() => estimateReadingMinutes(totalWords), [totalWords]);
   const initialChapter = useMemo(() => findBookChapterBySlug(initialChapterSlug), [initialChapterSlug]);
 
@@ -976,28 +972,28 @@ export default function BookReaderPage({
   } | null>(null);
 
   const pages = useMemo(
-    () => paginateBook(CERITAKU_CHAPTERS, isDesktopSpread, roomyFront),
-    [isDesktopSpread, roomyFront]
+    () => paginateBook(chapters, isDesktopSpread, roomyFront),
+    [chapters, isDesktopSpread, roomyFront]
   );
   const totalPages = pages.length;
   const tocPageNumbers = useMemo(() => {
     const numbers = new Map<string, number>();
-    for (const chapter of CERITAKU_CHAPTERS) {
+    for (const chapter of chapters) {
       if (chapter.slug === 'daftar-isi') continue;
       const first = pages.find((p) => p.kind === 'chapter' && p.isChapterStart && p.chapterSlug === chapter.slug);
       if (first) numbers.set(chapter.label === chapter.title ? chapter.title : chapter.label + ': ' + chapter.title, first.pageNumber);
     }
     return numbers;
-  }, [pages]);
+  }, [chapters, pages]);
   const contentsText = (text: string, slug: string) => {
     const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
     if (pageNumber === undefined) return text;
-    const chapterEntry = /^Bab ([IVX]+): (.+)$/.exec(text);
+    const chapterEntry = /^(?:Bab|Chapter) ([IVX]+): (.+)$/.exec(text);
     const sectionEntry = !chapterEntry ? /^([^:]+): (.+)$/.exec(text) : null;
-    const entryLabel = chapterEntry ? 'BAB ' + chapterEntry[1] : '';
+    const entryLabel = chapterEntry ? (language === 'en' ? 'CHAPTER ' : 'BAB ') + chapterEntry[1] : '';
     const entryTitle = chapterEntry ? chapterEntry[2] : sectionEntry ? sectionEntry[2] : text;
     return (
-      <span className="br-toc-entry grid grid-cols-[3.2rem_minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left text-[13px] font-normal leading-[1.15]">
+      <span className="br-toc-entry grid items-end gap-x-2 text-left text-[13px] font-normal leading-[1.15]" style={{ gridTemplateColumns: `${language === 'en' ? '5.15rem' : '3.2rem'} minmax(0,1fr) 1.8rem` }}>
         {entryLabel && <span className="whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
           {sectionEntry && <span className="shrink-0 whitespace-nowrap font-semibold">{sectionEntry[1]}</span>}
@@ -1027,7 +1023,7 @@ export default function BookReaderPage({
           ? window.matchMedia('(min-width: 1024px)').matches
           : false;
       const roomyInit = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1440px)').matches : false;
-      const initialPages = paginateBook(CERITAKU_CHAPTERS, spreadInit, roomyInit);
+      const initialPages = paginateBook(chapters, spreadInit, roomyInit);
       const idx = initialPages.findIndex(
         (p) => p.kind === 'chapter' && p.chapterSlug === initialChapter.slug
       );
@@ -1148,10 +1144,10 @@ export default function BookReaderPage({
   }, [isDesktopSpread, totalPages]);
 
   const activePage = pages[Math.min(pageCursor, totalPages - 1)] ?? pages[0];
-  const activeSlug = activePage?.chapterSlug ?? CERITAKU_CHAPTERS[0].slug;
+  const activeSlug = activePage?.chapterSlug ?? chapters[0].slug;
   const activeChapterIndex = Math.max(
     0,
-    CERITAKU_CHAPTERS.findIndex((c) => c.slug === activeSlug)
+    chapters.findIndex((c) => c.slug === activeSlug)
   );
   const bookmarkedChapter = useMemo(
     () => findBookChapterBySlug(bookmarkSlug),
@@ -1159,7 +1155,7 @@ export default function BookReaderPage({
   );
 
   // Keep paginated ToC synced to active chapter page when drawer opens
-  const totalTocPages = Math.ceil(CERITAKU_CHAPTERS.length / TOC_PAGE_SIZE);
+  const totalTocPages = Math.ceil(chapters.length / TOC_PAGE_SIZE);
   useEffect(() => {
     const targetPage = Math.floor(activeChapterIndex / TOC_PAGE_SIZE);
     setTocPage(Math.max(0, Math.min(targetPage, totalTocPages - 1)));
@@ -1576,7 +1572,7 @@ export default function BookReaderPage({
   const activeLangOption =
     LANGUAGE_OPTIONS.find((opt) => opt.code === language) ?? LANGUAGE_OPTIONS[0];
 
-  const paginatedTocChapters = CERITAKU_CHAPTERS.slice(
+  const paginatedTocChapters = chapters.slice(
     tocPage * TOC_PAGE_SIZE,
     (tocPage + 1) * TOC_PAGE_SIZE
   );
@@ -1612,7 +1608,7 @@ export default function BookReaderPage({
               {CERITAKU_BOOK_META.englishTitle}
             </p>
             <p className="br-prose br-muted-ink mx-auto mt-4 max-w-[30ch] text-[14px] leading-[1.62]">
-              {CERITAKU_BOOK_META.subtitle}
+              {bookMeta.subtitle}
             </p>
             <div className="br-subtle-rule mx-auto my-6 h-px w-14 border-t" />
             <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.18em] uppercase">
@@ -1999,7 +1995,7 @@ export default function BookReaderPage({
               {CERITAKU_BOOK_META.title}
             </p>
             <p className="font-ea-mono text-[9.5px] tracking-[0.08em] text-[var(--text-muted)] uppercase tabular-nums">
-              {activeChapterIndex + 1} / {CERITAKU_CHAPTERS.length} · {bookStrings.pageShort}{' '}
+              {activeChapterIndex + 1} / {chapters.length} · {bookStrings.pageShort}{' '}
               {pageCursor + 1}
               {isDesktopSpread && pageCursor + 1 < totalPages ? `–${pageCursor + 2}` : ''}
             </p>
@@ -2012,14 +2008,14 @@ export default function BookReaderPage({
           className="border-t border-[var(--border-line)] pt-3"
         >
           <p className="font-ea-mono mb-2.5 text-[9.5px] font-semibold tracking-[0.16em] text-[var(--text-muted)] uppercase">
-            {bookStrings.tocOfParts(CERITAKU_CHAPTERS.length)}
+            {bookStrings.tocOfParts(chapters.length)}
           </p>
 
-          {isShortViewport || CERITAKU_CHAPTERS.length > 14 ? (
+          {isShortViewport || chapters.length > 14 ? (
             renderPaginatedTocPanel(true)
           ) : (
             <div className="grid grid-cols-2 gap-1.5 overflow-hidden">
-              {CERITAKU_CHAPTERS.map((ch) => {
+              {chapters.map((ch) => {
                 const active = ch.slug === activeSlug;
                 const localized = getReaderChapterLabel(
                   ch.slug,
@@ -2067,6 +2063,7 @@ export default function BookReaderPage({
   return (
     <div
       data-testid="book-reader-page"
+      lang={language}
       className={`bg-[var(--bg-page)] text-[var(--text-ink)] ${
         showIntro || readMode === 'book'
           ? 'min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden lg:flex lg:flex-col'
@@ -2130,13 +2127,26 @@ export default function BookReaderPage({
                   data-testid="book-lang-menu"
                   className="liquid-glass-modal absolute right-0 mt-2 w-44 overflow-hidden rounded-[16px] p-1.5 shadow-xl"
                 >
-                  {LANGUAGE_OPTIONS.map((opt) => (
+                  {LANGUAGE_OPTIONS.filter((opt) => opt.code === 'en' || opt.code === 'id').map((opt) => (
                     <button
                       key={opt.code}
                       type="button"
                       data-testid={`book-lang-option-${opt.code}`}
                       onClick={() => {
-                        setLanguage(opt.code);
+                        const nextLanguage: BookLanguage = opt.code === 'id' ? 'id' : 'en';
+                        if (nextLanguage !== language) {
+                          cancelSettleAnimation();
+                          dragSessionRef.current = null;
+                          setFlipState(null);
+                          const translatedPages = paginateBook(getBookChapters(nextLanguage), isDesktopSpread, roomyFront);
+                          const translatedIndex = pageCursor === 0 ? 0 : translatedPages.findIndex((page) => page.kind === 'chapter' && page.chapterSlug === activeSlug);
+                          const nextCursor = Math.max(0, translatedIndex);
+                          setPageCursor(isDesktopSpread ? nextCursor - (nextCursor % 2) : nextCursor);
+                          setLanguage(nextLanguage);
+                          if (!showIntro && readMode === 'scroll') {
+                            window.requestAnimationFrame(() => document.getElementById(`chapter-${activeSlug}`)?.scrollIntoView({ block: 'start' }));
+                          }
+                        }
                         setLangMenuOpen(false);
                       }}
                       className={`flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left text-[12px] transition-colors ${
@@ -2233,7 +2243,7 @@ export default function BookReaderPage({
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <span className="font-ea-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--text-muted)] uppercase">
-              {bookStrings.tocOfParts(CERITAKU_CHAPTERS.length)}
+              {bookStrings.tocOfParts(chapters.length)}
             </span>
             <button
               type="button"
@@ -2267,7 +2277,7 @@ export default function BookReaderPage({
             <div className="mx-auto w-full max-w-[235px] sm:max-w-[265px] md:max-w-[300px]">
               <button
                 type="button"
-                onClick={() => selectChapter(CERITAKU_CHAPTERS[0].slug, { switchToBook: true })}
+                onClick={() => selectChapter(chapters[0].slug, { switchToBook: true })}
                 aria-label={`${bookStrings.openBookAria} ${CERITAKU_BOOK_META.title}`}
                 className="br-cover-hover group relative block w-full cursor-pointer text-left"
               >
@@ -2368,7 +2378,7 @@ export default function BookReaderPage({
                 <button
                   type="button"
                   data-testid="book-start-reading-btn"
-                  onClick={() => selectChapter(CERITAKU_CHAPTERS[0].slug, { switchToBook: true })}
+                  onClick={() => selectChapter(chapters[0].slug, { switchToBook: true })}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-btn)] px-6 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95"
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -2395,7 +2405,7 @@ export default function BookReaderPage({
                 <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--border-line)] pb-3">
                   <div>
                     <p className="font-ea-mono text-[9.5px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase">
-                      {bookStrings.tocOfParts(CERITAKU_CHAPTERS.length)}
+                      {bookStrings.tocOfParts(chapters.length)}
                     </p>
                     <h2 className="br-display-serif mt-0.5 text-[24px] font-semibold text-[var(--text-ink)]">
                       {CERITAKU_BOOK_META.title}
@@ -2412,7 +2422,7 @@ export default function BookReaderPage({
                 </div>
 
                 <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {CERITAKU_CHAPTERS.map((ch) => {
+                  {chapters.map((ch) => {
                     const localized = getReaderChapterLabel(
                       ch.slug,
                       language,
@@ -2672,7 +2682,7 @@ export default function BookReaderPage({
 
           <main className="br-print-full mx-auto w-full max-w-[68ch] lg:col-span-9">
             <div className="space-y-16" data-testid="book-full-sequential-view">
-              {CERITAKU_CHAPTERS.map((ch) => renderScrollChapter(ch))}
+              {chapters.map((ch) => renderScrollChapter(ch))}
               <div className="br-no-print flex justify-center pt-4">
                 <button
                   type="button"
