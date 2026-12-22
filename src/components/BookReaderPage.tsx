@@ -795,25 +795,7 @@ function SignatureArtwork({
           : 'liquid-glass-subcard relative mt-8 rounded-[18px] px-6 py-7 text-right sm:px-8'
       }
     >
-      {showSeal && (
-        <svg data-testid="book-author-seal" role="img" aria-label="Personal author seal ANDZ, Independent Author, 2026" viewBox="0 0 100 100" className="absolute top-1/2 h-[76px] w-[76px] -translate-y-1/2 text-[#856747] opacity-65 sm:h-[90px] sm:w-[90px] dark:text-[#c6a878]" style={{ left: "max(0px, calc(100% - 285px))", transform: "translateY(-50%) rotate(-8deg)" }}>
-          <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.55" fill="none" />
-          <circle cx="50" cy="50" r="41" stroke="currentColor" strokeWidth="0.7" strokeDasharray="1.4 1.6" fill="none" />
-          <defs>
-            <path id={sealId + '-top'} d="M 13 47 A 37 37 0 0 1 87 47" />
-            <path id={sealId + '-bottom'} d="M 16 57 A 34 34 0 0 0 84 57" />
-          </defs>
-          <text textAnchor="middle" fontFamily="Georgia, serif" fontSize="8.5" letterSpacing="1.2" fill="currentColor">
-            <textPath href={'#' + sealId + '-top'} startOffset="50%">INDEPENDENT</textPath>
-          </text>
-          <path d="M25 34H75 M25 68H75" stroke="currentColor" strokeWidth="0.65" />
-          <text x="50" y="53" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="600" fill="currentColor">ANDZ</text>
-          <text x="50" y="64" textAnchor="middle" fontFamily="Georgia, serif" fontSize="7.5" letterSpacing="1.5" fill="currentColor">2026</text>
-          <text textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" letterSpacing="2" fill="currentColor">
-            <textPath href={'#' + sealId + '-bottom'} startOffset="50%">AUTHOR</textPath>
-          </text>
-        </svg>
-      )}
+
       <div className="br-signature-credit ml-auto w-fit max-w-full text-center" data-testid="book-signature-alignment">
       <p
         className={`br-prose br-muted-ink italic ${
@@ -836,6 +818,25 @@ function SignatureArtwork({
           referrerPolicy="no-referrer"
           className="h-full w-full select-none object-contain object-center dark:invert dark:brightness-110"
         />
+      {showSeal && (
+        <svg data-testid="book-author-seal" role="img" aria-label="Personal author seal ANDZ, Independent Author, 2026" viewBox="0 0 100 100" className="pointer-events-none absolute bottom-0 right-0 z-10 h-[73px] w-[73px] text-[#856747] opacity-[0.56] sm:h-[80px] sm:w-[80px] dark:text-[#c6a878]" style={{ transform: "rotate(-8deg)" }}>
+          <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.55" fill="none" />
+          <circle cx="50" cy="50" r="41" stroke="currentColor" strokeWidth="0.7" strokeDasharray="1.4 1.6" fill="none" />
+          <defs>
+            <path id={sealId + '-top'} d="M 13 47 A 37 37 0 0 1 87 47" />
+            <path id={sealId + '-bottom'} d="M 16 57 A 34 34 0 0 0 84 57" />
+          </defs>
+          <text textAnchor="middle" fontFamily="Georgia, serif" fontSize="8.5" letterSpacing="1.2" fill="currentColor">
+            <textPath href={'#' + sealId + '-top'} startOffset="50%">INDEPENDENT</textPath>
+          </text>
+          <path d="M25 34H75 M25 68H75" stroke="currentColor" strokeWidth="0.65" />
+          <text x="50" y="53" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="600" fill="currentColor">ANDZ</text>
+          <text x="50" y="64" textAnchor="middle" fontFamily="Georgia, serif" fontSize="7.5" letterSpacing="1.5" fill="currentColor">2026</text>
+          <text textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" letterSpacing="2" fill="currentColor">
+            <textPath href={'#' + sealId + '-bottom'} startOffset="50%">AUTHOR</textPath>
+          </text>
+        </svg>
+      )}
       </div>
 
       <p
