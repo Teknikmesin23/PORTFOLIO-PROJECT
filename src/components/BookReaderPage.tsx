@@ -819,24 +819,30 @@ function SignatureArtwork({
           className="h-full w-full select-none object-contain object-center dark:invert dark:brightness-110"
         />
       {showSeal && (
-        <svg data-testid="book-author-seal" role="img" aria-label="Personal author seal ANDZ, Independent Author, 2026" viewBox="0 0 100 100" className="pointer-events-none absolute bottom-0 right-0 z-10 h-[73px] w-[73px] text-[#856747] opacity-[0.40] sm:h-[80px] sm:w-[80px] dark:text-[#c6a878]" style={{ transform: "rotate(-8deg)" }}>
-          <circle cx="50" cy="50" r="47" stroke="currentColor" strokeWidth="1.2" fill="none" />
-          <circle cx="50" cy="50" r="33.5" stroke="currentColor" strokeWidth="0.65" fill="none" />
+        <svg data-testid="book-author-seal" role="img" aria-label="Personal author seal ANDZ, Independent Author, 2026" viewBox="0 0 100 100" className="pointer-events-none absolute bottom-0 right-0 z-10 h-[73px] w-[73px] text-[#b43637] opacity-[0.40] sm:h-[80px] sm:w-[80px] dark:text-[#d46a68]" style={{ transform: "rotate(-8deg)" }}>
+          <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="2" fill="none" />
+          <circle cx="50" cy="50" r="41.5" stroke="currentColor" strokeWidth="0.9" fill="none" />
+          <circle cx="50" cy="50" r="28" stroke="currentColor" strokeWidth="0.7" fill="none" />
           <defs>
-            <path id={sealId + '-top'} d="M 9 50 A 41 41 0 0 1 91 50" />
-            <path id={sealId + '-bottom'} d="M 9 50 A 41 41 0 0 0 91 50" />
+            <path id={sealId + '-top'} d="M 12 46 A 38 38 0 0 1 88 46" />
+            <path id={sealId + '-bottom'} d="M 12 54 A 38 38 0 0 0 88 54" />
           </defs>
-          <text fontFamily="Georgia, serif" fontSize="7.3" letterSpacing="0.8" textAnchor="middle" fill="currentColor">
-            <textPath href={'#' + sealId + '-top'} startOffset="50%">ANANDA NUR DAFFA ZAIN</textPath>
+          <text fontFamily="Arial, sans-serif" fontSize="9.3" fontWeight="700" letterSpacing="1.25" textAnchor="middle" fill="currentColor">
+            <textPath href={'#' + sealId + '-top'} startOffset="50%">INDEPENDENT</textPath>
           </text>
-          <text fontFamily="Georgia, serif" fontSize="7.6" letterSpacing="1.1" textAnchor="middle" fill="currentColor">
-            <textPath href={'#' + sealId + '-bottom'} startOffset="50%">INDEPENDENT AUTHOR</textPath>
+          <text fontFamily="Arial, sans-serif" fontSize="10" fontWeight="700" letterSpacing="1.9" textAnchor="middle" fill="currentColor">
+            <textPath href={'#' + sealId + '-bottom'} startOffset="50%">AUTHOR</textPath>
           </text>
-          <circle cx="9" cy="50" r="1.1" fill="currentColor" />
-          <circle cx="91" cy="50" r="1.1" fill="currentColor" />
-          <text x="50" y="52" textAnchor="middle" fontFamily="Georgia, serif" fontSize="20" letterSpacing="0.55" fontWeight="600" fill="currentColor">ANDZ</text>
-          <path d="M36 57H64" stroke="currentColor" strokeWidth="0.55" />
-          <text x="50" y="67" textAnchor="middle" fontFamily="Georgia, serif" fontSize="8.5" letterSpacing="1.8" fill="currentColor">2026</text>
+          <text x="27" y="29" fontSize="9" fill="currentColor" textAnchor="middle">★</text>
+          <text x="73" y="29" fontSize="9" fill="currentColor" textAnchor="middle">★</text>
+          <text x="27" y="77" fontSize="9" fill="currentColor" textAnchor="middle">★</text>
+          <text x="73" y="77" fontSize="9" fill="currentColor" textAnchor="middle">★</text>
+          <g transform="rotate(-12 50 50)">
+            <rect x="5" y="38" width="90" height="25" rx="0.6" fill="currentColor" />
+            <rect x="7.8" y="40.8" width="84.4" height="19.4" stroke="#fbf7f0" strokeWidth="0.6" fill="none" opacity="0.65" />
+            <text x="50" y="56.5" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="22" letterSpacing="1.7" fill="#fbf7f0" textAnchor="middle">ANDZ</text>
+          </g>
+          <text x="50" y="75" fontFamily="Arial, sans-serif" fontSize="7.3" fontWeight="700" letterSpacing="1" textAnchor="middle" fill="currentColor">2026</text>
         </svg>
       )}
       </div>
