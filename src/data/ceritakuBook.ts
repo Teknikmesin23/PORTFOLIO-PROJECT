@@ -501,15 +501,39 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Beberapa bulan sebelum berangkat, pada Juni 2025, seorang teman memperkenalkanku pada perdagangan valuta asing. Aku ingin memahami sesuatu yang baru, tetapi ada keinginan lain yang tumbuh lebih cepat daripada pengetahuanku: punya penghasilan sendiri dan membantu orang yang kusayangi melalui apa yang bisa kukerjakan."
+        "text": "Dahulu, ketika aku masih tinggal bersama Ibu, masa depan terasa begitu jauh. Aku membayangkan suatu hari nanti akan menyelesaikan pendidikan, memiliki pekerjaan yang baik, dan mampu memberikan sesuatu kepada keluargaku dari hasil usahaku sendiri. Salah satu keinginan yang kusimpan adalah mengajak Ibu ke Tanah Suci. Pada waktu itu, aku mengira masih memiliki banyak kesempatan untuk mewujudkannya. Aku hanya perlu tumbuh dewasa, bekerja keras, dan menunggu sampai waktunya tiba."
       },
       {
         "kind": "text",
-        "text": "Pada September, aku sempat mendapat hasil yang jauh melampaui perkiraanku. Sebagian hasil itu bisa kupakai untuk kebutuhan pendidikan. Ada kepuasan karena untuk pertama kalinya beberapa hal yang dahulu hanya bisa kuinginkan terasa berada dalam jangkauan. Di saat yang sama, aku memikirkan sesuatu yang tak bisa kujangkau lagi: kesempatan mengajak Ibu ke Tanah Suci."
+        "text": "Beberapa tahun kemudian, ketika sudah menjalani kehidupan sebagai mahasiswa, keinginan untuk memiliki penghasilan sendiri mulai terasa semakin besar. Aku ingin belajar memenuhi kebutuhanku tanpa selalu bergantung kepada keluarga. Di sela-sela perkuliahan, aku mulai mencari tahu tentang berbagai hal yang dapat kupelajari di luar bidang akademik. Pada Juni 2025, seorang teman memperkenalkanku pada perdagangan valuta asing, sesuatu yang pada awalnya sama sekali belum kupahami."
       },
       {
         "kind": "text",
-        "text": "Dulu aku merasa semuanya bisa menunggu sampai aku mapan. Ternyata aku bisa memperoleh uang pada saat ketika kegunaannya yang paling kuinginkan sudah hilang. Alih-alih mengajariku kapan harus berhenti, keberhasilan itu sempat membuatku yakin bahwa kalau aku memperolehnya lebih banyak, perasaan kehilangan itu akan mengecil. Aku baru tahu betapa kelirunya keyakinan itu ketika keadaan berbalik."
+        "text": "Aku mempelajarinya secara diam-diam. Tidak banyak orang mengetahui apa yang sedang kulakukan, karena aku sendiri belum tahu akan dibawa ke mana oleh pengalaman baru itu. Aku mengikuti pembelajaran, mencoba, melakukan kesalahan, dan kembali belajar. Hari-hari itu memberiku kesibukan lain di luar perkuliahan. Ada rasa penasaran yang besar dalam diriku, sekaligus keinginan untuk mengetahui apakah aku benar-benar mampu memperoleh sesuatu dari usahaku sendiri."
+      },
+      {
+        "kind": "text",
+        "text": "Perlahan, hasil itu mulai terlihat. Ada beberapa kesempatan ketika aku memperoleh penghasilan yang cukup berarti, bahkan lebih besar daripada yang sebelumnya kubayangkan. Sebagai mahasiswa, tentu aku merasa senang. Beberapa hal yang dahulu hanya bisa kurencanakan kini mulai dapat kuwujudkan. Apalagi ketika aku mampu memenuhi sebagian kebutuhan pendidikanku sendiri selama berada di Taiwan, rasanya ada sedikit perubahan dalam caraku memandang masa depan."
+      },
+      {
+        "kind": "text",
+        "text": "Namun, di balik keberhasilan itu, ada kenangan yang tidak pernah benar-benar meninggalkanku. Aku kembali teringat pada impian masa kecilku tentang Ibu. Ketika dahulu membayangkan bisa mengajaknya ke Tanah Suci, aku tidak pernah memikirkan kemungkinan bahwa aku justru akan memiliki kesempatan untuk memperoleh penghasilan setelah beliau tiada. Aku pernah begitu sibuk memikirkan apa yang ingin kuberikan kepadanya, tanpa menyadari bahwa waktu untuk memberikan semua itu ternyata tidak sepanjang yang kubayangkan."
+      },
+      {
+        "kind": "text",
+        "text": "Aku tidak menyesali setiap kebahagiaan yang kurasakan pada masa itu. Aku tetap bersyukur karena Allah memberiku kesempatan untuk belajar, memperoleh pengalaman, dan memenuhi beberapa kebutuhan melalui hasil usahaku sendiri. Akan tetapi, terkadang kebahagiaan itu datang bersama rasa rindu. Rasanya ingin menceritakan kepada Ibu bahwa anaknya sudah mulai belajar berdiri sendiri. Bukan karena aku merasa telah menjadi seseorang yang berhasil, melainkan karena aku ingin ia tahu bahwa aku masih berusaha memperjuangkan kehidupan yang dahulu pernah kuimpikan."
+      },
+      {
+        "kind": "text",
+        "text": "Tidak semua hari berjalan baik. Ada masa ketika hasil yang telah kuperoleh harus hilang, lalu aku mencoba bangkit dan memulainya kembali. Pada waktu itu, aku masih begitu yakin bahwa selama aku memiliki kemauan untuk mencoba, semuanya dapat kukembalikan. Setiap kali berhasil memperoleh sesuatu lagi, keyakinan itu semakin kuat. Aku belum menyadari betapa mudahnya keinginan yang awalnya sederhana berubah menjadi sebuah ambisi yang sulit dibatasi."
+      },
+      {
+        "kind": "text",
+        "text": "Seandainya aku dapat kembali berbicara dengan Ibu, mungkin aku tidak akan menceritakan berapa banyak yang pernah kudapatkan. Aku hanya ingin berbagi cerita tentang perjalanan kuliahku, tentang tempat-tempat baru yang pernah kukunjungi, dan tentang segala sesuatu yang sedang kuusahakan. Ada begitu banyak hal sederhana yang ingin kusampaikan kepadanya. Kini, ketika impian untuk membahagiakannya tidak lagi dapat kuwujudkan dengan cara yang dahulu kubayangkan, aku hanya bisa membawa namanya dalam doa-doaku."
+      },
+      {
+        "kind": "text",
+        "text": "Aku pernah mengira bahwa memiliki penghasilan sendiri akan membuat kehidupanku terasa lebih mudah. Dalam beberapa hal, memang demikian. Namun, aku juga mulai mengenal sebuah persoalan yang belum pernah benar-benar kupahami: bagaimana menjaga sesuatu setelah berhasil memperolehnya. Keinginan untuk membangun masa depan masih ada, tetapi aku belum belajar kapan harus merasa cukup. Di situlah perjalanan yang awalnya ingin kujadikan jalan menuju kemandirian perlahan berubah menjadi sesuatu yang lebih sulit kukendalikan."
       }
     ]
   },
