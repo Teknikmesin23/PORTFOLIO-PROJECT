@@ -654,6 +654,19 @@ export default function BookReaderPage({
     [isDesktopSpread]
   );
   const totalPages = pages.length;
+  const tocPageNumbers = useMemo(() => {
+    const numbers = new Map<string, number>();
+    for (const chapter of CERITAKU_CHAPTERS) {
+      if (chapter.slug === 'daftar-isi') continue;
+      const first = pages.find((p) => p.kind === 'chapter' && p.isChapterStart && p.chapterSlug === chapter.slug);
+      if (first) numbers.set(chapter.label === chapter.title ? chapter.title : chapter.label + ': ' + chapter.title, first.pageNumber);
+    }
+    return numbers;
+  }, [pages]);
+  const contentsText = (text: string, slug: string) => {
+    const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
+    return pageNumber === undefined ? text : text + ' · ' + pageNumber;
+  };
 
   const findPageIndexForChapter = useCallback(
     (slug: string, spreadMode: boolean): number => {
@@ -1253,22 +1266,22 @@ export default function BookReaderPage({
             aria-hidden="true"
             className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border"
           />
-          <div className="br-muted-ink text-left font-ea-mono text-[9px] tracking-[0.28em] uppercase">
+          <div className="br-muted-ink text-center font-ea-mono text-[9px] tracking-[0.28em] uppercase">
             {CERITAKU_BOOK_META.storyPeriod} · {bookMeta.edition}
           </div>
 
-          <div className="my-auto text-left">
-            <div className="mb-6 h-px w-10 bg-[var(--accent)]/80" />
+          <div className="my-auto text-center">
+            <div className="mx-auto mb-6 h-px w-10 bg-[var(--accent)]/80" />
             <h2 className="br-display-serif text-[32px] leading-[1.06] font-semibold tracking-[-0.015em] sm:text-[38px]">
               {CERITAKU_BOOK_META.title}
             </h2>
             <p className="br-prose br-muted-ink mt-2 text-[15px] italic">
               {CERITAKU_BOOK_META.englishTitle}
             </p>
-            <p className="br-prose br-muted-ink mt-4 max-w-[30ch] text-[14px] leading-[1.62]">
-              {bookMeta.subtitle}
+            <p className="br-prose br-muted-ink mx-auto mt-4 max-w-[30ch] text-[14px] leading-[1.62]">
+              {CERITAKU_BOOK_META.subtitle}
             </p>
-            <div className="br-subtle-rule my-6 h-px w-14 border-t" />
+            <div className="br-subtle-rule mx-auto my-6 h-px w-14 border-t" />
             <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.18em] uppercase">
               {CERITAKU_BOOK_META.author}
             </p>
@@ -1277,7 +1290,7 @@ export default function BookReaderPage({
             </p>
           </div>
 
-          <div className="br-prose br-muted-ink max-w-[36ch] text-left text-[13px] leading-[1.6] italic">
+          <div className="br-prose br-muted-ink mx-auto max-w-[36ch] text-center text-[13px] leading-[1.6] italic">
             “{bookMeta.featuredQuote}”
           </div>
         </div>
@@ -1329,7 +1342,7 @@ export default function BookReaderPage({
           className="relative min-h-0 flex-1 overflow-hidden"
         >
           {page.isChapterStart && (
-            <header className={`br-subtle-rule mb-4 border-b pb-3 ${isBackCover ? 'text-center' : 'text-left'}`}>
+            <header className="br-subtle-rule mb-4 border-b pb-3 text-center">
               <p className="font-ea-mono text-[9px] font-semibold tracking-[0.22em] text-[var(--accent-text)] uppercase">
                 {localizedChapter.label}
               </p>
@@ -1341,7 +1354,7 @@ export default function BookReaderPage({
                   {page.chapterSubtitle}
                 </p>
               )}
-              <div className={`mt-2.5 h-px w-8 bg-[var(--accent)]/60 ${isBackCover ? 'mx-auto' : ''}`} />
+              <div className="mx-auto mt-2.5 h-px w-8 bg-[var(--accent)]/60" />
             </header>
           )}
 
@@ -1356,7 +1369,7 @@ export default function BookReaderPage({
                     key={`${page.chapterSlug}-q-${idx}`}
                     className="br-display-serif py-1 text-left text-[1.12em] font-medium italic tracking-[0.005em]"
                   >
-                    {block.text}
+                    {contentsText(block.text, page.chapterSlug)}
                   </p>
                 );
               }
@@ -1368,7 +1381,7 @@ export default function BookReaderPage({
                     dateLabel={block.dateLabel}
                     authorName={block.authorName}
                     closingLine={block.closingLine}
-                    statusNote={bookStrings.signatureStatusNote}
+                    statusNote={block.statusNote}
                     altPrefix={bookStrings.signatureAltPrefix}
                     compact
                   />
@@ -1382,7 +1395,7 @@ export default function BookReaderPage({
                     block.bold ? 'font-semibold' : ''
                   }`}
                 >
-                  {block.text}
+                  {contentsText(block.text, page.chapterSlug)}
                 </p>
               );
             })}
@@ -1431,7 +1444,7 @@ export default function BookReaderPage({
         data-testid={`book-chapter-${chapter.slug}`}
         className="scroll-mt-24 border-b border-[var(--border-line)] pb-14 last:border-b-0"
       >
-        <header className={`mb-8 border-b border-[var(--border-line)] pb-6 ${isBackCover ? 'text-center' : 'text-left'}`}>
+        <header className="mb-8 border-b border-[var(--border-line)] pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-ea-mono text-[11px] font-semibold tracking-[0.2em] text-[var(--accent-text)] uppercase">
               {localized.label}
@@ -1474,11 +1487,11 @@ export default function BookReaderPage({
             </div>
           </div>
 
-          <h2 className="font-ea-display mt-3 text-[28px] leading-[1.12] font-black tracking-[-0.025em] text-balance text-[var(--text-ink)] sm:text-[34px]">
+          <h2 className="font-ea-display mt-3 text-center text-[28px] leading-[1.12] font-black tracking-[-0.025em] text-balance text-[var(--text-ink)] sm:text-[34px]">
             {chapter.title}
           </h2>
           {chapter.subtitle && (
-            <p className="br-prose mt-2 text-[15px] italic text-[var(--text-muted)] sm:text-[16px]">
+            <p className="br-prose mt-2 text-center text-[15px] italic text-[var(--text-muted)] sm:text-[16px]">
               {chapter.subtitle}
             </p>
           )}
@@ -1495,7 +1508,7 @@ export default function BookReaderPage({
                   key={`${chapter.slug}-q-${idx}`}
                   className="br-display-serif py-1.5 text-left text-[1.18em] font-medium italic tracking-[0.005em]"
                 >
-                  {block.text}
+                  {contentsText(block.text, chapter.slug)}
                 </p>
               );
             }
@@ -1506,7 +1519,7 @@ export default function BookReaderPage({
                   dateLabel={block.dateLabel}
                   authorName={block.authorName}
                   closingLine={block.closingLine}
-                  statusNote={bookStrings.signatureStatusNote}
+                  statusNote={block.statusNote}
                   altPrefix={bookStrings.signatureAltPrefix}
                 />
               );
@@ -1519,7 +1532,7 @@ export default function BookReaderPage({
                   block.bold ? 'font-semibold' : ''
                 }`}
               >
-                {block.text}
+                {contentsText(block.text, chapter.slug)}
               </p>
             );
           })}
