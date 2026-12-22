@@ -257,11 +257,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Ada kalanya aku merindukan diriku yang dahulu, ketika hidup belum dipenuhi begitu banyak pertanyaan dan rumah masih terasa sebagai tempat yang paling aman. Namun, aku mulai memahami bahwa waktu tidak dapat diminta untuk kembali. Yang dapat kulakukan adalah menjaga kenangan itu, membawa kebaikan yang pernah kuterima, dan belajar menciptakan kembali rasa aman di dalam diriku sendiri, meskipun dunia di sekitarku telah berubah."
+        "text": "Ada kalanya aku merindukan masa ketika rumah masih terasa sebagai tempat yang paling aman. Namun, aku mulai memahami bahwa waktu tidak dapat diminta kembali. Yang dapat kulakukan adalah merawat kenangan, membawa kebaikan yang pernah kuterima, dan belajar menemukan kembali rasa aman dalam diriku sendiri."
       },
       {
         "kind": "text",
-        "text": "Perlahan, arti pulang bagiku tidak lagi bergantung sepenuhnya pada sebuah alamat. Pulang juga berarti menemukan ketenangan setelah hari yang panjang, berani mengakui bahwa diri sendiri sedang lelah, dan memberi ruang bagi hati untuk menerima apa yang tidak mampu kita ubah. Aku belum selalu berhasil melakukannya, tetapi aku ingin percaya bahwa setiap langkah yang kutempuh dengan kesabaran dapat membawaku lebih dekat kepada kehidupan yang ingin kubangun."
+        "text": "Perlahan, pulang tidak lagi bergantung pada sebuah alamat. Pulang juga berarti menemukan ketenangan setelah hari yang panjang, mengakui bahwa aku sedang lelah, dan menerima apa yang tidak mampu kuubah. Aku ingin percaya bahwa setiap langkah yang kutempuh dengan sabar dapat mendekatkanku kepada kehidupan yang ingin kubangun."
       },
       {
         "kind": "text",
@@ -811,11 +811,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Menerima diriku sendiri bukan berarti membenarkan setiap kesalahan yang pernah kulakukan. Bagiku, penerimaan justru menjadi awal untuk berani melihat kekurangan tanpa terus-menerus membenci diri sendiri. Aku ingin belajar membedakan penyesalan yang membuatku berhenti dan kesadaran yang mendorongku untuk memperbaiki apa yang masih dapat kuperbaiki."
+        "text": "Menerima diri bukan berarti membenarkan kesalahan. Penerimaan adalah keberanian melihat kekurangan tanpa terus membenci diri sendiri. Aku ingin membedakan penyesalan yang membuatku berhenti dari kesadaran yang mendorongku memperbaiki apa yang masih dapat kuperbaiki."
       },
       {
         "kind": "text",
-        "text": "Ke depannya, aku tidak ingin lagi menjadikan tergesa-gesa sebagai ukuran kesungguhan. Ada rencana yang perlu disusun dengan sabar, kebiasaan kecil yang harus dijaga, dan kepercayaan yang hanya dapat dibangun melalui waktu. Aku mungkin tidak akan berubah dalam satu malam, tetapi setiap hari masih memberiku kesempatan untuk memilih dengan lebih bijaksana."
+        "text": "Aku tidak ingin lagi menjadikan ketergesa-gesaan sebagai ukuran kesungguhan. Ada rencana yang perlu disusun dengan sabar dan kepercayaan yang perlu dibangun seiring waktu. Setiap hari masih memberiku kesempatan memilih dengan lebih bijaksana."
       },
       {
         "kind": "text",
