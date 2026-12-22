@@ -7,6 +7,7 @@ import PrivateModeratorChat from './PrivateModeratorChat';
 import ModeratorContractStudio from './ModeratorContractStudio';
 import StudioNavGlyph from './StudioNavGlyph';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
+import StudioPinSettings from './StudioPinSettings';
 import {isModeratorScreenEligible} from '@/src/utils/studioDevice';
 import { useLocale } from '@/src/context/PreferencesContext';
 import {
@@ -25,6 +26,15 @@ const COPY = {
   ja: { title:'モデレーター作業画面', subtitle:'認証済みモデレーターとして公開コメントに返信します。', password:'パスワード', signIn:'ログイン', signOut:'ログアウト', back:'ポートフォリオに戻る', refresh:'更新', threads:'公開ディスカッション', replies:'返信', reply:'返信', replyTo:'返信先', comment:'返信を書く…', send:'返信を送信', empty:'公開ディスカッションはまだありません。', noSelection:'ディスカッションを選択してください。', loading:'読み込み中…', deleted:'削除されたコメント', admin:'管理者', moderator:'モデレーター', loginFailed:'ログインできませんでした。モデレーターのパスワードを確認してください。', unauthorized:'権限を確認できません。再ログインしてください。', loadFailed:'読み込めませんでした。更新してください。', replyFailed:'送信できませんでした。もう一度お試しください。', sent:'返信を公開しました。', unavailable:'モデレーター機能は利用できません。', restricted:'返信のみ · 編集、削除、所有者権限なし。', noTarget:'返信できるコメントがありません。' },
   ko: { title:'모더레이터 작업 공간', subtitle:'인증된 모더레이터로 공개 댓글에 답변합니다.', password:'비밀번호', signIn:'로그인', signOut:'로그아웃', back:'포트폴리오로 돌아가기', refresh:'새로 고침', threads:'공개 토론', replies:'답글', reply:'답글', replyTo:'답변 대상', comment:'답글 작성…', send:'답글 보내기', empty:'공개 토론이 없습니다.', noSelection:'토론을 선택하여 댓글을 확인하세요.', loading:'불러오는 중…', deleted:'삭제된 댓글', admin:'관리자', moderator:'모더레이터', loginFailed:'로그인할 수 없습니다. 모더레이터 비밀번호를 확인하세요.', unauthorized:'권한을 확인할 수 없습니다. 다시 로그인하세요.', loadFailed:'토론을 불러올 수 없습니다. 새로 고침하세요.', replyFailed:'답글 전송에 실패했습니다. 다시 시도하세요.', sent:'답글이 게시되었습니다.', unavailable:'모더레이터 기능을 이용할 수 없습니다.', restricted:'답글만 작성 가능 · 수정, 삭제, 소유자 권한 없음.', noTarget:'답글을 달 수 있는 댓글이 없습니다.' },
   ru: { title:'Рабочая область модератора', subtitle:'Отвечайте на открытые комментарии от имени проверенного модератора.', password:'Пароль', signIn:'Войти', signOut:'Выйти', back:'Вернуться к портфолио', refresh:'Обновить', threads:'Открытые обсуждения', replies:'Ответы', reply:'Ответить', replyTo:'Ответ для', comment:'Напишите ответ…', send:'Отправить ответ', empty:'Открытых обсуждений пока нет.', noSelection:'Выберите обсуждение для просмотра комментариев.', loading:'Загрузка…', deleted:'Комментарий удалён', admin:'Администратор', moderator:'Модератор', loginFailed:'Не удалось войти. Проверьте пароль модератора.', unauthorized:'Не удалось подтвердить права модератора. Войдите снова.', loadFailed:'Не удалось загрузить обсуждения. Обновите страницу.', replyFailed:'Не удалось отправить ответ. Повторите попытку.', sent:'Ответ опубликован.', unavailable:'Рабочая область модератора недоступна.', restricted:'Только ответы · без редактирования, удаления и прав владельца.', noTarget:'Нет активного комментария для ответа.' },
+} as const;
+
+const PIN_COPY = {
+  en: { invalid:"Enter exactly six digits (0–9), with no letters or spaces.", label:'Six-digit PIN', hint:'Enter your six-digit moderator PIN.', recovery:'Recovery password', usePin:'Use PIN instead', failed:'Sign-in failed. Check your credentials and try again.', changeRecovery:'Change recovery password' },
+  id: { invalid:"Masukkan tepat enam digit (0–9), tanpa huruf atau spasi.", label:'PIN enam digit', hint:'Masukkan PIN moderator enam digit Anda.', recovery:'Kata sandi pemulihan', usePin:'Gunakan PIN', failed:'Gagal masuk. Periksa kredensial Anda dan coba lagi.', changeRecovery:'Ganti kata sandi pemulihan' },
+  'zh-CN': { invalid:"请输入恰好六位数字（0–9），不含字母或空格。", label:'六位 PIN', hint:'请输入六位版主 PIN。', recovery:'恢复密码', usePin:'改用 PIN', failed:'登录失败，请检查凭据并重试。', changeRecovery:'更改恢复密码' },
+  ja: { invalid:"数字（0–9）をちょうど6桁入力してください。文字や空白は使用できません。", label:'6桁のPIN', hint:'6桁のモデレーターPINを入力してください。', recovery:'復旧用パスワード', usePin:'PINを使用', failed:'ログインできませんでした。認証情報を確認して再試行してください。', changeRecovery:'復旧用パスワードの変更' },
+  ko: { invalid:"문자나 공백 없이 숫자(0–9) 6자리를 입력하세요.", label:'6자리 PIN', hint:'6자리 모더레이터 PIN을 입력하세요.', recovery:'복구 비밀번호', usePin:'PIN 사용', failed:'로그인에 실패했습니다. 자격 증명을 확인하고 다시 시도하세요.', changeRecovery:'복구 비밀번호 변경' },
+  ru: { invalid:"Введите ровно шесть цифр (0–9), без букв и пробелов.", label:'Шестизначный PIN', hint:'Введите шестизначный PIN модератора.', recovery:'Пароль восстановления', usePin:'Использовать PIN', failed:'Не удалось войти. Проверьте данные и повторите попытку.', changeRecovery:'Сменить пароль восстановления' },
 } as const;
 
 const PASSWORD_COPY = {
@@ -132,10 +142,15 @@ export default function ModeratorPage() {
   const { language } = useLocale();
   const copy = COPY[language] ?? COPY.en;
   const passwordCopy = PASSWORD_COPY[language] ?? PASSWORD_COPY.en;
+  const pinCopy = PIN_COPY[language] ?? PIN_COPY.en;
   const studioCopy = STUDIO_COPY[language] ?? STUDIO_COPY.en;
   const client = useMemo(createModeratorClient, []);
   const [identity, setIdentity] = useState<ModeratorIdentity | null>(null);
   const [password, setPassword] = useState('');
+  const [recoveryMode,setRecoveryMode]=useState(false);
+  const [pinError,setPinError]=useState(false);
+  const pinValid = /^[0-9]{6}$/.test(password);
+  const canSubmit = recoveryMode ? !!password : pinValid && !pinError;
   const [rows, setRows] = useState<PublicCommentRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [targetId, setTargetId] = useState<string | null>(null);
@@ -215,6 +230,7 @@ export default function ModeratorPage() {
       setSelectedId(null);
       setTargetId(null);
       setPassword('');
+      setPinError(false);
       setDraft('');
       setNotice(false);
       setError(reason);
@@ -290,7 +306,7 @@ export default function ModeratorPage() {
 
   const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!client || !wideEnough || !isModeratorScreenEligible() || locked.current || !password) return;
+    if (!client || !wideEnough || !isModeratorScreenEligible() || locked.current || !canSubmit) return;
     locked.current = true;
     const version = ++sequence.current;
     setBusy(true);
@@ -300,8 +316,8 @@ export default function ModeratorPage() {
     const secret = password;
     setPassword('');
     try {
-      const { data, error: authError } = await client.functions.invoke('moderator-password-login', {
-        body: { password: secret },
+      const { data, error: authError } = await client.functions.invoke(recoveryMode ? 'moderator-password-login' : 'studio-pin-login', {
+        body: recoveryMode ? { password: secret } : { role:'moderator', pin:secret },
       });
       if (!mounted.current || version !== sequence.current) return;
       const session = data && typeof data === 'object' ? data as { ok?: unknown; access_token?: unknown; refresh_token?: unknown } : null;
@@ -327,6 +343,7 @@ export default function ModeratorPage() {
       }
       if (!verified || verified.userId !== established.user.id) { await endSession('unauthorized'); return; }
       setView('comments');
+      setRecoveryMode(false);
       setIdentity(verified);
       try {
         const current = await readPublicComments(client);
@@ -416,7 +433,7 @@ export default function ModeratorPage() {
 
       // Force a new login after changing the password; no owner session or credentials are involved.
       await endSession();
-      if (mounted.current) setPasswordChanged(true);
+      if (mounted.current) { setPasswordChanged(true); setRecoveryMode(true); }
     } catch {
       if (!active()) return;
       const verified = await verifyModerator(client);
@@ -607,21 +624,23 @@ export default function ModeratorPage() {
             <div className="moderator-studio-auth-icon"><LockKeyhole size={30} strokeWidth={1.75} aria-hidden="true" /></div>
             <p className="moderator-studio-eyebrow">{copy.moderator}</p>
             <h2 className="text-3xl font-black tracking-tight">{copy.signIn}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{studioCopy.signInHint}</p>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{recoveryMode ? studioCopy.signInHint : pinCopy.hint}</p>
             <form onSubmit={handleSignIn} className="mt-7 space-y-4 text-left">
               <label className="block space-y-2 text-sm font-semibold">
-                <span>{copy.password}</span>
+                <span>{recoveryMode ? copy.password : pinCopy.label}</span>
                 <div className="moderator-studio-input-wrap">
                   <KeyRound size={17} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                  <input type="password" name="moderator-password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy || !client} className="moderator-studio-input moderator-studio-input-inline" />
+                  <input type="password" name={recoveryMode ? "moderator-password" : "moderator-pin"} autoComplete={recoveryMode ? "current-password" : "off"} inputMode={recoveryMode ? "text" : "numeric"} maxLength={recoveryMode ? undefined : 6} pattern={recoveryMode ? undefined : "[0-9]{6}"} required value={password} aria-invalid={!recoveryMode && (pinError || (!!password && !pinValid))} onChange={(event) => { const next=event.target.value; if (recoveryMode) {setPassword(next);return;} if (!/^[0-9]{0,6}$/.test(next)) {setPinError(true);return;} setPassword(next);setPinError(false); }} onBeforeInput={event=>{if(recoveryMode)return;const data=(event.nativeEvent as InputEvent).data;if(!data)return;const input=event.currentTarget;const selected=(input.selectionEnd??input.value.length)-(input.selectionStart??input.value.length);if(!/^[0-9]+$/.test(data)||input.value.length-selected+data.length>6){event.preventDefault();setPinError(true);}}} onPaste={event=>{if(recoveryMode)return;const value=event.clipboardData.getData('text');const input=event.currentTarget;const selected=(input.selectionEnd??input.value.length)-(input.selectionStart??input.value.length);if(!/^[0-9]+$/.test(value)||input.value.length-selected+value.length>6){event.preventDefault();setPinError(true);}}} disabled={busy || !client} className="moderator-studio-input moderator-studio-input-inline" />
                 </div>
               </label>
+              {!recoveryMode && (pinError || (!!password && !pinValid)) && <p role="alert" className="moderator-studio-error">{pinCopy.invalid}</p>}
               {passwordChanged && <p role="status" className="moderator-studio-status">{passwordCopy.success}</p>}
-              {(!client || error) && <p role="alert" className="moderator-studio-error">{!client ? copy.unavailable : copy[error!]}</p>}
-              <button type="submit" disabled={busy || !client || !password} className="moderator-studio-primary w-full">
+              {(!client || error) && <p role="alert" className="moderator-studio-error">{!client ? copy.unavailable : error === 'loginFailed' ? pinCopy.failed : copy[error!]}</p>}
+              <button type="submit" disabled={busy || !client || !canSubmit} className="moderator-studio-primary w-full">
                 {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}{busy ? copy.loading : copy.signIn}
               </button>
             </form>
+            <button type="button" disabled={busy} className="moderator-studio-chip mt-3" onClick={() => { setPassword(""); setPinError(false); setError(null); setPasswordChanged(false); setRecoveryMode(value => !value); }}>{recoveryMode ? pinCopy.usePin : pinCopy.recovery}</button>
             <p className="mt-5 border-t border-[var(--border-line)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">{copy.restricted}</p>
           </section>
         ) : (
@@ -730,8 +749,9 @@ export default function ModeratorPage() {
                       <button type="submit" disabled={busy || !profileName.trim()} className="moderator-studio-primary">{studioCopy.saveProfile}</button>
                     </form>
                   </section>
+                  {client && <div className="moderator-studio-settings-card"><StudioPinSettings client={client} role="moderator" onSignOut={() => void endSession()}/></div>}
                   <section aria-labelledby="moderator-password-title" className="moderator-studio-settings-card">
-                    <h3 id="moderator-password-title" className="moderator-studio-settings-title"><KeyRound size={18} aria-hidden="true" />{passwordCopy.settings}</h3>
+                    <h3 id="moderator-password-title" className="moderator-studio-settings-title"><KeyRound size={18} aria-hidden="true" />{pinCopy.changeRecovery}</h3>
                     <form onSubmit={handlePasswordChange} className="mt-4 space-y-3" data-testid="moderator-password-change-form">
                       <label className="block min-w-0 space-y-1.5 text-xs font-semibold"><span>{passwordCopy.current}</span>
                         <input type="password" name="current-password" autoComplete="current-password" required value={currentPassword} onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(null); }} disabled={busy} className="moderator-studio-input" /></label>
