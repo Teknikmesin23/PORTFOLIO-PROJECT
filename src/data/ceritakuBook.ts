@@ -257,6 +257,14 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Ada kalanya aku merindukan diriku yang dahulu, ketika hidup belum dipenuhi begitu banyak pertanyaan dan rumah masih terasa sebagai tempat yang paling aman. Namun, aku mulai memahami bahwa waktu tidak dapat diminta untuk kembali. Yang dapat kulakukan adalah menjaga kenangan itu, membawa kebaikan yang pernah kuterima, dan belajar menciptakan kembali rasa aman di dalam diriku sendiri, meskipun dunia di sekitarku telah berubah."
+      },
+      {
+        "kind": "text",
+        "text": "Perlahan, arti pulang bagiku tidak lagi bergantung sepenuhnya pada sebuah alamat. Pulang juga berarti menemukan ketenangan setelah hari yang panjang, berani mengakui bahwa diri sendiri sedang lelah, dan memberi ruang bagi hati untuk menerima apa yang tidak mampu kita ubah. Aku belum selalu berhasil melakukannya, tetapi aku ingin percaya bahwa setiap langkah yang kutempuh dengan kesabaran dapat membawaku lebih dekat kepada kehidupan yang ingin kubangun."
+      },
+      {
+        "kind": "text",
         "text": "Buku ini bermula dari perjalanan itu. Dari seorang anak yang tumbuh dengan cinta dan harapan, kemudian belajar menghadapi kehilangan, memahami arti pertemuan, dan menemukan kembali keberanian untuk melangkah. Jika hari ini aku masih memiliki banyak hal yang belum berhasil kuwujudkan, setidaknya aku masih memiliki kesempatan untuk mencoba. Dan selama kesempatan itu masih ada, aku percaya bahwa ceritaku belum selesai."
       }
     ]
