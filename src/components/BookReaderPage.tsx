@@ -945,16 +945,20 @@ export default function BookReaderPage({
     const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
     if (pageNumber === undefined) return text;
     const chapterEntry = /^Bab ([IVX]+): (.+)$/.exec(text);
+    const sectionEntry = !chapterEntry ? /^([^:]+): (.+)$/.exec(text) : null;
     const entryLabel = chapterEntry ? 'BAB ' + chapterEntry[1] : '';
-    const entryTitle = chapterEntry ? chapterEntry[2] : text.replace(': ', ' ');
+    const entryTitle = chapterEntry ? chapterEntry[2] : sectionEntry ? sectionEntry[2] : text;
     return (
-      <span className="br-toc-entry grid grid-cols-[3.2rem_minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left text-[13px] font-semibold leading-[1.15]">
+      <span className="br-toc-entry grid grid-cols-[3.2rem_minmax(0,1fr)_1.8rem] items-end gap-x-2 text-left text-[13px] font-normal leading-[1.15]">
         {entryLabel && <span className="whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
-          <SingleLineTocTitle title={entryTitle} />
+          {sectionEntry && <span className="shrink-0 whitespace-nowrap font-semibold">{sectionEntry[1]}</span>}
+          <span className={chapterEntry || sectionEntry ? 'min-w-0 font-normal' : 'min-w-0 font-semibold'}>
+            <SingleLineTocTitle title={entryTitle} />
+          </span>
           <span aria-hidden="true" className="mb-[0.43em] min-w-[1.75rem] flex-1 shrink-0 border-b border-dotted border-current opacity-40 sm:min-w-[2.25rem]" />
         </span>
-        <span className="shrink-0 text-right tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
+        <span className="shrink-0 text-right font-semibold tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
       </span>
     );
   };
