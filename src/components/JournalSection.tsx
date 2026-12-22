@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState, useEffect, useRef } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
@@ -130,30 +130,251 @@ const JOURNAL_CARD_COPY = {
   }
 };
 
+const JOURNAL_RECORDS = {
+  "doc-polimesin-cnc-h13": {
+    "published": "2026-02-28",
+    "received": "2025-08-07",
+    "reviewed": "2025-11-20",
+    "accepted": "2026-02-04",
+    "pages": "83–91",
+    "volume": "24",
+    "issue": "1",
+    "articleId": "7558",
+    "publisher": "Politeknik Negeri Lhokseumawe",
+    "printIssn": "1693-5462",
+    "onlineIssn": "2549-1199",
+    "license": "CC BY-SA 4.0",
+    "keywords": "Artificial neural network · CNC turning · Surface roughness · Resultant force · Predictive modeling",
+    "rank": "SINTA 2"
+  },
+  "doc-jrm-pca-kmeans": {
+    "published": "2025-08-31",
+    "received": "2025-06-21",
+    "reviewed": "",
+    "accepted": "2025-08-23",
+    "pages": "279–288",
+    "volume": "20",
+    "issue": "2",
+    "articleId": "6709",
+    "publisher": "Politeknik Negeri Semarang",
+    "printIssn": "1411-6863",
+    "onlineIssn": "2540-7678",
+    "license": "CC BY-NC-SA 4.0",
+    "keywords": "Clustering · CO₂ emissions · Data analysis · Fuel consumption · Machine learning",
+    "rank": "SINTA 3"
+  }
+} as Record<string, {published:string;received:string;reviewed:string;accepted:string;pages:string;volume:string;issue:string;articleId:string;publisher:string;printIssn:string;onlineIssn:string;license:string;keywords:string;rank:string}>;
+const JOURNAL_DETAIL_COPY: Record<SupportedLanguage, string[]> = {
+  "en": [
+    "View details",
+    "Close",
+    "Publication details",
+    "Published",
+    "Received",
+    "Reviewed",
+    "Accepted",
+    "Volume",
+    "Issue",
+    "Pages",
+    "Article ID",
+    "Publisher",
+    "Print ISSN",
+    "Online ISSN",
+    "Affiliation",
+    "License",
+    "Keywords",
+    "Accreditation",
+    "Original language",
+    "English"
+  ],
+  "id": [
+    "Lihat detail",
+    "Tutup",
+    "Detail publikasi",
+    "Terbit",
+    "Diterima naskah",
+    "Ditinjau",
+    "Disetujui",
+    "Volume",
+    "Nomor",
+    "Halaman",
+    "ID artikel",
+    "Penerbit",
+    "ISSN cetak",
+    "ISSN elektronik",
+    "Afiliasi",
+    "Lisensi",
+    "Kata kunci",
+    "Akreditasi",
+    "Bahasa asli",
+    "Inggris"
+  ],
+  "zh-CN": [
+    "查看详情",
+    "关闭",
+    "出版详情",
+    "发表日期",
+    "收稿日期",
+    "审阅日期",
+    "录用日期",
+    "卷",
+    "期",
+    "页码",
+    "文章编号",
+    "出版机构",
+    "印刷 ISSN",
+    "电子 ISSN",
+    "作者单位",
+    "许可协议",
+    "关键词",
+    "认证等级",
+    "原文语言",
+    "英语"
+  ],
+  "ja": [
+    "詳細を見る",
+    "閉じる",
+    "出版情報",
+    "公開日",
+    "受領日",
+    "査読日",
+    "採択日",
+    "巻",
+    "号",
+    "ページ",
+    "論文 ID",
+    "出版社",
+    "印刷版 ISSN",
+    "電子版 ISSN",
+    "所属",
+    "ライセンス",
+    "キーワード",
+    "認定",
+    "原文言語",
+    "英語"
+  ],
+  "ko": [
+    "상세 보기",
+    "닫기",
+    "출판 정보",
+    "발행일",
+    "접수일",
+    "심사일",
+    "게재 승인일",
+    "권",
+    "호",
+    "페이지",
+    "논문 ID",
+    "출판사",
+    "인쇄 ISSN",
+    "전자 ISSN",
+    "소속",
+    "라이선스",
+    "키워드",
+    "인증 등급",
+    "원문 언어",
+    "영어"
+  ],
+  "ru": [
+    "Подробнее",
+    "Закрыть",
+    "Сведения о публикации",
+    "Опубликовано",
+    "Получено",
+    "Рецензирование",
+    "Принято",
+    "Том",
+    "Выпуск",
+    "Страницы",
+    "ID статьи",
+    "Издатель",
+    "Печатный ISSN",
+    "Электронный ISSN",
+    "Организация",
+    "Лицензия",
+    "Ключевые слова",
+    "Аккредитация",
+    "Язык оригинала",
+    "Английский"
+  ]
+};
+type JournalDoc = typeof ARCHIVE_STATIC_DOCUMENTS[number];
+
+function JournalCover({doc, compact = false}: {doc: JournalDoc; compact?: boolean}) {
+  const meta = JOURNAL_COVER_META[doc.id];
+  return (<div className="relative aspect-[3/4] overflow-hidden rounded-[6px_12px_12px_6px] border border-white/10 shadow-[0_26px_52px_-20px_rgba(0,0,0,.48)] transition-transform group-hover:-translate-y-1 motion-reduce:transform-none" style={{backgroundColor:meta?.color || '#241918',color:'#f5f1ea'}}>
+              <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[8px]" style={{background:meta?.accent}}/>
+              <svg viewBox="0 0 240 320" aria-hidden="true" className="absolute inset-0 h-full w-full opacity-25" fill="none" stroke={meta?.accent || '#e84a2d'} strokeWidth="1">
+                <circle cx="208" cy="242" r="83"/><circle cx="208" cy="242" r="65"/><circle cx="208" cy="242" r="44"/><path d="M14 267 65 225 104 242 165 193 215 207 242 172M14 285 65 243 104 260 165 211 215 225 242 190" />
+              </svg>
+              <div className={`relative flex h-full flex-col justify-between ${compact ? "p-3 pl-4" : "p-5 pl-6 sm:p-6 sm:pl-7"}`}>
+                <div><span className="font-ea-mono text-[9px] tracking-widest opacity-80">{doc.year} · {meta?.volume}</span><p className="mt-2 text-[11px] font-semibold leading-tight">{meta?.journal || doc.source}</p><span className="mt-3 block h-px w-10" style={{background:meta?.accent}}/></div>
+                <div className={`font-ea-display font-black leading-[.97] tracking-tight ${compact ? "text-[20px]" : "text-[clamp(22px,3vw,36px)]"}`}>{meta?.lines.map(line=><span key={line} className="block">{line}</span>)}</div>
+                <div><p className="font-ea-mono text-[9px] leading-snug tracking-wide opacity-85">SUNARDI · DAFFA ZAIN</p><p className="mt-2 text-[9px] opacity-70">{doc.code}</p></div>
+              </div>
+            </div>);
+}
+
+function JournalDetails({doc, language, categoryLabel, onClose}: {doc: JournalDoc; language: SupportedLanguage; categoryLabel:string; onClose:()=>void}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const labels = JOURNAL_CARD_COPY[language] || JOURNAL_CARD_COPY.en;
+  const l = JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
+  const meta = JOURNAL_COVER_META[doc.id];
+  const record = JOURNAL_RECORDS[doc.id];
+  const abs = JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en;
+  const date = (value:string) => new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));
+  const fields = [[l[3],date(record.published)],[l[4],date(record.received)],...(record.reviewed ? [[l[5],date(record.reviewed)]]:[]),[l[6],date(record.accepted)],[l[7],record.volume],[l[8],record.issue],[l[9],record.pages],[l[10],record.articleId],[l[17],record.rank],[l[12],record.printIssn],[l[13],record.onlineIssn],[l[15],record.license],[l[18],l[19]]];
+  useEffect(()=>{const dialog=ref.current;if(!dialog)return;const prior=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=prior;};},[]);
+  return (
+    <dialog ref={ref} data-testid="journal-details-modal" aria-labelledby="journal-detail-title"
+      onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}}
+      className="liquid-glass-card m-auto overflow-y-auto rounded-[28px] border border-[var(--border-line)] bg-[var(--bg-muted)] p-4 text-[var(--text-ink)] shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm sm:p-6"
+      style={{width:'min(1060px, calc(100% - 24px))',maxHeight:'calc(100dvh - 24px)',maxWidth:'none',scrollbarWidth:'thin'}}>
+      <button type="button" autoFocus aria-label={l[1]} onClick={onClose} className="liquid-glass-pill-btn absolute top-3 right-3 z-10 grid h-9 w-9 place-items-center rounded-full"><X className="h-4 w-4" aria-hidden="true"/></button>
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[180px_minmax(0,1fr)] md:gap-6">
+        <aside className="mx-auto w-[156px] md:w-full md:pr-3"><JournalCover doc={doc} compact/></aside>
+        <div className="min-w-0">
+          <p className="font-ea-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">{categoryLabel} · {l[2]}</p>
+          <h2 id="journal-detail-title" className="mt-2 break-words font-serif text-[23px] font-semibold leading-[1.18] sm:text-[30px] md:pr-7">{doc.title}</h2>
+          <p className="mt-2 text-sm font-semibold">{meta.author}</p>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{doc.source} · {meta.volume}</p>
+          <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-line)] bg-[var(--bg-muted)]/30 p-1.5 sm:grid-cols-3">
+            {fields.map(([label,value])=><div key={label} className="min-w-0 rounded-xl border border-[var(--border-line)]/60 px-2 py-2 text-center"><p className="font-ea-mono text-[9px] uppercase tracking-wide text-[var(--text-muted)]">{label}</p><p className="mt-1 break-words text-[12px] font-semibold">{value}</p></div>)}
+            <div className="col-span-2 min-w-0 rounded-xl border border-[var(--border-line)]/60 px-2 py-2 text-center"><p className="font-ea-mono text-[9px] text-[var(--text-muted)]">DOI</p><a className="mt-1 block break-all text-xs font-semibold hover:text-[var(--accent-text)]" href={'https://doi.org/'+meta.doi} target="_blank" rel="noopener noreferrer">{meta.doi}</a></div>
+          </div>
+          <dl className="mt-3 space-y-2 text-[12px]">
+            {[[l[11],record.publisher],[l[14],'Universitas Muhammadiyah Yogyakarta'],[l[16],record.keywords]].map(([label,value])=><div key={label} className="flex flex-col gap-1 rounded-xl border border-[var(--border-line)]/60 px-3 py-2 sm:flex-row sm:gap-3"><dt className="font-ea-mono text-[10px] uppercase tracking-wide text-[var(--text-muted)] sm:w-[120px] sm:shrink-0">{label}</dt><dd className="break-words">{value}</dd></div>)}
+          </dl>
+          <p className="font-ea-mono mt-4 text-[10px] font-semibold uppercase tracking-[0.13em] text-[var(--accent-text)]">{labels.abstract}</p>
+          <p lang={language} className="mt-1 text-[13px] leading-[1.65] md:text-justify">{abs}</p>
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--border-line)] pt-3">
+            <button type="button" onClick={onClose} className="liquid-glass-pill-btn min-h-[44px] rounded-full px-3 text-[11px] font-semibold uppercase">{l[1]}</button>
+            <a href={doc.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-3 text-center text-[11px] font-semibold uppercase text-white"><BookOpen className="h-4 w-4 shrink-0" aria-hidden="true"/>{labels.read}</a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE_STATIC_DOCUMENTS[number]; language: SupportedLanguage; categoryLabel: string}) {
   const meta = JOURNAL_COVER_META[doc.id];
   const labels = JOURNAL_CARD_COPY[language] || JOURNAL_CARD_COPY.en;
+  const d = JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
+  const record = JOURNAL_RECORDS[doc.id];
+  const [details, setDetails] = useState(false);
+  const date = new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(record.published+'T00:00:00Z'));
   const abs = JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en;
   return (
     <article data-testid={'archive-journal-card-' + doc.id} className="liquid-glass-card relative overflow-hidden rounded-[28px] p-5 sm:p-7 lg:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--accent)]/[0.06] blur-3xl dark:bg-[var(--accent)]/[0.11]" />
       <div className="relative grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(210px,29%)_minmax(0,1fr)] lg:gap-9">
         <div className="mx-auto w-full max-w-[210px] md:max-w-[270px]">
-          <a href={doc.url} target="_blank" rel="noopener noreferrer" aria-label={labels.read + ': ' + doc.title}
+          <button type="button" onClick={()=>setDetails(true)} aria-label={d[0] + ': ' + doc.title}
             className="group relative block w-full rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4">
             <span aria-hidden="true" className="absolute inset-y-[5px] -right-[5px] w-[8px] rounded-r-[4px] border-y border-r border-black/10 bg-gradient-to-r from-[#dfd6c6] via-[#f2ece0] to-[#d6ccb8]" />
-            <div className="relative aspect-[3/4] overflow-hidden rounded-[6px_12px_12px_6px] border border-white/10 shadow-[0_26px_52px_-20px_rgba(0,0,0,.48)] transition-transform group-hover:-translate-y-1 motion-reduce:transform-none" style={{backgroundColor:meta?.color || '#241918',color:'#f5f1ea'}}>
-              <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[8px]" style={{background:meta?.accent}}/>
-              <svg viewBox="0 0 240 320" aria-hidden="true" className="absolute inset-0 h-full w-full opacity-25" fill="none" stroke={meta?.accent || '#e84a2d'} strokeWidth="1">
-                <circle cx="208" cy="242" r="83"/><circle cx="208" cy="242" r="65"/><circle cx="208" cy="242" r="44"/><path d="M14 267 65 225 104 242 165 193 215 207 242 172M14 285 65 243 104 260 165 211 215 225 242 190" />
-              </svg>
-              <div className="relative flex h-full flex-col justify-between p-5 pl-6 sm:p-6 sm:pl-7">
-                <div><span className="font-ea-mono text-[9px] tracking-widest opacity-80">{doc.year} · {meta?.volume}</span><p className="mt-2 text-[11px] font-semibold leading-tight">{meta?.journal || doc.source}</p><span className="mt-3 block h-px w-10" style={{background:meta?.accent}}/></div>
-                <div className="font-ea-display text-[clamp(22px,3vw,36px)] font-black leading-[.97] tracking-tight">{meta?.lines.map(line=><span key={line} className="block">{line}</span>)}</div>
-                <div><p className="font-ea-mono text-[9px] leading-snug tracking-wide opacity-85">SUNARDI · DAFFA ZAIN</p><p className="mt-2 text-[9px] opacity-70">{doc.code}</p></div>
-              </div>
-            </div>
-          </a>
+            <JournalCover doc={doc}/>
+          </button>
         </div>
         <div className="min-w-0">
           <span className="font-ea-mono inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-text)]"><FileText className="h-3.5 w-3.5" aria-hidden="true"/>{categoryLabel}</span>
@@ -163,14 +384,16 @@ function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE
           <p className="font-ea-mono mt-4 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">{labels.abstract}</p>
           <p lang={language} className="mt-1.5 text-[14px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify lg:text-[15px]">{abs}</p>
           <div className="mt-4 grid grid-cols-1 gap-2 text-[12px] font-medium text-[var(--text-ink)]/85 sm:grid-cols-2">
-            <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center">{doc.code} · {doc.year} · {doc.formatLabel}</span>
+            <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center">{doc.code} · {date} · {d[9]} {record.pages}</span>
             <a href={'https://doi.org/' + meta?.doi} target="_blank" rel="noopener noreferrer" className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center break-all hover:text-[var(--accent-text)]">{labels.doi}: {meta?.doi}</a>
           </div>
-          <div className="mt-5 border-t border-[var(--border-line)] pt-4">
+          <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[var(--border-line)] pt-4 sm:grid-cols-2">
             <a href={doc.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68)] hover:opacity-95"><BookOpen className="h-3.5 w-3.5" aria-hidden="true"/>{labels.read}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></a>
+            <button type="button" onClick={()=>setDetails(true)} className="liquid-glass-pill-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 text-[11px] font-semibold uppercase tracking-wide"><Info className="h-3.5 w-3.5" aria-hidden="true"/>{d[0]}</button>
           </div>
         </div>
       </div>
+      {details && <JournalDetails doc={doc} language={language} categoryLabel={categoryLabel} onClose={()=>setDetails(false)}/>}
     </article>
   );
 }
