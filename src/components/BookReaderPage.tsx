@@ -819,7 +819,7 @@ function SignatureArtwork({
           className="h-full w-full select-none object-contain object-center dark:invert dark:brightness-110"
         />
       {showSeal && (
-        <svg data-testid="book-author-seal" role="img" aria-label="Personal author seal ANDZ, Independent Author, 2026" viewBox="0 0 100 100" className="pointer-events-none absolute bottom-0 right-0 z-10 h-[73px] w-[73px] text-[#856747] opacity-[0.56] sm:h-[80px] sm:w-[80px] dark:text-[#c6a878]" style={{ transform: "rotate(-8deg)" }}>
+        <svg data-testid="book-author-seal" role="img" aria-label="Personal author seal ANDZ, Independent Author, 2026" viewBox="0 0 100 100" className="pointer-events-none absolute bottom-0 right-0 z-10 h-[73px] w-[73px] text-[#856747] opacity-[0.40] sm:h-[80px] sm:w-[80px] dark:text-[#c6a878]" style={{ transform: "rotate(-8deg)" }}>
           <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.55" fill="none" />
           <circle cx="50" cy="50" r="41" stroke="currentColor" strokeWidth="0.7" strokeDasharray="1.4 1.6" fill="none" />
           <defs>
