@@ -501,7 +501,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
-        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : beforeSignature && ch.slug === 'kata-pengantar' ? 3 : 1, !!block.italic, !block.continued);
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : beforeSignature && ch.slug === 'kata-pengantar' ? 3 : 2, !!block.italic, !block.continued);
         if (parts) {
           const [head, tail, justifyTail] = parts;
           emit({
