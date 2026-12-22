@@ -634,7 +634,7 @@ export default function ModeratorPage() {
     const canManage=!comment.isDeleted&&!comment.isAdmin&&(!moderator||isOwnModeratorComment);
     return (
       <article key={comment.id} className={`moderator-studio-message ${!comment.isDeleted&&comment.isAdmin ? 'ms-owner-message' : moderator ? 'moderator-studio-message-verified' : ''}`}>
-        <StudioAvatar name={comment.authorName} url={comment.avatarUrl ?? (isOwnModeratorComment ? identity?.avatarUrl ?? null : null)} className="moderator-studio-avatar-sm" />
+        <StudioAvatar name={comment.authorName} url={comment.avatarUrl ?? (isOwnModeratorComment ? identity?.avatarUrl ?? null : null)} className={'moderator-studio-avatar-sm'+(moderator?' ms-moderator-avatar':'')} />
         <div className="ms-message-body">
           <div className="ms-message-meta">
             <span className={'ms-message-author '+(!comment.isDeleted&&comment.isAdmin?'ea-admin-shimmer-text ms-owner-name':moderator?'ms-moderator-name':'')}>{comment.authorName}</span>
@@ -720,10 +720,10 @@ export default function ModeratorPage() {
                   <span>Dashboard</span>{compactNav?<PanelLeftOpen size={14}/>:<PanelLeftClose size={14}/>}
                 </button>
               </div>
-              <nav aria-label={studioCopy.dashboard} className="moderator-studio-nav">
-                <button type="button" disabled={busy} title={studioCopy.workspace} aria-label={studioCopy.workspace} aria-current={view === 'comments' ? 'page' : undefined} onClick={() => openView('comments')}><StudioNavGlyph name="legacy-comments"/><span>{studioCopy.workspace}</span><span className="moderator-studio-count">{threads.length}</span></button>
-                <button type="button" disabled={busy} title={studioCopy.privateRoom} aria-label={studioCopy.privateRoom} aria-current={view === 'private' ? 'page' : undefined} onClick={() => openView('private')}><StudioNavGlyph name="private-room"/><span>{studioCopy.privateRoom}</span></button>
-                <button type="button" disabled={busy} title={studioCopy.settings} aria-label={studioCopy.settings} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => openView('settings')}><StudioNavGlyph name="legacy-settings"/><span>{studioCopy.settings}</span></button>
+              <nav aria-label={studioCopy.dashboard} className="moderator-studio-nav pa-quicknav pa-unified-nav">
+                <button type="button" disabled={busy} title={studioCopy.workspace} aria-label={studioCopy.workspace} aria-current={view === 'comments' ? 'page' : undefined} aria-pressed={view === 'comments'} onClick={() => openView('comments')}><StudioNavGlyph name="legacy-comments"/><span>{studioCopy.workspace}</span><span className="moderator-studio-count">{threads.length}</span></button>
+                <button type="button" disabled={busy} title={studioCopy.privateRoom} aria-label={studioCopy.privateRoom} aria-current={view === 'private' ? 'page' : undefined} aria-pressed={view === 'private'} onClick={() => openView('private')}><StudioNavGlyph name="private-room"/><span>{studioCopy.privateRoom}</span></button>
+                <button type="button" disabled={busy} title={studioCopy.settings} aria-label={studioCopy.settings} aria-current={view === 'settings' ? 'page' : undefined} aria-pressed={view === 'settings'} onClick={() => openView('settings')}><StudioNavGlyph name="legacy-settings"/><span>{studioCopy.settings}</span></button>
               </nav>
               <div className="ms-account-footer"><div className="moderator-studio-verified-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl}/></div><div className="min-w-0"><strong className="ms-moderator-name">{identity.displayName}</strong>{verifiedBadge(false)}<small>{copy.moderator}</small></div></div>
             </aside>
@@ -742,7 +742,7 @@ export default function ModeratorPage() {
               {view === 'comments' && (
                 <div ref={splitRef} className={"moderator-studio-discussions"+(resizing?" ms-resizing":"")} style={{"--ms-list-width":listWidth+"%"} as CSSProperties}>
                   <section aria-labelledby="moderator-discussions-title" className="moderator-studio-thread-list">
-                    <h3 id="moderator-discussions-title" className="moderator-studio-panel-label">{copy.threads} ({visibleThreads.length})</h3>
+                    <header id="moderator-discussions-title" className="moderator-studio-panel-label ms-list-heading"><div><strong>{language==='id'?'Komentar':language==='en'?'Comments':copy.threads}</strong><small>{visibleThreads.length} {copy.threads.toLowerCase()}</small></div></header>
                     <div className="moderator-studio-filters"><label className="ms-search"><Search size={14} aria-hidden="true"/><input type="search" aria-label={filters[0]} placeholder={filters[0]} value={threadSearch} onChange={event=>setThreadSearch(event.target.value)} className="moderator-studio-input"/></label><select title={filters[1]} aria-label={filters[1]} value={threadFilter} onChange={event=>setThreadFilter(event.target.value as typeof threadFilter)} className="moderator-studio-input">{(['all','admin','visitor','needs'] as const).map((v,i)=><option key={v} value={v}>{filters[i+1]}</option>)}</select></div>
                     <div className="moderator-studio-scroll moderator-studio-thread-scroll">
                       {visibleThreads.length === 0 && <p className="py-5 text-sm text-[var(--text-muted)]">{busy ? copy.loading : threads.length?filters[5]:copy.empty}</p>}
@@ -761,7 +761,7 @@ export default function ModeratorPage() {
                   </section>
                   <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={21} aria-valuemax={55} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(21,Math.min(55,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?21:55);}}} onDoubleClick={()=>setListWidth(29)}><span/></div>
                   <section aria-label={studioCopy.conversation} className="moderator-studio-conversation">
-                    <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name">{selected.root.authorName}{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{selected.replies.length} {copy.replies}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
+                    <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name">{selected.root.authorName}{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{language==='id'?'Komentar publik':language==='en'?'Public comment':studioCopy.workspace} · {selected.replies.length} {copy.replies.toLowerCase()}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
                     {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
                       <>
                         <div className="moderator-studio-scroll moderator-studio-message-scroll">

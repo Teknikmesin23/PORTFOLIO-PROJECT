@@ -80,3 +80,8 @@
 .studio-shortcut-security{display:flex;align-items:flex-start;gap:5px}
 .studio-shortcut-links{padding-top:8px;border-top:1px solid var(--pa-glass-line,var(--border-line))}
 @media(max-width:700px){.studio-shortcuts-dual{grid-template-columns:minmax(0,1fr)}}
+
+/* Profile avatars are circles throughout both account studios, including crop previews. */
+.pa-shell .studio-avatar-preview,.studio-avatar-preview,.studio-account-active>div:first-child{border-radius:50%!important;aspect-ratio:1;overflow:hidden}
+.studio-avatar-preview img,.studio-account-active>div:first-child img{border-radius:50%;object-fit:cover!important;object-position:center}
+.studio-avatar-preview{border:2px solid #0d9488!important;box-shadow:0 0 0 2px #0d948820,0 4px 14px -7px #0d948877}

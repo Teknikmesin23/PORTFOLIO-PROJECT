@@ -401,3 +401,23 @@
 .moderator-studio .ms-login-overlay .ms-login-card{max-height:calc(100dvh - 40px)}
 .moderator-studio .ms-recovery-inline{color:var(--accent-text,var(--accent));font-size:12px;text-decoration:none}
 .moderator-studio .ms-recovery-inline:hover{text-decoration:underline}
+
+/* Use the same menu selection, message materials and typography as the owner's workspace. */
+.moderator-studio.pa-shell .pa-unified-nav.moderator-studio-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin:0;padding:0;align-content:start}
+.moderator-studio.pa-shell .pa-unified-nav.moderator-studio-nav button{display:flex;align-items:center;height:35px;min-height:35px;gap:8px;font-size:12px!important;padding:4px 6px;box-sizing:border-box}
+.moderator-studio.pa-shell .pa-unified-nav.moderator-studio-nav button[aria-pressed=true]{color:var(--text-ink);background:var(--pa-glass-selected);border:1px solid var(--pa-glass-selected-line);box-shadow:var(--pa-glass-shine)}
+.moderator-studio.pa-shell .ms-compact .pa-unified-nav.moderator-studio-nav button{justify-content:center;padding:3px}
+.moderator-studio.pa-shell .pa-unified-nav.moderator-studio-nav .pa-nav-art{width:26px;height:26px;min-width:26px;border-radius:8px}
+.moderator-studio .moderator-studio-avatar,.moderator-studio .moderator-studio-verified-avatar,.moderator-studio .ms-dashboard-avatar,.moderator-studio .ms-account-footer .moderator-studio-verified-avatar{border-radius:50%!important;aspect-ratio:1;overflow:hidden}
+.moderator-studio .moderator-studio-verified-avatar,.moderator-studio .ms-moderator-avatar{border:1.5px solid #0d9488!important;box-shadow:0 0 0 1px #0d948830,0 0 12px -6px #0d948855}
+.moderator-studio .ms-account-footer .moderator-studio-avatar img,.moderator-studio .ms-dashboard-avatar .moderator-studio-avatar img,.moderator-studio .moderator-studio-verified-avatar .moderator-studio-avatar img,.moderator-studio .ms-moderator-avatar img{object-fit:cover!important;object-position:center!important;border-radius:50%;padding:0!important}
+.moderator-studio .moderator-studio-avatar-sm{width:36px;height:36px;flex:0 0 36px}
+.moderator-studio .ms-message-body{max-width:calc(100% - 44px)}
+.moderator-studio .ms-chat-bubble{max-width:min(100%,620px);padding:11px 14px;line-height:1.58!important;border-radius:16px 16px 16px 5px;box-shadow:var(--pa-glass-shine),0 5px 12px -9px #0004}
+.moderator-studio .ms-owner-message .ms-chat-bubble{border-radius:16px 16px 5px 16px}
+.moderator-studio .moderator-studio-message-verified .ms-chat-bubble{border-color:#71b9aa;background:linear-gradient(155deg,#f0fdf9,#def4ee);box-shadow:var(--pa-glass-shine),0 6px 15px -12px #0d9488}
+.dark .moderator-studio .moderator-studio-message-verified .ms-chat-bubble{background:linear-gradient(155deg,#213e3d,#1c3233);border-color:#408f83}
+.ms-list-heading>div{min-width:0;display:grid;gap:3px}
+.ms-list-heading strong,.ms-conversation-heading strong{font-size:14px;font-weight:700;line-height:1.25}
+.ms-list-heading small,.ms-conversation-heading small{font-size:10px;font-weight:500;line-height:1.25;color:var(--text-muted);margin:0}
+.moderator-studio .ms-list-heading,.moderator-studio .ms-conversation-heading{height:54px;min-height:54px;box-shadow:var(--pa-glass-shine)}
