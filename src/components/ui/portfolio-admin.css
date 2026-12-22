@@ -803,3 +803,7 @@
 .pa-shell .pa-nav-unread{position:absolute;right:4px;top:2px;z-index:1;pointer-events:none}
 .pa-shell .pa-compact-nav .pa-nav-unread{right:0;top:0}
 @media(prefers-reduced-motion:reduce){.pa-shell .pc-mail .pc-owner-name.ea-admin-shimmer-text{color:var(--text-ink);-webkit-text-fill-color:var(--text-ink)}.pa-shell .pc-mail .pc-owner .pc-message,.pa-shell .pc-mail .pc-owner-thread{animation:none!important}}
+
+.pa-shell .pc-inbox .pc-message.pc-message-pinned{position:relative;padding-right:30px}
+.pa-shell .pc-inbox .pc-bubble-pin{position:absolute;right:9px;top:9px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-text);line-height:1}
+.pa-shell .pc-inbox .pc-list-pin{display:inline-flex;flex:none;color:var(--accent-text);margin:0;line-height:1}
