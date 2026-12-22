@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ExternalLink, Keyboard, RotateCcw, ShieldCheck } from 'lucide-react';
+import './studio-account-settings.css';
+import './admin-login-dialog.css';
+import { AlertCircle, Check, ExternalLink, Keyboard, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useLocale } from '@/src/context/PreferencesContext';
 import { isEditableEventTarget } from '@/src/utils/adminTriggers';
 import {
@@ -19,8 +21,8 @@ const labels:Record<string,Copy>={
  ko:{title:'스튜디오 키보드 단축키',description:'두 로그인 페이지의 단축키를 설정하세요.',owner:'소유자',moderator:'댓글 관리자',active:'현재',record:'단축키 기록',recording:'키 기록 중…',finish:'기록 완료',save:'저장',reset:'초기화',resetAll:'모두 초기화',saved:'이 브라우저에 저장했습니다.',resetBoth:'충돌을 방지하기 위해 둘 다 초기화했습니다.',invalid:'안전하지 않거나 지원하지 않는 키입니다. Shift + 영문/숫자(마지막 키로 Tab, Enter, Space 가능) 또는 Ctrl + Alt + Shift + 영문만 사용하세요.',conflict:'소유자와 댓글 관리자 단축키가 같거나 동일한 접두 순서를 가질 수 없습니다.',storage:'브라우저 저장 공간을 사용할 수 없습니다.',directOwner:'소유자 로그인',directModerator:'댓글 관리자 로그인',instructions:'Shift(또는 Ctrl + Alt + Shift)를 누른 채 영문/숫자 1~3개를 순서대로 누른 뒤 3초 이내에 놓으세요. Shift에서는 영문/숫자 뒤의 마지막 키로만 Tab, Enter, Space를 사용할 수 있습니다. 단독 사용 및 다른 탐색 키/수정 키 조합은 사용할 수 없습니다. Ctrl + Alt + Shift는 영문만 지원합니다.',browser:'이 브라우저에만 저장됩니다.',notAuth:'단축키는 이동 기능이며 인증은 필수입니다. 직접 링크는 항상 사용할 수 있습니다.',preset:'프리셋'},
  ru:{title:'Клавиатурные сочетания студии',description:'Настройте сочетания для обеих страниц входа.',owner:'Владелец',moderator:'Модератор',active:'Текущее',record:'Записать сочетание',recording:'Запись клавиш…',finish:'Завершить запись',save:'Сохранить',reset:'Сбросить',resetAll:'Сбросить оба',saved:'Сочетание сохранено в этом браузере.',resetBoth:'Оба сочетания сброшены во избежание конфликта.',invalid:'Небезопасное или неподдерживаемое сочетание. Используйте Shift + буквы/цифры (Tab, Enter или пробел только в конце после буквы/цифры) либо Ctrl + Alt + Shift + буквы.',conflict:'Сочетания владельца и модератора не могут совпадать или иметь общий префикс.',storage:'Хранилище браузера недоступно.',directOwner:'Вход владельца',directModerator:'Вход модератора',instructions:'Удерживайте Shift (или Ctrl + Alt + Shift), нажмите 1–3 буквы или цифры по очереди, затем отпустите клавиши в течение трёх секунд. При Shift Tab, Enter или пробел допустимы только последней клавишей после буквы/цифры. Отдельное нажатие, прочие навигационные клавиши и сочетания зарезервированы. Ctrl + Alt + Shift — только буквы.',browser:'Настройки сохраняются только в этом браузере.',notAuth:'Сочетания служат только для навигации. Вход обязателен; прямые ссылки всегда доступны.',preset:'Предустановки'}
 };
-const pill='liquid-glass-pill-btn inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold';
-const keyClass='inline-flex min-w-8 items-center justify-center rounded-md border border-[var(--border-line)] bg-[var(--bg-muted)] px-1.5 py-1 font-mono text-[11px] font-semibold shadow-sm';
+const pill='studio-shortcut-button liquid-glass-pill-btn inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold';
+const keyClass='studio-keycap inline-flex min-w-8 items-center justify-center rounded-md border border-[var(--border-line)] bg-[var(--bg-muted)] px-1.5 py-1 font-mono text-[11px] font-semibold shadow-sm';
 const modifierLabel={ctrl:'Ctrl',alt:'Alt',shift:'Shift',meta:'Meta'} as const;
 const getPair=()=>({owner:readStudioShortcut('owner'),moderator:readStudioShortcut('moderator')});
 type Pair=ReturnType<typeof getPair>;
@@ -82,25 +84,25 @@ export default function ModeratorShortcutSettings({roles=['owner','moderator']}:
   function choose(role:StudioShortcutRole,config:StudioShortcutConfig){finish();setDraft(d=>({...d,[role]:config}));setStatus(null);}
   const conflict=studioShortcutsConflict(draft.owner,draft.moderator);
   const showBoth=roles.includes('owner')&&roles.includes('moderator');
-  return <section className="liquid-glass-card space-y-4 rounded-[18px] border border-[var(--border-line)] p-4 sm:p-5" data-testid="moderator-shortcut-settings" aria-label={t.title}>
-    <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="flex items-center gap-2 text-sm font-bold"><Keyboard size={17} aria-hidden className="shrink-0 text-[var(--accent)]"/>{t.title}</h3><p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{showBoth?t.description:t[roles[0]??'moderator']}</p></div>
+  return <section className="liquid-glass-card studio-shortcuts-card" data-testid="moderator-shortcut-settings" aria-label={t.title}>
+    <div className="studio-shortcuts-header"><div className="min-w-0"><h3 className="flex items-center gap-2 text-sm font-bold"><Keyboard size={17} aria-hidden className="shrink-0 text-[var(--accent)]"/>{t.title}</h3><p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{showBoth?t.description:t[roles[0]??'moderator']}</p></div>
       {showBoth&&<button type="button" className={pill} onClick={()=>{finish();report(resetAllStudioShortcuts());}}><RotateCcw size={13}/>{t.resetAll}</button>}</div>
-    <div className="grid gap-3 md:grid-cols-2">{roles.map(role=><fieldset key={role} className="min-w-0 space-y-3 rounded-xl border border-[var(--border-line)] p-3">
-      <legend className="px-1 text-xs font-semibold uppercase tracking-wide">{t[role]}</legend>
-      <p className="text-xs text-[var(--text-muted)]">{t.active}: <span className="inline-flex"><Keycaps config={saved[role]}/></span></p>
-      <div className="flex min-h-11 items-center justify-center rounded-lg border border-dashed border-[var(--border-line)] px-2 py-2"><Keycaps config={draft[role]}/></div>
-      <div className="flex flex-wrap gap-1.5 items-center"><span className="text-xs text-[var(--text-muted)]">{t.preset}:</span>{(role==='owner'?[defaultStudioShortcut('owner')]:MODERATOR_SHORTCUT_PRESETS).map((preset,i)=><button key={i} type="button" disabled={recording!==null} className={pill+(sameStudioShortcut(draft[role],preset)?' border-[var(--accent)]':'')} onClick={()=>choose(role,preset)}><Keycaps config={preset}/></button>)}</div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" data-testid={'studio-shortcut-record-'+role} className={pill+(recording===role?' bg-[var(--accent-btn)] text-white':'')} disabled={recording!==null&&recording!==role} onClick={()=>recording===role?finish():begin(role)} aria-pressed={recording===role}><Keyboard size={14}/>{recording===role?t.finish:t.record}</button>
-        <button type="button" data-testid={'studio-shortcut-save-'+role} disabled={recording!==null||conflict} onClick={()=>report(saveStudioShortcut(role,draft[role]))} className={pill+' bg-[var(--accent-btn)] text-white disabled:opacity-50'}><Check size={14}/>{t.save}</button>
+    <div className={"studio-shortcuts-grid"+(showBoth?" studio-shortcuts-dual":"")}>{roles.map(role=><fieldset key={role} className="studio-shortcut-role">
+      <legend className="studio-shortcut-role-label">{t[role]}</legend>
+      <div className="studio-shortcut-current"><span>{t.active}</span><Keycaps config={saved[role]}/></div>
+      <div className={"studio-shortcut-preview"+(recording===role?" is-recording":"")}><Keycaps config={draft[role]}/></div>
+      <div className="studio-shortcut-presets"><span>{t.preset}</span>{(role==='owner'?[defaultStudioShortcut('owner')]:MODERATOR_SHORTCUT_PRESETS).map((preset,i)=><button key={i} type="button" disabled={recording!==null} className={pill+" studio-shortcut-preset"+(sameStudioShortcut(draft[role],preset)?' is-selected':'')} onClick={()=>choose(role,preset)}><Keycaps config={preset}/></button>)}</div>
+      <div className="studio-shortcut-actions">
+        <button type="button" data-testid={'studio-shortcut-record-'+role} className={pill+(recording===role?' studio-profile-primary':'')} disabled={recording!==null&&recording!==role} onClick={()=>recording===role?finish():begin(role)} aria-pressed={recording===role}><Keyboard size={14}/>{recording===role?t.finish:t.record}</button>
+        <button type="button" data-testid={'studio-shortcut-save-'+role} disabled={recording!==null||conflict} onClick={()=>report(saveStudioShortcut(role,draft[role]))} className={pill+' studio-profile-primary'}><Check size={14}/>{t.save}</button>
         <button type="button" className={pill} disabled={recording!==null} onClick={()=>report(showBoth?resetStudioShortcut(role):saveStudioShortcut(role,defaultStudioShortcut(role)))}><RotateCcw size={14}/>{t.reset}</button>
       </div>
       {recording===role&&<p role="status" className="text-xs font-semibold text-[var(--accent)]">{t.recording}</p>}
     </fieldset>)}</div>
-    {conflict&&<p role="alert" className="text-xs text-red-600 dark:text-red-400">{t.conflict}</p>}
+    {conflict&&<div role="alert" className="av-error"><AlertCircle size={16}/><span>{t.conflict}</span></div>}
     {status&&<p role={status.kind==='error'?'alert':'status'} className={'text-xs '+(status.kind==='error'?'text-red-600 dark:text-red-400':'text-emerald-700 dark:text-emerald-400')}>{status.message}</p>}
-    <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.instructions} {t.browser}</p>
-    <p className="flex items-start gap-2 text-xs leading-relaxed text-[var(--text-muted)]"><ShieldCheck size={15} aria-hidden className="mt-0.5 shrink-0 text-[var(--accent)]"/><span>{t.notAuth}</span></p>
-    <div className="flex flex-wrap gap-2">{roles.includes('owner')&&<a className={pill} href="/admin" target="_blank" rel="noopener noreferrer">{t.directOwner}<ExternalLink size={13}/></a>}{roles.includes('moderator')&&<a className={pill} href="/moderator" target="_blank" rel="noopener noreferrer">{t.directModerator}<ExternalLink size={13}/></a>}</div>
+    <p className="studio-shortcut-note">{t.instructions} {t.browser}</p>
+    <p className="studio-shortcut-note studio-shortcut-security"><ShieldCheck size={15} aria-hidden className="mt-0.5 shrink-0 text-[var(--accent)]"/><span>{t.notAuth}</span></p>
+    <div className="studio-shortcut-links">{roles.includes('owner')&&<a className={pill} href="/admin" target="_blank" rel="noopener noreferrer">{t.directOwner}<ExternalLink size={13}/></a>}{roles.includes('moderator')&&<a className={pill} href="/moderator" target="_blank" rel="noopener noreferrer">{t.directModerator}<ExternalLink size={13}/></a>}</div>
   </section>;
 }
