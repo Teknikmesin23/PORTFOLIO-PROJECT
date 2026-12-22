@@ -525,11 +525,14 @@ const BOOK_READER_CSS = `
 .br-printed-contents > p:first-child { margin-block-end: 0; }
 
 .br-prose-left p {
-  text-align: left;
-  text-align-last: auto;
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
   word-spacing: normal;
   overflow-wrap: break-word;
   hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  text-wrap: pretty;
 }
 
 @media (min-width: 1440px) {
