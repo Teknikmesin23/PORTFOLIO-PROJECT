@@ -396,7 +396,8 @@
 .moderator-studio .ms-login-overlay .av-error{font-size:12px;line-height:1.3;padding:8px 10px}
 .moderator-studio .ms-login-overlay .av-cancel{margin-top:4px}
 
-.moderator-studio .ms-login-overlay .av-card{max-height:calc(100dvh - 75px)}
-.ms-recovery-switch{position:absolute;z-index:2;bottom:9px;left:50%;transform:translateX(-50%);border:0;border-radius:99px;background:#12111660;color:#fff;padding:5px 12px;font-size:11px;text-decoration:underline;white-space:nowrap}
-.ms-recovery-switch:hover:not(:disabled){background:#1211169c}
-@media(max-height:510px){.moderator-studio .ms-login-overlay{padding:8px 12px 31px}.moderator-studio .ms-login-overlay .av-card{max-height:calc(100dvh - 44px)}}
+
+
+.moderator-studio .ms-login-overlay .ms-login-card{max-height:calc(100dvh - 40px)}
+.moderator-studio .ms-recovery-inline{color:var(--accent-text,var(--accent));font-size:12px;text-decoration:none}
+.moderator-studio .ms-recovery-inline:hover{text-decoration:underline}
