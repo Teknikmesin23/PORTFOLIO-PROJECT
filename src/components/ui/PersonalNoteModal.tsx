@@ -1,3 +1,4 @@
+import { localValue, type ArchiveMetadata } from '@/src/utils/managedArchive';
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, Copy, Share2, X } from 'lucide-react';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
@@ -17,6 +18,7 @@ import {
 } from '@/src/data/bookReaderTranslations';
 
 interface PersonalNoteModalProps {
+  override?: ArchiveMetadata;
   note: PersonalNoteEntry | null;
   onClose: () => void;
 }
@@ -24,6 +26,7 @@ interface PersonalNoteModalProps {
 export function PersonalNoteModal({
   note,
   onClose,
+  override,
 }: PersonalNoteModalProps) {
   const { language } = useLocale();
   const s = useMemo(() => getBookReaderStrings(language), [language]);
@@ -51,8 +54,10 @@ export function PersonalNoteModal({
 
   if (!note) return null;
 
-  const loc = getLocalizedNote(note, language);
-  const shareText = `${loc.title}\n\n${loc.quote}\n\n— ${note.attribution}`;
+  const base = getLocalizedNote(note, language);
+  const loc = {...base,title:localValue(override?.title,language,base.title),quote:localValue(override?.body,language,localValue(override?.description,language,base.quote))};
+  const attribution = override?.author || note.attribution;
+  const shareText = `${loc.title}\n\n${loc.quote}\n\n— ${attribution}`;
 
   const handleCopy = async () => {
     try {
@@ -128,7 +133,7 @@ export function PersonalNoteModal({
         <article lang={language} className="font-serif text-[17px] leading-[1.8] text-[var(--text-ink)] sm:text-[20px] sm:leading-[1.82]">
           <p className="break-words hyphens-auto text-justify [text-align-last:start] [text-wrap:pretty] first-letter:font-semibold">{loc.quote}</p>
         </article>
-        <p className="mt-5 border-t border-[var(--border-line)] pt-4 text-right font-serif text-[14px] italic text-[var(--text-muted)]">— {note.attribution}</p>
+        <p className="mt-5 border-t border-[var(--border-line)] pt-4 text-right font-serif text-[14px] italic text-[var(--text-muted)]">— {attribution}</p>
 
         <div className="mt-7 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -172,6 +177,7 @@ import { BOOK_PORTFOLIO_COPY } from '@/src/data/bookPortfolioCopy';
 export { BOOK_PORTFOLIO_COPY } from '@/src/data/bookPortfolioCopy';
 
 interface BookDetailsModalProps {
+  override?: ArchiveMetadata;
   isOpen: boolean;
   onClose: () => void;
   onReadBook: () => void;
@@ -181,6 +187,7 @@ export function BookDetailsModal({
   isOpen,
   onClose,
   onReadBook,
+  override,
 }: BookDetailsModalProps) {
   const { language } = useLocale();
   const s = useMemo(() => getBookReaderStrings(language), [language]);
@@ -204,7 +211,7 @@ export function BookDetailsModal({
 
   const englishWords = countBookWords(getBookChapters('en'));
   const indonesianWords = countBookWords(getBookChapters('id'));
-  const labels = BOOK_PORTFOLIO_COPY[language];
+  const labels = {...BOOK_PORTFOLIO_COPY[language], title:localValue(override?.title,language,BOOK_PORTFOLIO_COPY[language].title),synopsis:localValue(override?.description,language,BOOK_PORTFOLIO_COPY[language].synopsis)};
 
   return (
     <div
@@ -278,7 +285,7 @@ export function BookDetailsModal({
               {bookMeta.subtitle}
             </p>
             <p className="mt-1.5 text-[13px] font-semibold tracking-wide text-[var(--text-ink)]">
-              {CERITAKU_BOOK_META.author}
+              {override?.author || CERITAKU_BOOK_META.author}
             </p>
             <p className="mt-3 text-left font-ea-mono text-[10.5px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">{labels.abstract}</p>
             <p className="book-detail-copy mt-1.5 text-left text-[13px] leading-[1.5] text-[var(--text-ink)]/90">

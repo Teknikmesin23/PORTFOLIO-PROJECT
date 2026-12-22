@@ -76,18 +76,59 @@ export function getSignalLostCopy(language: SupportedLanguage): SignalLostCopy {
   };
 }
 
+// Old tabs may still reference a fingerprinted module removed by a new deploy.
+// Recover once per minute without losing the current book URL or chapter.
+// If storage or networking is unavailable, keep the regular error screen usable.
+const MODULE_RELOAD_KEY = 'daffa_module_reload_at';
+const MODULE_RELOAD_INTERVAL = 60_000;
+let moduleReloadPending = false;
+
+function retryStaleModule(): boolean {
+  if (typeof window === 'undefined' || !window.navigator.onLine) return false;
+  if (moduleReloadPending) return true;
+  try {
+    const now = Date.now();
+    const last = Number(window.sessionStorage.getItem(MODULE_RELOAD_KEY) || 0);
+    if (last > 0 && now - last < MODULE_RELOAD_INTERVAL) return false;
+    window.sessionStorage.setItem(MODULE_RELOAD_KEY, String(now));
+  } catch {
+    // Without session storage we cannot safely prevent a reload loop.
+    return false;
+  }
+  moduleReloadPending = true;
+  window.location.reload();
+  return true;
+}
+
+function isModuleLoadError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|loading (?:css )?chunk .* failed|unable to preload css|failed to load module script/i.test(message);
+}
+
+// Vite dispatches this event for failed lazy chunk and stylesheet requests.
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    if (retryStaleModule()) event.preventDefault();
+  });
+}
+
 interface ErrorBoundaryState {
   hasError: boolean;
+  moduleLoadError: boolean;
 }
 
 export class SignalLostErrorBoundary extends React.Component<
   { children: React.ReactNode; phosphor?: string },
   ErrorBoundaryState
 > {
-  state: ErrorBoundaryState = { hasError: false };
+  state: ErrorBoundaryState = { hasError: false, moduleLoadError: false };
 
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { hasError: true, moduleLoadError: isModuleLoadError(error) };
+  }
+
+  componentDidCatch(error: Error) {
+    if (isModuleLoadError(error)) retryStaleModule();
   }
 
   render() {
@@ -97,15 +138,15 @@ export class SignalLostErrorBoundary extends React.Component<
           code="ERROR"
           eyebrow="SYSTEM FAULT"
           messages={['SIGNAL ERROR', 'MODULE INTERRUPTED', 'RELOAD INTERFACE', 'RETURN TO BASE']}
-          homeLabel="TAKE ME HOME"
-          homeHref="/"
+          homeLabel={this.state.moduleLoadError ? "RELOAD PAGE" : "TAKE ME HOME"}
+          homeHref={this.state.moduleLoadError && typeof window !== "undefined" ? window.location.href : "/"}
           phosphor={this.props.phosphor || '#3b82f6'}
           brand="ZAIN TELEMETRY"
           onHome={(e) => {
             e.preventDefault();
-            this.setState({ hasError: false });
             if (typeof window !== 'undefined') {
-              window.location.href = '/';
+              if (this.state.moduleLoadError) window.location.reload();
+              else window.location.href = '/';
             }
           }}
         />

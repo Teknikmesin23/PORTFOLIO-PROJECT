@@ -1219,3 +1219,35 @@ begin
     alter publication supabase_realtime add table public.managed_playlists;
   end if;
 end $$;
+
+
+-- Reading & Notes Archive overrides. Existing archive content is the immutable default.
+create table if not exists public.reading_archive_config (
+  entry_id text primary key check (entry_id ~ '^[a-zA-Z0-9:_-]{1,120}$'),
+  category text not null check (category in ('books','journal','berkshire','notes','settings')),
+  status text not null default 'visible' check (status in ('visible','hidden','deleted')),
+  sort_order integer check (sort_order is null or sort_order between 0 and 100000),
+  sort_date timestamptz,
+  metadata jsonb not null default '{}'::jsonb check (jsonb_typeof(metadata) = 'object' and octet_length(metadata::text) <= 100000),
+  updated_at timestamptz not null default now()
+);
+alter table public.reading_archive_config enable row level security;
+revoke all on public.reading_archive_config from anon,authenticated;
+grant select,insert,update on public.reading_archive_config to authenticated;
+drop policy if exists "Verified admin reads archive config" on public.reading_archive_config;
+create policy "Verified admin reads archive config" on public.reading_archive_config for select to authenticated using ((select public.is_verified_admin()));
+drop policy if exists "Verified admin inserts archive config" on public.reading_archive_config;
+create policy "Verified admin inserts archive config" on public.reading_archive_config for insert to authenticated with check ((select public.is_verified_admin()));
+drop policy if exists "Verified admin updates archive config" on public.reading_archive_config;
+create policy "Verified admin updates archive config" on public.reading_archive_config for update to authenticated using ((select public.is_verified_admin())) with check ((select public.is_verified_admin()));
+-- Do not expose hidden/deleted metadata; flags are necessary to hide built-in catalog entries.
+create or replace function public.get_reading_archive_config()
+returns table(entry_id text, category text, status text, sort_order integer, sort_date timestamptz, metadata jsonb)
+language sql stable security definer set search_path = '' as $$
+  select c.entry_id,c.category,c.status,c.sort_order,c.sort_date,
+    case when c.status = 'visible' then c.metadata else '{}'::jsonb end
+  from public.reading_archive_config c
+  where c.status = 'visible' or c.entry_id not like 'custom:%';
+$$;
+revoke all on function public.get_reading_archive_config() from public;
+grant execute on function public.get_reading_archive_config() to anon, authenticated;

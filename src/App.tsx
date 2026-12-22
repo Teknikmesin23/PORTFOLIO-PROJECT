@@ -4,7 +4,6 @@ import BooksSection from '@/src/components/BooksSection';
 import CertificatesSection from '@/src/components/CertificatesSection';
 import ContactSection from '@/src/components/ContactSection';
 import EducationSection from '@/src/components/EducationSection';
-import JournalSection from '@/src/components/JournalSection';
 import type { ModalState } from '@/src/components/ReaderModal';
 import DeferredSection from '@/src/components/ui/DeferredSection';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
@@ -35,6 +34,7 @@ import {
 import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBook';
 import type { WorkItem } from '@/src/utils/portfolio';
 
+const JournalSection = lazy(() => import('@/src/components/JournalSection'));
 const CvPage = lazy(() => import('@/src/components/CvPage'));
 const BookReaderPage = lazy(() => import('@/src/components/BookReaderPage'));
 const GallerySection = lazy(() => import('@/src/components/GallerySection'));
@@ -526,11 +526,16 @@ export default function App() {
             />
           </Suspense>
         </DeferredSection>
-        <JournalSection
-          onSelectEssay={(essay) => setModal({ type: 'essay', essay })}
-          onSelectBerkshire={(letter) => setModal({ type: 'berkshire', letter })}
-          onOpenBook={handleOpenBook}
-        />
+        <DeferredSection anchorId="journal" minHeightClass="min-h-[480px]" forceMount={isAdminVerified}>
+          <Suspense fallback={<div id="journal" className="min-h-[480px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
+            <JournalSection
+              isAdminVerified={isAdminVerified}
+              onSelectEssay={(essay) => setModal({ type: 'essay', essay })}
+              onSelectBerkshire={(letter) => setModal({ type: 'berkshire', letter })}
+              onOpenBook={handleOpenBook}
+            />
+          </Suspense>
+        </DeferredSection>
         <DeferredSection anchorId="location" minHeightClass="min-h-[320px]">
           <Suspense fallback={<div className="min-h-[320px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <LocationMapSection />

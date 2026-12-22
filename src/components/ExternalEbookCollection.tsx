@@ -5,7 +5,7 @@ import type { SupportedLanguage } from '@/src/utils/portfolio';
 type Edition = { language: 'id' | 'en'; id: string; pages: number; translated?: boolean };
 type Book = { key: string; title: string; author: string; summary: Record<SupportedLanguage, string>; editions: Edition[] };
 
-const summary = (en: string, id: string, zh: string, ja: string, ko: string, ru: string): Record<SupportedLanguage, string> => ({ en,id,zh,ja,ko,ru });
+const summary = (en: string, id: string, zh: string, ja: string, ko: string, ru: string): Record<SupportedLanguage, string> => ({ en,id,'zh-CN':zh,ja,ko,ru });
 export const EBOOKS: Book[] = [
   { key: 'money', title: 'The Psychology of Money', author: 'Morgan Housel',
     summary: summary("Rather than treating wealth as a purely mathematical problem, Morgan Housel explores how personal experience, emotion, luck, and uncertainty influence the way people save, invest, and spend. Through accessible stories, he explains the value of patience, compounding, humility, and maintaining a margin for error. The book encourages readers to build financial habits that support independence and long-term peace of mind.", "Morgan Housel mengajak pembaca memahami bahwa keberhasilan finansial bukan hanya persoalan angka, melainkan juga perilaku, pengalaman, emosi, keberuntungan, dan cara menghadapi ketidakpastian. Melalui berbagai kisah yang mudah dipahami, ia menjelaskan pentingnya kesabaran, efek bunga majemuk, kerendahan hati, dan ruang aman dalam mengambil keputusan. Buku ini membantu membangun kebiasaan finansial yang mendukung kemandirian serta ketenangan jangka panjang.", "摩根·豪塞尔通过易懂的故事探讨经验、情绪、运气和不确定性如何影响储蓄、投资与消费。他解释耐心、复利、谦逊和安全余地的重要性，引导读者建立有助于财务独立和长远安心的习惯。", "モーガン・ハウセルは、経験や感情、運、不確実性が貯蓄・投資・消費に与える影響を、身近な物語を通して解説する。忍耐、複利、謙虚さ、余裕を持つことの大切さを学び、経済的自立と長期的な安心につながる習慣を考える一冊。", "모건 하우절은 경험, 감정, 운과 불확실성이 저축·투자·소비에 미치는 영향을 친근한 이야기로 풀어낸다. 인내, 복리, 겸손과 안전 여유의 중요성을 소개하며 재정적 독립과 장기적인 평온을 위한 습관을 제안한다.", "Морган Хаузел на доступных примерах показывает, как опыт, эмоции, удача и неопределённость влияют на сбережения, инвестиции и расходы. Он объясняет значение терпения, сложного процента, скромности и запаса прочности, помогая выработать привычки для финансовой независимости и спокойствия."),
@@ -42,7 +42,7 @@ export const EBOOKS: Book[] = [
 const labels = {
  en: { read:'Read PDF', close:'Close reader', pages:'pages', category:'Books / E-books', translation:'Machine-translated' },
  id: { read:'Baca PDF', close:'Tutup pembaca', pages:'halaman', category:'Buku / E-book', translation:'Terjemahan mesin' },
- zh: { read:'阅读 PDF', close:'关闭阅读器', pages:'页', category:'书籍 / 电子书', translation:'机器翻译' },
+ 'zh-CN': { read:'阅读 PDF', close:'关闭阅读器', pages:'页', category:'书籍 / 电子书', translation:'机器翻译' },
  ja: { read:'PDF を読む', close:'閉じる', pages:'ページ', category:'書籍 / 電子書籍', translation:'機械翻訳' },
  ko: { read:'PDF 읽기', close:'닫기', pages:'페이지', category:'도서 / 전자책', translation:'기계 번역' },
  ru: { read:'Читать PDF', close:'Закрыть', pages:'стр.', category:'Книги / электронные книги', translation:'Машинный перевод' },
@@ -50,7 +50,7 @@ const labels = {
 const detailLabels = {
  en: { view:'View details', close:'Close', abstract:'About this book', editions:'Available editions', curated:'Curated by', format:'Format', pages:'Pages', language:'Language', read:'Read book', note:'Collection selection, not a publisher endorsement.' },
  id: { view:'Lihat detail', close:'Tutup', abstract:'Tentang buku ini', editions:'Edisi tersedia', curated:'Dikurasi oleh', format:'Format', pages:'Halaman', language:'Bahasa', read:'Baca buku', note:'Kurasi koleksi, bukan pengesahan dari penerbit.' },
- zh: { view:'查看详情', close:'关闭', abstract:'关于本书', editions:'可用版本', curated:'策展人', format:'格式', pages:'页数', language:'语言', read:'阅读书籍', note:'馆藏精选，不代表出版社认证。' },
+ 'zh-CN': { view:'查看详情', close:'关闭', abstract:'关于本书', editions:'可用版本', curated:'策展人', format:'格式', pages:'页数', language:'语言', read:'阅读书籍', note:'馆藏精选，不代表出版社认证。' },
  ja: { view:'詳細を見る', close:'閉じる', abstract:'本書について', editions:'利用可能な版', curated:'選書', format:'形式', pages:'ページ数', language:'言語', read:'本を読む', note:'選書の印であり、出版社の認証ではありません。' },
  ko: { view:'상세 보기', close:'닫기', abstract:'책 소개', editions:'제공 판본', curated:'큐레이터', format:'형식', pages:'페이지', language:'언어', read:'책 읽기', note:'컬렉션 선정이며 출판사의 인증이 아닙니다.' },
  ru: { view:'Подробнее', close:'Закрыть', abstract:'О книге', editions:'Доступные издания', curated:'Куратор', format:'Формат', pages:'Страницы', language:'Язык', read:'Читать книгу', note:'Выбор куратора, а не подтверждение издателя.' },
