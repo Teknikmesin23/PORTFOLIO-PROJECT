@@ -172,7 +172,7 @@ begin
 end $$;
 
 create or replace function public.moderator_onboarding_owner_history(p_limit int default 20)
-returns jsonb language plpgsql stable security definer set search_path='' as $
+returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare uid uuid:=auth.uid(); result jsonb;
 begin
  if not private_moderator_chat_internal.onboarding_verified_owner(uid) then
@@ -192,7 +192,7 @@ begin
   order by a.created_at desc,v.revision desc limit least(50,greatest(1,coalesce(p_limit,20)))
  ) history;
  return result;
-end $;
+end $$;
 
 create or replace function public.moderator_onboarding_owner_save(p_id uuid,p_expected_revision int,p_draft jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$

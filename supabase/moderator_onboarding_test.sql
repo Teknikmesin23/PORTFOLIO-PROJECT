@@ -132,7 +132,7 @@ values(current_setting('fixture.mod')::uuid,'authenticated','authenticated',curr
 -- A forced PIN write failure must roll back the roster insert and agreement clock.
 alter table public.studio_pin_verifiers add constraint fixture_force_pin_failure check(verifier<>repeat('f',64));
 set local role service_role;
-do $ declare r jsonb; again jsonb; own uuid:=current_setting('fixture.owner')::uuid;
+do $$ declare r jsonb; again jsonb; own uuid:=current_setting('fixture.owner')::uuid;
  id uuid:=current_setting('fixture.agreement')::uuid; m uuid:=current_setting('fixture.mod')::uuid;
 begin
  begin perform public.moderator_onboarding_provision_bind(own,id,2,m,'Wrong signed name',repeat('a',32),repeat('b',64));
