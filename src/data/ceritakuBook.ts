@@ -134,19 +134,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Aku menyadari bahwa perjalanan setiap manusia memiliki cerita dan waktunya masing-masing. Oleh karena itu, buku ini tidak dimaksudkan untuk menggurui atau menawarkan jawaban atas segala persoalan. Aku hanya berharap, melalui kisah yang sederhana dan personal ini, pembaca dapat menemukan sedikit ruang untuk merenungkan perjalanan hidupnya sendiri, menghargai apa yang masih dimiliki, serta memperoleh keberanian untuk melanjutkan langkah."
+        "text": "Aku menyadari bahwa perjalanan setiap manusia memiliki cerita dan waktunya masing-masing. Oleh karena itu, buku ini tidak dimaksudkan untuk menggurui atau menawarkan jawaban atas segala persoalan. Aku hanya berharap, melalui kisah yang sederhana dan personal ini, pembaca dapat menemukan sedikit ruang untuk merenungkan perjalanan hidupnya sendiri, menghargai apa yang masih dimiliki, serta memperoleh keberanian untuk melanjutkan langkah. Dalam menuliskan kembali kisah ini, aku belajar bahwa tidak semua bagian dari masa lalu perlu disesali. Ada hal-hal yang baru dapat kupahami setelah waktu berlalu, ketika aku memiliki keberanian untuk melihatnya dengan hati yang lebih tenang. Setiap pertemuan, perpisahan, keberhasilan, maupun kegagalan menyimpan pelajaran yang berbeda. Bagiku, menulis adalah cara untuk merawat ingatan, menerima ketidaksempurnaan diri, dan mensyukuri kesempatan yang masih Allah berikan untuk memperbaiki langkah ke depan. Semoga kejujuran dalam setiap halaman ini menjadi pengingat bahwa perjalanan yang belum sempurna pun tetap layak dihargai."
       },
       {
         "kind": "text",
-        "text": "Dalam menuliskan kembali kisah ini, aku belajar bahwa tidak semua bagian dari masa lalu perlu disesali. Ada hal-hal yang baru dapat kupahami setelah waktu berlalu, ketika aku memiliki keberanian untuk melihatnya dengan hati yang lebih tenang. Setiap pertemuan, perpisahan, keberhasilan, maupun kegagalan menyimpan pelajaran yang berbeda. Bagiku, menulis adalah cara untuk merawat ingatan, menerima ketidaksempurnaan diri, dan mensyukuri kesempatan yang masih Allah berikan untuk memperbaiki langkah ke depan. Semoga kejujuran dalam setiap halaman ini menjadi pengingat bahwa perjalanan yang belum sempurna pun tetap layak dihargai."
-      },
-      {
-        "kind": "text",
-        "text": "Kelak, ketika aku kembali membaca buku ini, aku ingin mengingat bukan hanya apa yang pernah kulewati, tetapi juga alasan mengapa aku memilih untuk bertahan. Semoga catatan ini menjadi pengingat bagiku untuk tetap rendah hati dalam keberhasilan, sabar dalam kesulitan, dan tidak melupakan orang-orang yang telah menyertai perjalananku."
-      },
-      {
-        "kind": "text",
-        "text": "Terima kasih kepada semua pihak yang telah hadir, memberikan dukungan, dan menjadi bagian dari perjalanan ini. Dengan segala keterbatasan dan ketidaksempurnaan yang ada, semoga buku ini dapat memberikan makna bagi siapa pun yang membacanya. Selamat membaca, dan semoga setiap cerita yang kita jalani membawa kita menjadi pribadi yang lebih baik."
+        "text": "Kelak, ketika aku kembali membaca buku ini, aku ingin mengingat bukan hanya apa yang pernah kulewati, tetapi juga alasan mengapa aku memilih untuk bertahan. Semoga catatan ini menjadi pengingat bagiku untuk tetap rendah hati dalam keberhasilan, sabar dalam kesulitan, dan tidak melupakan orang-orang yang telah menyertai perjalananku. Terima kasih kepada semua pihak yang telah hadir, memberikan dukungan, dan menjadi bagian dari perjalanan ini. Dengan segala keterbatasan dan ketidaksempurnaan yang ada, semoga buku ini dapat memberikan makna bagi siapa pun yang membacanya. Selamat membaca, dan semoga setiap cerita yang kita jalani membawa kita menjadi pribadi yang lebih baik."
       },
       {
         "kind": "signature-space",
