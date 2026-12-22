@@ -1316,3 +1316,181 @@ end;
 $function$;
 revoke all on function public.admin_edit_own_comment(uuid,text) from public,anon;
 grant execute on function public.admin_edit_own_comment(uuid,text) to authenticated;
+
+
+-- Comment moderators: owner-managed access for pre-existing, verified Auth users.
+-- Private roster; public comments contain display name and boolean badge only.
+alter table public.comments add column if not exists is_moderator boolean not null default false;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.comments'::regclass and conname = 'comments_moderator_reply_only'
+  ) then
+    alter table public.comments add constraint comments_moderator_reply_only check (
+      not is_moderator or (not is_admin and parent_id is not null and not is_pinned and pinned_at is null)
+    );
+  end if;
+end $$;
+
+-- Restrictive policy is ANDed with the existing permissive visitor insert policy;
+-- only the verified SECURITY DEFINER RPC below may mark an entry as moderator.
+drop policy if exists "Never allow client moderator badge" on public.comments;
+create policy "Never allow client moderator badge"
+  on public.comments as restrictive for insert to anon, authenticated
+  with check (is_moderator is false);
+-- Defensive even if a permissive client UPDATE policy is ever added.
+drop policy if exists "Never assign moderator badge by client update" on public.comments;
+create policy "Never assign moderator badge by client update"
+  on public.comments as restrictive for update to anon, authenticated
+  with check (is_moderator is false);
+
+create table if not exists public.comment_moderators (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null check (
+    char_length(btrim(display_name)) between 1 and 80
+    and lower(btrim(display_name)) not in ('developer project','admin','owner','moderator')
+  ),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.comment_moderators enable row level security;
+revoke all on public.comment_moderators from public, anon, authenticated;
+
+create or replace function public.owner_list_comment_moderators()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: owner verification required' using errcode = '42501';
+  end if;
+  return coalesce((
+    select jsonb_agg(
+      jsonb_build_object('user_id', m.user_id, 'email', u.email, 'display_name', m.display_name)
+      order by lower(m.display_name), m.user_id
+    )
+    from public.comment_moderators m
+    join auth.users u on u.id = m.user_id
+  ), '[]'::jsonb);
+end;
+$$;
+revoke all on function public.owner_list_comment_moderators() from public, anon;
+grant execute on function public.owner_list_comment_moderators() to authenticated;
+
+create or replace function public.owner_set_comment_moderator(p_email text, p_display_name text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  target_id uuid;
+  clean_email text := lower(btrim(coalesce(p_email,'')));
+  clean_name text := btrim(coalesce(p_display_name,''));
+begin
+  if auth.uid() is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: owner verification required' using errcode = '42501';
+  end if;
+  if char_length(clean_email) < 3 or char_length(clean_email) > 320
+     or char_length(clean_name) not between 1 and 80
+     or lower(clean_name) in ('developer project','admin','owner','moderator') then
+    raise exception 'Invalid moderator email or display name' using errcode = '22023';
+  end if;
+  -- Existing, email-confirmed Auth account only. No account creation/invitation.
+  begin
+    select u.id into strict target_id
+    from auth.users u
+    where lower(btrim(u.email)) = clean_email
+      and u.email_confirmed_at is not null;
+  exception
+    when no_data_found or too_many_rows then
+      raise exception 'Exactly one verified Auth user must match this email' using errcode = '22023';
+  end;
+  if exists (select 1 from public.admin_users a where a.user_id = target_id) then
+    raise exception 'An existing owner cannot be assigned as a moderator' using errcode = '22023';
+  end if;
+  insert into public.comment_moderators(user_id,display_name)
+  values(target_id,clean_name)
+  on conflict(user_id) do update set display_name=excluded.display_name, updated_at=now();
+  return jsonb_build_object('user_id',target_id,'email',clean_email,'display_name',clean_name);
+end;
+$$;
+revoke all on function public.owner_set_comment_moderator(text,text) from public, anon;
+grant execute on function public.owner_set_comment_moderator(text,text) to authenticated;
+
+create or replace function public.owner_revoke_comment_moderator(p_user_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare revoked_id uuid;
+begin
+  if auth.uid() is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: owner verification required' using errcode = '42501';
+  end if;
+  if p_user_id is null then
+    raise exception 'Missing moderator user ID' using errcode = '22023';
+  end if;
+  delete from public.comment_moderators where user_id = p_user_id returning user_id into revoked_id;
+  return jsonb_build_object('revoked', revoked_id is not null);
+end;
+$$;
+revoke all on function public.owner_revoke_comment_moderator(uuid) from public, anon;
+grant execute on function public.owner_revoke_comment_moderator(uuid) to authenticated;
+
+create or replace function public.verify_moderator_status()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare canonical_name text;
+begin
+  if auth.uid() is not null and not public.is_verified_admin() then
+    select m.display_name into canonical_name
+    from public.comment_moderators m
+    join auth.users u on u.id = m.user_id and u.email_confirmed_at is not null
+    where m.user_id = auth.uid();
+  end if;
+  return jsonb_build_object('is_moderator', canonical_name is not null, 'display_name', canonical_name);
+end;
+$$;
+revoke all on function public.verify_moderator_status() from public, anon;
+grant execute on function public.verify_moderator_status() to authenticated;
+
+create or replace function public.moderator_reply_comment(p_message text, p_parent_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  canonical_name text;
+  target_row public.comments;
+  root_id uuid;
+  inserted_row public.comments;
+begin
+  if auth.uid() is null or public.is_verified_admin() then
+    raise exception 'Forbidden: moderator verification required' using errcode = '42501';
+  end if;
+  -- Lock roster entry to serialize revocation and replies.
+  select m.display_name into canonical_name
+  from public.comment_moderators m
+  join auth.users u on u.id = m.user_id and u.email_confirmed_at is not null
+  where m.user_id = auth.uid()
+  for share of m;
+  if canonical_name is null then
+    raise exception 'Forbidden: moderator verification required' using errcode = '42501';
+  end if;
+  if p_parent_id is null or p_message is null or char_length(btrim(p_message)) < 1
+     or char_length(p_message) > 1000 then
+    raise exception 'Invalid reply or parent comment' using errcode = '22023';
+  end if;
+  select * into target_row from public.comments where id = p_parent_id for share;
+  if not found or target_row.is_deleted then
+    raise exception 'Target comment not available' using errcode = '22023';
+  end if;
+  root_id := coalesce(target_row.parent_id,target_row.id);
+  -- Keep the one-level threaded model and reject a deleted thread root.
+  if root_id <> target_row.id then
+    perform 1 from public.comments
+    where id = root_id and parent_id is null and not is_deleted
+    for share;
+    if not found then
+      raise exception 'Target comment thread not available' using errcode = '22023';
+    end if;
+  end if;
+  insert into public.comments(parent_id, reply_to_author, is_deleted, is_admin,
+    is_moderator, is_pinned, pinned_at, author_name, message, avatar_url)
+  values(root_id,target_row.author_name,false,false,true,false,null,canonical_name,p_message,null)
+  returning * into inserted_row;
+  return jsonb_build_object('comment',to_jsonb(inserted_row),'server_now',now());
+end;
+$$;
+revoke all on function public.moderator_reply_comment(text,uuid) from public, anon;
+grant execute on function public.moderator_reply_comment(text,uuid) to authenticated;
