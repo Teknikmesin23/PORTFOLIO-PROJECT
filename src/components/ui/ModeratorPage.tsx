@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2 } from 'lucide-react';
 import PrivateModeratorChat from './PrivateModeratorChat';
-import ModeratorContractStudio from './ModeratorContractStudio';
+import OnboardingContractStudio from './OnboardingContractStudio';
 import StudioNavGlyph from './StudioNavGlyph';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
 import StudioPinSettings from './StudioPinSettings';
@@ -727,7 +727,7 @@ export default function ModeratorPage() {
                 </section>
               )}
 
-              {view==='contract'&&client&&<div className="moderator-studio-contract"><ModeratorContractStudio client={client} expectedRole="moderator"/></div>}
+              {view==='contract'&&client&&<div className="moderator-studio-contract"><OnboardingContractStudio client={client} expectedRole="moderator"/></div>}
               {view === 'settings' && (
                 <div className="moderator-studio-settings">
                   <section aria-labelledby="mod-profile-title" className="moderator-studio-settings-card">

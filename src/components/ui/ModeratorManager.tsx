@@ -125,13 +125,8 @@ export default function ModeratorManager() {
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-[var(--accent-text)]"><ShieldCheck size={14} aria-hidden="true"/>{t.role}</span>
           <a className={button} href="/moderator" target="_blank" rel="noopener noreferrer">{t.login}<ExternalLink size={12} aria-hidden="true"/></a>
         </div>
-        <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.desc}</p>
-        <div className="grid gap-2">
-          <label className="text-xs font-semibold">{t.email}<input type="email" autoComplete="off" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} className={input+' mt-1'} disabled={Boolean(busy||pending)} /></label>
-          <label className="text-xs font-semibold">{t.name}<input type="text" autoComplete="off" maxLength={80} value={displayName} onChange={e=>setDisplayName(e.target.value)} className={input+' mt-1'} disabled={Boolean(busy||pending)} /></label>
-        </div>
+        <p className="text-xs leading-relaxed text-[var(--text-muted)]">Aktivasi moderator baru hanya melalui menu Contract setelah perjanjian disahkan.</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={prepareGrant} disabled={Boolean(busy||pending)} className={button+' bg-[var(--accent-btn)] text-white'}><UserPlus size={14} aria-hidden="true"/>{t.grant}</button>
           <button type="button" onClick={()=>void loadList()} disabled={Boolean(busy||pending)} className={button}><RefreshCw size={13} aria-hidden="true"/>{t.refresh}</button>
         </div>
         {pending&&<div className="rounded-xl border border-orange-500/40 bg-orange-500/5 p-3" role="group" aria-label={pending.type==='grant'?t.confirmGrant:t.confirmRevoke}>
