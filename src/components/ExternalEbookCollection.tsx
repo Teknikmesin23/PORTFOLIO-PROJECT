@@ -87,35 +87,67 @@ function PdfReader({ book, edition, language, onClose, onChange }: { book: Book;
   );
 }
 
+const COVER_DIMENSIONS: Record<string, [number, number]> = {"money":[310,400],"atomic":[261,400],"intelligent":[266,400],"zero":[310,400],"principles":[305,400],"buffett":[267,400],"richdad":[310,400],"elder":[280,400],"wealth":[400,300],"mindset":[283,400]};
+
+function EbookCover({book}: { book: Book }) {
+  const [width, height] = COVER_DIMENSIONS[book.key] || [270, 400];
+  // Mindset's PDF has a genuine cover printed within a blank page.
+  // Crop only that surrounding paper border; retain the whole artwork.
+  const isMindset = book.key === 'mindset';
+  return (
+    <div className="relative overflow-hidden rounded-[6px_12px_12px_6px] border border-black/8 bg-white shadow-[0_26px_52px_-20px_rgba(0,0,0,0.44),0_2px_6px_rgba(0,0,0,0.1)] transition-transform duration-300 group-hover:-translate-y-1.5 motion-reduce:transform-none dark:border-white/12 dark:shadow-[0_30px_58px_-16px_rgba(0,0,0,0.78)]"
+      style={{aspectRatio: isMindset ? '162 / 244' : width + ' / ' + height}}>
+      <img src={'/assets/ebook-covers/' + book.key + '.jpg'} alt={book.title} loading="lazy" decoding="async" width={width} height={height}
+        className={isMindset ? 'absolute max-w-none object-contain' : 'block h-full w-full object-contain'}
+        style={isMindset ? {width:'174.69%',height:'auto',left:'-30.86%',top:'-28.28%'} : undefined} />
+    </div>
+  );
+}
+
 export default function ExternalEbookCollection({ books, language }: { books: Book[]; language: SupportedLanguage }) {
   const [selected, setSelected] = useState<{ book: Book; edition: Edition } | null>(null);
   const copy = labels[language] || labels.en;
   const open = (book: Book) => setSelected({book,edition:book.editions.find(item => item.language === (language === 'id' ? 'id' : 'en')) || book.editions[0]});
   return (
     <>
-      {books.length > 0 && <div data-testid="archive-external-ebooks" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      {books.length > 0 && <div data-testid="archive-external-ebooks" className="space-y-8">
         {books.map(book => (
-          <article key={book.key} data-testid={'archive-ebook-' + book.key} className="liquid-glass-card relative overflow-hidden rounded-[28px] p-5 sm:p-6">
-            <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-[var(--accent)]/[0.06] blur-3xl" />
-            <div className="relative flex h-full flex-col items-center gap-5 sm:flex-row sm:items-start">
-              <button type="button" aria-label={copy.read + ': ' + book.title} onClick={() => open(book)} className="group relative w-[145px] shrink-0 rounded-[6px_12px_12px_6px] focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
-                <span className="absolute inset-y-[4px] -right-1 w-[6px] rounded-r border border-black/10 bg-gradient-to-r from-[#dfd6c6] via-[#f2ece0] to-[#d6ccb8]" aria-hidden="true" />
-                <img src={'/assets/ebook-covers/' + book.key + '.jpg'} loading="lazy" decoding="async" width={250} height={380} alt={book.title} className="relative block aspect-[2/3] w-full rounded-[6px_12px_12px_6px] border border-black/10 bg-white object-contain shadow-xl transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none" />
-              </button>
-              <div className="flex min-w-0 flex-1 self-stretch flex-col">
-                <span className="font-ea-mono mb-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-text)]"><BookOpen className="h-3 w-3" aria-hidden="true" />{copy.category}</span>
-                <h3 className="font-ea-display text-[24px] font-bold leading-tight tracking-tight text-[var(--text-ink)]">{book.title}</h3>
-                <p className="mt-1.5 text-[14px] font-semibold text-[var(--text-muted)]">{book.author}</p>
-                <p className="mt-3 text-[14px] leading-relaxed text-[var(--text-ink)]">{book.summary[language] || book.summary.en}</p>
-                <div className="mt-auto pt-4">
-                  <div className="flex flex-wrap gap-2">
-                    {book.editions.map(edition => (
-                      <button type="button" key={edition.id} onClick={() => setSelected({ book, edition })} className="liquid-glass-pill-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold text-[var(--text-ink)] transition-colors hover:text-[var(--accent-text)]" aria-label={copy.read + ': ' + book.title + ' — ' + editionName(edition)}>
-                        <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true"/><span>{copy.read} · {editionName(edition)}</span><span className="font-normal text-[var(--text-muted)]">· {edition.pages} {copy.pages}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {book.editions.some(e => e.translated) && <p className="mt-2 text-[11px] text-[var(--text-muted)]">{copy.translation}</p>}
+          <article key={book.key} data-testid={'archive-ebook-' + book.key} className="liquid-glass-card relative overflow-hidden rounded-[28px] p-5 sm:p-7 lg:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--accent)]/[0.06] blur-3xl dark:bg-[var(--accent)]/[0.11]" />
+            <div className="relative grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(210px,29%)_minmax(0,1fr)] lg:gap-9">
+              <div className="mx-auto w-full max-w-[220px] shrink-0 md:max-w-[300px]">
+                <button type="button" aria-label={copy.read + ': ' + book.title} onClick={() => open(book)}
+                  className="group relative block w-full cursor-pointer rounded-[12px] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-transparent">
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-[5px] -right-[5px] w-[8px] rounded-r-[4px] border-y border-r border-black/10 bg-gradient-to-r from-[#dfd6c6] via-[#f2ece0] to-[#d6ccb8] transition-transform duration-300 group-hover:translate-x-0.5 dark:border-white/10 dark:from-[#26231e] dark:via-[#343028] dark:to-[#1f1c18]" />
+                  <EbookCover book={book} />
+                </button>
+              </div>
+              <div className="min-w-0 w-full">
+                <div className="flex items-center gap-2">
+                  <span className="font-ea-mono inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full text-center border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-4 py-1 text-[11.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase backdrop-blur-md">
+                    <BookOpen className="h-3 w-3" aria-hidden="true" /><span>{copy.category}</span>
+                  </span>
+                </div>
+                <h3 className="font-ea-display mt-4 text-[30px] leading-[1.08] font-bold tracking-[-0.025em] text-[var(--text-ink)] sm:text-[38px] lg:text-[44px]">{book.title}</h3>
+                <p className="mt-3 text-[15px] font-semibold tracking-[-0.005em] text-[var(--text-ink)]">{book.author}</p>
+                <p className="mt-4 w-full text-[15px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify lg:text-[16px]">{book.summary[language] || book.summary.en}</p>
+                <div className="mt-5 grid grid-cols-1 gap-2 text-[12px] font-medium text-[var(--text-ink)]/85 sm:grid-cols-2">
+                  {book.editions.map(edition => (
+                    <span key={edition.id} className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center tabular-nums">
+                      <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+                      <span>PDF · {editionName(edition)} · {edition.pages} {copy.pages}</span>
+                    </span>
+                  ))}
+                  {book.editions.some(e => e.translated) && <span className="liquid-glass-subcard flex min-h-9 items-center justify-center rounded-full px-3 py-2 text-center text-[12px] text-[var(--text-muted)]">{copy.translation}</span>}
+                </div>
+                <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[var(--border-line)] pt-4 sm:grid-cols-2">
+                  {book.editions.map(edition => (
+                    <button type="button" key={edition.id} onClick={() => setSelected({book,edition})}
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-6 py-2 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0 motion-reduce:transform-none"
+                      aria-label={copy.read + ': ' + book.title + ' — ' + editionName(edition)}>
+                      <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/><span>{copy.read} · {editionName(edition)}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
