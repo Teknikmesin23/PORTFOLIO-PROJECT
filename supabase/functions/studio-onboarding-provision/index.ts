@@ -46,7 +46,8 @@ Deno.serve(async(req:Request)=>{
   const p={p_owner_id:auth.user.id,p_id:b.agreement_id,p_expected_revision:b.expected_revision};
   const ready=await server.rpc("moderator_onboarding_provision_ready",p);
   if(ready.error||!ready.data||ready.data.id!==b.agreement_id||ready.data.revision!==b.expected_revision)return fail(409,"The exact agreement must be fully signed before activation.");
-  if(ready.data.already_bound===true)return json({ok:true,already_bound:true},200,origin);
+  const boundActive=async(d:Record<string,unknown>)=>{const current=await target(server,"moderator");return Boolean(current?.enabled&&current.user_id===d.moderator_id&&current.assignment_room_id===d.room_id);};
+  if(ready.data.already_bound===true)return await boundActive(ready.data)?json({ok:true,already_bound:true},200,origin):fail(409,"Agreement already used or access revoked; create a new contract.");
   const candidate=ready.data.candidate, room=ready.data.room_id, email=ready.data.technical_email;
   if(typeof candidate?.display_name!=="string"||typeof room!=="string"||email!=="moderator-"+b.agreement_id+"@example.invalid")return fail(503);
   const budget=await caller.rpc("owner_consume_moderator_account_budget");if(budget.error||budget.data!==true)return fail(429,"Too many account requests. Try again later.");
@@ -60,7 +61,7 @@ Deno.serve(async(req:Request)=>{
   if(result.error){
     // Never delete an identity after an ambiguous commit; re-check assignment first.
     const after=await server.rpc("moderator_onboarding_provision_ready",p);
-    if(!after.error&&after.data?.already_bound===true&&after.data.moderator_id===uid)return json({ok:true},200,origin);
+    if(!after.error&&after.data?.already_bound===true&&after.data.moderator_id===uid&&await boundActive(after.data))return json({ok:true},200,origin);
     if(!after.error&&after.data?.already_bound===false&&["22023","23505","42501","40001"].includes(String(result.error.code))){
       const current=await server.auth.admin.getUserById(uid);
       if(!current.error&&current.data.user?.email===email&&current.data.user.app_metadata?.onboarding_agreement_id===b.agreement_id)await server.auth.admin.deleteUser(uid);
@@ -68,7 +69,7 @@ Deno.serve(async(req:Request)=>{
     return fail(503,"Activation was not confirmed. Review the agreement before retrying.");
   }
   const confirmed=await server.rpc("moderator_onboarding_provision_ready",p);
-  if(confirmed.error||confirmed.data?.already_bound!==true||confirmed.data?.moderator_id!==uid)return fail(503,"Activation was not confirmed. Review agreement status before retrying.");
+  if(confirmed.error||confirmed.data?.already_bound!==true||confirmed.data?.moderator_id!==uid||!await boundActive(confirmed.data))return fail(503,"Activation was not confirmed. Review agreement status before retrying.");
   return json({ok:true},200,origin);
  }catch{return fail(503);}
  finally{if(reauth)await reauth.auth.signOut({scope:"local"}).catch(()=>undefined);}
