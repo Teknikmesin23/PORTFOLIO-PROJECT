@@ -823,3 +823,19 @@
 /* Admin-only invisible scrollbars; scroll areas retain their original overflow and input. */
 .pa-shell,.pa-shell *,.pa-context-menu,.pa-context-menu *,.pc-action-menu,.pc-action-menu *,.pc-emoji-popover,.pc-emoji-popover *,[data-testid="moderator-page"],[data-testid="moderator-page"] *{scrollbar-width:none!important;-ms-overflow-style:none!important}
 .pa-shell::-webkit-scrollbar,.pa-shell *::-webkit-scrollbar,.pa-context-menu::-webkit-scrollbar,.pa-context-menu *::-webkit-scrollbar,.pc-action-menu::-webkit-scrollbar,.pc-action-menu *::-webkit-scrollbar,.pc-emoji-popover::-webkit-scrollbar,.pc-emoji-popover *::-webkit-scrollbar,[data-testid="moderator-page"]::-webkit-scrollbar,[data-testid="moderator-page"] *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* One additional account Settings destination, without introducing sidebar scrolling. */
+.pa-unified-nav button:nth-child(15){--pa-icon-color:#5d6676;--pa-icon-bright:#aab3c0}
+@media(min-width:901px){
+ .pa-shell .pa-layout .pa-fixed-menu .pa-unified-nav{grid-template-rows:repeat(15,minmax(0,1fr))!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(25px,calc((100dvh - 156px)/16),38px)}
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(25px,calc((100dvh - 144px)/16),38px)}
+}
+@media(min-width:901px) and (max-height:760px){
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(22px,calc((100dvh - 145px)/16),32px)}
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(22px,calc((100dvh - 140px)/16),32px)}
+}
+@media(min-width:901px) and (max-height:610px){
+ .pa-shell .pa-layout:not(.pa-compact-nav) .pa-fixed-menu{--pa-expanded-row:clamp(19px,calc((100dvh - 135px)/16),27px)}
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(19px,calc((100dvh - 130px)/16),27px)}
+}
