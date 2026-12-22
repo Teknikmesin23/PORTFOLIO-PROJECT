@@ -134,11 +134,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Aku menyadari bahwa perjalanan setiap manusia memiliki cerita dan waktunya masing-masing. Oleh karena itu, buku ini tidak dimaksudkan untuk menggurui atau menawarkan jawaban atas segala persoalan. Aku hanya berharap, melalui kisah yang sederhana dan personal ini, pembaca dapat menemukan sedikit ruang untuk merenungkan perjalanan hidupnya sendiri, menghargai apa yang masih dimiliki, serta memperoleh keberanian untuk melanjutkan langkah."
+        "text": "Aku menyadari bahwa perjalanan setiap manusia memiliki cerita dan waktunya masing-masing. Oleh karena itu, buku ini tidak dimaksudkan untuk menggurui atau menawarkan jawaban atas segala persoalan. Aku hanya berharap, melalui kisah yang sederhana dan personal ini, pembaca dapat menemukan sedikit ruang untuk merenungkan perjalanan hidupnya sendiri, menghargai apa yang masih dimiliki, serta memperoleh keberanian untuk melanjutkan langkah. Dalam menuliskan kembali kisah ini, aku belajar bahwa tidak semua bagian dari masa lalu perlu disesali. Semoga kejujuran dalam setiap halaman ini menjadi pengingat bahwa perjalanan yang belum sempurna pun tetap layak dihargai."
       },
       {
         "kind": "text",
-        "text": "Terima kasih kepada semua pihak yang telah hadir, memberikan dukungan, dan menjadi bagian dari perjalanan ini. Dengan segala keterbatasan dan ketidaksempurnaan yang ada, semoga buku ini dapat memberikan makna bagi siapa pun yang membacanya. Selamat membaca, dan semoga setiap cerita yang kita jalani membawa kita menjadi pribadi yang lebih baik."
+        "text": "Kelak, ketika aku kembali membaca buku ini, aku ingin mengingat bukan hanya apa yang pernah kulewati, tetapi juga alasan mengapa aku memilih untuk bertahan. Terima kasih kepada semua pihak yang telah hadir, memberikan dukungan, dan menjadi bagian dari perjalanan ini. Dengan segala keterbatasan dan ketidaksempurnaan yang ada, semoga buku ini dapat memberikan makna bagi siapa pun yang membacanya. Selamat membaca, dan semoga setiap cerita yang kita jalani membawa kita menjadi pribadi yang lebih baik."
       },
       {
         "kind": "signature-space",
@@ -254,6 +254,14 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       {
         "kind": "text",
         "text": "Waktu terus berjalan sebagaimana mestinya. Aku melanjutkan pendidikan, mengejar impian, bertemu dengan orang-orang baru, dan mencoba menemukan tempatku di tengah kehidupan yang semakin luas. Ada keberhasilan yang pernah begitu kuinginkan, ada pula kegagalan yang membuatku mempertanyakan arah perjalananku sendiri. Di antara semuanya, perlahan aku menyadari bahwa menjadi dewasa ternyata bukan sekadar tentang sejauh mana seseorang mampu melangkah, tetapi juga tentang bagaimana ia menerima hal-hal yang tidak lagi dapat diubah."
+      },
+      {
+        "kind": "text",
+        "text": "Ada kalanya aku merindukan masa ketika rumah masih terasa sebagai tempat yang paling aman. Namun, aku mulai memahami bahwa waktu tidak dapat diminta kembali. Yang dapat kulakukan adalah merawat kenangan, membawa kebaikan yang pernah kuterima, dan belajar menemukan kembali rasa aman dalam diriku sendiri."
+      },
+      {
+        "kind": "text",
+        "text": "Perlahan, pulang tidak lagi bergantung pada sebuah alamat. Pulang juga berarti menemukan ketenangan setelah hari yang panjang, mengakui bahwa aku sedang lelah, dan menerima apa yang tidak mampu kuubah. Aku ingin percaya bahwa setiap langkah yang kutempuh dengan sabar dapat mendekatkanku kepada kehidupan yang ingin kubangun."
       },
       {
         "kind": "text",
@@ -800,6 +808,14 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       {
         "kind": "text",
         "text": "Aku juga ingin kembali mendekatkan diri kepada Allah, bukan hanya ketika menginginkan sesuatu atau sedang menghadapi kesulitan. Ada banyak hal yang selama ini kupinta dalam doa, tetapi aku belum selalu mampu menerima ketika jawaban yang datang berbeda dari harapanku. Kini aku ingin belajar berusaha dengan sungguh-sungguh, bersyukur atas apa yang masih kumiliki, dan menerima bahwa tidak semua hal berada dalam kendaliku. Aku masih jauh dari seseorang yang sempurna, tetapi aku ingin terus berusaha memperbaiki diri tanpa kehilangan harapan."
+      },
+      {
+        "kind": "text",
+        "text": "Menerima diri bukan berarti membenarkan kesalahan. Penerimaan adalah keberanian melihat kekurangan tanpa terus membenci diri sendiri. Aku ingin membedakan penyesalan yang membuatku berhenti dari kesadaran yang mendorongku memperbaiki apa yang masih dapat kuperbaiki."
+      },
+      {
+        "kind": "text",
+        "text": "Aku tidak ingin lagi menjadikan ketergesa-gesaan sebagai ukuran kesungguhan. Ada rencana yang perlu disusun dengan sabar dan kepercayaan yang perlu dibangun seiring waktu. Setiap hari masih memberiku kesempatan memilih dengan lebih bijaksana."
       },
       {
         "kind": "text",

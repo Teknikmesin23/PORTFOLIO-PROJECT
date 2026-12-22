@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { ArrowUpRight, BookOpen, Eye, FolderCode, Pencil, Plus } from 'lucide-react';
-import ExperienceRecordEditorModal from '@/src/components/ExperienceRecordEditorModal';
+
 import LiveProjectFrame from '@/src/components/LiveProjectFrame';
 import {
   AuthorCoverDays,
@@ -17,6 +17,8 @@ import {
   type ProjectDevelopmentItem,
   type WorkItem,
 } from '@/src/utils/portfolio';
+
+const ExperienceRecordEditorModal = lazy(() => import('@/src/components/ExperienceRecordEditorModal'));
 
 type Section03Filter = 'All' | 'Publications' | 'Experience' | 'Projects';
 
@@ -585,15 +587,15 @@ export default function BooksSection({
         </div>
       </div>
 
-      {isAdminVerified && onSaveExperienceWork && (
-        <ExperienceRecordEditorModal
+      {isAdminVerified && onSaveExperienceWork && editorOpen && (
+        <Suspense fallback={null}><ExperienceRecordEditorModal
           isOpen={editorOpen}
           editingWork={editingWork}
           language={language}
           onClose={() => setEditorOpen(false)}
           onSave={handleSaveBook}
           onDelete={onDeleteExperienceWork ? handleDeleteBook : undefined}
-        />
+        /></Suspense>
       )}
     </section>
   );

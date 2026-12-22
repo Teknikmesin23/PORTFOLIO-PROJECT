@@ -123,6 +123,21 @@ const ENGLISH_CHAPTERS: BookChapter[] = CERITAKU_CHAPTERS.map(chapter => {
         }),
   };
 });
+// Separate the three original introspective questions from their answers.
+function withReflectiveDialogue(chapters: BookChapter[]): BookChapter[] {
+  return chapters.map(chapter => chapter.slug !== 'bab-11' ? chapter : {
+    ...chapter,
+    paragraphs: chapter.paragraphs.flatMap(block => {
+      if (block.kind !== 'text') return [block];
+      const match = /^(Who am I\?|What do I want\?|What can I give\?) ([^?]+\?) (.+)$/.exec(block.text);
+      if (!match) return [block];
+      return [{ kind: 'question' as const, text: match[1] + ' ' + match[2] }, { ...block, text: match[3] }];
+    }),
+  });
+}
+const FORMATTED_ENGLISH_CHAPTERS = withReflectiveDialogue(ENGLISH_CHAPTERS);
+const FORMATTED_INDONESIAN_CHAPTERS = withReflectiveDialogue(CERITAKU_CHAPTERS);
+
 export function getBookChapters(language: BookLanguage): BookChapter[] {
-  return language === 'en' ? ENGLISH_CHAPTERS : CERITAKU_CHAPTERS;
+  return language === 'en' ? FORMATTED_ENGLISH_CHAPTERS : FORMATTED_INDONESIAN_CHAPTERS;
 }
