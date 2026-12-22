@@ -308,7 +308,9 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
         }
       }
 
-      if (currentBlocks.length > 0 && currentLines + requiredLines > profile.maxLines) {
+      // The author's closing has two paragraphs first; its last paragraph travels with the signature.
+      const startClosingSignaturePage = ch.slug === 'catatan-penulis' && i === 2 && isStart;
+      if (currentBlocks.length > 0 && (startClosingSignaturePage || currentLines + requiredLines > profile.maxLines)) {
         pages.push({
           pageNumber: nextNum++,
           kind: 'chapter',
