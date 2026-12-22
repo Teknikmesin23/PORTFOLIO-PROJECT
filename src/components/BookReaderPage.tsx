@@ -226,6 +226,7 @@ function splitProseToFill(
   profile: PaginationProfile,
   remainingLines: number,
   reserveTailLines = 0,
+  minTailLines = 2,
 ): [string, string] | null {
   const lineBudget = Math.floor(remainingLines - profile.paragraphGapLines);
   if (lineBudget < 1) return null;
@@ -240,7 +241,7 @@ function splitProseToFill(
     if (headLines > lineBudget) break;
     const tailLines = estimateWrappedLines(tail, profile.charsPerLine);
     const atSentenceEnd = /[.!?…][”’"')]*$/.test(head);
-    if ((headLines < 2 && !atSentenceEnd && head.split(/\s+/).length < 4) || tailLines < 2 || tailLines + profile.paragraphGapLines + reserveTailLines > profile.maxLines) continue;
+    if ((headLines < 2 && !atSentenceEnd && head.split(/\s+/).length < 4) || tailLines < minTailLines || tailLines + profile.paragraphGapLines + reserveTailLines > profile.maxLines) continue;
     lastFit = { index, lines: headLines };
     if (atSentenceEnd) sentenceFit = lastFit;
   }
@@ -280,9 +281,9 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
   let nextNum = 2;
 
   for (const ch of chapters) {
-    // The rear board is always the right side of a final spread, with an unprinted leaf opposite.
+    // Keep the rear board on the right; add a leaf only if required by parity.
     if (isDesktopSpread && ch.slug === 'sampul-belakang') {
-      const blankCount = nextNum % 2 === 0 ? 2 : 1;
+      const blankCount = nextNum % 2 === 0 ? 0 : 1;
       for (let i = 0; i < blankCount; i += 1) {
         const isFacingCover = i === blankCount - 1;
         const prior = pages[pages.length - 1];
@@ -326,7 +327,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
-        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0);
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : 2);
         if (parts) {
           const [head, tail] = parts;
           pages.push({
