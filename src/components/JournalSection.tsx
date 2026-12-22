@@ -334,9 +334,7 @@ function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:Sup
           <a href={original} target="_blank" rel="noopener noreferrer" className="liquid-glass-pill-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-full px-3 text-[11px] font-semibold"><ExternalLink className="h-3 w-3" aria-hidden="true"/>{ORIGINAL_PDF_COPY[language]}</a>
           <button type="button" onClick={onClose} autoFocus aria-label={detail[1]} className="liquid-glass-pill-btn inline-flex h-10 w-10 items-center justify-center rounded-full"><X className="h-5 w-5" aria-hidden="true"/></button>
         </header>
-        <object data={proxy+'#view=FitH'} type="application/pdf" aria-label={doc.title} data-testid="journal-pdf-object" className="block min-h-0 w-full flex-1 border-0 bg-white">
-          <div className="grid h-full place-items-center p-4 text-center"><a href={original} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--accent-text)] underline">{ORIGINAL_PDF_COPY[language]}</a></div>
-        </object>
+        <iframe src={proxy+'#view=FitH'} title={doc.title} data-testid="journal-pdf-iframe" className="block min-h-0 w-full flex-1 border-0 bg-white" referrerPolicy="no-referrer" />
       </div>
     </dialog>
   );
