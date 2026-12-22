@@ -547,15 +547,39 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Kerugian tidak membuatku langsung berhenti. Mula-mula aku memperlakukannya sebagai sesuatu yang harus segera kukembalikan. Aku melihat hasil sebelumnya dan meyakinkan diri bahwa aku bisa mengulanginya. Sedikit demi sedikit, alasan untuk mengambil keputusan bergeser: bukan karena telah kupikirkan dengan baik, tetapi karena aku tidak tahan melihat sesuatu yang pernah kumiliki berkurang."
+        "text": "Aku masih mengingat malam ketika hasil yang telah kukumpulkan selama beberapa bulan hilang dalam waktu yang begitu singkat. Sebelumnya, aku begitu yakin bahwa aku mampu mengendalikan apa yang sedang kulakukan. Aku telah beberapa kali memperoleh hasil yang baik, dan pengalaman itu membuatku merasa bahwa aku mulai memahami dunia yang baru kupelajari. Namun, pada malam di bulan September 2025 itu, keyakinan yang selama ini kubangun perlahan runtuh bersama apa yang telah kudapatkan."
       },
       {
         "kind": "text",
-        "text": "Pada April 2026, kehilangan kembali datang. Yang ikut menyusut bukan hanya uang, melainkan juga rasa percaya pada penilaianku sendiri. Semakin keras aku ingin membuktikan bahwa aku masih sanggup, semakin jarang aku bertanya apakah keputusan berikutnya memang perlu diambil. Mengakui kesalahan ternyata lebih menakutkan daripada usaha membalikkan keadaan."
+        "text": "Aku tidak segera berhenti. Setelah kehilangan itu, hal pertama yang kupikirkan justru bagaimana memperoleh semuanya kembali. Aku merasa pernah berhasil sebelumnya, sehingga meyakinkan diriku bahwa aku tentu masih mampu mengulanginya. Aku kembali belajar dan mencoba dengan harapan dapat memperbaiki kesalahan yang telah kulakukan. Pada beberapa kesempatan berikutnya, aku memang kembali memperoleh hasil yang cukup baik. Keberhasilan itu membuatku merasa bahwa kejadian sebelumnya hanyalah sebuah kesalahan yang telah berhasil kulewati."
       },
       {
         "kind": "text",
-        "text": "Aku mulai memahami bahwa berhenti bisa menjadi tindakan yang lebih sulit daripada melanjutkan. Tidak ada hasil spektakuler yang langsung datang dari keputusan itu. Tetapi ada jarak antara dorongan dan tindakan, dan di jarak yang kecil itu aku mulai bisa melihat apa yang selama ini kuabaikan: salah satu tanggung jawabku adalah menjaga apa yang masih kumiliki."
+        "text": "Menjelang akhir tahun 2025, aku sempat menikmati hasil dari usahaku sendiri. Sebagian kugunakan untuk memenuhi kebutuhan perkuliahan, sementara sebagian lain kugunakan untuk membeli sesuatu yang sudah lama kuinginkan. Ada rasa puas ketika aku mampu memenuhi keinginanku tanpa meminta bantuan keluarga. Namun, aku tidak cukup memahami bahwa keberhasilan tersebut belum tentu akan berlangsung selamanya. Aku mulai terbiasa dengan perasaan mampu mendapatkan sesuatu dalam waktu singkat, dan tanpa sadar semakin sulit menerima ketika kenyataan tidak lagi berjalan seperti itu."
+      },
+      {
+        "kind": "text",
+        "text": "Memasuki April 2026, keadaan mulai berubah. Kerugian kembali datang, dan kali ini aku semakin sulit menerima bahwa apa yang pernah kumiliki perlahan berkurang. Alih-alih mengambil jarak dan menilai kembali keadaanku, aku terus berusaha mengembalikan apa yang telah hilang. Setiap kali gagal, aku ingin mencoba sekali lagi. Aku selalu merasa masih ada kesempatan berikutnya yang dapat memperbaiki semuanya, meskipun keputusan-keputusan itu justru membuat keadaanku semakin sulit."
+      },
+      {
+        "kind": "text",
+        "text": "Pada suatu titik, aku mulai merelakan beberapa barang yang sebelumnya kubeli dengan hasil usahaku sendiri. Ada barang yang kulepas dengan harapan uangnya bisa kugunakan untuk memulai kembali. Namun, ketika hasil yang kuharapkan tidak datang, aku hanya bisa menerima kenyataan bahwa barang itu sudah tidak lagi kumiliki, begitu pula uang yang telah kugunakan. Aku menyesali keputusan tersebut, bukan semata-mata karena kehilangan barang, melainkan karena akhirnya menyadari betapa sedikitnya pertimbangan yang kuberikan sebelum mengambil tindakan."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika kembali melanjutkan perkuliahan pada semester enam, tanggung jawab akademikku masih menunggu. Aku perlu mengurus tempat tinggal, memenuhi kebutuhan sehari-hari, dan mengejar target studi yang telah lama kutetapkan. Di tengah semua itu, keadaan keuanganku tidak lagi seperti sebelumnya. Ada hal-hal yang dahulu terasa mudah kupenuhi, tetapi kini harus kupikirkan dengan lebih hati-hati. Aku mulai merasakan betapa beratnya kehidupan ketika satu keputusan yang keliru dapat memengaruhi begitu banyak bagian lain."
+      },
+      {
+        "kind": "text",
+        "text": "Hal yang paling sulit kuhadapi bukan sekadar kehilangan uang. Aku juga harus berhadapan dengan rasa kecewa terhadap diriku sendiri. Aku pernah merasa bangga karena dapat memenuhi beberapa kebutuhan dari hasil usahaku, tetapi kini aku melihat bahwa aku belum cukup dewasa dalam menjaga apa yang telah kumiliki. Keinginanku untuk hidup mandiri sebenarnya tidak salah. Yang membuatku terjatuh adalah caraku memaksakan diri untuk mencapainya dengan terlalu cepat, bahkan ketika keadaan telah menunjukkan bahwa aku perlu berhenti dan mempertimbangkan langkah berikutnya."
+      },
+      {
+        "kind": "text",
+        "text": "Menjelang pertengahan tahun 2026, aku semakin memahami bahwa tidak semua hal yang hilang harus segera dikembalikan. Meski demikian, memahami sesuatu dan benar-benar mampu melakukannya adalah dua hal yang berbeda. Aku masih beberapa kali mengulangi kesalahan yang sama, masih terbiasa berharap keadaan akan segera membaik, dan masih merasa sulit menerima bahwa aku perlu memulai lagi dari tempat yang jauh berbeda. Aku belum menjadi seseorang yang sepenuhnya mampu mengendalikan ambisinya."
+      },
+      {
+        "kind": "text",
+        "text": "Di tengah keadaan yang belum benar-benar pulih itu, sebuah tanggung jawab baru telah menungguku. Aku harus menjalani kegiatan pengabdian kepada masyarakat sebagai bagian dari perkuliahan. Pada awalnya, aku hanya memikirkan bagaimana menyelesaikannya dengan baik, sebagaimana tugas-tugas akademik yang lain. Aku belum tahu bahwa kegiatan tersebut akan mempertemukanku dengan orang-orang baru, tanggung jawab yang lebih besar, dan pelajaran tentang kehidupan yang sulit kulupakan."
       }
     ]
   },
