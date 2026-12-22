@@ -5,9 +5,9 @@ import ModeratorShortcutSettings from './ModeratorShortcutSettings';
 import { getSupabaseClient } from '@/src/utils/supabaseComments';
 import { useLocale } from '@/src/context/PreferencesContext';
 
-type Moderator = {user_id:string;email:string;display_name:string};
+type Moderator = {user_id:string;email:string;display_name:string;avatar_url:string|null};
 type Pending = 'owner'|'create'|'reset'|null;
-type Busy = Pending|'list';
+type Busy = Pending|'list'|'profile';
 const glass='liquid-glass-card rounded-[18px] border border-[var(--border-line)] p-4 sm:p-5';
 const field='min-w-0 w-full mt-1 rounded-xl border border-[var(--border-line)] bg-[var(--bg-muted)]/35 px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)] disabled:opacity-60';
 const button='liquid-glass-pill-btn inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-45';
@@ -29,39 +29,71 @@ const copies:Record<string,Copy>={
  ko:{title:'계정 설정',subtitle:'보안 및 댓글 관리자 권한',owner:'소유자 비밀번호 변경',ownerDesc:'변경하기 전에 현재 비밀번호를 확인합니다. 변경 후 다시 로그인해야 합니다.',current:'현재 소유자 비밀번호',newPassword:'새 비밀번호',repeat:'비밀번호 확인',change:'비밀번호 변경',strength:'대문자, 소문자, 숫자, 기호를 포함한 12자 이상.',invalid:'2–80자의 표시 이름을 입력하세요. 이메일을 입력할 경우 올바른 주소를 사용하세요.',match:'비밀번호가 요건을 충족하지 않거나 일치하지 않습니다.',confirm:'확인',cancel:'취소',confirmOwner:'소유자 비밀번호를 변경하고 모든 세션에서 로그아웃할까요?',moderator:'댓글 관리자 계정',modDesc:'공개 댓글 답글 전용 계정 한 개를 만들거나 비밀번호를 재설정합니다. 소유자 권한은 제공하지 않습니다. 소유자가 생성하며 독립적인 이메일 검증이나 초대는 없습니다.',email:'관리자 이메일(선택 사항, 비워 두면 기술 계정 자동 생성)',technicalAccount:'자동 생성된 기술 계정',name:'공개 표시 이름',temporary:'임시 초기 비밀번호',create:'관리자 생성',reset:'관리자 비밀번호 재설정',roster:'활성 관리자',refresh:'새로고침',none:'활성 관리자가 없습니다.',limit:'활성 관리자는 한 명만 허용됩니다. 새 계정을 만들기 전에 댓글 관리자 패널에서 기존 권한을 취소하세요.',confirmCreate:'공개 답글 권한만 가진 계정을 만들까요?',confirmReset:'선택한 관리자의 비밀번호를 변경하고 이전 비밀번호를 무효화할까요?',successCreate:'계정을 만들었습니다. 임시 비밀번호를 안전하게 공유하세요.',successReset:'비밀번호를 재설정했습니다. 안전하게 공유하세요.',blocked:'기존 관리자 권한을 먼저 취소하세요.',loading:'불러오는 중…',ownerError:'비밀번호를 변경할 수 없습니다. 현재 비밀번호와 소유자 세션을 확인하세요.',modError:'계정을 업데이트할 수 없습니다. 계정 정보와 소유자 비밀번호를 확인하세요.',listError:'목록을 불러올 수 없습니다. 새로고침 후 변경하세요.',done:'비밀번호가 변경되었습니다. 다시 로그인하세요.',security:'비밀번호는 마스킹되며 시도 후 지워지고 저장되지 않습니다.',login:'관리자 로그인',choose:'관리자 선택'},
  ru:{title:'Настройки аккаунта',subtitle:'Безопасность и доступ модератора',owner:'Смена пароля владельца',ownerDesc:'Перед сменой подтвердите текущий пароль. Затем потребуется повторный вход.',current:'Текущий пароль владельца',newPassword:'Новый пароль',repeat:'Подтвердите пароль',change:'Сменить пароль',strength:'Минимум 12 символов, включая заглавные и строчные буквы, цифру и символ.',invalid:'Введите имя длиной 2–80 символов. Если указана почта, адрес должен быть действительным.',match:'Пароли не совпадают или не соответствуют требованиям.',confirm:'Подтвердить',cancel:'Отмена',confirmOwner:'Сменить пароль владельца и выйти из всех сеансов?',moderator:'Аккаунт модератора',modDesc:'Создайте один аккаунт только для публичных ответов или сбросьте его пароль. Прав владельца не будет. Аккаунт создаёт владелец; это не независимая проверка электронной почты, приглашение не отправляется.',email:'Почта модератора (необязательно; пустое поле создаст технический аккаунт)',technicalAccount:'Автоматически созданный технический аккаунт',name:'Публичное имя',temporary:'Временный пароль',create:'Создать модератора',reset:'Сбросить пароль модератора',roster:'Активный модератор',refresh:'Обновить',none:'Нет активных модераторов.',limit:'Разрешён только один активный модератор. Перед созданием нового отзовите прежний доступ в панели комментариев.',confirmCreate:'Создать аккаунт только для публичных ответов?',confirmReset:'Заменить пароль выбранного модератора и сделать прежний пароль недействительным?',successCreate:'Аккаунт создан. Безопасно передайте временный пароль.',successReset:'Пароль сброшен. Безопасно передайте новый пароль.',blocked:'Сначала отзовите прежний доступ.',loading:'Загрузка…',ownerError:'Не удалось сменить пароль. Проверьте текущий пароль и сессию владельца.',modError:'Не удалось обновить аккаунт. Проверьте данные аккаунта и пароль владельца.',listError:'Не удалось загрузить список. Обновите перед изменением.',done:'Пароль обновлён. Войдите снова.',security:'Пароли скрыты, очищаются после каждой попытки и не сохраняются.',login:'Вход модератора',choose:'Выберите модератора'}
 };
+type ProfileCopy={edit:string;title:string;avatar:string;avatarHint:string;save:string;invalid:string;error:string;success:string;removeTitle:string;removeDesc:string};
+const profileCopies:Record<string,ProfileCopy>={
+en:{edit:'Edit profile',title:'Edit moderator profile',avatar:'Avatar HTTPS URL (optional)',avatarHint:'Leave blank to remove the avatar. Use an HTTPS image URL without embedded credentials.',save:'Save profile',invalid:'Enter a display name of 2–80 characters and a valid HTTPS image URL, or leave the URL blank.',error:'Could not update the moderator profile. Verify the owner session and active moderator, then try again.',success:'Moderator profile updated.',removeTitle:'Remove moderator access',removeDesc:'Use the moderator controls below to revoke public-reply access. This does not delete the authentication account.'},
+id:{edit:'Edit profil',title:'Edit profil moderator',avatar:'URL avatar HTTPS (opsional)',avatarHint:'Kosongkan untuk menghapus avatar. Gunakan URL gambar HTTPS tanpa kredensial di dalamnya.',save:'Simpan profil',invalid:'Masukkan nama tampil 2–80 karakter dan URL gambar HTTPS yang valid, atau kosongkan URL.',error:'Gagal memperbarui profil moderator. Periksa sesi pemilik dan moderator aktif, lalu coba lagi.',success:'Profil moderator diperbarui.',removeTitle:'Cabut akses moderator',removeDesc:'Gunakan kontrol moderator di bawah untuk mencabut akses balasan publik. Akun autentikasi tidak dihapus.'},
+'zh-CN':{edit:'编辑资料',title:'编辑版主资料',avatar:'头像 HTTPS 链接（可选）',avatarHint:'留空可移除头像。请使用不含凭据的 HTTPS 图片链接。',save:'保存资料',invalid:'请输入2–80字符的显示名称及有效的 HTTPS 图片链接，或留空链接。',error:'无法更新版主资料。请检查所有者会话及活跃版主。',success:'版主资料已更新。',removeTitle:'撤销版主权限',removeDesc:'使用下方控件撤销公开回复权限。不会删除认证账户。'},
+ja:{edit:'プロフィール編集',title:'モデレータープロフィールの編集',avatar:'アバターの HTTPS URL（任意）',avatarHint:'空欄にするとアバターを削除します。資格情報を含まない HTTPS 画像 URL を使用してください。',save:'プロフィール保存',invalid:'2〜80文字の表示名と有効な HTTPS 画像 URL を入力するか、URL を空欄にしてください。',error:'更新できませんでした。所有者セッションと有効なモデレーターを確認してください。',success:'プロフィールを更新しました。',removeTitle:'モデレーター権限の取り消し',removeDesc:'以下で公開返信権限を取り消してください。認証アカウントは削除されません。'},
+ko:{edit:'프로필 편집',title:'관리자 프로필 편집',avatar:'아바타 HTTPS URL(선택)',avatarHint:'아바타를 제거하려면 비워 두세요. 인증 정보가 포함되지 않은 HTTPS 이미지 URL을 사용하세요.',save:'프로필 저장',invalid:'2–80자의 표시 이름과 올바른 HTTPS 이미지 URL을 입력하거나 URL을 비워 두세요.',error:'프로필을 업데이트할 수 없습니다. 소유자 세션과 활성 관리자를 확인하세요.',success:'프로필이 변경되었습니다.',removeTitle:'관리자 권한 취소',removeDesc:'아래 컨트롤에서 공개 답글 권한을 취소하세요. 인증 계정은 삭제되지 않습니다.'},
+ru:{edit:'Изменить профиль',title:'Изменение профиля модератора',avatar:'HTTPS URL аватара (необязательно)',avatarHint:'Оставьте пустым, чтобы удалить аватар. Используйте HTTPS URL изображения без учётных данных.',save:'Сохранить профиль',invalid:'Введите имя длиной 2–80 символов и действительный HTTPS URL изображения либо оставьте URL пустым.',error:'Не удалось обновить профиль. Проверьте сессию владельца и активного модератора.',success:'Профиль модератора обновлён.',removeTitle:'Отозвать доступ модератора',removeDesc:'Ниже можно отозвать право на публичные ответы. Аккаунт аутентификации не удаляется.'}
+};
+function validAvatar(value:string):boolean{
+ if(!value||value.length>2048)return false;
+ try{const url=new URL(value);return url.protocol==='https:'&&Boolean(url.hostname)&&!url.username&&!url.password;}catch{return false;}
+}
 function parseList(value:unknown):Moderator[]{
   if(!Array.isArray(value))throw new Error('Invalid roster');
   return value.map(r=>{
     if(!r||typeof r.user_id!=='string'||typeof r.email!=='string'||typeof r.display_name!=='string')throw new Error('Invalid roster row');
-    return {user_id:r.user_id,email:r.email,display_name:r.display_name};
+    return {user_id:r.user_id,email:r.email,display_name:r.display_name,avatar_url:typeof r.avatar_url==='string'?r.avatar_url:null};
   });
 }
 export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
- const {language}=useLocale(),t=copies[language]??copies.en;
+ const {language}=useLocale(),t=copies[language]??copies.en,pt=profileCopies[language]??profileCopies.en;
  const [current,setCurrent]=useState(''),[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const [email,setEmail]=useState(''),[displayName,setDisplayName]=useState(''),[modPassword,setModPassword]=useState(''),[modConfirm,setModConfirm]=useState(''),[ownerPassword,setOwnerPassword]=useState('');
  const [mode,setMode]=useState<'create'|'reset'>('create'),[selected,setSelected]=useState('');
  const [roster,setRoster]=useState<Moderator[]>([]),[loaded,setLoaded]=useState(false);
+ const [profileTarget,setProfileTarget]=useState<string|null>(null),[profileName,setProfileName]=useState(''),[profileAvatar,setProfileAvatar]=useState('');
  const [pending,setPending]=useState<Pending>(null),[busy,setBusy]=useState<Busy>(null);
- const [error,setError]=useState<'match'|'invalid'|'owner'|'moderator'|'list'|'blocked'|null>(null);
- const [notice,setNotice]=useState<'owner'|'create'|'reset'|null>(null);
- const lock=useRef(false),alive=useRef(true);
+ const [error,setError]=useState<'match'|'invalid'|'owner'|'moderator'|'list'|'blocked'|'profile-invalid'|'profile'|null>(null);
+ const [notice,setNotice]=useState<'owner'|'create'|'reset'|'profile'|null>(null);
+ const lock=useRef(false),alive=useRef(true),readLock=useRef(false),rosterVersion=useRef(0);
  const clearOwner=()=>{setCurrent('');setNewPassword('');setConfirmPassword('');};
  const clearMod=()=>{setOwnerPassword('');setModPassword('');setModConfirm('');};
  const clearSecrets=()=>{clearOwner();clearMod();};
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  const refresh=useCallback(async()=>{
    if(lock.current)return;
-   lock.current=true;setBusy('list');setError(null);
+   lock.current=true;rosterVersion.current++;setBusy('list');setError(null);
    try{
      const client=getSupabaseClient();if(!client)throw new Error('Missing client');
      const result=await client.rpc('owner_list_comment_moderators');if(result.error)throw result.error;
      const list=parseList(result.data);
-     if(alive.current){setRoster(list);setLoaded(true);setSelected(list[0]?.user_id??'');}
+     if(alive.current){setRoster(list);setLoaded(true);setSelected(current=>list.some(m=>m.user_id===current)?current:list[0]?.user_id??'');}
    }catch{if(alive.current){setRoster([]);setLoaded(false);setError('list');}}
    finally{lock.current=false;if(alive.current)setBusy(null);}
  },[]);
  useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{
+   const timer=window.setInterval(async()=>{
+     if(document.visibilityState!=='visible'||pending||lock.current||readLock.current)return;
+     const client=getSupabaseClient();if(!client)return;
+     readLock.current=true;const version=rosterVersion.current;
+     try{
+       const result=await client.rpc('owner_list_comment_moderators');
+       if(result.error)return;
+       const rows=parseList(result.data);
+       if(alive.current&&!lock.current&&version===rosterVersion.current){
+         setRoster(rows);setLoaded(true);
+         setSelected(current=>rows.some(m=>m.user_id===current)?current:rows[0]?.user_id??'');
+       }
+     }catch{/* Keep the last confirmed list; manual Refresh exposes an error. */}
+     finally{readLock.current=false;}
+   },15000);
+   return()=>window.clearInterval(timer);
+ },[pending]);
  const startOwner=()=>{
    setError(null);setNotice(null);
    if(!current||!strong(newPassword)||newPassword!==confirmPassword||current===newPassword){setError('match');clearOwner();return;}
@@ -77,7 +109,7 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
  async function execute(){
    const action=pending;
    if(!action||lock.current)return;
-   lock.current=true;setBusy(action);setError(null);setNotice(null);
+   lock.current=true;rosterVersion.current++;setBusy(action);setError(null);setNotice(null);
    // Secrets remain in local component state and transient request variables only.
    try{
      const client=getSupabaseClient();if(!client)throw new Error('Missing client');
@@ -124,9 +156,30 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
    }
  }
  const cancel=()=>{setPending(null);clearSecrets();};
+ const startProfile=(moderator:Moderator)=>{
+   setError(null);setNotice(null);setProfileTarget(moderator.user_id);setProfileName(moderator.display_name);setProfileAvatar(moderator.avatar_url??'');
+ };
+ async function saveProfile(){
+   if(lock.current||!profileTarget)return;
+   const name=profileName.trim(),avatar=profileAvatar.trim(),target=profileTarget;
+   if(name.length<2||name.length>80||(avatar!==''&&!validAvatar(avatar))){setError('profile-invalid');setNotice(null);return;}
+   if(!loaded||!roster.some(m=>m.user_id===target)){setError('profile');setNotice(null);return;}
+   lock.current=true;rosterVersion.current++;setBusy('profile');setError(null);setNotice(null);
+   try{
+     const client=getSupabaseClient();if(!client)throw new Error('Missing client');
+     const result=await client.rpc('owner_update_comment_moderator',{p_user_id:target,p_display_name:name,p_avatar_url:avatar||null});
+     if(result.error)throw result.error;
+     if(alive.current){
+       setRoster(rows=>rows.map(m=>m.user_id===target?{...m,display_name:name,avatar_url:avatar||null}:m));
+       setNotice('profile');setProfileTarget(null);setProfileName('');setProfileAvatar('');
+     }
+   }catch{if(alive.current)setError('profile');}
+   finally{lock.current=false;if(alive.current)setBusy(null);}
+ }
+ const cancelProfile=()=>{setProfileTarget(null);setProfileName('');setProfileAvatar('');};
  const disabled=Boolean(busy||pending);
- const errors={match:t.match,invalid:t.invalid,owner:t.ownerError,moderator:t.modError,list:t.listError,blocked:t.blocked};
- const notices={owner:t.done,create:t.successCreate,reset:t.successReset};
+ const errors={match:t.match,invalid:t.invalid,owner:t.ownerError,moderator:t.modError,list:t.listError,blocked:t.blocked,'profile-invalid':pt.invalid,profile:pt.error};
+ const notices={owner:t.done,create:t.successCreate,reset:t.successReset,profile:pt.success};
  const pass=(label:string,value:string,change:(v:string)=>void,autocomplete:'current-password'|'new-password')=>(
    <label className="block text-xs font-semibold">{label}<input type="password" value={value} onChange={e=>change(e.target.value)} className={field} autoComplete={autocomplete} maxLength={128} disabled={disabled}/></label>
  );
@@ -147,7 +200,23 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
      <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.modDesc}</p>
      <div className="rounded-xl border border-[var(--border-line)] p-3">
        <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">{t.roster}</p><button className={button} type="button" disabled={disabled} onClick={()=>void refresh()}><RefreshCw size={13}/>{t.refresh}</button></div>
-       {busy==='list'?<p role="status" className="mt-2 flex items-center gap-2 text-xs"><Loader2 size={14} className="animate-spin"/>{t.loading}</p>:loaded&&roster.length===0?<p className="mt-2 text-xs text-[var(--text-muted)]">{t.none}</p>:roster.map(m=><div key={m.user_id} className="mt-2"><p className="break-words text-sm font-semibold">{m.display_name}</p><p className="break-all text-xs text-[var(--text-muted)]">{m.email.toLowerCase().endsWith('@example.invalid')?t.technicalAccount:m.email}</p></div>)}
+       {busy==='list'?<p role="status" className="mt-2 flex items-center gap-2 text-xs"><Loader2 size={14} className="animate-spin"/>{t.loading}</p>:loaded&&roster.length===0?<p className="mt-2 text-xs text-[var(--text-muted)]">{t.none}</p>:roster.map(m=><div key={m.user_id} className="mt-3 flex flex-wrap items-center justify-between gap-2">
+         <div className="flex min-w-0 items-center gap-3">
+           {m.avatar_url&&validAvatar(m.avatar_url)?<img src={m.avatar_url} alt="" referrerPolicy="no-referrer" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-full border border-[var(--border-line)] object-cover"/>:<span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[var(--border-line)] bg-[var(--bg-muted)] text-sm font-bold text-[var(--accent)]">{m.display_name.charAt(0).toUpperCase()}</span>}
+           <div className="min-w-0"><p className="break-words text-sm font-semibold">{m.display_name}</p><p className="break-all text-xs text-[var(--text-muted)]">{m.email.toLowerCase().endsWith('@example.invalid')?t.technicalAccount:m.email}</p></div>
+         </div>
+         <button type="button" disabled={disabled} className={button} onClick={()=>startProfile(m)}>{pt.edit}</button>
+       </div>)}
+       {profileTarget&&<div className="mt-3 space-y-3 rounded-xl border border-[var(--border-line)] p-3" aria-label={pt.title}>
+         <h4 className="text-xs font-bold">{pt.title}</h4>
+         <label className="block text-xs font-semibold">{t.name}<input type="text" value={profileName} onChange={e=>setProfileName(e.target.value)} autoComplete="off" maxLength={80} className={field} disabled={disabled}/></label>
+         <label className="block text-xs font-semibold">{pt.avatar}<input type="url" value={profileAvatar} onChange={e=>setProfileAvatar(e.target.value)} autoComplete="off" maxLength={2048} className={field} disabled={disabled}/></label>
+         <p className="text-xs text-[var(--text-muted)]">{pt.avatarHint}</p>
+         <div className="flex flex-wrap gap-2">
+           <button type="button" disabled={disabled||!roster.some(m=>m.user_id===profileTarget)} className={button+' bg-[var(--accent-btn)] text-white'} onClick={()=>void saveProfile()}>{busy==='profile'&&<Loader2 size={13} className="animate-spin"/>}{pt.save}</button>
+           <button type="button" className={button} disabled={disabled} onClick={cancelProfile}>{t.cancel}</button>
+         </div>
+       </div>}
      </div>
      <div className="flex flex-wrap gap-2"><button type="button" className={button+(mode==='create'?' bg-[var(--accent-btn)] text-white':'')} aria-pressed={mode==='create'} disabled={disabled} onClick={()=>{clearMod();setMode('create');setError(null);}}>{t.create}</button><button type="button" className={button+(mode==='reset'?' bg-[var(--accent-btn)] text-white':'')} aria-pressed={mode==='reset'} disabled={disabled||roster.length===0} onClick={()=>{clearMod();setMode('reset');setError(null);}}>{t.reset}</button></div>
      {mode==='create'&&roster.length>0?<p className="rounded-xl border border-orange-500/30 p-3 text-xs text-[var(--text-muted)]">{t.limit}</p>:mode==='create'?<div className="grid gap-3 sm:grid-cols-2">
@@ -167,7 +236,11 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
      {pending==='reset'&&<p className="mt-1 break-all text-xs">{roster.find(m=>m.user_id===selected)?.display_name}</p>}
      <div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={busy!==null} className={button+' bg-[var(--accent-btn)] text-white'} onClick={()=>void execute()}>{busy&&<Loader2 size={14} className="animate-spin"/>}{t.confirm}</button><button className={button} type="button" disabled={busy!==null} onClick={cancel}>{t.cancel}</button></div>
    </div>}
-   <ModeratorManager/>
+   <div className="space-y-1">
+     <h3 className="text-sm font-bold">{pt.removeTitle}</h3>
+     <p className="text-xs leading-relaxed text-[var(--text-muted)]">{pt.removeDesc}</p>
+     <ModeratorManager/>
+   </div>
    <ModeratorShortcutSettings/>
    <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.security}</p>
  </section>;
