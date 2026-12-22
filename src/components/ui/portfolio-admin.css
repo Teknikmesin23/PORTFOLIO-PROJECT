@@ -387,3 +387,26 @@
 @keyframes pa-chrome-in{from{opacity:.4;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes pa-panel-in{from{opacity:.4;transform:translateY(5px) scale(.995)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.pa-shell *{animation:none!important;transition:none!important}}
+
+/* Public-comments inbox: global app toolbar + conversation list + selected thread.
+   This is not a private-message tool; only existing public comment threads appear. */
+.pa-comment-page .pa-page-heading{max-width:none}.pa-comment-page .pa-legacy{max-width:none}
+.pa-comment-page .pa-main{padding:15px 17px}
+.pa-shell .pc-inbox.pc-mail{display:grid;grid-template-columns:minmax(245px,34%) minmax(0,1fr);gap:0;overflow:hidden;border-radius:16px;background:var(--pa-glass-face)}
+.pc-thread-list{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--pa-glass-line);background:color-mix(in srgb,var(--bg-surface) 55%,transparent);overflow:hidden}
+.pc-mail-list-top,.pc-conversation-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:11px 15px;background:var(--pa-glass-chrome);border-bottom:1px solid var(--pa-glass-line);box-shadow:var(--pa-glass-shine)}
+.pc-mail-list-top>div,.pc-conversation-header>div{min-width:0;flex:1}.pc-mail-list-top strong,.pc-conversation-header strong{display:block;font-size:15px;font-weight:700;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc-mail-list-top span,.pc-conversation-header small{display:block;margin-top:3px;color:var(--pa-muted);font-size:10px;font-weight:500}
+.pc-thread-search{margin:11px;flex:none}.pc-thread-list-scroll{display:flex;flex-direction:column;gap:2px;min-height:0;flex:1;overflow-y:auto;padding:0 6px 8px;scrollbar-width:none}.pc-thread-list-scroll::-webkit-scrollbar{display:none}
+.pc-thread-item{display:flex;align-items:center;gap:9px;min-height:61px;width:100%;padding:10px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--text-ink);text-align:left;cursor:pointer;min-width:0}
+.pc-thread-item:hover{background:var(--pa-glass-control)}
+.pc-thread-item.is-selected{background:var(--pa-glass-selected);border-color:var(--pa-glass-selected-line);box-shadow:var(--pa-glass-shine)}
+.pc-thread-item .pc-avatar{width:36px!important;height:36px!important;flex:none;background:var(--pa-glass-icon);color:var(--accent-text);border:1px solid var(--pa-glass-line);font-weight:700}
+.pc-thread-meta{flex:1;min-width:0}.pc-thread-meta>span{display:flex;align-items:center;gap:4px;min-width:0}.pc-thread-meta strong{display:block;font-size:13px;line-height:1.2;font-weight:670;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pc-thread-meta svg{color:var(--accent-text);flex:none}.pc-thread-meta small{display:block;font-size:11px;line-height:1.25;color:var(--text-muted);margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pc-thread-stamp{display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:70px;min-width:0;flex:none;color:var(--text-muted);font-size:10px}.pc-thread-stamp time{max-width:68px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.pc-thread-stamp small{font-size:10px;line-height:1;padding:4px 6px;border-radius:20px;background:var(--pa-glass-icon)}
+.pc-conversation{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:color-mix(in srgb,var(--bg-surface) 72%,transparent)}
+.pc-conversation-header{justify-content:flex-start}.pc-conversation-header .pc-avatar{height:37px!important;width:37px!important;flex:none}.pc-conversation-header .pc-pinned{margin-left:auto;flex:none}
+.pc-conversation .pc-thread-back{display:none}
+.pc-conversation .pc-threads{padding:15px clamp(13px,3vw,28px);min-height:0;flex:1;overflow:auto;scrollbar-width:none}.pc-conversation .pc-threads::-webkit-scrollbar{display:none}
+.pc-mail .pc-conversation .pc-thread{padding:0;border:0}.pc-mail .pc-conversation .pc-replies{padding:0}.pc-mail .pc-conversation .pc-message{max-width:min(88%,600px)}.pc-mail .pc-conversation .pc-dock{padding:11px 13px}.pc-mail .pc-conversation .pc-compose-tools{margin:0}
+.pc-conversation .pc-state{flex:1;align-content:center}
+@media(max-width:750px){.pa-comment-page .pa-main{padding:8px}.pa-shell .pc-inbox.pc-mail{grid-template-columns:1fr}.pc-mail[data-pane=list] .pc-conversation{display:none}.pc-mail[data-pane=thread] .pc-thread-list{display:none}.pc-conversation .pc-thread-back{display:inline-flex}.pc-mail-list-top,.pc-conversation-header{min-height:53px;padding:8px 10px}.pc-thread-item{padding:9px 8px}.pc-thread-list{border:0}.pc-conversation .pc-threads{padding:10px}.pc-mail .pc-conversation .pc-message{max-width:87%}}
