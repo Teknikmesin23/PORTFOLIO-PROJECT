@@ -479,7 +479,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Keputusan untuk kembali bukanlah sesuatu yang mudah kuambil. Aku sudah berangkat dengan membawa rencana dan harapan, sehingga meninggalkan program tersebut berarti harus menerima bahwa sebagian dari rencana itu tidak akan terlaksana. Setelah mempertimbangkan keadaan dan kemampuanku, akhirnya aku memilih kembali melanjutkan pendidikan di Indonesia. Aku tidak menganggap pengalaman di Taiwan sebagai waktu yang sia-sia. Setidaknya, aku telah mencoba sesuatu yang dahulu hanya bisa kubayangkan, dan dari sana aku lebih memahami diriku sendiri."
+        "text": "Pada akhirnya, aku memilih kembali melanjutkan pendidikan di Indonesia. Sampai sekarang, aku tidak selalu tahu bagaimana harus memandang keputusan itu. Ada kalanya aku bertanya-tanya tentang apa yang mungkin terjadi seandainya aku memilih bertahan lebih lama. Kesempatan untuk menempuh pendidikan di luar negeri bukanlah sesuatu yang datang setiap hari, dan aku pernah memiliki kesempatan itu. Namun, saat mengambil keputusan untuk pulang, aku juga harus mempertimbangkan keadaan dan kemampuan yang kumiliki saat itu. Aku tidak ingin menghakimi diriku yang dahulu hanya berdasarkan apa yang kupahami hari ini."
       },
       {
         "kind": "text",
@@ -487,7 +487,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Jika saat itu aku tidak pernah berangkat, mungkin aku akan selalu bertanya-tanya seperti apa kehidupan yang bisa kujalani di tempat lain. Kini aku memiliki jawabannya sendiri, meskipun tidak sepenuhnya seperti yang kuharapkan. Aku kembali dengan perjalanan yang berbeda, tetapi tetap dengan keinginan untuk menyelesaikan pendidikanku. Sementara semua itu berlangsung, aku juga sedang belajar menjalani sisi lain kehidupan, yaitu bagaimana rasanya berusaha memenuhi kebutuhan sendiri. Sebuah keinginan yang awalnya sederhana, tetapi kemudian membawaku pada pengalaman yang jauh lebih rumit."
+        "text": "Entah suatu hari nanti aku akan mengenang Taiwan dengan sedikit penyesalan atau justru dengan rasa syukur yang lebih besar, aku belum benar-benar tahu. Yang jelas, aku masih merindukan banyak hal dari tempat itu. Aku pernah pergi cukup jauh untuk mengejar sebuah impian, lalu memilih kembali ketika perjalanan tersebut tidak sepenuhnya berjalan seperti yang kubayangkan. Mungkin aku memang belum mampu memahami seluruh maknanya sekarang. Sambil melanjutkan pendidikan, aku juga sedang belajar menghadapi sisi lain kehidupan, yaitu bagaimana rasanya berusaha memenuhi kebutuhan sendiri. Sebuah keinginan yang awalnya sederhana, tetapi kelak membawaku pada pengalaman yang jauh lebih rumit."
       }
     ]
   },
