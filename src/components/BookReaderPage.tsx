@@ -928,6 +928,7 @@ export default function BookReaderPage({
   const bookStrings = useMemo(() => getBookReaderStrings(language), [language]);
   const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
 
+  const isPhone = useMediaQuery('(max-width: 767px), (pointer: coarse) and (max-height: 500px)');
   const isDesktopSpread = useMediaQuery('(min-width: 1024px)');
   const roomyFront = useMediaQuery('(min-width: 1440px)');
   const narrowMobile = useMediaQuery('(max-width: 359px)');
@@ -939,7 +940,9 @@ export default function BookReaderPage({
   const initialChapter = useMemo(() => findBookChapterBySlug(initialChapterSlug), [initialChapterSlug]);
 
   const [showIntro, setShowIntro] = useState(!initialChapter);
-  const [readMode, setReadMode] = useState<ReadMode>('book');
+  const [preferredReadMode, setReadMode] = useState<ReadMode>('book');
+  const readMode: ReadMode = isPhone ? 'scroll' : preferredReadMode;
+  const [scrollChapterSlug, setScrollChapterSlug] = useState(initialChapter?.slug ?? chapters[0].slug);
   const [bookmarkSlug, setBookmarkSlug] = useState<string | null>(() => readStoredBookmark());
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => readStoredSoundEnabled());
   const [tocOpenMobile, setTocOpenMobile] = useState(false);
@@ -988,6 +991,7 @@ export default function BookReaderPage({
     return numbers;
   }, [chapters, pages]);
   const contentsText = (text: string, slug: string) => {
+    if (isPhone && slug === 'daftar-isi') return text;
     const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
     if (pageNumber === undefined) return text;
     const chapterEntry = /^(?:Bab|Chapter) ([IVX]+): (.+)$/.exec(text);
@@ -1146,7 +1150,7 @@ export default function BookReaderPage({
   }, [isDesktopSpread, totalPages]);
 
   const activePage = pages[Math.min(pageCursor, totalPages - 1)] ?? pages[0];
-  const activeSlug = activePage?.chapterSlug ?? chapters[0].slug;
+  const activeSlug = readMode === 'scroll' ? scrollChapterSlug : (activePage?.chapterSlug ?? chapters[0].slug);
   const activeChapterIndex = Math.max(
     0,
     chapters.findIndex((c) => c.slug === activeSlug)
@@ -1433,11 +1437,11 @@ export default function BookReaderPage({
       setTocOpenMobile(false);
       setIntroTocOpen(false);
 
-      if (opts?.switchToBook) {
+      if (opts?.switchToBook && !isPhone) {
         setReadMode('book');
       }
 
-      const mode = opts?.switchToBook ? 'book' : readMode;
+      const mode = isPhone ? 'scroll' : opts?.switchToBook ? 'book' : readMode;
       if (typeof window !== 'undefined') {
         window.history.replaceState(
           { view: 'book', chapter: target.slug },
@@ -1453,16 +1457,30 @@ export default function BookReaderPage({
         setPageCursor(findPageIndexForChapter(target.slug, isDesktopSpread));
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
+        setScrollChapterSlug(target.slug);
         window.requestAnimationFrame(() => {
           document.getElementById(`chapter-${target.slug}`)?.scrollIntoView({
-            behavior: 'smooth',
+            behavior: 'auto',
             block: 'start',
           });
         });
       }
     },
-    [cancelSettleAnimation, findPageIndexForChapter, isDesktopSpread, readMode]
+    [cancelSettleAnimation, findPageIndexForChapter, isDesktopSpread, readMode, isPhone]
   );
+
+  const toggleReadingMode = () => {
+    if (isPhone) return;
+    if (readMode === 'book') {
+      setScrollChapterSlug(activeSlug);
+      setReadMode('scroll');
+      window.requestAnimationFrame(() => document.getElementById(`chapter-${activeSlug}`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
+    } else {
+      setPageCursor(findPageIndexForChapter(activeSlug, isDesktopSpread));
+      setReadMode('book');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
 
   // Sync URL hash changes cleanly
   useEffect(() => {
@@ -1472,18 +1490,22 @@ export default function BookReaderPage({
       if (found) {
         setShowIntro(false);
         setPageCursor(findPageIndexForChapter(found.slug, isDesktopSpread));
+        setScrollChapterSlug(found.slug);
+        if (readMode === 'scroll') window.requestAnimationFrame(() => document.getElementById(`chapter-${found.slug}`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
       }
     };
     window.addEventListener('hashchange', syncHash);
     return () => window.removeEventListener('hashchange', syncHash);
-  }, [findPageIndexForChapter, isDesktopSpread]);
+  }, [findPageIndexForChapter, isDesktopSpread, readMode]);
 
   // Initial deep-link chapter jump
   useEffect(() => {
     if (initialChapter) {
       setShowIntro(false);
       setPageCursor(findPageIndexForChapter(initialChapter.slug, isDesktopSpread));
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      setScrollChapterSlug(initialChapter.slug);
+      if (readMode === 'scroll') window.requestAnimationFrame(() => document.getElementById(`chapter-${initialChapter.slug}`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
+      else window.scrollTo({ top: 0, behavior: 'auto' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialChapter]);
@@ -1511,22 +1533,32 @@ export default function BookReaderPage({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [readMode, showIntro, turnPage]);
 
-  // Reading progress in Scroll mode
+  // Update the progress and chapter label at most once per animation frame.
   useEffect(() => {
     if (showIntro || readMode !== 'scroll') return;
+    let raf = 0;
     const updateProgress = () => {
-      const scrollTop = window.scrollY;
+      raf = 0;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setScrollProgress(100);
-        return;
+      setScrollProgress(docHeight > 0 ? Math.round(Math.min(100, Math.max(0, 100 * window.scrollY / docHeight))) : 100);
+      const sections = document.querySelectorAll<HTMLElement>('[id^="chapter-"]');
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 120) current = section;
+        else break;
       }
-      setScrollProgress(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)));
+      if (current) setScrollChapterSlug(current.id.slice('chapter-'.length));
     };
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    return () => window.removeEventListener('scroll', updateProgress);
-  }, [readMode, showIntro]);
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateProgress);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [readMode, showIntro, language]);
 
   const handleToggleBookmark = (slug: string) => {
     if (bookmarkSlug === slug) {
@@ -1798,7 +1830,9 @@ export default function BookReaderPage({
     const localized = getReaderChapterLabel(chapter.slug, language, chapter.label, chapter.title);
 
     if (isBackCover) {
-      return <div key={chapter.slug} id={`chapter-${chapter.slug}`} aria-hidden="true" className="scroll-mt-24" />;
+      return <section key={chapter.slug} id={`chapter-${chapter.slug}`} className="scroll-mt-24 rounded-xl border border-[var(--border-line)] bg-[var(--bg-muted)] px-6 py-14 text-center" data-testid="book-scroll-ending">
+        <p className="br-display-serif mx-auto max-w-[27ch] text-[24px] font-semibold italic leading-relaxed">{bookStrings.endOfChapterLine}</p>
+      </section>;
     }
 
     return (
@@ -1862,7 +1896,7 @@ export default function BookReaderPage({
 
         <div
           lang={language}
-          className={`br-prose br-reading-text space-y-5 text-[17.5px] leading-[1.82] text-[var(--text-ink)] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
+          className={`br-prose br-reading-text space-y-4 text-[17px] leading-[1.75] sm:space-y-5 sm:text-[17.5px] sm:leading-[1.82] text-[var(--text-ink)] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
         >
           {chapter.paragraphs.map((block, idx) => {
             if (block.kind === 'question') {
@@ -2167,7 +2201,7 @@ export default function BookReaderPage({
 
             {!showIntro && (
               <>
-                <button
+                {readMode === 'book' && <button
                   type="button"
                   data-testid="book-sound-toggle"
                   onClick={() => setSoundEnabled((s) => !s)}
@@ -2181,12 +2215,12 @@ export default function BookReaderPage({
                   ) : (
                     <VolumeX className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
                   )}
-                </button>
+                </button>}
 
-                <button
+                {!isPhone && <button
                   type="button"
                   data-testid="book-mode-toggle"
-                  onClick={() => setReadMode((m) => (m === 'book' ? 'scroll' : 'book'))}
+                  onClick={toggleReadingMode}
                   title={readMode === 'book' ? bookStrings.scrollMode : bookStrings.bookMode}
                   className="liquid-glass-pill-btn hidden h-9 items-center gap-1.5 rounded-full px-3 text-[10.5px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase md:inline-flex"
                 >
@@ -2201,7 +2235,7 @@ export default function BookReaderPage({
                       <span>{bookStrings.bookMode}</span>
                     </>
                   )}
-                </button>
+                </button>}
 
                 <button
                   type="button"
@@ -2247,16 +2281,16 @@ export default function BookReaderPage({
             <span className="font-ea-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--text-muted)] uppercase">
               {bookStrings.tocOfParts(chapters.length)}
             </span>
-            <button
+            {!isPhone && <button
               type="button"
               onClick={() => {
-                setReadMode((m) => (m === 'book' ? 'scroll' : 'book'));
+                toggleReadingMode();
                 setTocOpenMobile(false);
               }}
               className="liquid-glass-pill-btn rounded-full px-3 py-1 text-[10px] font-semibold uppercase text-[var(--text-ink)]"
             >
               {readMode === 'book' ? bookStrings.scrollShort : bookStrings.bookMode}
-            </button>
+            </button>}
           </div>
           <nav aria-label={bookStrings.toc}>{renderPaginatedTocPanel(false)}</nav>
         </div>
@@ -2296,7 +2330,7 @@ export default function BookReaderPage({
                 </div>
               </button>
               <p className="font-ea-mono mt-4 text-center text-[9.5px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
-                {bookMeta.edition} · {totalPages} {bookStrings.pagesWord} · {CERITAKU_BOOK_META.storyPeriod}
+                {bookMeta.edition} · {isPhone ? `${estimatedMinutes} ${bookStrings.minReadWord}` : `${totalPages} ${bookStrings.pagesWord}`} · {CERITAKU_BOOK_META.storyPeriod}
               </p>
             </div>
 
@@ -2384,7 +2418,7 @@ export default function BookReaderPage({
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-btn)] px-6 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95"
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  <span>{bookStrings.openBook}</span>
+                  <span>{isPhone ? bookStrings.readBook : bookStrings.openBook}</span>
                 </button>
               </div>
             </div>
@@ -2679,10 +2713,10 @@ export default function BookReaderPage({
         </div>
       ) : (
         /* Continuous Scroll Mode (for uninterrupted vertical reading & print) */
-        <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-12">
+        <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-8 px-5 py-6 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-12">
           {renderDesktopTocSidebar()}
 
-          <main className="br-print-full mx-auto w-full max-w-[68ch] lg:col-span-9">
+          <main className="br-print-full mx-auto min-w-0 w-full max-w-[68ch] lg:col-span-9">
             <div className="space-y-16" data-testid="book-full-sequential-view">
               {chapters.map((ch) => renderScrollChapter(ch))}
               <div className="br-no-print flex justify-center pt-4">
