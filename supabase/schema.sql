@@ -1494,3 +1494,49 @@ end;
 $$;
 revoke all on function public.moderator_reply_comment(text,uuid) from public, anon;
 grant execute on function public.moderator_reply_comment(text,uuid) to authenticated;
+
+
+-- One active moderator account and owner-only account-creation budget.
+-- Do not modify or delete historical roles if the preflight fails.
+do $$
+begin
+  if (select count(*) from public.comment_moderators) > 1 then
+    raise exception 'Cannot enforce one moderator: existing roster contains multiple entries; owner review required';
+  end if;
+end $$;
+create unique index if not exists comment_moderators_one_active_idx
+  on public.comment_moderators ((true));
+
+create table if not exists public.moderator_account_budget (
+  owner_id uuid primary key references auth.users(id) on delete cascade,
+  window_started_at timestamptz not null,
+  attempts integer not null check (attempts between 1 and 5)
+);
+alter table public.moderator_account_budget enable row level security;
+revoke all on public.moderator_account_budget from public, anon, authenticated;
+
+create or replace function public.owner_consume_moderator_account_budget()
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  attempt_time timestamptz := clock_timestamp();
+  accepted boolean;
+begin
+  if caller_id is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: owner verification required' using errcode='42501';
+  end if;
+  -- INSERT ... ON CONFLICT is atomic and serializes concurrent attempts on owner_id.
+  insert into public.moderator_account_budget as budget(owner_id, window_started_at, attempts)
+    values(caller_id, attempt_time, 1)
+  on conflict(owner_id) do update
+    set window_started_at = case when budget.window_started_at <= attempt_time - interval '10 minutes'
+                                 then attempt_time else budget.window_started_at end,
+        attempts = case when budget.window_started_at <= attempt_time - interval '10 minutes'
+                        then 1 else budget.attempts + 1 end
+    where budget.window_started_at <= attempt_time - interval '10 minutes' or budget.attempts < 5
+  returning true into accepted;
+  return coalesce(accepted,false);
+end;
+$$;
+revoke all on function public.owner_consume_moderator_account_budget() from public, anon;
+grant execute on function public.owner_consume_moderator_account_budget() to authenticated;
