@@ -93,6 +93,7 @@ export function PortfolioManagementProvider({children}:{children:ReactNode}){
  const [ready,setReady]=useState(false);
  const [error,setError]=useState('');
  const version=useRef(0);
+ const previousRows=useRef<PortfolioRow[]>([]);
  const reload=useCallback(async()=>{
    const run=++version.current;
    try{
@@ -101,11 +102,14 @@ export function PortfolioManagementProvider({children}:{children:ReactNode}){
     const {data,error:e}=isAdmin?await client.from('portfolio_content_config').select('group_key,entry_id,status,sort_order,sort_date,created,metadata,localized'):await client.rpc('get_portfolio_content_config');
     if(e)throw new Error(e.message);
     if(run!==version.current)return;
-    setRows((data||[]) as PortfolioRow[]);setReady(true);setError('');
-   }catch(e){if(run===version.current){setError(e instanceof Error?e.message:'Unable to load portfolio content.');}}
+    const next=(data||[]) as PortfolioRow[];
+    // Empty/default config should not notify the whole portfolio or re-run its animations.
+    if(JSON.stringify(previousRows.current)!==JSON.stringify(next)){previousRows.current=next;setRows(next);}
+    if(isAdmin){setReady(true);setError('');}
+   }catch(e){if(run===version.current&&isAdmin){setError(e instanceof Error?e.message:'Unable to load portfolio content.');}}
  },[isAdmin]);
  useEffect(()=>{
-   setReady(false);
+   if(isAdmin)setReady(false);
    const timer=window.setTimeout(()=>void reload(),isAdmin?0:1500);
    return()=>{window.clearTimeout(timer);version.current++;};
  },[reload,isAdmin]);

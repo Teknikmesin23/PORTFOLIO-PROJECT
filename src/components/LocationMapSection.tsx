@@ -19,6 +19,7 @@ import {
   MarkerContent,
   useMap,
 } from '@/src/components/ui/mapcn-marker-content';
+import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { usePreferences } from '@/src/context/PreferencesContext';
 import {
   DEFAULT_SELECTED_REGION_ID,
@@ -426,6 +427,7 @@ interface MapViewState {
 
 export default function LocationMapSection() {
   const { theme, language, t } = usePreferences();
+  const managed=usePortfolioManagement();
   const labels = useMemo(() => getAppleMapControlLabels(language), [language]);
   const mapRef = useRef<MapLibreGL.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -1026,7 +1028,7 @@ export default function LocationMapSection() {
                   key={activeCardRegion.id}
                   data-testid="location-landmark-card"
                   data-landmark-region={activeCardRegion.id}
-                  aria-label={activeCardRegion.landmark.name}
+                  aria-label={managed.field('locations',activeCardRegion.id,'name',activeCardRegion.landmark.name)}
                   onClick={(e) => e.stopPropagation()}
                   className={`apple-maps-landmark-card absolute inset-x-2.5 bottom-2.5 z-30 flex flex-col gap-2 rounded-[20px] p-2.5 text-[var(--text-ink)] sm:inset-x-auto sm:bottom-3 sm:left-3 sm:w-[436px] sm:max-w-[calc(100%-64px)] sm:rounded-[22px] sm:p-3 ${
                     isPopupExiting
@@ -1055,9 +1057,9 @@ export default function LocationMapSection() {
                         />
                       )}
                       <img
-                        key={activeCardRegion.landmark.photoUrl}
-                        src={activeCardRegion.landmark.photoUrl}
-                        alt={activeCardRegion.landmark.name}
+                        key={managed.field('locations',activeCardRegion.id,'photoUrl',activeCardRegion.landmark.photoUrl)}
+                        src={managed.field('locations',activeCardRegion.id,'photoUrl',activeCardRegion.landmark.photoUrl)||activeCardRegion.landmark.photoUrl}
+                        alt={managed.field('locations',activeCardRegion.id,'name',activeCardRegion.landmark.name)}
                         referrerPolicy="no-referrer"
                         onLoad={() => setCardPhotoLoaded(true)}
                         className={`h-full w-full object-cover transition-opacity duration-200 ${
@@ -1072,7 +1074,7 @@ export default function LocationMapSection() {
                         data-testid="location-landmark-name"
                         className="font-ea-display text-[14.5px] leading-tight font-extrabold tracking-[-0.02em] text-[var(--text-ink)]"
                       >
-                        {activeCardRegion.landmark.name}
+                        {managed.field('locations',activeCardRegion.id,'name',activeCardRegion.landmark.name)}
                       </h4>
 
                       {/* 3. Region name */}
@@ -1081,8 +1083,7 @@ export default function LocationMapSection() {
                         style={{ color: activeCardColors.stroke }}
                         className="mt-0.5 text-[10.5px] font-semibold"
                       >
-                        {activeCardRegion.landmark.regionLabel[language] ??
-                          activeCardRegion.landmark.regionLabel.en}
+                        {managed.field('locations',activeCardRegion.id,'regionLabel',activeCardRegion.landmark.regionLabel[language]??activeCardRegion.landmark.regionLabel.en)}
                       </p>
 
                       {/* 4. Two-sentence history description */}
@@ -1090,15 +1091,14 @@ export default function LocationMapSection() {
                         data-testid="location-landmark-history"
                         className="mt-1 text-[10.5px] leading-[1.38] text-[var(--text-muted)] sm:text-[11px]"
                       >
-                        {activeCardRegion.landmark.history[language] ??
-                          activeCardRegion.landmark.history.en}
+                        {managed.field('locations',activeCardRegion.id,'history',activeCardRegion.landmark.history[language]??activeCardRegion.landmark.history.en)}
                       </p>
                     </div>
                   </div>
 
                   {/* 5. Button: Buka di Google Maps (exact paired landmark URL) */}
                   <a
-                    href={activeCardRegion.landmark.mapsUrl}
+                    href={managed.field('locations',activeCardRegion.id,'mapsUrl',activeCardRegion.landmark.mapsUrl)||activeCardRegion.landmark.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="location-landmark-maps-btn"
@@ -1123,17 +1123,17 @@ export default function LocationMapSection() {
                 />
                 <div className="min-w-0 leading-tight">
                   <p className="truncate text-[11.5px] font-semibold text-[var(--text-ink)]">
-                    {activeRegionSpec.landmark.name}
+                    {managed.field('locations',activeRegionSpec.id,'name',activeRegionSpec.landmark.name)}
                   </p>
                   <p className="font-ea-mono truncate text-[9.5px] text-[var(--text-muted)] tabular-nums">
                     {selectedCoords}
                   </p>
                 </div>
                 <a
-                  href={activeRegionSpec.landmark.mapsUrl}
+                  href={managed.field('locations',activeRegionSpec.id,'mapsUrl',activeRegionSpec.landmark.mapsUrl)||activeRegionSpec.landmark.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${labels.openShort} ${activeRegionSpec.landmark.name}`}
+                  aria-label={`${labels.openShort} ${managed.field('locations',activeRegionSpec.id,'name',activeRegionSpec.landmark.name)}`}
                   className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--text-ink)] text-[var(--bg-page)] transition-transform duration-150 hover:scale-105 hover:bg-[var(--accent)] hover:text-white"
                 >
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1269,7 +1269,7 @@ export default function LocationMapSection() {
 
             <div className="border-t border-[var(--border-line)] pt-5">
               <a
-                href={activeRegionSpec.landmark.mapsUrl}
+                href={managed.field('locations',activeRegionSpec.id,'mapsUrl',activeRegionSpec.landmark.mapsUrl)||activeRegionSpec.landmark.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="location-google-maps-btn"
