@@ -255,127 +255,130 @@ export function BookDetailsModal({
       onClick={onClose}
     >
       <div
-        className="liquid-glass-card relative max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-[28px] p-6 text-[var(--text-ink)] sm:p-8"
+        className="liquid-glass-card relative max-h-[calc(100svh-1.5rem)] w-full max-w-[1060px] overflow-y-auto rounded-[28px] p-5 text-[var(--text-ink)] sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={s.closeDetailsAria}
-          className="liquid-glass-pill-btn absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-btn)] hover:text-white sm:top-5 sm:right-5"
+          className="liquid-glass-pill-btn absolute z-10 top-3 right-3 grid h-9 w-9 place-items-center rounded-full text-[var(--text-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-btn)] hover:text-white sm:top-5 sm:right-5"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <div className="grid grid-cols-1 items-center gap-6 sm:grid-cols-[176px_minmax(0,1fr)]">
-          <div className="mx-auto w-[152px] sm:w-full">
+        <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
+          <aside className="flex min-w-0 flex-col items-center lg:border-r lg:border-[var(--border-line)] lg:pr-6">
+          <div className="mx-auto w-[142px] sm:w-[168px] lg:w-[176px]">
             <div className="overflow-hidden rounded-[8px] shadow-lg">
               <CeritakuBookCover compact />
             </div>
           </div>
 
-          <div className="min-w-0 text-center sm:pr-6">
+        <blockquote className="mt-4 border-y border-[var(--border-line)] py-3 text-center font-serif text-[15px] leading-[1.5] italic text-[var(--text-ink)]">
+          “{bookMeta.featuredQuote}”
+        </blockquote>
+
+          </aside>
+          <div className="min-w-0">
+          <div className="min-w-0 text-center">
             <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase">
               {s.bookDetailsBadge} · {bookMeta.edition}
             </p>
             <h2
               id="book-details-modal-title"
-              className="mt-3 font-serif text-[29px] leading-[1.08] font-semibold tracking-[-0.025em] sm:text-[34px] text-[var(--text-ink)]"
+              className="mt-1.5 font-serif text-[27px] leading-[1.08] font-semibold tracking-[-0.025em] sm:text-[32px] text-[var(--text-ink)]"
             >
               {CERITAKU_BOOK_META.title}
             </h2>
-            <p className="mt-2 font-serif text-[16px] leading-snug italic text-[var(--text-muted)]">
+            <p className="mt-1 font-serif text-[15px] leading-snug italic text-[var(--text-muted)]">
               {bookMeta.subtitle}
             </p>
-            <p className="mt-3 text-[13.5px] font-semibold tracking-wide text-[var(--text-ink)]">
+            <p className="mt-1.5 text-[13px] font-semibold tracking-wide text-[var(--text-ink)]">
               {CERITAKU_BOOK_META.author}
             </p>
-            <p className="mt-4 font-ea-mono text-[10.5px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">{labels.synopsis}</p>
-            <p className="mt-2 text-left text-[14px] leading-[1.65] text-[var(--text-ink)]/90">
+            <p className="mt-3 font-ea-mono text-[10.5px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">{labels.synopsis}</p>
+            <p className="mt-1.5 text-left text-[13.5px] leading-[1.55] text-[var(--text-ink)]/90">
               {synopsis}
             </p>
           </div>
-        </div>
-
-        <blockquote className="my-5 border-y border-[var(--border-line)] py-4 text-center font-serif text-[17px] leading-[1.5] italic text-[var(--text-ink)]">
-          “{bookMeta.featuredQuote}”
-        </blockquote>
-
-        <dl className="grid grid-cols-2 gap-2 text-center text-[13px] sm:grid-cols-3">
-          <div className="liquid-glass-subcard rounded-xl px-3 py-2.5">
-            <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-              {s.pubYear}
-            </dt>
-            <dd className="mt-0.5 font-semibold">{CERITAKU_BOOK_META.publicationYear}</dd>
-          </div>
-          <div className="liquid-glass-subcard rounded-xl px-3 py-2.5">
-            <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-              {s.storyPeriod}
-            </dt>
-            <dd className="mt-0.5 font-semibold">{CERITAKU_BOOK_META.storyPeriod}</dd>
-          </div>
-          <div className="liquid-glass-subcard rounded-xl px-3 py-2.5">
-            <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-              {s.languageLabel}
-            </dt>
-            <dd className="mt-0.5 font-semibold">{bookMeta.languageName}</dd>
-          </div>
-          <div className="liquid-glass-subcard rounded-xl px-3 py-2.5">
-            <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">{labels.chapters}</dt>
-            <dd className="mt-0.5 font-semibold">12</dd>
-          </div>
-          <div className="liquid-glass-subcard rounded-xl px-3 py-2.5">
-            <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-              {s.location}
-            </dt>
-            <dd className="mt-0.5 font-medium">{CERITAKU_BOOK_META.location}</dd>
-          </div>
-          <div className="liquid-glass-subcard rounded-xl px-3 py-2.5">
-            <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-              {s.plannedSigning}
-            </dt>
-            <dd className="mt-0.5 font-medium">{bookMeta.plannedSigningDate}</dd>
-          </div>
-        </dl>
-        <div className="mt-4">
-          <p className="font-ea-mono mb-2 text-center text-[10px] font-semibold tracking-[0.15em] text-[var(--text-muted)] uppercase">{labels.editions}</p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {([{ name: labels.en, words: englishWords, primary: true }, { name: labels.id, words: indonesianWords, primary: false }]).map(edition => (
-              <div key={edition.name} className="liquid-glass-subcard rounded-xl p-3 text-center">
-                <p className="font-semibold text-[14px]">{edition.name} {edition.primary && <span className="ml-1 rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[9px] font-semibold text-[var(--accent-text)] uppercase">{labels.default}</span>}</p>
-                <p className="mt-1 text-[12px] tabular-nums text-[var(--text-muted)]">± {estimateReadingMinutes(edition.words)} {s.minReadWord} · {edition.words.toLocaleString(isId ? 'id-ID' : 'en-US')} {s.wordsWord}</p>
+        <dl className="mt-3 grid grid-cols-2 gap-1.5 text-center text-[12px] sm:grid-cols-3">
+              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+                <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+                  {s.pubYear}
+                </dt>
+                <dd className="mt-0.5 font-semibold">{CERITAKU_BOOK_META.publicationYear}</dd>
               </div>
-            ))}
+              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+                <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+                  {s.storyPeriod}
+                </dt>
+                <dd className="mt-0.5 font-semibold">{CERITAKU_BOOK_META.storyPeriod}</dd>
+              </div>
+              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+                <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+                  {s.languageLabel}
+                </dt>
+                <dd className="mt-0.5 font-semibold">{bookMeta.languageName}</dd>
+              </div>
+              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+                <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">{labels.chapters}</dt>
+                <dd className="mt-0.5 font-semibold">12</dd>
+              </div>
+              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+                <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+                  {s.location}
+                </dt>
+                <dd className="mt-0.5 font-medium">{CERITAKU_BOOK_META.location}</dd>
+              </div>
+              <div className="liquid-glass-subcard rounded-xl px-2 py-1.5">
+                <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+                  {s.plannedSigning}
+                </dt>
+                <dd className="mt-0.5 font-medium">{bookMeta.plannedSigningDate}</dd>
+              </div>
+            </dl>
+            <div className="mt-3">
+              <p className="font-ea-mono mb-1.5 text-center text-[10px] font-semibold tracking-[0.15em] text-[var(--text-muted)] uppercase">{labels.editions}</p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {([{ name: labels.en, words: englishWords, primary: true }, { name: labels.id, words: indonesianWords, primary: false }]).map(edition => (
+                  <div key={edition.name} className="liquid-glass-subcard rounded-xl px-3 py-2 text-center">
+                    <p className="font-semibold text-[14px]">{edition.name} {edition.primary && <span className="ml-1 rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[9px] font-semibold text-[var(--accent-text)] uppercase">{labels.default}</span>}</p>
+                    <p className="mt-1 text-[12px] tabular-nums text-[var(--text-muted)]">± {estimateReadingMinutes(edition.words)} {s.minReadWord} · {edition.words.toLocaleString(isId ? 'id-ID' : 'en-US')} {s.wordsWord}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <p className="mt-3 text-center text-[11px] leading-relaxed text-[var(--text-muted)]">
+              {s.genreLabel}: {bookMeta.genre} · {s.publisher}: {bookMeta.publisher}
+            </p>
+
+            <p className="font-ea-mono mt-1.5 text-center text-[9px] leading-relaxed tracking-[0.08em] text-[var(--text-muted)] uppercase">
+              {CERITAKU_BOOK_META.tags.join(' · ')}
+            </p>
+
+            <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[var(--border-line)] pt-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="liquid-glass-pill-btn min-h-[42px] rounded-full px-4 text-[11px] font-semibold tracking-[0.08em] text-[var(--text-muted)] uppercase hover:text-[var(--text-ink)]"
+              >
+                {s.close}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onReadBook();
+                }}
+                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_10px_22px_-12px_rgba(255,72,41,0.65)] transition-opacity hover:opacity-92"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{s.readBook}</span>
+              </button>
+            </div>
           </div>
-        </div>
-
-        <p className="mt-4 text-center text-[12px] leading-relaxed text-[var(--text-muted)]">
-          {s.genreLabel}: {bookMeta.genre} · {s.publisher}: {bookMeta.publisher}
-        </p>
-
-        <p className="font-ea-mono mt-2.5 text-center text-[10px] leading-relaxed tracking-[0.08em] text-[var(--text-muted)] uppercase">
-          {CERITAKU_BOOK_META.tags.join(' · ')}
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[var(--border-line)] pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="liquid-glass-pill-btn min-h-[42px] rounded-full px-4 text-[11px] font-semibold tracking-[0.08em] text-[var(--text-muted)] uppercase hover:text-[var(--text-ink)]"
-          >
-            {s.close}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onReadBook();
-            }}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_10px_22px_-12px_rgba(255,72,41,0.65)] transition-opacity hover:opacity-92"
-          >
-            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{s.readBook}</span>
-          </button>
         </div>
       </div>
     </div>
