@@ -86,6 +86,19 @@ function CurlingPaper({
   const count = mobile ? 8 : 12;
   const phase = mobile && direction === 'prev' ? 1 - progress : progress;
   const panels = paperBendPanels(phase, count);
+  // Extend only the internal edges so anti-aliased joins cannot reveal the sheet underneath.
+  const faceMetrics = (index: number) => {
+    const before = index === 0 ? 0 : 1.05;
+    const after = index === count - 1 ? 0 : 1.05;
+    const overlap = before + after;
+    return {
+      face: { left: -before, right: -after, opacity: 1 },
+      art: {
+        width: `calc(${count * 100}% - ${count * overlap}px)`,
+        left: `calc(${-index * 100}% + ${before + index * overlap}px)`,
+      },
+    };
+  };
   return (
     <div
       aria-hidden="true"
@@ -96,6 +109,8 @@ function CurlingPaper({
       {panels.map(({ x, z, degrees, u, bend }, index) => {
         const frontIndex = startsAtLeft ? index : count - 1 - index;
         const backIndex = count - 1 - frontIndex;
+        const frontFace = faceMetrics(frontIndex);
+        const backFace = faceMetrics(backIndex);
         const shade = bend * (0.08 + 0.21 * Math.abs(Math.cos((degrees + 12) * Math.PI / 180)));
         const shadeAlpha = shade.toFixed(3);
         return (
@@ -111,14 +126,14 @@ function CurlingPaper({
               transform: `translateZ(${z * width}px) rotateY(${startsAtLeft ? -degrees : degrees}deg)`,
             }}
           >
-            <div className="br-leaf-face" style={{ transform: 'translateZ(0.08px)' }}>
-              <div className="absolute inset-y-0" style={{ width: `${count * 100}%`, left: `${-frontIndex * 100}%` }}>
+            <div className="br-leaf-face" style={{ ...frontFace.face, transform: 'translateZ(0.08px)' }}>
+              <div className="absolute inset-y-0" style={frontFace.art}>
                 {front}
               </div>
               <span className="pointer-events-none absolute inset-0" style={{ backgroundColor: `rgba(65,39,21,${shadeAlpha})`, opacity: 0.75 - u * 0.2 }} />
             </div>
-            <div className={`br-leaf-face ${mobile ? 'br-leaf-back-blank' : ''}`} style={{ transform: 'rotateY(180deg) translateZ(0.08px)' }}>
-              <div className="absolute inset-y-0" style={{ width: `${count * 100}%`, left: `${-backIndex * 100}%` }}>
+            <div className={`br-leaf-face ${mobile ? 'br-leaf-back-blank' : ''}`} style={{ ...backFace.face, transform: 'rotateY(180deg) translateZ(0.08px)' }}>
+              <div className="absolute inset-y-0" style={backFace.art}>
                 {back}
               </div>
               <span className="pointer-events-none absolute inset-0" style={{ backgroundColor: `rgba(65,39,21,${shadeAlpha})` }} />
