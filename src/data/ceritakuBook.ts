@@ -138,6 +138,10 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Dalam menuliskan kembali kisah ini, aku belajar bahwa tidak semua bagian dari masa lalu perlu disesali. Ada hal-hal yang baru dapat kupahami setelah waktu berlalu, ketika aku memiliki keberanian untuk melihatnya dengan hati yang lebih tenang. Setiap pertemuan, perpisahan, keberhasilan, maupun kegagalan menyimpan pelajaran yang berbeda. Bagiku, menulis adalah cara untuk merawat ingatan, menerima ketidaksempurnaan diri, dan mensyukuri kesempatan yang masih Allah berikan untuk memperbaiki langkah ke depan. Semoga kejujuran dalam setiap halaman ini menjadi pengingat bahwa perjalanan yang belum sempurna pun tetap layak dihargai."
+      },
+      {
+        "kind": "text",
         "text": "Terima kasih kepada semua pihak yang telah hadir, memberikan dukungan, dan menjadi bagian dari perjalanan ini. Dengan segala keterbatasan dan ketidaksempurnaan yang ada, semoga buku ini dapat memberikan makna bagi siapa pun yang membacanya. Selamat membaca, dan semoga setiap cerita yang kita jalani membawa kita menjadi pribadi yang lebih baik."
       },
       {
