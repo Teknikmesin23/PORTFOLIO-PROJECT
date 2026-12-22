@@ -305,3 +305,74 @@
 .moderator-studio .ms-login-card .av-submit:disabled{opacity:.65}
 .moderator-studio .ms-login-card .av-mark>span{background:var(--accent-btn)}
 @media(max-width:767px){.moderator-studio .ms-login-stage{display:none}}
+
+/* Compact macOS workspace: maximize reading surface rather than nested cards. */
+.moderator-studio.pa-shell .ms-header{min-height:55px;height:55px;padding:5px 14px;gap:10px;flex-wrap:nowrap}
+.moderator-studio.pa-shell .ms-header .pa-logo{width:36px;height:36px;border-radius:10px}
+.moderator-studio .ms-brand-title{font-size:17px;letter-spacing:.025em;font-weight:730}
+.moderator-studio .ms-header .pa-header-actions{gap:7px;flex-wrap:nowrap}
+.moderator-studio .ms-header .pa-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:11px;min-height:32px;padding:6px 10px;line-height:1.2}
+.moderator-studio .ms-header .pa-theme-toggle,.moderator-studio .ms-header .ms-fullscreen-toggle{width:32px;height:32px;min-width:32px;padding:0}
+.moderator-studio .ms-header .pa-verified{padding:5px 8px;font-size:10px}
+.moderator-studio-workspace{gap:8px;padding:8px;grid-template-columns:190px minmax(0,1fr)}
+.moderator-studio-workspace.ms-compact{grid-template-columns:58px minmax(0,1fr)}
+.moderator-studio .moderator-studio-panel{border-radius:18px}
+.moderator-studio-sidebar{padding:0 8px 8px}
+.ms-sidebar-heading,.moderator-studio-content-header{height:40px;min-height:40px;max-height:40px}
+.ms-sidebar-heading{margin-bottom:6px}
+.ms-dashboard-toggle{height:30px;grid-template-columns:23px minmax(0,1fr) 14px;gap:6px;padding:3px 5px;font-size:13px}
+.ms-dashboard-avatar{width:21px;height:21px}
+.ms-compact .moderator-studio-sidebar{padding-inline:6px}
+.moderator-studio-nav button{height:37px;min-height:37px;gap:7px;font-size:12px;padding:4px 5px}
+.moderator-studio-nav button>span:first-of-type{overflow:visible;text-overflow:clip;font-size:12px}
+.moderator-studio-nav button>span.moderator-studio-count{min-width:13px;flex:none}
+.moderator-studio-content{padding:0 9px 9px}
+.moderator-studio-content-header{margin-bottom:8px}
+.ms-page-title{font-size:16px;font-weight:700}
+.moderator-studio-content-header .moderator-studio-chip{min-height:29px;height:29px;padding:5px 10px;font-size:11px}
+.moderator-studio-discussions{grid-template-columns:minmax(172px,min(var(--ms-list-width,29%),calc(100% - 270px))) 8px minmax(0,1fr);border-radius:12px;flex:1;min-height:0}
+.moderator-studio-panel-label,.ms-conversation-heading{min-height:47px;height:47px;padding:7px 12px;font-size:13.5px;gap:8px}
+.ms-conversation-heading small{font-size:10px;line-height:1.3;margin-top:2px}
+.moderator-studio-thread-list,.moderator-studio-conversation{height:100%;min-height:0;overflow:hidden}
+.moderator-studio-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,auto);gap:6px;padding:0 9px;margin:9px 0}
+.ms-search{display:flex;min-width:0;align-items:center;gap:5px;padding-left:9px;background:var(--pa-glass-well);border:1px solid var(--pa-glass-line);border-radius:10px;color:var(--text-muted)}
+.moderator-studio-filters .ms-search .moderator-studio-input{background:transparent;border:0;box-shadow:none;min-width:0;min-height:31px;height:31px;padding:3px 5px 3px 0;font-size:11px}
+.moderator-studio-filters select.moderator-studio-input{min-height:33px;height:33px;padding:4px 8px;font-size:11px;max-width:115px}
+.moderator-studio-thread-scroll{padding:0 9px 9px;gap:5px}
+.moderator-studio-thread{padding:9px 8px;border-radius:12px;gap:8px;align-items:center;min-height:68px}
+.moderator-studio-thread .moderator-studio-avatar-sm{width:32px;height:32px;flex:0 0 32px;font-size:11px}
+.ms-thread-name{font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.ms-thread-name .truncate{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-thread-preview{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%;font-size:11px;line-height:1.4;color:var(--text-muted);margin-top:4px}
+.ms-thread-meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:var(--text-muted);line-height:1.25;margin-top:4px}
+.ms-thread-meta>span{margin-inline:3px}
+.moderator-studio-message-scroll{display:flex;flex-direction:column;padding:12px 15px;gap:13px;flex:1 1 0%;min-height:0;max-height:none;overflow:auto}
+.moderator-studio-message{align-items:flex-start;gap:8px;max-width:100%}
+.moderator-studio-message>.moderator-studio-avatar-sm{width:31px;height:31px;flex:0 0 31px}
+.ms-message-body{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:calc(100% - 39px)}
+.ms-message-meta{display:flex;align-items:center;gap:5px;max-width:100%;flex-wrap:wrap}
+.ms-message-author{font-size:12.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.ms-message-time{font-size:10px;line-height:1.3;color:var(--text-muted);white-space:nowrap}
+.ms-chat-bubble{font-size:13px!important;line-height:1.55!important;padding:10px 13px;max-width:min(100%,720px);width:fit-content;margin-top:5px!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.ms-owner-message{flex-direction:row-reverse}
+.ms-owner-message .ms-message-body{align-items:flex-end;margin-left:auto}
+.ms-owner-message .ms-message-meta{justify-content:flex-end}
+.ms-owner-message .ms-message-time{order:2}
+.ms-owner-message .ms-chat-bubble{border-radius:16px 16px 5px 16px}
+.ms-reply-action{display:grid;place-items:center;min-height:25px;min-width:28px;font-size:11px;color:var(--text-muted);background:transparent;border:0;border-radius:8px;padding:3px 6px;margin-top:3px}
+.ms-reply-action:hover,.ms-reply-action[aria-pressed=true]{color:var(--text-ink);background:var(--pa-glass-well);box-shadow:var(--pa-glass-shine)}
+.moderator-studio-composer{padding:7px 10px 9px;min-height:0;flex:none;display:flex;flex-direction:column;gap:5px}
+.ms-reply-label{font-size:10px;line-height:1.3;color:var(--text-muted);padding-inline:4px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.ms-reply-label strong{color:var(--text-ink);font-weight:650}
+.ms-composer-row{display:flex;align-items:flex-end;gap:7px;padding:4px 5px 4px 11px;min-height:38px;border-radius:20px;background:var(--pa-glass-control);border:1px solid var(--pa-glass-line);box-shadow:inset 0 1px 2px #0001,var(--pa-glass-shine);box-sizing:border-box}
+.moderator-studio-composer .ms-reply-input{flex:1;min-width:0;min-height:28px;max-height:100px;height:28px;border:0!important;background:transparent!important;color:var(--text-ink);font:400 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;padding:5px 0!important;box-shadow:none!important;resize:none;outline:none;overflow:auto;box-sizing:border-box}
+.ms-composer-row:focus-within{border-color:color-mix(in srgb,var(--ms-green) 45%,var(--pa-glass-line))}
+.ms-draft-count{font-size:9px;line-height:1.2;color:var(--text-muted);align-self:center;white-space:nowrap}
+.ms-send{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:99px;background:linear-gradient(175deg,#27a783,#167c58 65%,#106348);color:white;border:1px solid #147858;box-shadow:inset 0 1px 0 #fff5,0 4px 12px -8px #087a55}
+.ms-send:disabled{opacity:.45}
+.moderator-studio .moderator-studio-private-room{flex:1;min-height:0;overflow:hidden;padding:0}
+.moderator-studio .moderator-studio-private-room>.private-studio-room{height:100%;max-height:none;min-height:0;flex:1;overflow:hidden}
+.moderator-studio .moderator-studio-settings{padding:0 2px 8px;gap:12px!important}
+.moderator-studio:fullscreen{width:100%;height:100%;overflow:hidden}
+@media(min-width:768px) and (max-width:1040px){.moderator-studio-workspace{grid-template-columns:170px minmax(0,1fr)}.moderator-studio-workspace.ms-compact{grid-template-columns:58px minmax(0,1fr)}.moderator-studio-discussions{grid-template-columns:minmax(145px,min(var(--ms-list-width,29%),calc(100% - 180px))) 8px minmax(0,1fr)}.moderator-studio-filters{grid-template-columns:1fr}.moderator-studio-filters select.moderator-studio-input{max-width:100%}.moderator-studio .ms-header .pa-verified{display:none}.moderator-studio .ms-header .pa-button{font-size:10px}.moderator-studio-message-scroll{padding:10px}.moderator-studio .ms-brand-title{font-size:15px}.moderator-studio-nav button>span:first-of-type{overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:767px){.moderator-studio.pa-shell .ms-header{height:auto;flex-wrap:wrap}.moderator-studio .ms-header .pa-header-actions{flex-wrap:wrap}.moderator-studio-workspace{display:none}}

@@ -3,7 +3,7 @@ import './moderator-studio.css';
 import './admin-login-dialog.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen, Lock, Eye, EyeOff, X, AlertCircle, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen, Lock, Eye, EyeOff, X, AlertCircle, ArrowRight, Check, ArrowUp, Maximize, Minimize, Reply, Search } from 'lucide-react';
 import PrivateModeratorChat from './PrivateModeratorChat';
 import StudioNavGlyph from './StudioNavGlyph';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
@@ -142,11 +142,15 @@ export default function ModeratorPage() {
   const { language } = useLocale();
   const [studioTheme,setStudioTheme]=useState<'light'|'dark'>(()=>{try{const v=localStorage.getItem('daffa_studio_theme');if(v==='dark'||v==='light')return v;}catch{}return document.documentElement.dataset.theme==='dark'?'dark':'light';});
   useEffect(()=>{const root=document.documentElement;const previous={theme:root.dataset.theme,dark:root.classList.contains('dark'),light:root.classList.contains('light'),scheme:root.style.colorScheme};root.dataset.theme=studioTheme;root.classList.toggle('dark',studioTheme==='dark');root.classList.toggle('light',studioTheme==='light');root.style.colorScheme=studioTheme;try{localStorage.setItem('daffa_studio_theme',studioTheme);}catch{}return()=>{if(previous.theme===undefined)delete root.dataset.theme;else root.dataset.theme=previous.theme;root.classList.toggle('dark',previous.dark);root.classList.toggle('light',previous.light);root.style.colorScheme=previous.scheme;};},[studioTheme]);
-  const [compactNav,setCompactNav]=useState(false);
-  const [listWidth,setListWidth]=useState(34);
+  const [compactNav,setCompactNav]=useState(true);
+  const [listWidth,setListWidth]=useState(29);
   const [resizing,setResizing]=useState(false);
+  const [fullScreen,setFullScreen]=useState(Boolean(document.fullscreenElement));
+  const studioRoot=useRef<HTMLElement|null>(null);
+  useEffect(()=>{const update=()=>setFullScreen(Boolean(document.fullscreenElement));document.addEventListener('fullscreenchange',update);return()=>document.removeEventListener('fullscreenchange',update);},[]);
+  const toggleFullscreen=()=>{if(document.fullscreenElement){void document.exitFullscreen().catch(()=>{});}else if(studioRoot.current?.requestFullscreen){void studioRoot.current.requestFullscreen().catch(()=>{});}};
   const splitRef=useRef<HTMLDivElement|null>(null);
-  const moveSplit=(clientX:number)=>{const box=splitRef.current?.getBoundingClientRect();if(box&&box.width>0)setListWidth(Math.max(24,Math.min(58,100*(clientX-box.left)/box.width)));};
+  const moveSplit=(clientX:number)=>{const box=splitRef.current?.getBoundingClientRect();if(box&&box.width>0)setListWidth(Math.max(21,Math.min(55,100*(clientX-box.left)/box.width)));};
   const copy = COPY[language] ?? COPY.en;
   const passwordCopy = PASSWORD_COPY[language] ?? PASSWORD_COPY.en;
   const pinCopy = PIN_COPY[language] ?? PIN_COPY.en;
@@ -167,6 +171,8 @@ export default function ModeratorPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [targetId, setTargetId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const replyInputRef=useRef<HTMLTextAreaElement|null>(null);
+  useEffect(()=>{const input=replyInputRef.current;if(input){input.style.height='auto';input.style.height=Math.min(100,input.scrollHeight)+'px';}},[draft]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [notice, setNotice] = useState(false);
@@ -586,20 +592,19 @@ export default function ModeratorPage() {
     return (
       <article key={comment.id} className={`moderator-studio-message ${!comment.isDeleted&&comment.isAdmin ? 'ms-owner-message' : moderator ? 'moderator-studio-message-verified' : ''}`}>
         <StudioAvatar name={comment.authorName} url={comment.avatarUrl ?? (isOwnModeratorComment ? identity?.avatarUrl ?? null : null)} className="moderator-studio-avatar-sm" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={'break-words text-sm font-bold '+(!comment.isDeleted&&comment.isAdmin?'ea-admin-shimmer-text ms-owner-name':moderator?'ms-moderator-name':'')}>{comment.authorName}</span>
+        <div className="ms-message-body">
+          <div className="ms-message-meta">
+            <span className={'ms-message-author '+(!comment.isDeleted&&comment.isAdmin?'ea-admin-shimmer-text ms-owner-name':moderator?'ms-moderator-name':'')}>{comment.authorName}</span>
             {!comment.isDeleted && (comment.isAdmin || moderator) && (
               <BadgeCheck size={17} className={'ms-verified-check '+(comment.isAdmin?'ms-owner-check':'ms-moderator-check')} aria-label={comment.isAdmin?copy.admin:studioCopy.verified} />
             )}
-            <time dateTime={comment.createdAt} className="ml-auto text-[10px] text-[var(--text-muted)]">{formatDate(comment.createdAt)}</time>
+            <time dateTime={comment.createdAt} className="ms-message-time">{formatDate(comment.createdAt)}</time>
           </div>
           {comment.replyToAuthor && !comment.isDeleted && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{copy.replyTo} {comment.replyToAuthor}</p>}
           <p className="ms-chat-bubble mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>
           {!comment.isDeleted && !selected?.root.isDeleted && (
-            <button type="button" disabled={busy} aria-pressed={replyTarget?.id === comment.id} onClick={() => selectReply(comment)}
-              className={`moderator-studio-chip mt-3 ${replyTarget?.id === comment.id ? 'moderator-studio-chip-selected' : ''}`}>
-              <MessageCircle size={14} aria-hidden="true" />{copy.reply}
+            <button type="button" disabled={busy} aria-pressed={replyTarget?.id === comment.id} onClick={() => selectReply(comment)} className="ms-reply-action" title={copy.reply} aria-label={copy.reply+' '+comment.authorName}>
+              <Reply size={15} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -608,7 +613,7 @@ export default function ModeratorPage() {
   };
 
   return (
-    <main data-testid="moderator-page" className="moderator-studio pa-shell cv-studio-stage">
+    <main ref={studioRoot} data-testid="moderator-page" className="moderator-studio pa-shell cv-studio-stage">
       <div className="moderator-studio-shell">
         <header className="pa-header liquid-glass-chrome ms-header">
           <div className="pa-brand">
@@ -616,9 +621,10 @@ export default function ModeratorPage() {
             <h1 className="ms-brand-title">MODERATOR STUDIO</h1>
           </div>
           <div className="pa-header-actions">
+            {identity&&wideEnough&&document.fullscreenEnabled&&<button type="button" className="pa-button ms-fullscreen-toggle" title={fullScreen?'Exit full screen':'Full screen'} aria-label={fullScreen?'Exit full screen':'Full screen'} onClick={toggleFullscreen}>{fullScreen?<Minimize size={17}/>:<Maximize size={17}/>}</button>}
             <button type="button" className="pa-button pa-theme-toggle" aria-label={studioTheme==='dark'?'Switch to light mode':'Switch to dark mode'} title={studioTheme==='dark'?'Light mode':'Dark mode'} onClick={()=>setStudioTheme(v=>v==='dark'?'light':'dark')}>{studioTheme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>
             {identity&&wideEnough&&<span className="pa-verified"><BadgeCheck size={15}/>{studioCopy.verified}</span>}
-            <a href="/" className="pa-button"><ArrowLeft size={14}/><span>{copy.back}</span></a>
+            <a href="/" className="pa-button ms-header-back"><ArrowLeft size={14}/><span>{copy.back}</span></a>
             {identity && wideEnough && <button type="button" disabled={busy} onClick={() => void endSession()} className="pa-button">{copy.signOut}</button>}
           </div>
         </header>
@@ -686,7 +692,7 @@ export default function ModeratorPage() {
                 <div ref={splitRef} className={"moderator-studio-discussions"+(resizing?" ms-resizing":"")} style={{"--ms-list-width":listWidth+"%"} as CSSProperties}>
                   <section aria-labelledby="moderator-discussions-title" className="moderator-studio-thread-list">
                     <h3 id="moderator-discussions-title" className="moderator-studio-panel-label">{copy.threads} ({visibleThreads.length})</h3>
-                    <div className="moderator-studio-filters"><input type="search" aria-label={filters[0]} placeholder={filters[0]} value={threadSearch} onChange={event=>setThreadSearch(event.target.value)} className="moderator-studio-input"/><select title={filters[1]} aria-label={filters[1]} value={threadFilter} onChange={event=>setThreadFilter(event.target.value as typeof threadFilter)} className="moderator-studio-input">{(['all','admin','visitor','needs'] as const).map((v,i)=><option key={v} value={v}>{filters[i+1]}</option>)}</select></div>
+                    <div className="moderator-studio-filters"><label className="ms-search"><Search size={14} aria-hidden="true"/><input type="search" aria-label={filters[0]} placeholder={filters[0]} value={threadSearch} onChange={event=>setThreadSearch(event.target.value)} className="moderator-studio-input"/></label><select title={filters[1]} aria-label={filters[1]} value={threadFilter} onChange={event=>setThreadFilter(event.target.value as typeof threadFilter)} className="moderator-studio-input">{(['all','admin','visitor','needs'] as const).map((v,i)=><option key={v} value={v}>{filters[i+1]}</option>)}</select></div>
                     <div className="moderator-studio-scroll moderator-studio-thread-scroll">
                       {visibleThreads.length === 0 && <p className="py-5 text-sm text-[var(--text-muted)]">{busy ? copy.loading : threads.length?filters[5]:copy.empty}</p>}
                       {visibleThreads.map((thread) => (
@@ -695,14 +701,14 @@ export default function ModeratorPage() {
                           <StudioAvatar name={thread.root.authorName} url={thread.root.avatarUrl} className="moderator-studio-avatar-sm" />
                           <span className="min-w-0 flex-1">
                             <span className="ms-thread-name"><span className={'truncate font-bold '+(thread.root.isAdmin&&!thread.root.isDeleted?'ea-admin-shimmer-text ms-owner-name':'')}>{thread.root.authorName}</span>{thread.root.isAdmin&&!thread.root.isDeleted&&<BadgeCheck size={15} className="ms-verified-check ms-owner-check" aria-label={copy.admin}/>}</span>
-                            <span className="mt-1 block line-clamp-2 break-words text-xs leading-relaxed text-[var(--text-muted)]">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
-                            <span className="mt-1.5 block text-[10px] font-semibold text-[var(--text-muted)]">{thread.replies.length} {copy.replies}</span>
+                            <span className="ms-thread-preview">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
+                            <span className="ms-thread-meta">{thread.replies.length} {copy.replies} <span>·</span> {formatDate(thread.root.createdAt)}</span>
                           </span>
                         </button>
                       ))}
                     </div>
                   </section>
-                  <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={24} aria-valuemax={58} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(24,Math.min(58,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?24:58);}}} onDoubleClick={()=>setListWidth(34)}><span/></div>
+                  <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={21} aria-valuemax={55} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(21,Math.min(55,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?21:55);}}} onDoubleClick={()=>setListWidth(29)}><span/></div>
                   <section aria-label={studioCopy.conversation} className="moderator-studio-conversation">
                     <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name">{selected.root.authorName}{selected.root.isAdmin&&!selected.root.isDeleted&&<BadgeCheck size={15} className="ms-verified-check ms-owner-check" aria-label={copy.admin}/>}</strong><small>{selected.replies.length} {copy.replies}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
                     {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
@@ -713,11 +719,11 @@ export default function ModeratorPage() {
                         </div>
                         {replyTarget ? (
                           <form onSubmit={handleReply} className="moderator-studio-composer">
-                            <label className="block text-sm font-semibold" htmlFor="moderator-reply-input">{copy.replyTo} {replyTarget.authorName}</label>
-                            <textarea id="moderator-reply-input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={3} disabled={busy} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();if(draft.trim()&&!busy)event.currentTarget.form?.requestSubmit();}}} className="moderator-studio-input mt-2 resize-none" />
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-xs text-[var(--text-muted)]">{draft.length}/{COMMENT_MAX_LENGTH}</span>
-                              <button type="submit" disabled={busy || !draft.trim()} className="moderator-studio-primary"><Send size={15} aria-hidden="true" />{copy.send}</button>
+                            <label className="ms-reply-label" htmlFor="moderator-reply-input">{copy.replyTo} <strong>{replyTarget.authorName}</strong></label>
+                            <div className="ms-composer-row">
+                              <textarea ref={replyInputRef} id="moderator-reply-input" value={draft} onChange={(event)=>setDraft(event.target.value)} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={1} disabled={busy} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.keyCode!==229){event.preventDefault();if(draft.trim()&&!busy)event.currentTarget.form?.requestSubmit();}}} className="ms-reply-input"/>
+                              <span className="ms-draft-count">{draft.length>0?draft.length+'/'+COMMENT_MAX_LENGTH:''}</span>
+                              <button type="submit" disabled={busy||!draft.trim()} className="ms-send" aria-label={copy.send} title={copy.send}>{busy?<Loader2 size={17} className="animate-spin"/>:<ArrowUp size={18} aria-hidden="true"/>}</button>
                             </div>
                           </form>
                         ) : <p className="moderator-studio-composer text-sm text-[var(--text-muted)]">{copy.noTarget}</p>}
