@@ -695,3 +695,34 @@
 .pa-shell .pa-traffic-controls button{forced-color-adjust:none}
 @media(max-width:900px){.pa-shell .pa-traffic-controls{display:none}}
 @media(prefers-reduced-motion:reduce){.pa-shell .pa-traffic-controls button{transition:none!important;transform:none!important}}
+
+/* Responsive pane chrome scales to each pane's actual width, not the monitor. */
+.pa-shell .pa-main{container-type:inline-size;container-name:studio-editor}
+.pa-shell .pa-site-preview{container-type:inline-size;container-name:studio-preview}
+.pa-shell .pa-page-heading{flex-wrap:nowrap;align-items:center;gap:clamp(4px,1.4cqw,10px)}
+.pa-shell .pa-editor-heading-title{gap:clamp(4px,1.7cqw,10px);overflow:hidden}
+.pa-shell .pa-editor-heading-title h3{font-size:clamp(13px,4.3cqw,24px);line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.025em;flex:1;min-width:0}
+.pa-shell .pa-page-heading .pa-db{display:inline-flex;flex:none;align-items:center;gap:5px;white-space:nowrap}
+.pa-shell .pa-page-heading .pa-db i{flex:none}
+.pa-shell .pa-traffic-controls{gap:clamp(4px,1cqw,6px)}
+.pa-shell .pa-traffic-controls button{width:clamp(10px,2.8cqw,13px);height:clamp(10px,2.8cqw,13px);min-width:0;min-height:0}
+@container studio-editor (max-width:420px){.pa-shell .pa-page-heading .pa-db>span{display:none}}
+@container studio-editor (max-width:320px){.pa-shell .pa-editor-heading-title h3{font-size:clamp(13px,4.8cqw,16px)}}
+.pa-shell .pa-preview-toolbar{flex-wrap:nowrap;gap:clamp(4px,1.3cqw,10px);padding-inline:clamp(7px,2cqw,13px);align-items:center}
+.pa-shell .pa-window-title{flex:1;min-width:0;overflow:hidden;gap:clamp(4px,1.5cqw,10px)}
+.pa-shell .pa-preview-heading-title{flex:1;min-width:0;overflow:hidden}
+.pa-shell .pa-preview-heading-title strong,.pa-shell .pa-preview-heading-title small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-shell .pa-preview-heading-title strong{font-size:clamp(12px,3cqw,14px)}
+.pa-shell .pa-preview-toolbar>.pa-device-chooser,.pa-shell .pa-preview-toolbar>.pa-button{flex:none}
+@container studio-preview (max-width:420px){
+ .pa-shell .pa-preview-heading-title small{display:none}
+ .pa-shell .pa-preview-toolbar .pa-device-chooser{gap:0;padding:2px}
+ .pa-shell .pa-preview-toolbar .pa-device-chooser button{width:25px;height:25px;padding:3px}
+ .pa-shell .pa-preview-toolbar .pa-device-chooser button svg{width:14px;height:14px}
+ .pa-shell .pa-preview-toolbar>.pa-button{min-width:0;padding:6px}
+}
+@container studio-preview (max-width:310px){
+ .pa-shell .pa-preview-toolbar .pa-device-chooser button{width:22px;height:23px}
+ .pa-shell .pa-preview-toolbar .pa-device-chooser button svg{width:13px;height:13px}
+ .pa-shell .pa-preview-heading-title strong{font-size:12px}
+}
