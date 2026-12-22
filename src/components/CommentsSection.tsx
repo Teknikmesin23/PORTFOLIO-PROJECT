@@ -31,6 +31,7 @@ import {
 import CleanTestimonial from '@/src/components/ui/clean-testimonial';
 import ReplyComposerPanel from '@/src/components/ui/ReplyComposerPanel';
 
+const AdminCommentsView = lazy(() => import('@/src/components/ui/AdminCommentsView'));
 const IosEmojiPicker = lazy(() => import('@/src/components/ui/IosEmojiPicker'));
 import {
   AVATAR_ACCEPT_ATTRIBUTE,
@@ -546,12 +547,12 @@ export default function CommentsSection({
 
       if (result.mode === 'soft_deleted') {
         setComments((prev) => upsertCommentSorted(prev, result.comment));
-      if(isAdminVerified)onAdminChange?.();
       } else {
         setComments((prev) =>
           removeCommentById(prev, result.deletedId, result.removedParentId)
         );
       }
+      if(isAdminVerified)onAdminChange?.();
     } catch {
       setDeleteError(
         isAdminVerified ? copy.adminErrorActionFailed : copy.errorDeleteFailed
@@ -690,6 +691,19 @@ export default function CommentsSection({
       ),
     [ownershipMap, profileId, serverClockOffsetMs, windowEpoch]
   );
+
+  // Owner-only moderation studio; the visitor experience below stays unchanged.
+  if(isAdminVerified)return <Suspense fallback={<p className="pc-state" role="status">{copy.loadingLabel}</p>}><AdminCommentsView
+    threads={threads} stats={summaryStats} configured={configured} loading={isLoading} loadError={loadError} actionError={deleteError||reactionError} 
+    onRefresh={async()=>{if(!configured)return;setIsLoading(true);setLoadError(null);try{setComments(await fetchVisitorComments());}catch{setLoadError(copy.errorLoadFailed);}finally{setIsLoading(false);}}}
+    onPin={item=>void handleAdminPinToggle(item)} pinningId={pinningId}
+    confirmDeleteId={confirmDeleteId} deletingId={deletingId} onDeleteRequest={item=>{setDeleteError(null);setConfirmDeleteId(item.id);}} onDeleteCancel={()=>setConfirmDeleteId(null)} onDeleteConfirm={item=>void handleConfirmDelete(item)}
+    onReply={item=>{setReplyError(null);setReplyTarget(prev=>prev?.id===item.id?null:item);}} replyId={replyTarget?.id||null}
+    replyPanel={replyTarget?<ReplyComposerPanel key={replyTarget.id} targetAuthor={replyTarget.authorName} initialName={authorName} isAdminVerified visitorAvatarUrl={visitorAvatarUrl} isProcessingAvatar={isProcessingAvatar} avatarError={avatarError} onSelectAvatarFile={file=>void handleAvatarFileSelect(file)} onRemoveAvatar={handleRemoveAvatar} copy={copy} isSubmitting={isSubmittingReply} errorText={replyError} onCancel={()=>{setReplyTarget(null);setReplyError(null);}} onSubmit={(replyAuthor,replyBody)=>handleReplySubmit(replyTarget,replyAuthor,replyBody)}/>:null}
+    message={message} onMessage={v=>{setMessage(v);if(formErrors.message)setFormErrors(prev=>({...prev,message:undefined}));}} onSubmit={handleSubmit} submitting={isSubmitting}
+    submitError={submitError||(formErrors.message?(formErrors.message==='too_long'?copy.errorMessageTooLong:copy.errorMessageRequired):null)} submitSuccess={submitSuccess}
+    renderReactions={renderReactionsForComment}
+  /></Suspense>;
 
   return (
     <section
