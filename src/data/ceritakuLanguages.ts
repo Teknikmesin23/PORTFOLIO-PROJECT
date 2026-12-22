@@ -129,7 +129,7 @@ function withReflectiveDialogue(chapters: BookChapter[]): BookChapter[] {
     ...chapter,
     paragraphs: chapter.paragraphs.flatMap(block => {
       if (block.kind !== 'text') return [block];
-      const match = /^(Who am I\\?|What do I want\\?|What can I give\\?) ([^?]+\\?) (.+)$/.exec(block.text);
+      const match = /^(Who am I\?|What do I want\?|What can I give\?) ([^?]+\?) (.+)$/.exec(block.text);
       if (!match) return [block];
       return [{ kind: 'question' as const, text: match[1] + ' ' + match[2] }, { ...block, text: match[3] }];
     }),
