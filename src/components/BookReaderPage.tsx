@@ -225,6 +225,7 @@ function splitProseToFill(
   text: string,
   profile: PaginationProfile,
   remainingLines: number,
+  reserveTailLines = 0,
 ): [string, string] | null {
   const lineBudget = Math.floor(remainingLines - profile.paragraphGapLines);
   if (lineBudget < 1) return null;
@@ -239,7 +240,7 @@ function splitProseToFill(
     if (headLines > lineBudget) break;
     const tailLines = estimateWrappedLines(tail, profile.charsPerLine);
     const atSentenceEnd = /[.!?…][”’"')]*$/.test(head);
-    if ((headLines < 2 && !atSentenceEnd) || tailLines < 2 || tailLines + profile.paragraphGapLines > profile.maxLines) continue;
+    if ((headLines < 2 && !atSentenceEnd) || tailLines < 2 || tailLines + profile.paragraphGapLines + reserveTailLines > profile.maxLines) continue;
     lastFit = { index, lines: headLines };
     if (atSentenceEnd) sentenceFit = lastFit;
   }
@@ -260,8 +261,8 @@ function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile)
  * Paginates the book with explicit word-wrap line estimation so every single
  * page fits comfortably inside its matte folio with zero internal scrolling.
  */
-function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPageModel[] {
-  const profile = isDesktopSpread ? SPREAD_PROFILE : MOBILE_PROFILE;
+function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false): BookPageModel[] {
+  const standardProfile = isDesktopSpread ? SPREAD_PROFILE : MOBILE_PROFILE;
   const pages: BookPageModel[] = [];
 
   pages.push({
@@ -279,6 +280,9 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
   let nextNum = 2;
 
   for (const ch of chapters) {
+    const profile = isDesktopSpread && roomyFront && ['persembahan', 'kata-pengantar', 'prolog'].includes(ch.slug)
+      ? { ...standardProfile, maxLines: standardProfile.maxLines + 1 }
+      : standardProfile;
     const headerLines = estimateChapterHeaderLines(ch, profile);
     let currentBlocks: BookParagraphBlock[] = [];
     let currentLines = ch.slug === 'daftar-isi' ? Math.min(headerLines, 3.1) : headerLines;
@@ -301,12 +305,13 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
         ? blockLines + nextLines
         : blockLines;
 
+      const beforePrefaceSignature = ch.slug === 'kata-pengantar' && nextBlock?.kind === 'signature-space' && currentBlocks.length > 0;
       if (
-        block.kind === 'text' && !block.bold && !keepNext &&
+        block.kind === 'text' && !block.bold && (!keepNext || beforePrefaceSignature) &&
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'closing' && ch.sectionType !== 'copyright' &&
-        currentLines + blockLines > profile.maxLines
+        currentLines + (beforePrefaceSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
-        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines);
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforePrefaceSignature ? nextLines : 0);
         if (parts) {
           const [head, tail] = parts;
           pages.push({
@@ -848,6 +853,7 @@ export default function BookReaderPage({
   const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
 
   const isDesktopSpread = useMediaQuery('(min-width: 1024px)');
+  const roomyFront = useMediaQuery('(min-width: 1440px)');
   const isShortViewport = useMediaQuery('(max-height: 740px)');
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
@@ -891,8 +897,8 @@ export default function BookReaderPage({
   } | null>(null);
 
   const pages = useMemo(
-    () => paginateBook(CERITAKU_CHAPTERS, isDesktopSpread),
-    [isDesktopSpread]
+    () => paginateBook(CERITAKU_CHAPTERS, isDesktopSpread, roomyFront),
+    [isDesktopSpread, roomyFront]
   );
   const totalPages = pages.length;
   const tocPageNumbers = useMemo(() => {
@@ -937,7 +943,8 @@ export default function BookReaderPage({
         typeof window !== 'undefined' && window.matchMedia
           ? window.matchMedia('(min-width: 1024px)').matches
           : false;
-      const initialPages = paginateBook(CERITAKU_CHAPTERS, spreadInit);
+      const roomyInit = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1440px)').matches : false;
+      const initialPages = paginateBook(CERITAKU_CHAPTERS, spreadInit, roomyInit);
       const idx = initialPages.findIndex(
         (p) => p.kind === 'chapter' && p.chapterSlug === initialChapter.slug
       );
