@@ -317,15 +317,35 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Ketika pandemi mengubah cara kami bersekolah, aku kembali berada di sekolah yang sama dengannya. Rasanya aneh menemukan seseorang yang begitu akrab dalam ingatan, sementara kami berdua sebenarnya telah banyak berubah. Aku tidak sedang menyambung percakapan yang terputus di sekolah dasar. Aku sedang mengenalnya lagi."
+        "text": "Setelah meninggalkan bangku sekolah dasar, aku tidak lagi terbiasa melihatnya setiap hari. Kami melanjutkan pendidikan di tempat yang berbeda, dan jarak perlahan mengubah kebiasaan yang dahulu terasa begitu dekat. Surat-surat yang pernah menjadi penghubung di antara kami tidak lagi mewarnai keseharianku. Kehidupan mulai memperkenalkanku kepada lingkungan dan orang-orang baru, tetapi di suatu tempat dalam ingatan, masih ada seorang gadis yang kukenal sejak masa kanak-kanak."
       },
       {
         "kind": "text",
-        "text": "Kedekatan itu tidak punya tanggal mulai yang mudah kusebut. Kami semakin terbiasa berbagi cerita, dan aku menemukan bahwa orang bisa memberi rasa tenang tanpa menjanjikan apa pun tentang hari esok. Aku ingin menjaganya dengan cara yang tidak mengabaikan batas dan prinsipku. Dalam praktiknya, aku juga belajar bahwa niat baik tidak otomatis membuatku pandai berkomunikasi."
+        "text": "Tiga tahun berlalu sebelum akhirnya kami kembali menempuh pendidikan di sekolah yang sama. Namun, masa awal sekolah menengah atas tidak berjalan sebagaimana yang kubayangkan. Pandemi membuat sebagian besar kegiatan belajar berlangsung dari rumah, sementara kesempatan bertemu di sekolah terbatas oleh pembagian jadwal. Kami berada di lingkungan yang sama lagi, tetapi keadaan belum memberi banyak kesempatan untuk benar-benar saling mengenal kembali. Aku pun menjalani hari-hari sebagaimana biasanya, tanpa mengetahui bahwa perasaan yang dahulu kusimpan ternyata belum sepenuhnya pergi."
       },
       {
         "kind": "text",
-        "text": "Pada masa itu, dunia terasa belum kembali seperti semula, tetapi aku masih percaya banyak hal akan membaik dengan waktu. Aku tidak tahu bahwa ketika tahun berikutnya tiba, ada satu pagi yang akan membagi hidupku menjadi dua: masa ketika aku masih bisa memanggil Ibu, dan masa setelahnya."
+        "text": "Memasuki kelas sebelas, pada tahun 2021, sebuah kejadian sederhana membuatku kembali memikirkan dirinya. Dari seorang teman dekat, aku mengetahui bahwa ia sedang dekat dengan seseorang yang juga kukenal. Kabar itu membuatku merasakan sesuatu yang sudah lama tidak kurasakan. Aku cemburu. Padahal, setelah sekian lama berjauhan, aku tidak memiliki alasan untuk merasa berhak atas dirinya. Tetapi perasaan itu hadir begitu saja, seakan mengingatkanku bahwa gadis yang pernah kusukai semasa kecil masih memiliki tempat tersendiri dalam hatiku."
+      },
+      {
+        "kind": "text",
+        "text": "Selama bertahun-tahun, aku terbiasa menjadi seseorang yang menyimpan perasaannya dalam diam. Kali ini, aku tidak ingin kembali melakukan hal yang sama. Setelah mempertimbangkan keberanian yang selama ini begitu sulit kutemukan, akhirnya aku menghubunginya dan mengajaknya pergi menonton film di bioskop. Ajakan itu mungkin terdengar biasa bagi orang lain, tetapi bagiku, yang dahulu bahkan tidak berani menyapanya di ruang kelas, itu merupakan sebuah langkah yang cukup besar. Untuk pertama kalinya, aku tidak lagi memerlukan surat dan bantuan teman untuk menyampaikan sesuatu kepadanya."
+      },
+      {
+        "kind": "text",
+        "text": "Pertemuan itu menjadi awal bagi kami untuk kembali mengenal satu sama lain. Aku tidak lagi berhadapan dengan gadis kecil yang dahulu kulihat di ruang kelas, melainkan seseorang yang telah tumbuh dengan kehidupan, pemikiran, dan caranya sendiri dalam memandang dunia. Ia masih menjadi sosok yang kukagumi, tetapi kini aku juga melihat kemandirian dan kekuatan dalam dirinya. Ada banyak hal yang telah berubah, dan justru perubahan itulah yang membuat pertemuan kami kembali terasa begitu berarti."
+      },
+      {
+        "kind": "text",
+        "text": "Sejak saat itu, kami perlahan menjadi semakin dekat. Tidak pernah ada sebuah pernyataan resmi yang menandai dimulainya hubungan kami. Kami berdua telah saling mengenal cukup lama sehingga kedekatan itu tumbuh melalui kebiasaan, perhatian, dan cerita-cerita yang kami bagikan. Setelah sekian lama hanya mengenalnya melalui ingatan dan surat-surat masa kecil, akhirnya aku memiliki kesempatan untuk berbicara dengannya, mendengarkan ceritanya, serta memahami dirinya dengan cara yang sebelumnya tidak pernah kubayangkan."
+      },
+      {
+        "kind": "text",
+        "text": "Meskipun kini kami lebih dekat, aku masih membawa sebagian dari sikap yang kumiliki sejak dulu. Aku tetap ingin menjaganya dan menghormati batas-batas yang kupercaya, tanpa merasa perlu membuktikan sebuah perasaan melalui kedekatan fisik yang berlebihan. Ada kalanya aku terlihat terlalu berhati-hati, tetapi bagiku, menyayangi seseorang berarti juga mampu menahan diri dan menghargainya. Aku hanya belum menyadari bahwa menjaga sebuah hubungan kelak juga menuntut keberanian untuk berbicara, mendengarkan, serta memahami perasaan orang lain dengan lebih baik."
+      },
+      {
+        "kind": "text",
+        "text": "Menjelang akhir tahun 2021, aku menjalani hari-hari dengan harapan yang cukup sederhana. Aku senang karena seseorang yang dahulu hanya menjadi kenangan kembali hadir di dalam kehidupanku. Aku masih memiliki keluarga, masa depan yang ingin kuperjuangkan, dan begitu banyak hal yang ingin kulakukan. Saat itu, aku tidak pernah membayangkan bahwa beberapa waktu kemudian, kehidupan akan membawaku menghadapi sebuah kehilangan yang mengubah hampir seluruh caraku memandang dunia."
       }
     ]
   },
