@@ -54,6 +54,7 @@ const HERO_PORTRAIT_SIZES = '(max-width: 639px) 64vw, (max-width: 1023px) 58vw, 
 const isCaptureMode = () =>
   typeof window !== 'undefined' && /[?&]capture=1/.test(window.location.search);
 
+const isStudioFrame = () => typeof window !== 'undefined' && window.self!==window.top && new URLSearchParams(window.location.search).get('studioPreview')==='1';
 const isCvRoute = () =>
   typeof window !== 'undefined' && /^\/cv\/?$/i.test(window.location.pathname);
 
@@ -235,7 +236,7 @@ export default function App() {
 
   // Hidden desktop admin trigger: hold Shift and press D -> Z within 3 seconds
   useEffect(() => {
-    if (showCvPage || showAdminPage) return;
+    if (showCvPage || showAdminPage || isStudioFrame()) return;
     let state: AdminShortcutState = { ...INITIAL_ADMIN_SHORTCUT_STATE };
 
     const reset = () => {
@@ -668,6 +669,7 @@ export default function App() {
           onToggle: () => setStatsOpen((prev) => !prev),
         }}
         onAdminHoldTrigger={() => {
+          if(isStudioFrame())return;
           if(isAdminVerified)openAdminPage();else setAdminLoginOpen(true);
         }}
         onLinkAction={handleFooterAction}

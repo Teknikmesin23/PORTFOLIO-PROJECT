@@ -110,7 +110,7 @@ export function PortfolioManagementProvider({children}:{children:ReactNode}){
  },[isAdmin]);
  useEffect(()=>{
    if(isAdmin)setReady(false);
-   const timer=window.setTimeout(()=>void reload(),isAdmin?0:1500);
+   const timer=window.setTimeout(()=>void reload(),isAdmin||(window.self!==window.top&&new URLSearchParams(window.location.search).get('studioPreview')==='1')?0:1500);
    return()=>{window.clearTimeout(timer);version.current++;};
  },[reload,isAdmin]);
  const save=useCallback(async(changes:PortfolioRow[])=>{

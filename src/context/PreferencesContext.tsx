@@ -86,6 +86,7 @@ function readInitialTheme(): ThemeMode {
 
 function readInitialLanguage(): SupportedLanguage {
   if (typeof window === 'undefined') return 'en';
+  if(window.self!==window.top && new URLSearchParams(window.location.search).get('studioPreview')==='1')return resolveLanguage(new URLSearchParams(window.location.search).get('lang')||undefined);
   try {
     const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
     return resolveLanguage(saved ?? undefined);
@@ -108,6 +109,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   useEffect(()=>{managed.setLanguage(language);},[language,managed.setLanguage]);
   useEffect(() => {
     document.documentElement.lang = language;
+    if(window.self!==window.top && new URLSearchParams(window.location.search).get('studioPreview')==='1')return;
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, language);
     } catch {

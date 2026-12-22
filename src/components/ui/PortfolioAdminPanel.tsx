@@ -1,6 +1,6 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import './portfolio-admin.css';
-import {ArrowDown,ArrowUp,Eye,EyeOff,Pencil,Plus,RefreshCw,RotateCcw,Trash2,X,LayoutDashboard,ShieldCheck,Search,Globe2,ExternalLink,UserRound,BookOpen,GalleryHorizontal,GraduationCap} from 'lucide-react';
+import {ArrowDown,ArrowUp,Eye,EyeOff,Pencil,Plus,RefreshCw,RotateCcw,Trash2,X,LayoutDashboard,ShieldCheck,Search,Globe2,ExternalLink,UserRound,BookOpen,GalleryHorizontal,GraduationCap,Monitor,Tablet,Smartphone,PanelsTopLeft,ChevronDown} from 'lucide-react';
 import {useLocale} from '@/src/context/PreferencesContext';
 import {usePortfolioManagement,basePortfolioRow,PORTFOLIO_LANGUAGES,safePublicUrl,type PortfolioRow,type PortfolioStatus,type PortfolioSort} from '@/src/context/PortfolioManagementContext';
 import {LOCATION_REGIONS} from '@/src/data/locationRegions';
@@ -70,6 +70,13 @@ function EditorField({k,value,fallback,onChange}:{k:string;value:unknown;fallbac
 export default function PortfolioAdminPanel({experienceWorks,onSignOut,onReturn}:{experienceWorks:WorkItem[];onSignOut:()=>void;onReturn:(section?:string)=>void}){
  const {language}=useLocale();const manager=usePortfolioManagement();
  const [groupKey,setGroupKey]=useState('biography'),[locale,setLocale]=useState<SupportedLanguage>(language);
+ const [device,setDevice]=useState<'desktop'|'tablet'|'mobile'>('desktop');
+ const [mobilePane,setMobilePane]=useState<'controls'|'preview'>('controls');
+ const [previewRevision,setPreviewRevision]=useState(0);
+ const [previewAnchor,setPreviewAnchor]=useState('top');
+ const [frameSize,setFrameSize]=useState({width:0,height:0});
+ const stageRef=useRef<HTMLDivElement|null>(null);
+ useEffect(()=>{const node=stageRef.current;if(!node)return;const measure=()=>setFrameSize({width:node.clientWidth,height:node.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect();},[]);
  const [search,setSearch]=useState(''),[status,setStatus]=useState<'all'|PortfolioStatus>('all');
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
  const [editing,setEditing]=useState<{entry:Entry,row:PortfolioRow}|null>(null);
@@ -84,7 +91,7 @@ export default function PortfolioAdminPanel({experienceWorks,onSignOut,onReturn}
  const rowFor=(e:Entry)=>manager.row(group.key,e.id)||basePortfolioRow(group.key,e.id);
  async function commit(rows:PortfolioRow[],success:string){
   setBusy(true);setNotice('');setError('');
-  try{await manager.save(rows);setNotice(success);return true;}catch(e){setError(e instanceof Error?e.message:'Save failed.');return false;}finally{setBusy(false);}
+  try{await manager.save(rows);setNotice(success);setPreviewRevision(v=>v+1);return true;}catch(e){setError(e instanceof Error?e.message:'Save failed.');return false;}finally{setBusy(false);}
  }
  function updateRow(p:Partial<PortfolioRow>){setEditing(v=>v?{...v,row:{...v.row,...p}}:null);}
  function setField(k:string,value:unknown,localized:boolean){setEditing(v=>v?{...v,row:localized?{...v.row,localized:{...v.row.localized,[locale]:{...v.row.localized[locale],[k]:value}}}:{...v.row,metadata:{...v.row.metadata,[k]:value}}}:null);}
@@ -100,24 +107,30 @@ export default function PortfolioAdminPanel({experienceWorks,onSignOut,onReturn}
   const list=[...sorted],i=list.findIndex(x=>x.id===e.id),j=i+delta;if(i<0||j<0||j>=list.length)return;[list[i],list[j]]=[list[j],list[i]];
   await commit([...list.map((x,index)=>({...rowFor(x),sort_order:index})),{...basePortfolioRow('sort',group.key),metadata:{mode:'manual'}}],'Display order saved.');
  }
- const selectGroup=(key:string)=>{setGroupKey(key);setSearch('');setEditing(null);setTranslatePath('');setStatus('all');};
+ const anchorFor=(key:string)=>key==='sections'||key==='biography'||key==='socials'||key==='translations'?'top':key.startsWith('skills:')||key.startsWith('biography')||key==='skillGroups'?'about':key==='projects'?'project-development':key==='publications'?'research-publications':key==='experience'?'experience-records':key==='locations'?'location':key;
+ const selectGroup=(key:string)=>{setGroupKey(key);setSearch('');setEditing(null);setTranslatePath('');setStatus('all');setPreviewAnchor(anchorFor(key));};
  const jumpTo=(id:string)=>onReturn(id);
  const buckets=[{label:'Website',keys:['sections','biography','biographyStats','biographyPillars','socials','locations','translations'],Icon:UserRound},{label:'Academic & professional',keys:['education','skillGroups',...groups.filter(g=>g.key.startsWith('skills:')).map(g=>g.key),'publications','experience','projects','certificates'],Icon:GraduationCap},{label:'Visual library',keys:['gallery'],Icon:GalleryHorizontal}];
+ const viewportWidth={desktop:1440,tablet:768,mobile:390}[device];
+ const scale=frameSize.width?Math.min(1,frameSize.width/viewportWidth):0.5;
+ const previewHeight=Math.max(480,Math.floor((frameSize.height||650)/scale));
+ const previewUrl='/?studioPreview=1&capture=1&lang='+encodeURIComponent(locale)+'&rev='+previewRevision+'#'+previewAnchor;
  const translationTree=TRANSLATIONS[locale] as unknown as Obj;
  const textEntries=flatten(translationTree[translateSection],[translateSection]).filter(v=>!search||v.value.toLowerCase().includes(search.toLowerCase())||v.path.toLowerCase().includes(search.toLowerCase()));
  return <div className="pa-shell" aria-labelledby="pa-title">
   <header className="pa-header"><div className="pa-brand"><span className="pa-logo"><LayoutDashboard size={23}/></span><div><p className="pa-eyebrow">DAFFA / OWNER WORKSPACE</p><h2 id="pa-title">Content studio</h2></div></div><div className="pa-header-actions"><span className="pa-verified"><ShieldCheck size={14}/> Verified owner</span><button type="button" className={btn} onClick={()=>onReturn()}><ExternalLink size={14}/> <span>Back to portfolio</span></button><button type="button" className={btn} onClick={onSignOut}>Sign out</button></div></header>
-  <div className="pa-layout">
-   <aside className="pa-sidebar" aria-label="Admin sections"><p className="pa-sidebar-caption">WORKSPACE</p>
+  <div className="pa-mobile-switch" role="tablist" aria-label="Studio workspace"><button role="tab" aria-selected={mobilePane==='controls'} onClick={()=>setMobilePane('controls')}>Edit content</button><button role="tab" aria-selected={mobilePane==='preview'} onClick={()=>setMobilePane('preview')}>Website preview</button></div>
+  <div className={'pa-layout pa-pane-'+mobilePane}><div className="pa-controls">
+   <details className="pa-sidebar" aria-label="Admin sections"><summary><span><PanelsTopLeft size={16}/> Browse all sections</span><ChevronDown size={15}/></summary><p className="pa-sidebar-caption">WORKSPACE</p>
     {buckets.map(({label,keys,Icon})=><div key={label} className="pa-nav-group"><p><Icon size={15}/> {label}</p>{keys.map(key=>{const g=groups.find(x=>x.key===key);if(!g&&key!=='translations')return null;return <button key={key} type="button" onClick={()=>selectGroup(key)} aria-current={groupKey===key?'page':undefined} className={'pa-nav-item '+(groupKey===key?'is-active':'')}><span>{g?.label||'Translations · six languages'}</span>{g&&<span className="pa-nav-count">{g.items.length}</span>}</button>;})}</div>)}
     <div className="pa-nav-group"><p><BookOpen size={15}/> Existing managers</p>{[['journal','Reading & Notes Archive'],['comments','Comments'],['playlist','Playlists']].map(([id,label])=><button type="button" className="pa-nav-item" key={id} onClick={()=>jumpTo(id)}><span>{label}</span><ExternalLink size={13}/></button>)}</div>
-   </aside>
+   </details>
    <main className="pa-main">
     <div className="pa-page-heading"><div><p className="pa-eyebrow">CONTENT MANAGEMENT</p><h3>{groupKey==='translations'?'Site translations':group.label}</h3><p>Edit entries, visibility and ordering. Changes sync with the website database.</p></div><span className={'pa-db '+(manager.ready?'is-ready':'')}><i/> {manager.ready?'Database connected':'Connecting'}</span></div>
     {!manager.ready&&<div className="pa-alert" role="status">{manager.error||'Loading database…'} <button className={btn} onClick={()=>void manager.reload()}><RefreshCw size={14}/> Retry</button></div>}
     <div className="pa-toolbar"><label className="pa-mobile-nav"><span>Section</span><select className={input} value={groupKey} aria-label="Portfolio section" onChange={e=>selectGroup(e.target.value)}>{groups.map(g=><option key={g.key} value={g.key}>{g.label}</option>)}<option value="translations">Translations · six languages</option></select></label><label className="pa-search"><Search size={17}/><input aria-label="Search portfolio entries" placeholder="Search entries…" value={search} onChange={e=>setSearch(e.target.value)}/></label><label className="pa-language"><Globe2 size={16}/><select aria-label="Edit language" className={input} value={locale} onChange={e=>{setLocale(e.target.value as SupportedLanguage);setEditing(null);setTranslatePath('');}}>{PORTFOLIO_LANGUAGES.map(l=><option key={l}>{l}</option>)}</select></label></div>
    {(notice||error)&&<p role={error?'alert':'status'} className={'rounded-xl border p-3 text-sm '+(error?'border-red-500/40 text-red-600':'border-green-500/40 text-green-600')}>{error||notice}</p>}
-   {groupKey==='translations'?<div className="space-y-3"><select className={input} value={translateSection} onChange={e=>{setTranslateSection(e.target.value);setTranslatePath('');}}>{allowedSections.filter(s=>translationTree[s]).map(s=><option key={s}>{s}</option>)}</select><p className="text-xs text-[var(--text-muted)]">Select an existing text field. Leaving other languages alone preserves their original content.</p>
+   {groupKey==='translations'?<div className="space-y-3"><select className={input} value={translateSection} onChange={e=>{setTranslateSection(e.target.value);setTranslatePath('');setPreviewAnchor(e.target.value==='map'?'location':e.target.value==='nav'||e.target.value==='controls'?'top':e.target.value);}}>{allowedSections.filter(s=>translationTree[s]).map(s=><option key={s}>{s}</option>)}</select><p className="text-xs text-[var(--text-muted)]">Select an existing text field. Leaving other languages alone preserves their original content.</p>
     {translatePath&&<div className="rounded-xl border p-3 space-y-2"><p className="text-xs">{translatePath}</p><textarea className={input} rows={4} value={translateValue} onChange={e=>setTranslateValue(e.target.value)}/><button className={btn} disabled={busy||!manager.ready} onClick={()=>{if(/(?:url|src|href)$/i.test(translatePath)&&!safePublicUrl(translateValue)){setError('Enter a valid HTTPS or local URL.');return;}const old=manager.row('translations',translatePath)||basePortfolioRow('translations',translatePath);void commit([{...old,localized:{...old.localized,[locale]:{value:translateValue}}}],'Translation saved.');}}>Save text</button><button className={btn} disabled={busy} onClick={()=>{const old=manager.row('translations',translatePath)||basePortfolioRow('translations',translatePath);const localized={...old.localized};delete localized[locale];void commit([{...old,localized}],'Original text restored.');setTranslatePath('');}}>Reset</button></div>}
     <div className="max-h-80 overflow-auto rounded-xl border divide-y divide-[var(--border-line)]">{textEntries.map(v=><button type="button" key={v.path} className="block w-full p-3 text-left text-sm" onClick={()=>{setTranslatePath(v.path);setTranslateValue(String(manager.row('translations',v.path)?.localized?.[locale]?.value??v.value));}}><span className="block text-xs opacity-60">{v.path}</span><span className="line-clamp-2">{String(manager.row('translations',v.path)?.localized?.[locale]?.value??v.value)}</span></button>)}</div>
    </div>:<>
@@ -129,11 +142,16 @@ export default function PortfolioAdminPanel({experienceWorks,onSignOut,onReturn}
       <button className={btn+' pa-primary'} disabled={busy||!manager.ready} onClick={()=>void save()}>{busy?'Saving…':'Save changes'}</button></div>}
     <div className="pa-list">{displayed.map(e=>{const r=rowFor(e),name=String(r.localized[locale]?.title||r.localized[locale]?.name||r.localized[locale]?.displayTitle||r.metadata.title||e.name),i=sorted.indexOf(e);const thumbnail=r.metadata.src||r.metadata.portraitSrc||r.metadata.previewSrc||r.metadata.iconSrc||r.metadata.logoUrl||r.metadata.photoUrl||e.data.src||e.data.previewSrc||e.data.iconSrc||e.data.logoUrl||e.data.photoUrl||e.data.portraitSrc;return <div key={e.id} className="pa-row"><span className="pa-thumb">{typeof thumbnail==='string'&&safePublicUrl(thumbnail)?<img src={thumbnail} alt="" loading="lazy"/>:<BookOpen size={19}/>}</span><div className="pa-row-title"><p>{name}</p><span className={'pa-badge state-'+r.status}>{r.status==='deleted'?'Trash':r.status==='hidden'?'Hidden':'Visible'}</span></div><div className="pa-row-actions">
       {!['sections','biography','locations'].includes(group.key)&&<><button className={btn} disabled={busy||!manager.ready||i===0} aria-label={'Move up '+name} onClick={()=>void move(e,-1)}><ArrowUp size={14}/></button><button className={btn} disabled={busy||!manager.ready||i===sorted.length-1} aria-label={'Move down '+name} onClick={()=>void move(e,1)}><ArrowDown size={14}/></button></>}
-      {group.key!=='sections'&&<button className={btn} disabled={busy||!manager.ready} onClick={()=>setEditing({entry:e,row:{...r}})}><Pencil size={14}/> Edit</button>}
+      {group.key!=='sections'&&<button className={btn} disabled={busy||!manager.ready} onClick={()=>{setEditing({entry:e,row:{...r}});setPreviewAnchor(anchorFor(group.key));}}><Pencil size={14}/> Edit</button>}
       {group.key!=='locations'&&(r.status==='deleted'?<button className={btn} disabled={busy||!manager.ready} onClick={()=>void commit([{...r,status:'visible'}],'Entry restored.')}><RotateCcw size={14}/> Restore</button>:<><button className={btn} disabled={busy||!manager.ready} onClick={()=>void commit([{...r,status:r.status==='visible'?'hidden':'visible'}],r.status==='visible'?'Entry hidden.':'Entry visible.')}>{r.status==='visible'?<><EyeOff size={14}/> Hide</>:<><Eye size={14}/> Show</>}</button>{!['sections','biography','locations'].includes(group.key)&&<button className={btn+' text-red-500'} disabled={busy||!manager.ready} onClick={()=>void commit([{...r,status:'deleted'}],'Moved to trash. You can restore it.') }><Trash2 size={14}/> Trash</button>}</>)}
     </div></div>})}{displayed.length===0&&<div className="pa-empty"><Search size={24}/><p>No matching entries</p><span>Try a different search or status filter.</span></div>}</div>
    </>}
-   </main>
+   </main></div>
+   <aside className="pa-site-preview" aria-label="Actual website preview">
+    <div className="pa-preview-toolbar"><div className="pa-window-title"><span className="pa-traffic" aria-hidden="true"><i/><i/><i/></span><div><strong>Website preview</strong><small>Saved content · actual portfolio</small></div></div><div className="pa-device-chooser" role="group" aria-label="Preview device">{([{id:'desktop',Icon:Monitor,label:'Desktop'},{id:'tablet',Icon:Tablet,label:'Tablet'},{id:'mobile',Icon:Smartphone,label:'Mobile'}] as const).map(({id,Icon,label})=><button key={id} type="button" title={label} aria-label={label+' viewport'} aria-pressed={device===id} className={device===id?'is-active':''} onClick={()=>setDevice(id)}><Icon size={17}/></button>)}</div><button type="button" className={btn} onClick={()=>setPreviewRevision(v=>v+1)} aria-label="Refresh website preview"><RefreshCw size={15}/></button></div>
+    <div className="pa-preview-caption"><span>{viewportWidth}px · {editing?'Editing draft; preview shows saved changes':'Live saved content'}</span><span>{previewAnchor==='top'?'Home':previewAnchor.replaceAll('-',' ')}</span></div>
+    <div className="pa-preview-stage" ref={stageRef}><div className="pa-browser-frame" style={{width:viewportWidth*scale,height:previewHeight*scale}}><iframe title="Live portfolio website preview" src={previewUrl} key={previewUrl} loading="eager" style={{width:viewportWidth,height:previewHeight,transform:'scale('+scale+')',transformOrigin:'top left'}}/></div></div>
+   </aside>
   </div>
  </div>
 }
