@@ -3,7 +3,7 @@ import './moderator-studio.css';
 import './admin-login-dialog.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen, Lock, Eye, EyeOff, X, AlertCircle, ArrowRight, Check, ArrowUp, Maximize, Minimize, Reply, Search } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen, Lock, Eye, EyeOff, X, AlertCircle, ArrowRight, Check, ArrowUp, Maximize, Minimize, Reply, Search, Pencil, Trash2, Pin, PinOff, MoreHorizontal } from 'lucide-react';
 import PrivateModeratorChat from './PrivateModeratorChat';
 import StudioNavGlyph from './StudioNavGlyph';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
@@ -20,8 +20,8 @@ import {
 } from '@/src/utils/comments';
 
 const COPY = {
-  en: { title:'Moderator workspace', subtitle:'Reply to public comments with your verified moderator identity.', password:'Password', signIn:'Sign in', signOut:'Sign out', back:'Back to portfolio', refresh:'Refresh', threads:'Public discussions', replies:'Replies', reply:'Reply', replyTo:'Replying to', comment:'Write a reply…', send:'Send reply', empty:'No public discussions yet.', noSelection:'Select a discussion to review its comments.', loading:'Loading…', deleted:'Comment removed', admin:'Admin', moderator:'Moderator', loginFailed:'Sign-in failed. Check your moderator password.', unauthorized:'Moderator access could not be verified. Sign in again.', loadFailed:'Could not load discussions. Please refresh.', replyFailed:'The reply could not be sent. Please try again.', sent:'Reply published.', unavailable:'Moderator access is unavailable.', restricted:'Reply-only access · no editing, deletion, or owner privileges.', noTarget:'No active comment is available to reply to.' },
-  id: { title:'Ruang moderator', subtitle:'Balas komentar publik dengan identitas moderator terverifikasi.', password:'Kata sandi', signIn:'Masuk', signOut:'Keluar', back:'Kembali ke portofolio', refresh:'Muat ulang', threads:'Diskusi publik', replies:'Balasan', reply:'Balas', replyTo:'Membalas', comment:'Tulis balasan…', send:'Kirim balasan', empty:'Belum ada diskusi publik.', noSelection:'Pilih diskusi untuk melihat komentarnya.', loading:'Memuat…', deleted:'Komentar dihapus', admin:'Admin', moderator:'Moderator', loginFailed:'Gagal masuk. Periksa kata sandi moderator.', unauthorized:'Akses moderator tidak dapat diverifikasi. Masuk kembali.', loadFailed:'Diskusi gagal dimuat. Silakan muat ulang.', replyFailed:'Balasan gagal dikirim. Silakan coba lagi.', sent:'Balasan dipublikasikan.', unavailable:'Akses moderator tidak tersedia.', restricted:'Hanya membalas · tidak dapat mengedit, menghapus, atau mengakses hak pemilik.', noTarget:'Tidak ada komentar aktif untuk dibalas.' },
+  en: { title:'Moderator workspace', subtitle:'Reply to public comments with your verified moderator identity.', password:'Password', signIn:'Sign in', signOut:'Sign out', back:'Back to portfolio', refresh:'Refresh', threads:'Public discussions', replies:'Replies', reply:'Reply', replyTo:'Replying to', comment:'Write a reply…', send:'Send reply', empty:'No public discussions yet.', noSelection:'Select a discussion to review its comments.', loading:'Loading…', deleted:'Comment removed', admin:'Admin', moderator:'Moderator', loginFailed:'Sign-in failed. Check your moderator password.', unauthorized:'Moderator access could not be verified. Sign in again.', loadFailed:'Could not load discussions. Please refresh.', replyFailed:'The reply could not be sent. Please try again.', sent:'Reply published.', unavailable:'Moderator access is unavailable.', restricted:'Manage your own messages and visitor comments. Admin comments are protected.', noTarget:'No active comment is available to reply to.' },
+  id: { title:'Ruang moderator', subtitle:'Balas komentar publik dengan identitas moderator terverifikasi.', password:'Kata sandi', signIn:'Masuk', signOut:'Keluar', back:'Kembali ke portofolio', refresh:'Muat ulang', threads:'Diskusi publik', replies:'Balasan', reply:'Balas', replyTo:'Membalas', comment:'Tulis balasan…', send:'Kirim balasan', empty:'Belum ada diskusi publik.', noSelection:'Pilih diskusi untuk melihat komentarnya.', loading:'Memuat…', deleted:'Komentar dihapus', admin:'Admin', moderator:'Moderator', loginFailed:'Gagal masuk. Periksa kata sandi moderator.', unauthorized:'Akses moderator tidak dapat diverifikasi. Masuk kembali.', loadFailed:'Diskusi gagal dimuat. Silakan muat ulang.', replyFailed:'Balasan gagal dikirim. Silakan coba lagi.', sent:'Balasan dipublikasikan.', unavailable:'Akses moderator tidak tersedia.', restricted:'Kelola pesan sendiri dan pengunjung. Komentar admin dilindungi.', noTarget:'Tidak ada komentar aktif untuk dibalas.' },
   'zh-CN': { title:'版主工作区', subtitle:'使用已验证的版主身份回复公开评论。', password:'密码', signIn:'登录', signOut:'退出', back:'返回作品集', refresh:'刷新', threads:'公开讨论', replies:'回复', reply:'回复', replyTo:'正在回复', comment:'撰写回复…', send:'发送回复', empty:'暂无公开讨论。', noSelection:'选择讨论以查看评论。', loading:'加载中…', deleted:'评论已删除', admin:'管理员', moderator:'版主', loginFailed:'登录失败。请检查版主密码。', unauthorized:'无法验证版主权限，请重新登录。', loadFailed:'无法加载讨论，请刷新。', replyFailed:'发送失败，请重试。', sent:'回复已发布。', unavailable:'版主入口不可用。', restricted:'仅回复 · 无编辑、删除或所有者权限。', noTarget:'没有可回复的有效评论。' },
   ja: { title:'モデレーター作業画面', subtitle:'認証済みモデレーターとして公開コメントに返信します。', password:'パスワード', signIn:'ログイン', signOut:'ログアウト', back:'ポートフォリオに戻る', refresh:'更新', threads:'公開ディスカッション', replies:'返信', reply:'返信', replyTo:'返信先', comment:'返信を書く…', send:'返信を送信', empty:'公開ディスカッションはまだありません。', noSelection:'ディスカッションを選択してください。', loading:'読み込み中…', deleted:'削除されたコメント', admin:'管理者', moderator:'モデレーター', loginFailed:'ログインできませんでした。モデレーターのパスワードを確認してください。', unauthorized:'権限を確認できません。再ログインしてください。', loadFailed:'読み込めませんでした。更新してください。', replyFailed:'送信できませんでした。もう一度お試しください。', sent:'返信を公開しました。', unavailable:'モデレーター機能は利用できません。', restricted:'返信のみ · 編集、削除、所有者権限なし。', noTarget:'返信できるコメントがありません。' },
   ko: { title:'모더레이터 작업 공간', subtitle:'인증된 모더레이터로 공개 댓글에 답변합니다.', password:'비밀번호', signIn:'로그인', signOut:'로그아웃', back:'포트폴리오로 돌아가기', refresh:'새로 고침', threads:'공개 토론', replies:'답글', reply:'답글', replyTo:'답변 대상', comment:'답글 작성…', send:'답글 보내기', empty:'공개 토론이 없습니다.', noSelection:'토론을 선택하여 댓글을 확인하세요.', loading:'불러오는 중…', deleted:'삭제된 댓글', admin:'관리자', moderator:'모더레이터', loginFailed:'로그인할 수 없습니다. 모더레이터 비밀번호를 확인하세요.', unauthorized:'권한을 확인할 수 없습니다. 다시 로그인하세요.', loadFailed:'토론을 불러올 수 없습니다. 새로 고침하세요.', replyFailed:'답글 전송에 실패했습니다. 다시 시도하세요.', sent:'답글이 게시되었습니다.', unavailable:'모더레이터 기능을 이용할 수 없습니다.', restricted:'답글만 작성 가능 · 수정, 삭제, 소유자 권한 없음.', noTarget:'답글을 달 수 있는 댓글이 없습니다.' },
@@ -168,6 +168,14 @@ export default function ModeratorPage() {
   const pinValid = /^[0-9]{6}$/.test(password);
   const canSubmit = recoveryMode ? !!password : pinValid && !pinError;
   const [rows, setRows] = useState<PublicCommentRow[]>([]);
+  const [ownedCommentIds,setOwnedCommentIds]=useState<Set<string>>(new Set());
+  const [actionMenu,setActionMenu]=useState<string|null>(null);
+  const [confirmDelete,setConfirmDelete]=useState<string|null>(null);
+  const [editTarget,setEditTarget]=useState<string|null>(null);
+  const [editDraft,setEditDraft]=useState('');
+  const [moderationStatus,setModerationStatus]=useState<{kind:'error'|'ok';text:string}|null>(null);
+  const manageCopy=({en:['More actions','Edit message','Delete message','Pin comment','Unpin comment','Delete this message? Replies will remain.','Cancel','Save','Message updated.','Message deleted.','Comment order updated.','Action failed or protected comment.'],id:['Opsi lainnya','Edit pesan','Hapus pesan','Sematkan komentar','Lepas sematan','Hapus pesan ini? Balasan tetap tersimpan.','Batal','Simpan','Pesan diperbarui.','Pesan dihapus.','Urutan komentar diperbarui.','Tindakan gagal atau komentar dilindungi.'],'zh-CN':['更多操作','编辑消息','删除消息','置顶评论','取消置顶','删除此消息？回复将保留。','取消','保存','消息已更新。','消息已删除。','评论顺序已更新。','操作失败或评论受保护。'],ja:['その他の操作','メッセージを編集','メッセージを削除','コメントを固定','固定を解除','メッセージを削除しますか？返信は残ります。','キャンセル','保存','更新しました。','削除しました。','表示順を更新しました。','操作できないコメントです。'],ko:['더 많은 작업','메시지 수정','메시지 삭제','댓글 고정','고정 해제','메시지를 삭제할까요? 답글은 유지됩니다.','취소','저장','수정되었습니다.','삭제되었습니다.','댓글 순서가 변경되었습니다.','작업이 실패했거나 보호된 댓글입니다.'],ru:['Другие действия','Изменить сообщение','Удалить сообщение','Закрепить комментарий','Открепить комментарий','Удалить сообщение? Ответы сохранятся.','Отмена','Сохранить','Сообщение обновлено.','Сообщение удалено.','Порядок изменён.','Действие недоступно или комментарий защищён.']} as const)[language];
+  const readOwnedIds=async()=>{if(!client)return new Set<string>();const {data,error}=await client.rpc('moderator_owned_comment_ids');if(error||!Array.isArray(data))throw Error('moderation_unavailable');return new Set<string>(data.filter((id:unknown):id is string=>typeof id==='string'));};
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [targetId, setTargetId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -219,7 +227,7 @@ export default function ModeratorPage() {
   }, [client]);
 
   const comments = useMemo(() => rows.map(normalizeCommentRecord), [rows]);
-  const threads = useMemo(() => [...buildCommentThreads(comments)].sort((a,b)=>Number(b.root.isAdmin&&!b.root.isDeleted)-Number(a.root.isAdmin&&!a.root.isDeleted)||Date.parse(b.root.createdAt)-Date.parse(a.root.createdAt)), [comments]);
+  const threads = useMemo(() => [...buildCommentThreads(comments)].sort((a,b)=>Number(b.root.isAdmin&&!b.root.isDeleted)-Number(a.root.isAdmin&&!a.root.isDeleted)||(!a.root.isAdmin&&!b.root.isAdmin?Number(b.root.isPinned)-Number(a.root.isPinned):0)||Date.parse(b.root.createdAt)-Date.parse(a.root.createdAt)), [comments]);
   const moderatorIds = useMemo(() => new Set(rows.filter((row) => row.is_moderator === true && !row.is_deleted).map((row) => row.id)), [rows]);
   const filters=({en:['Search discussions','All','Admin','Visitors','Needs reply','No matching discussions'],id:['Cari diskusi','Semua','Admin','Pengunjung','Perlu balasan','Tidak ada diskusi yang cocok'],'zh-CN':['搜索讨论','全部','管理员','访客','待回复','无匹配讨论'],ja:['ディスカッションを検索','すべて','管理者','訪問者','要返信','一致する議論なし'],ko:['토론 검색','전체','관리자','방문자','답변 필요','일치하는 토론 없음'],ru:['Поиск обсуждений','Все','Админ','Посетители','Нужен ответ','Нет совпадений']} as const)[language];
   const visibleThreads=useMemo(()=>threads.filter(thread=>{
@@ -247,7 +255,7 @@ export default function ModeratorPage() {
       setIdentity(null);
       setLoginVerified(false);
       setShowPassword(false);
-      setRows([]);
+      setRows([]);setOwnedCommentIds(new Set());setActionMenu(null);setConfirmDelete(null);setEditTarget(null);setEditDraft('');setModerationStatus(null);
       setSelectedId(null);
       setTargetId(null);
       setPassword('');
@@ -294,9 +302,9 @@ export default function ModeratorPage() {
       if (!mounted.current || version !== sequence.current) return;
       if (!verified) { await endSession('unauthorized'); return; }
       setIdentity(verified);
-      const current = await readPublicComments(client);
+      const [current,owned]=await Promise.all([readPublicComments(client),readOwnedIds()]);
       if (!mounted.current || version !== sequence.current) return;
-      setRows(current);
+      setRows(current);setOwnedCommentIds(owned);
     } catch {
       if (mounted.current && version === sequence.current) setError('loadFailed');
     } finally {
@@ -369,8 +377,8 @@ export default function ModeratorPage() {
       if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches)setLoginVerified(true);
       setIdentity(verified);
       try {
-        const current = await readPublicComments(client);
-        if (mounted.current && version === sequence.current) setRows(current);
+        const [current,owned]=await Promise.all([readPublicComments(client),readOwnedIds()]);
+        if (mounted.current && version === sequence.current){setRows(current);setOwnedCommentIds(owned);}
       } catch {
         if (mounted.current && version === sequence.current) setError('loadFailed');
       }
@@ -554,8 +562,8 @@ export default function ModeratorPage() {
       setDraft('');
       setNotice(true);
       try {
-        const current = await readPublicComments(client);
-        if (mounted.current && version === sequence.current) setRows(current);
+        const [current,owned]=await Promise.all([readPublicComments(client),readOwnedIds()]);
+        if (mounted.current && version === sequence.current){setRows(current);setOwnedCommentIds(owned);}
       } catch {
         if (mounted.current && version === sequence.current) setError('loadFailed');
       }
@@ -567,8 +575,27 @@ export default function ModeratorPage() {
     }
   };
 
+  const handleManage=async(comment:VisitorComment,action:'delete'|'edit'|'pin')=>{
+    if(!client||!identity||!wideEnough||locked.current||comment.isDeleted||comment.isAdmin)return;
+    const own=comment.isModerator===true&&ownedCommentIds.has(comment.id);
+    if(comment.isModerator===true&&!own||action==='edit'&&!own||action==='pin'&&comment.parentId)return;
+    const newMessage=editDraft.trim();
+    if(action==='edit'&&(!newMessage||newMessage.length>COMMENT_MAX_LENGTH))return;
+    locked.current=true;const version=++sequence.current;setBusy(true);setModerationStatus(null);setActionMenu(null);
+    try{
+      const {error}=await client.rpc('moderator_manage_comment',{p_comment_id:comment.id,p_action:action,p_message:action==='edit'?newMessage:null,p_pinned:action==='pin'?!comment.isPinned:null});
+      if(!mounted.current||version!==sequence.current)return;
+      if(error){setModerationStatus({kind:'error',text:manageCopy[11]});return;}
+      setConfirmDelete(null);setEditTarget(null);setEditDraft('');
+      const [current,owned]=await Promise.all([readPublicComments(client),readOwnedIds()]);
+      if(mounted.current&&version===sequence.current){setRows(current);setOwnedCommentIds(owned);setModerationStatus({kind:'ok',text:manageCopy[action==='edit'?8:action==='delete'?9:10]});}
+    }catch{if(mounted.current&&version===sequence.current)setModerationStatus({kind:'error',text:manageCopy[11]});}
+    finally{locked.current=false;if(mounted.current)setBusy(false);}
+  };
+  const verifiedBadge=(isAdmin:boolean)=> <span className="pc-verified-check ms-exact-verified" role="img" title={isAdmin?'Verified admin':'Verified moderator'} aria-label={isAdmin?'Verified admin':'Verified moderator'}><BadgeCheck size={16} aria-hidden="true" fill={isAdmin?"#168af4":"#0d9488"} stroke="#fff" strokeWidth={2}/></span>;
   const selectDiscussion = (rootId: string) => {
     setSelectedId(rootId);
+    setActionMenu(null);setConfirmDelete(null);setEditTarget(null);setEditDraft('');setModerationStatus(null);
     setTargetId(rootId);
     setDraft('');
     setNotice(false);
@@ -588,7 +615,8 @@ export default function ModeratorPage() {
 
   const renderComment = (comment: VisitorComment) => {
     const moderator = !comment.isDeleted && moderatorIds.has(comment.id);
-    const isOwnModeratorComment = moderator && comment.authorName === identity?.displayName;
+    const isOwnModeratorComment = moderator && ownedCommentIds.has(comment.id);
+    const canManage=!comment.isDeleted&&!comment.isAdmin&&(!moderator||isOwnModeratorComment);
     return (
       <article key={comment.id} className={`moderator-studio-message ${!comment.isDeleted&&comment.isAdmin ? 'ms-owner-message' : moderator ? 'moderator-studio-message-verified' : ''}`}>
         <StudioAvatar name={comment.authorName} url={comment.avatarUrl ?? (isOwnModeratorComment ? identity?.avatarUrl ?? null : null)} className="moderator-studio-avatar-sm" />
@@ -596,17 +624,24 @@ export default function ModeratorPage() {
           <div className="ms-message-meta">
             <span className={'ms-message-author '+(!comment.isDeleted&&comment.isAdmin?'ea-admin-shimmer-text ms-owner-name':moderator?'ms-moderator-name':'')}>{comment.authorName}</span>
             {!comment.isDeleted && (comment.isAdmin || moderator) && (
-              <BadgeCheck size={17} className={'ms-verified-check '+(comment.isAdmin?'ms-owner-check':'ms-moderator-check')} aria-label={comment.isAdmin?copy.admin:studioCopy.verified} />
+              verifiedBadge(comment.isAdmin)
             )}
             <time dateTime={comment.createdAt} className="ms-message-time">{formatDate(comment.createdAt)}</time>
           </div>
           {comment.replyToAuthor && !comment.isDeleted && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{copy.replyTo} {comment.replyToAuthor}</p>}
-          <p className="ms-chat-bubble mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>
+          {editTarget===comment.id&&isOwnModeratorComment?<div className="ms-message-edit"><textarea aria-label={manageCopy[1]} rows={3} maxLength={COMMENT_MAX_LENGTH} value={editDraft} onChange={e=>setEditDraft(e.target.value)} className="moderator-studio-input"/><div><button type="button" className="moderator-studio-chip" onClick={()=>{setEditTarget(null);setEditDraft('');}}>{manageCopy[6]}</button><button type="button" disabled={busy||!editDraft.trim()} className="moderator-studio-primary" onClick={()=>void handleManage(comment,'edit')}>{manageCopy[7]}</button></div></div>:<p className="ms-chat-bubble mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>}
+          <div className="ms-message-actions">
           {!comment.isDeleted && !selected?.root.isDeleted && (
-            <button type="button" disabled={busy} aria-pressed={replyTarget?.id === comment.id} onClick={() => selectReply(comment)} className="ms-reply-action" title={copy.reply} aria-label={copy.reply+' '+comment.authorName}>
-              <Reply size={15} aria-hidden="true" />
-            </button>
+            <button type="button" disabled={busy} aria-pressed={replyTarget?.id === comment.id} onClick={() => selectReply(comment)} className="ms-reply-action" title={copy.reply} aria-label={copy.reply+' '+comment.authorName}><Reply size={15} aria-hidden="true" /></button>
           )}
+          {canManage&&<button type="button" disabled={busy} className="ms-reply-action" aria-expanded={actionMenu===comment.id} aria-label={manageCopy[0]} title={manageCopy[0]} onClick={()=>{setConfirmDelete(null);setActionMenu(v=>v===comment.id?null:comment.id);}}><MoreHorizontal size={17}/></button>}
+          </div>
+          {canManage&&actionMenu===comment.id&&<div className="ms-action-menu">
+            {isOwnModeratorComment&&<button type="button" disabled={busy} onClick={()=>{setActionMenu(null);setEditTarget(comment.id);setEditDraft(comment.message);}}><Pencil size={15}/>{manageCopy[1]}</button>}
+            {!comment.parentId&&<button type="button" disabled={busy} onClick={()=>void handleManage(comment,'pin')}>{comment.isPinned?<PinOff size={15}/>:<Pin size={15}/>} {manageCopy[comment.isPinned?4:3]}</button>}
+            <button type="button" className="ms-action-danger" disabled={busy} onClick={()=>{setActionMenu(null);setConfirmDelete(comment.id);}}><Trash2 size={15}/>{manageCopy[2]}</button>
+          </div>}
+          {canManage&&confirmDelete===comment.id&&<div className="ms-message-confirm"><p>{manageCopy[5]}</p><div><button type="button" className="moderator-studio-chip" disabled={busy} onClick={()=>setConfirmDelete(null)}>{manageCopy[6]}</button><button type="button" className="ms-action-danger" disabled={busy} onClick={()=>void handleManage(comment,'delete')}><Trash2 size={14}/>{manageCopy[2]}</button></div></div>}
         </div>
       </article>
     );
@@ -623,7 +658,7 @@ export default function ModeratorPage() {
           <div className="pa-header-actions">
             {identity&&wideEnough&&document.fullscreenEnabled&&<button type="button" className="pa-button ms-fullscreen-toggle" title={fullScreen?'Exit full screen':'Full screen'} aria-label={fullScreen?'Exit full screen':'Full screen'} onClick={toggleFullscreen}>{fullScreen?<Minimize size={17}/>:<Maximize size={17}/>}</button>}
             <button type="button" className="pa-button pa-theme-toggle" aria-label={studioTheme==='dark'?'Switch to light mode':'Switch to dark mode'} title={studioTheme==='dark'?'Light mode':'Dark mode'} onClick={()=>setStudioTheme(v=>v==='dark'?'light':'dark')}>{studioTheme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>
-            {identity&&wideEnough&&<span className="pa-verified"><BadgeCheck size={15}/>{studioCopy.verified}</span>}
+            {identity&&wideEnough&&<span className="pa-verified">{verifiedBadge(false)}{studioCopy.verified}</span>}
             <a href="/" className="pa-button ms-header-back"><ArrowLeft size={14}/><span>{copy.back}</span></a>
             {identity && wideEnough && <button type="button" disabled={busy} onClick={() => void endSession()} className="pa-button">{copy.signOut}</button>}
           </div>
@@ -674,7 +709,7 @@ export default function ModeratorPage() {
                 <button type="button" disabled={busy} title={studioCopy.privateRoom} aria-label={studioCopy.privateRoom} aria-current={view === 'private' ? 'page' : undefined} onClick={() => openView('private')}><StudioNavGlyph name="private-room"/><span>{studioCopy.privateRoom}</span></button>
                 <button type="button" disabled={busy} title={studioCopy.settings} aria-label={studioCopy.settings} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => openView('settings')}><StudioNavGlyph name="legacy-settings"/><span>{studioCopy.settings}</span></button>
               </nav>
-              <div className="ms-account-footer"><div className="moderator-studio-verified-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl}/></div><div className="min-w-0"><strong className="ms-moderator-name">{identity.displayName}</strong><BadgeCheck size={15} className="ms-verified-check ms-moderator-check" aria-label={studioCopy.verified}/><small>{copy.moderator}</small></div></div>
+              <div className="ms-account-footer"><div className="moderator-studio-verified-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl}/></div><div className="min-w-0"><strong className="ms-moderator-name">{identity.displayName}</strong>{verifiedBadge(false)}<small>{copy.moderator}</small></div></div>
             </aside>
 
             <section className="moderator-studio-content moderator-studio-panel">
@@ -686,7 +721,7 @@ export default function ModeratorPage() {
               </div>
 
               {error && <p role="alert" className="moderator-studio-error mx-4 mt-3">{copy[error]}</p>}
-              {notice && view === 'comments' && <p role="status" className="moderator-studio-status mx-4 mt-3">{copy.sent}</p>}
+              {notice && view === 'comments' && <p role="status" className="moderator-studio-status mx-4 mt-3">{copy.sent}</p>}{moderationStatus&&view==='comments'&&<p role={moderationStatus.kind==='error'?'alert':'status'} className={moderationStatus.kind==='error'?'moderator-studio-error mx-2 mb-2':'moderator-studio-status mx-2 mb-2'}>{moderationStatus.text}</p>}
 
               {view === 'comments' && (
                 <div ref={splitRef} className={"moderator-studio-discussions"+(resizing?" ms-resizing":"")} style={{"--ms-list-width":listWidth+"%"} as CSSProperties}>
@@ -700,7 +735,7 @@ export default function ModeratorPage() {
                           aria-pressed={selected?.root.id === thread.root.id} className={"moderator-studio-thread"+(thread.root.isAdmin&&!thread.root.isDeleted?" ms-owner-thread":"")}>
                           <StudioAvatar name={thread.root.authorName} url={thread.root.avatarUrl} className="moderator-studio-avatar-sm" />
                           <span className="min-w-0 flex-1">
-                            <span className="ms-thread-name"><span className={'truncate font-bold '+(thread.root.isAdmin&&!thread.root.isDeleted?'ea-admin-shimmer-text ms-owner-name':'')}>{thread.root.authorName}</span>{thread.root.isAdmin&&!thread.root.isDeleted&&<BadgeCheck size={15} className="ms-verified-check ms-owner-check" aria-label={copy.admin}/>}</span>
+                            <span className="ms-thread-name"><span className={'truncate font-bold '+(thread.root.isAdmin&&!thread.root.isDeleted?'ea-admin-shimmer-text ms-owner-name':'')}>{thread.root.authorName}</span>{!thread.root.isDeleted&&(thread.root.isAdmin||thread.root.isModerator)&&verifiedBadge(thread.root.isAdmin)}</span>
                             <span className="ms-thread-preview">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
                             <span className="ms-thread-meta">{thread.replies.length} {copy.replies} <span>·</span> {formatDate(thread.root.createdAt)}</span>
                           </span>
@@ -710,7 +745,7 @@ export default function ModeratorPage() {
                   </section>
                   <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={21} aria-valuemax={55} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(21,Math.min(55,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?21:55);}}} onDoubleClick={()=>setListWidth(29)}><span/></div>
                   <section aria-label={studioCopy.conversation} className="moderator-studio-conversation">
-                    <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name">{selected.root.authorName}{selected.root.isAdmin&&!selected.root.isDeleted&&<BadgeCheck size={15} className="ms-verified-check ms-owner-check" aria-label={copy.admin}/>}</strong><small>{selected.replies.length} {copy.replies}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
+                    <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name">{selected.root.authorName}{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{selected.replies.length} {copy.replies}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
                     {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
                       <>
                         <div className="moderator-studio-scroll moderator-studio-message-scroll">
@@ -747,7 +782,7 @@ export default function ModeratorPage() {
                     <form onSubmit={handleProfileSave} className="space-y-4">
                       <div className="flex flex-wrap items-center gap-3">
                         <div className="moderator-studio-verified-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl} /></div>
-                        <span className="moderator-studio-badge"><CheckCircle2 size={12} aria-hidden="true" />{studioCopy.verified}</span>
+                        <span className="moderator-studio-badge">{verifiedBadge(false)}{studioCopy.verified}</span>
                       </div>
                       <label className="block space-y-1.5 text-xs font-semibold"><span>{studioCopy.name}</span>
                         <input type="text" name="moderator-display-name" required maxLength={80} value={profileName} onChange={(event) => { setProfileName(event.target.value); setProfileSaved(false); setProfileError(null); }} disabled={busy} className="moderator-studio-input" />

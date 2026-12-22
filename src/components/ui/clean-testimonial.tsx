@@ -897,9 +897,9 @@ export function CleanTestimonial({
                         {labels.deletedTombstone}
                       </span>
                     ) : currentRoot.isAdmin ? (
-                      <><AdminAuthorName name={currentRoot.authorName} className="min-w-0 truncate text-[15.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0,verticalAlign:'middle'}}><BadgeCheck size={17} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></>
+                      <><AdminAuthorName name={currentRoot.authorName} className="min-w-0 truncate text-[15.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0,verticalAlign:'middle'}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></>
                     ) : (
-                      <><span className="min-w-0 truncate">{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label="Verified moderator" title="Verified moderator" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={17} fill="#0d9488" stroke="#fff" aria-hidden="true"/></span>}</>
+                      <><span className="min-w-0 truncate">{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label="Verified moderator" title="Verified moderator" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#0d9488" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}</>
                     )}
                   </div>
 
@@ -1092,10 +1092,10 @@ export function CleanTestimonial({
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                                 {reply.isAdmin ? (
-                                  <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[13.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={16} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
+                                  <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[13.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 truncate text-[13.5px] font-bold text-[var(--text-ink)]">
-                                    {reply.authorName}{reply.isModerator&&<span role="img" title="Verified moderator" aria-label="Verified moderator"><BadgeCheck size={15} fill="#0d9488" stroke="#fff" aria-hidden="true"/></span>}
+                                    {reply.authorName}{reply.isModerator&&<span role="img" title="Verified moderator" aria-label="Verified moderator"><BadgeCheck size={15} fill="#0d9488" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
                                   </span>
                                 )}
 

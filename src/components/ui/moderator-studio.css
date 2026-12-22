@@ -376,3 +376,17 @@
 .moderator-studio:fullscreen{width:100%;height:100%;overflow:hidden}
 @media(min-width:768px) and (max-width:1040px){.moderator-studio-workspace{grid-template-columns:170px minmax(0,1fr)}.moderator-studio-workspace.ms-compact{grid-template-columns:58px minmax(0,1fr)}.moderator-studio-discussions{grid-template-columns:minmax(145px,min(var(--ms-list-width,29%),calc(100% - 180px))) 8px minmax(0,1fr)}.moderator-studio-filters{grid-template-columns:1fr}.moderator-studio-filters select.moderator-studio-input{max-width:100%}.moderator-studio .ms-header .pa-verified{display:none}.moderator-studio .ms-header .pa-button{font-size:10px}.moderator-studio-message-scroll{padding:10px}.moderator-studio .ms-brand-title{font-size:15px}.moderator-studio-nav button>span:first-of-type{overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:767px){.moderator-studio.pa-shell .ms-header{height:auto;flex-wrap:wrap}.moderator-studio .ms-header .pa-header-actions{flex-wrap:wrap}.moderator-studio-workspace{display:none}}
+
+/* Exact verified icon geometry from the Admin inbox. */
+.moderator-studio .ms-exact-verified{display:inline-flex!important;flex:none;vertical-align:middle;align-items:center;justify-content:center;line-height:1;white-space:nowrap}
+.moderator-studio .ms-exact-verified svg{width:15px;height:15px;flex:none;filter:drop-shadow(0 1px 2px #168af44a)}
+.ms-message-actions{display:flex;align-items:center;gap:4px;min-height:26px}
+.ms-action-menu,.ms-message-confirm,.ms-message-edit{padding:8px;background:var(--pa-glass-control);border:1px solid var(--pa-glass-line);border-radius:13px;box-shadow:var(--pa-glass-shine),0 8px 20px -15px #0007;max-width:100%;min-width:160px;display:grid;gap:5px}
+.ms-action-menu button,.ms-message-confirm .ms-action-danger{display:flex;align-items:center;gap:8px;text-align:left;color:var(--text-ink);font-size:12px;padding:8px 9px;border-radius:8px;width:100%;background:transparent;border:0}
+.ms-action-menu button:hover{background:var(--pa-glass-well)}
+.ms-action-menu .ms-action-danger,.ms-message-confirm .ms-action-danger{color:#c93318}
+.dark .ms-action-menu .ms-action-danger,.dark .ms-message-confirm .ms-action-danger{color:#ff9f90}
+.ms-message-confirm p{font-size:12px;color:var(--text-ink);padding:3px}
+.ms-message-confirm>div,.ms-message-edit>div{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.ms-message-confirm .ms-action-danger{width:auto;background:color-mix(in srgb,#e14e3d 13%,var(--bg-surface));border:1px solid #e14e3d44}
+.ms-message-edit textarea{min-width:min(300px,100%);resize:vertical}
