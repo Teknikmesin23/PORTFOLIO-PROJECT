@@ -9,6 +9,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useLocale } from '@/src/context/PreferencesContext';
+import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { AUTHOR_PROFILE } from '@/src/data/portfolioData';
 import { PORTRAIT_SRC } from '@/src/styles/editorialAssets';
 import { buildCloudinarySrcSet, optimizeCloudinaryImage } from '@/src/utils/cloudinary';
@@ -26,16 +27,33 @@ const SKILL_GROUP_ICONS: Record<string, typeof Wrench> = {
 
 export default function AboutSection({ onViewCv }: AboutSectionProps) {
   const { language, t } = useLocale();
+  const managed = usePortfolioManagement();
   const [portraitLoadFailed, setPortraitLoadFailed] = useState(false);
 
   const portraitSrc = useMemo(() => optimizeCloudinaryImage(PORTRAIT_SRC, 220), []);
   const portraitSrcSet = useMemo(() => buildCloudinarySrcSet(PORTRAIT_SRC, [120, 220, 320]), []);
 
-  const totalSkillCount = useMemo(
-    () => t.about.skillGroups.reduce((acc, group) => acc + group.items.length, 0),
-    [t.about.skillGroups]
-  );
-
+  const profileName = managed.field('biography', 'profile', 'fullName', AUTHOR_PROFILE.fullName);
+  const affiliation = managed.field('biography', 'profile', 'affiliation', 'UMY · CGU');
+  const biography = managed.field('biography', 'profile', 'bio', t.about.bio);
+  const stats = managed.entries('biographyStats', t.about.stats.map((stat, idx) => ({ ...stat, id: `stat-${idx}` })), stat => stat.id).map(stat => ({
+    ...stat,
+    label: managed.field('biographyStats', stat.id, 'label', stat.label || ''),
+    value: managed.field('biographyStats', stat.id, 'value', stat.value || ''),
+  }));
+  const pillars = managed.entries('biographyPillars', t.about.pillars, item => item.id).map(item => ({
+    ...item,
+    title: managed.field('biographyPillars', item.id, 'title', item.title || ''),
+    subtitle: managed.field('biographyPillars', item.id, 'subtitle', item.subtitle || ''),
+  }));
+  const skillGroups = managed.entries('skillGroups', t.about.skillGroups, group => group.id).map(group => ({
+    ...group,
+    title: managed.field('skillGroups', group.id, 'title', group.title || ''),
+    note: managed.field('skillGroups', group.id, 'note', group.note || ''),
+    items: managed.entries(`skills:${group.id}`, (Array.isArray(group.items) ? group.items : []).map((name, idx) => ({ id: `skill-${idx}`, name })), item => item.id)
+      .map(item => ({ ...item, name: managed.field(`skills:${group.id}`, item.id, 'name', item.name || '') })),
+  }));
+  const totalSkillCount = skillGroups.reduce((acc, group) => acc + group.items.length, 0);
   const isId = language === 'id';
 
   return (
@@ -84,7 +102,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
         </div>
 
         {/* Band 2: Spacious, Minimalist Full-Width Editorial Monograph + Redesigned Core Practice */}
-        <article className="liquid-glass-card mt-10 rounded-[24px] p-5 sm:p-10 lg:p-12">
+        {managed.visible('biography', 'profile') && <article className="liquid-glass-card mt-10 rounded-[24px] p-5 sm:p-10 lg:p-12">
           {/* Identity & Architectural Metrics Header */}
           <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:gap-7 sm:text-left md:gap-10">
             <div className="relative flex h-28 w-28 shrink-0 items-end justify-center overflow-hidden rounded-full border border-white/85 bg-[radial-gradient(circle_at_50%_28%,var(--bg-elevated)_0%,var(--bg-muted)_100%)] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.9),0_14px_32px_-16px_rgba(0,0,0,0.28)] ring-1 ring-[var(--border-line)] dark:border-white/15 sm:h-32 sm:w-32">
@@ -120,14 +138,14 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                     data-testid="about-profile-name"
                     className="font-ea-display text-center text-[clamp(1.18rem,5.4vw,1.45rem)] leading-[1.16] font-black tracking-[-0.015em] text-[var(--text-ink)] uppercase sm:text-left sm:text-[26px] sm:leading-[1.12]"
                   >
-                    {AUTHOR_PROFILE.fullName.toLowerCase() === 'ananda nur daffa zain' ? (
+                    {profileName.toLowerCase() === 'ananda nur daffa zain' ? (
                       <>
                         <span className="block whitespace-nowrap sm:inline">Ananda Nur</span>
                         <span className="hidden sm:inline"> </span>
                         <span className="block whitespace-nowrap sm:inline">Daffa Zain</span>
                       </>
                     ) : (
-                      AUTHOR_PROFILE.fullName
+                      profileName
                     )}
                   </h3>
                 </div>
@@ -138,20 +156,20 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                 />
 
                 <span className="font-ea-mono shrink-0 text-[11px] font-medium tracking-[0.18em] text-[var(--text-muted)] uppercase tabular-nums">
-                  UMY · CGU
+                  {affiliation}
                 </span>
               </div>
 
               {/* Clean Full-Span 4-Metric Ledger */}
               <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 text-left sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-[var(--border-line)]">
-                {t.about.stats.map((stat, idx) => (
+                {stats.map((stat, idx) => (
                   <div
-                    key={stat.label}
+                    key={stat.id}
                     className="flex min-w-0 flex-col justify-between sm:px-6 sm:first:pl-0 sm:last:pr-0"
                   >
                     <dt className="font-ea-mono flex items-start gap-1.5 text-[9.5px] leading-[1.4] tracking-[0.1em] text-[var(--text-muted)] uppercase sm:gap-2 sm:text-[10px] sm:tracking-[0.12em]">
                       <span className="shrink-0 font-semibold text-[var(--accent-text)] tabular-nums">
-                        0{idx + 1}
+                        {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span className="min-w-0 break-words">{stat.label}</span>
                     </dt>
@@ -170,7 +188,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               data-testid="about-bio"
               className="text-[15.5px] leading-[1.78] font-normal text-[var(--text-ink)]/88 text-pretty sm:text-[17px] sm:leading-[1.82]"
             >
-              {t.about.bio}
+              {biography}
             </p>
           </div>
 
@@ -184,12 +202,12 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                 {isId ? 'Fokus Utama' : 'Core Practice'}
               </p>
               <span className="font-ea-mono text-[10.5px] font-medium tracking-[0.16em] text-[var(--accent-text)] tabular-nums">
-                01 — 03
+                {pillars.length > 0 ? `01 — ${String(pillars.length).padStart(2, "0")}` : "00"}
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-line)]">
-              {t.about.pillars.slice(0, 3).map((pillar, index) => (
+              {pillars.map((pillar, index) => (
                 <div
                   key={pillar.id}
                   className="group/pillar flex flex-col justify-between md:px-8 md:first:pl-0 md:last:pr-0"
@@ -197,7 +215,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                   <div>
                     <div className="mb-3.5 flex items-center gap-3">
                       <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent-text)] tabular-nums">
-                        0{index + 1}
+                        {String(index + 1).padStart(2, '0')}
                       </span>
                       <span
                         aria-hidden="true"
@@ -217,10 +235,10 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               ))}
             </div>
           </div>
-        </article>
+        </article>}
 
         {/* Band 3: Architectural Skills & Technical Competencies Matrix */}
-        <div id="skills" className="mt-14 border-t border-[var(--border-line)] pt-12">
+        {managed.enabled('skills') && <div id="skills" className="mt-14 border-t border-[var(--border-line)] pt-12">
           <div className="mb-8 flex flex-col gap-4 border-b border-[var(--border-line)] pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="font-ea-mono mb-2 text-[10.5px] font-medium tracking-[0.2em] text-[var(--accent-text)] uppercase">
@@ -240,7 +258,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                 className="hidden h-3.5 w-[1px] bg-[var(--border-line)] sm:inline-block"
               />
               <span className="font-ea-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-ink)] uppercase tabular-nums">
-                0{t.about.skillGroups.length} · {totalSkillCount}
+                {String(skillGroups.length).padStart(2, '0')} · {totalSkillCount}
               </span>
             </div>
           </div>
@@ -249,7 +267,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
             data-testid="skills-grid"
             className="grid grid-cols-1 gap-5 md:grid-cols-2 md:auto-rows-fr"
           >
-            {t.about.skillGroups.map((group, groupIndex) => {
+            {skillGroups.map((group, groupIndex) => {
               const Icon = SKILL_GROUP_ICONS[group.id] ?? Wrench;
               return (
                 <div
@@ -273,7 +291,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                         <div>
                           <div className="font-ea-mono flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase tabular-nums">
                             <span className="text-[var(--accent-text)]">
-                              0{groupIndex + 1} / 0{t.about.skillGroups.length}
+                              {String(groupIndex + 1).padStart(2, '0')} / {String(skillGroups.length).padStart(2, '0')}
                             </span>
                             <span aria-hidden="true">·</span>
                             <span>
@@ -292,13 +310,13 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
                     <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       {group.items.map((skill, itemIdx) => (
                         <li
-                          key={skill}
+                          key={skill.id}
                           className="liquid-glass-subcard flex items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-[13.5px] leading-[1.42] text-[var(--text-ink)]/92"
                         >
                           <span className="font-ea-mono mt-[1px] shrink-0 text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
                             {String(itemIdx + 1).padStart(2, '0')}
                           </span>
-                          <span className="min-w-0 font-medium">{skill}</span>
+                          <span className="min-w-0 font-medium">{skill.name}</span>
                         </li>
                       ))}
                     </ul>
@@ -316,7 +334,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               );
             })}
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );

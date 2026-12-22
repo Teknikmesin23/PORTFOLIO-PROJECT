@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import Timeline, { type TimelineEvent } from "@/src/components/ui/timeline";
 import { LocaleProvider } from "@/src/components/ui/timeline-utils/i18n";
 import { useLocale } from "@/src/context/PreferencesContext";
+import { usePortfolioManagement } from "@/src/context/PortfolioManagementContext";
 import { EDUCATION_MILESTONES } from "@/src/data/portfolioData";
 import type { EducationMilestone } from "@/src/utils/portfolio";
 import { buildCloudinarySrcSet, optimizeCloudinaryImage } from "@/src/utils/cloudinary";
@@ -87,8 +88,45 @@ function MilestoneCrestStage({ milestone }: { milestone: EducationMilestone }) {
 const VERTICAL_CHRONOLOGY_IDS = ["edu-cgu", "edu-umy", "edu-sma", "edu-smp", "edu-sdn"] as const;
 
 export default function EducationSection({ onSelectMilestone }: EducationSectionProps) {
+  const managed = usePortfolioManagement();
+  const isValid = (m: EducationMilestone) => typeof m.date === "string" && Number.isFinite(Date.parse(m.date));
+  const milestones = managed.entries("education", EDUCATION_MILESTONES, (m) => m.id).filter(isValid);
+  const verticalDefaults = VERTICAL_CHRONOLOGY_IDS.map((id) => EDUCATION_MILESTONES.find((m) => m.id === id))
+    .filter((m): m is EducationMilestone => Boolean(m));
+  const chronologicalMilestones = managed.entries("education", verticalDefaults, (m) => m.id).filter(isValid);
+
+  if (!managed.enabled("education") || milestones.length === 0) return null;
+
+  return (
+    <EducationContent
+      onSelectMilestone={onSelectMilestone}
+      milestones={milestones}
+      chronologicalMilestones={chronologicalMilestones}
+    />
+  );
+}
+
+function EducationContent({ onSelectMilestone, milestones, chronologicalMilestones }: EducationSectionProps & {
+  milestones: EducationMilestone[];
+  chronologicalMilestones: EducationMilestone[];
+}) {
   const { language, t } = useLocale();
-  const [activeId, setActiveId] = useState(EDUCATION_MILESTONES[3].id);
+  const managed = usePortfolioManagement();
+  const [activeId, setActiveId] = useState(() => milestones.find(m => m.id === "edu-umy")?.id ?? milestones[0].id);
+  const field = (m: EducationMilestone, key: keyof EducationMilestone | "locationLabel", fallback: string) =>
+    managed.field("education", m.id, key, fallback);
+  const schoolName = (m: EducationMilestone) => field(m, "institution", m.institution);
+  const selectMilestone = (m: EducationMilestone) => onSelectMilestone({
+    ...m,
+    institution: schoolName(m),
+    title: field(m, "title", m.title),
+    period: field(m, "period", m.period),
+    stage: field(m, "stage", m.stage),
+    focus: field(m, "focus", m.focus),
+    summary: field(m, "summary", m.summary),
+    honors: field(m, "honors", m.honors),
+    location: field(m, "location", m.location),
+  });
   const chronicleRef = useRef<HTMLDivElement | null>(null);
 
   const { scrollYProgress } = useScroll({
@@ -99,36 +137,32 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
 
   const activeIndex = Math.max(
     0,
-    EDUCATION_MILESTONES.findIndex((m) => m.id === activeId),
+    milestones.findIndex((m) => m.id === activeId),
   );
-  const activeMilestone = EDUCATION_MILESTONES[activeIndex];
+  const activeMilestone = milestones[activeIndex];
   const activeOverride = t.education.timelineOverrides[activeMilestone.id];
 
-  const events: TimelineEvent[] = EDUCATION_MILESTONES.map((m) => {
+  const events: TimelineEvent[] = milestones.map((m) => {
     const localized = t.education.timelineOverrides[m.id];
     return {
       id: m.id,
       date: m.date,
-      title: localized?.title ?? m.title,
+      title: field(m, "title", localized?.title ?? m.title),
       media: <MilestoneCrestStage milestone={m} />,
       meta: (
         <>
-          <span className="truncate font-semibold text-[var(--text-ink)]/85">{m.institution}</span>
+          <span className="truncate font-semibold text-[var(--text-ink)]/85">{schoolName(m)}</span>
           <span className="font-ea-mono shrink-0 text-[10px] tracking-[0.14em] text-[var(--accent-text)] uppercase tabular-nums">
-            {localized?.period ?? m.period}
+            {field(m, "period", localized?.period ?? m.period)}
           </span>
         </>
       ),
     };
   });
 
-  const chronologicalMilestones = VERTICAL_CHRONOLOGY_IDS.map((id) =>
-    EDUCATION_MILESTONES.find((m) => m.id === id),
-  ).filter((m): m is EducationMilestone => Boolean(m));
-
   const handleOpenDetails = (milestone: EducationMilestone) => {
     setActiveId(milestone.id);
-    onSelectMilestone(milestone);
+    selectMilestone(milestone);
   };
 
   return (
@@ -158,11 +192,11 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
         <LocaleProvider locale={language}>
           <Timeline
             events={events}
-            value={activeId}
+            value={activeMilestone.id}
             onValueChange={setActiveId}
             onActiveSelect={(id) => {
-              const found = EDUCATION_MILESTONES.find((m) => m.id === id);
-              if (found) onSelectMilestone(found);
+              const found = milestones.find((m) => m.id === id);
+              if (found) selectMilestone(found);
             }}
             autoPlay={true}
             autoPlayIntervalMs={3200}
@@ -180,7 +214,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
             <button
               type="button"
               onClick={() => handleOpenDetails(activeMilestone)}
-              aria-label={`${t.education.viewSchoolDetail}: ${activeMilestone.institution}`}
+              aria-label={`${t.education.viewSchoolDetail}: ${schoolName(activeMilestone)}`}
               className="group relative shrink-0 self-start rounded-2xl transition-transform duration-150 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <SchoolLogoCrest
@@ -192,14 +226,14 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
 
             <div className="min-w-0">
               <p className="font-ea-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase">
-                {activeOverride?.stage ?? activeMilestone.stage} ·{" "}
-                {activeOverride?.period ?? activeMilestone.period}
+                {field(activeMilestone, "stage", activeOverride?.stage ?? activeMilestone.stage)} ·{" "}
+                {field(activeMilestone, "period", activeOverride?.period ?? activeMilestone.period)}
               </p>
               <h3 className="font-ea-display mt-1.5 text-2xl leading-[1.06] font-black tracking-[-0.025em] text-[var(--text-ink)] uppercase sm:text-[28px]">
-                {activeMilestone.institution}
+                {schoolName(activeMilestone)}
               </h3>
               <p className="mt-1 text-[14px] font-medium text-[var(--text-ink)]/80">
-                {activeOverride?.title ?? activeMilestone.title}
+                {field(activeMilestone, "title", activeOverride?.title ?? activeMilestone.title)}
               </p>
             </div>
           </div>
@@ -209,7 +243,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
               {t.education.focusLabel}
             </p>
             <p className="mt-1 text-[13.5px] leading-[1.55] font-medium text-[var(--text-ink)]/90">
-              {activeOverride?.focus ?? activeMilestone.focus}
+              {field(activeMilestone, "focus", activeOverride?.focus ?? activeMilestone.focus)}
             </p>
           </div>
 
@@ -231,7 +265,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
               className="liquid-glass-pill-btn font-ea-mono inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3.5 text-[11px] font-medium whitespace-nowrap text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)]"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-              <span className="truncate">{activeOverride?.locationLabel ?? activeMilestone.location}</span>
+              <span className="truncate">{field(activeMilestone, "location", activeOverride?.locationLabel ?? activeMilestone.location)}</span>
               <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
             </a>
           </div>
@@ -265,23 +299,23 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                 const primaryEntry = t.education.primaryEntries.find((e) => e.id === milestone.id);
                 const earlierEntry = t.education.earlierEntries.find((e) => e.id === milestone.id);
                 const override = t.education.timelineOverrides[milestone.id];
-                const isSelected = activeId === milestone.id;
+                const isSelected = activeMilestone.id === milestone.id;
                 const isPrimary = milestone.id === "edu-umy" || milestone.id === "edu-cgu";
 
-                const period =
-                  primaryEntry?.period ?? earlierEntry?.period ?? override?.period ?? milestone.period;
-                const degreeOrLevel =
+                const period = field(milestone, "period",
+                  primaryEntry?.period ?? earlierEntry?.period ?? override?.period ?? milestone.period);
+                const degreeOrLevel = field(milestone, "title",
                   primaryEntry?.degree ??
                   (earlierEntry
                     ? `${earlierEntry.level}${earlierEntry.track ? ` · ${earlierEntry.track}` : ""}`
-                    : override?.title ?? milestone.title);
-                const description =
-                  primaryEntry?.description ?? override?.summary ?? milestone.summary;
-                const locationLabel =
+                    : override?.title ?? milestone.title));
+                const description = field(milestone, "summary",
+                  primaryEntry?.description ?? override?.summary ?? milestone.summary);
+                const locationLabel = field(milestone, "location",
                   primaryEntry?.locationLabel ??
                   earlierEntry?.locationLabel ??
                   override?.locationLabel ??
-                  milestone.location;
+                  milestone.location);
 
                 return (
                   <motion.li
@@ -340,7 +374,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                             type="button"
                             data-testid={`edu-crest-btn-${milestone.id}`}
                             onClick={() => handleOpenDetails(milestone)}
-                            aria-label={`${t.education.viewSchoolDetail}: ${milestone.institution}`}
+                            aria-label={`${t.education.viewSchoolDetail}: ${schoolName(milestone)}`}
                             className="shrink-0 rounded-2xl transition-transform duration-150 group-hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                           >
                             <SchoolLogoCrest
@@ -356,7 +390,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                               {period}
                             </p>
                             <p className="font-ea-mono mt-0.5 text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-                              {override?.stage ?? milestone.stage}
+                              {field(milestone, "stage", override?.stage ?? milestone.stage)}
                             </p>
                           </div>
                         </div>
@@ -371,7 +405,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                               ·
                             </span>
                             <span className="font-ea-mono text-[10.5px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-                              {override?.stage ?? milestone.stage}
+                              {field(milestone, "stage", override?.stage ?? milestone.stage)}
                             </span>
                           </div>
 
@@ -381,7 +415,7 @@ export default function EducationSection({ onSelectMilestone }: EducationSection
                               onClick={() => handleOpenDetails(milestone)}
                               className="text-left transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:underline"
                             >
-                              {milestone.institution}
+                              {schoolName(milestone)}
                             </button>
                           </h4>
 
