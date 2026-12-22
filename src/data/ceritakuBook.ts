@@ -271,15 +271,27 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Aku mulai mengenalnya ketika kami masih kecil. Di sekolah dasar, hari-hari terasa diatur oleh pelajaran dan waktu bermain, bukan oleh keputusan yang menentukan kehidupan. Di antara wajah-wajah di kelas, ada satu yang kucari tanpa pernah berani memikirkan mengapa."
+        "text": "Di antara begitu banyak teman yang kukenal semasa sekolah dasar, ada seorang gadis yang tidak pernah benar-benar kuajak berbicara. Anehnya, justru dialah yang meninggalkan salah satu kenangan paling melekat dalam ingatanku. Pada masa ketika dunia hanya berkisar tentang sekolah, pelajaran, dan waktu bermain, aku mulai mengenal sebuah perasaan yang belum sepenuhnya kupahami. Kehadiran seseorang ternyata bisa membuat hari-hari yang biasa terasa sedikit lebih istimewa."
       },
       {
         "kind": "text",
-        "text": "Ketika duduk di kelas lima, kami bertukar surat. Aku tidak ingat setiap kalimatnya. Yang masih kuingat ialah betapa beraninya selembar kertas dibandingkan diriku sendiri: apa yang tidak bisa kusampaikan ketika berhadapan dengannya, bisa kutuliskan. Tidak ada rencana mengenai masa depan di situ. Kami hanya ingin menyampaikan sesuatu yang waktu itu terasa sangat besar bagi dua anak kecil."
+        "text": "Aku bukanlah anak yang sulit bergaul. Bersama teman-teman yang lain, aku bisa bercanda, berbicara, dan bermain dengan leluasa. Namun, entah mengapa, semua keberanian itu seperti menghilang setiap kali melihatnya. Aku terlalu pemalu untuk menyapanya, bahkan untuk sekadar menatapnya pun aku sering kali tidak berani. Padahal, di balik rasa gugup itu, aku tahu bahwa perasaan suka kami bukanlah sesuatu yang hanya kurasakan seorang diri."
       },
       {
         "kind": "text",
-        "text": "Kemudian kami berjalan ke arah yang berbeda. Hidup terus menambah kesibukan, dan ingatan tentangnya tidak lagi hadir setiap hari. Akan tetapi, setiap kali teringat surat itu, aku kembali mengenali seorang anak yang belum menjadikan rasa sayang sebagai alasan untuk menuntut apa pun. Jauh setelahnya, sikap sederhana itulah yang harus kupelajari kembali."
+        "text": "Ketika duduk di kelas lima, kami mulai saling berkirim surat melalui teman-teman yang dekat dengan kami. Surat darinya biasanya disampaikan oleh teman perempuannya kepadaku, sementara aku juga menitipkan balasanku melalui teman. Begitulah cara kami berkomunikasi. Tanpa percakapan langsung, tanpa harus saling berhadapan, kami mengenal perasaan satu sama lain melalui tulisan. Selembar kertas menjadi tempat bagi kata-kata yang tidak sanggup kami sampaikan dengan suara."
+      },
+      {
+        "kind": "text",
+        "text": "Meskipun tidak berani mendekatinya, bukan berarti aku tidak peduli. Aku tetap ingin menjaganya, terutama ketika ada teman-teman yang mungkin bersikap jahil kepadanya. Bagiku, menyukai seseorang tidak harus membuatku selalu berada di dekatnya atau berlaku sesuka hatiku terhadapnya. Aku ingin ia merasa nyaman, dan aku tidak ingin perasaan yang kumiliki menjadi alasan untuk mengganggunya. Ada batas yang berusaha kujaga, bahkan ketika aku sendiri belum sepenuhnya memahami arti cinta."
+      },
+      {
+        "kind": "text",
+        "text": "Kami masih terlalu kecil untuk memahami sebuah hubungan sebagaimana orang dewasa memahaminya. Tidak ada keberanian untuk menjalani hubungan sebagaimana orang yang sedang berpacaran. Yang ada hanyalah dua anak yang saling menyukai, beberapa teman yang menjadi perantara, dan kebahagiaan sederhana ketika sebuah surat sampai kepada orang yang dituju. Mungkin justru karena kesederhanaannya, kenangan itu masih begitu berarti bagiku hingga hari ini."
+      },
+      {
+        "kind": "text",
+        "text": "Waktu kemudian membawa kami meninggalkan bangku sekolah dasar. Surat-surat itu perlahan menjadi bagian dari masa kecil, sementara kehidupan membawa kami menempuh jalan masing-masing. Aku tidak pernah membayangkan bahwa gadis yang dahulu begitu sulit kusapa akan kembali hadir dalam perjalananku. Saat itu, aku hanyalah seorang anak pemalu yang diam-diam ingin menjaganya, dengan perasaan yang jauh lebih besar daripada keberaniannya."
       }
     ]
   },
