@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Globe,
   Link2,
   List,
   Moon,
@@ -36,6 +35,40 @@ import {
   type BookChapter,
   type BookParagraphBlock,
 } from '@/src/data/ceritakuBook';
+
+function BookLanguageFlag({ code }: { code: string }) {
+  return code === 'id' ? (
+    <svg aria-hidden="true" viewBox="0 0 60 36" className="h-3.5 w-[21px] shrink-0 rounded-[2px] border border-black/15" xmlns="http://www.w3.org/2000/svg">
+      <rect width="60" height="36" fill="#fff"/><rect width="60" height="18" fill="#ce1126"/>
+    </svg>
+  ) : (
+    <svg aria-hidden="true" viewBox="0 0 60 36" className="h-3.5 w-[21px] shrink-0 rounded-[2px] border border-black/15" xmlns="http://www.w3.org/2000/svg">
+      <rect width="60" height="36" fill="#012169"/>
+      <path d="M0 0L60 36M60 0L0 36" stroke="#fff" strokeWidth="7"/>
+      <path d="M0 0L60 36M60 0L0 36" stroke="#C8102E" strokeWidth="3.5"/>
+      <path d="M30 0V36M0 18H60" stroke="#fff" strokeWidth="11"/>
+      <path d="M30 0V36M0 18H60" stroke="#C8102E" strokeWidth="6"/>
+    </svg>
+  );
+}
+
+function getReaderViewportBand() {
+  return typeof window === 'undefined' ? 800 : Math.floor(window.innerHeight / 20) * 20;
+}
+
+function useReaderViewportBand() {
+  const [height, setHeight] = useState(getReaderViewportBand);
+  useEffect(() => {
+    let raf = 0;
+    const onResize = () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(() => setHeight(getReaderViewportBand()));
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => { window.removeEventListener('resize', onResize); if (raf) window.cancelAnimationFrame(raf); };
+  }, []);
+  return height;
+}
 
 function IntroTypedQuote({ text, reducedMotion }: { text: string; reducedMotion: boolean }) {
   const [count, setCount] = useState(reducedMotion ? text.length : 0);
@@ -281,8 +314,10 @@ function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile)
  * Paginates the book with explicit word-wrap line estimation so every single
  * page fits comfortably inside its matte folio with zero internal scrolling.
  */
-function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false, narrowMobile = false): BookPageModel[] {
-  const standardProfile = isDesktopSpread ? SPREAD_PROFILE : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
+function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false, narrowMobile = false, viewportHeight = 800): BookPageModel[] {
+  const shortfall = Math.max(0, 540 - Math.max(320, Math.min(625, viewportHeight - 164)));
+  const fittedSpread = { ...SPREAD_PROFILE, maxLines: Math.max(8.5, SPREAD_PROFILE.maxLines - shortfall / 23) };
+  const standardProfile = isDesktopSpread ? fittedSpread : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
   const pages: BookPageModel[] = [];
 
   pages.push({
@@ -589,6 +624,10 @@ html.dark .br-chapter-ornament { color: #d7b889; }
   width: min(144px, 45%);
   height: 14px;
   overflow: visible;
+}
+
+@media (min-width: 1024px) and (max-height: 740px) {
+  .br-book-shell [data-testid^="book-page-body-"] { overflow-y: auto; scrollbar-width: thin; }
 }
 
 .br-perspective {
@@ -943,6 +982,7 @@ export default function BookReaderPage({
   const roomyFront = useMediaQuery('(min-width: 1440px)');
   const narrowMobile = useMediaQuery('(max-width: 359px)');
   const isShortViewport = useMediaQuery('(max-height: 740px)');
+  const readerViewportHeight = useReaderViewportBand();
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   const totalWords = useMemo(() => countBookWords(chapters), [chapters]);
@@ -987,8 +1027,8 @@ export default function BookReaderPage({
   } | null>(null);
 
   const pages = useMemo(
-    () => paginateBook(chapters, isDesktopSpread, roomyFront, narrowMobile),
-    [chapters, isDesktopSpread, roomyFront, narrowMobile]
+    () => paginateBook(chapters, isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight),
+    [chapters, isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight]
   );
   const totalPages = pages.length;
   const tocPageNumbers = useMemo(() => {
@@ -1039,7 +1079,7 @@ export default function BookReaderPage({
           ? window.matchMedia('(min-width: 1024px)').matches
           : false;
       const roomyInit = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1440px)').matches : false;
-      const initialPages = paginateBook(chapters, spreadInit, roomyInit, typeof window !== 'undefined' && window.matchMedia('(max-width: 359px)').matches);
+      const initialPages = paginateBook(chapters, spreadInit, roomyInit, typeof window !== 'undefined' && window.matchMedia('(max-width: 359px)').matches, getReaderViewportBand());
       const idx = initialPages.findIndex(
         (p) => p.kind === 'chapter' && p.chapterSlug === initialChapter.slug
       );
@@ -2119,7 +2159,7 @@ export default function BookReaderPage({
       <style>{BOOK_READER_CSS}</style>
 
       {/* Sleek iOS frosted top chrome (outer chrome only — paper itself stays 100% solid matte) */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-line)] bg-[var(--bg-page)]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 shrink-0 border-b border-[var(--border-line)] bg-[var(--bg-page)]/92 backdrop-blur-md">
         <div aria-hidden="true" className="h-[2px] w-full bg-transparent">
           <div
             data-testid="book-reading-progress"
@@ -2164,14 +2204,14 @@ export default function BookReaderPage({
                 aria-label={bookStrings.languageLabel}
                 className="liquid-glass-pill-btn inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)]"
               >
-                <Globe className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                <BookLanguageFlag code={language} />
                 <span>{activeLangOption.short}</span>
               </button>
 
               {langMenuOpen && (
                 <div
                   data-testid="book-lang-menu"
-                  className="br-language-menu absolute right-0 z-[80] mt-2 w-44 overflow-hidden rounded-[16px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 shadow-2xl"
+                  className="br-language-menu absolute right-0 z-[80] mt-2 w-[208px] overflow-hidden rounded-[16px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 shadow-2xl"
                 >
                   {LANGUAGE_OPTIONS.filter((opt) => opt.code === 'en' || opt.code === 'id').map((opt) => (
                     <button
@@ -2184,7 +2224,7 @@ export default function BookReaderPage({
                           cancelSettleAnimation();
                           dragSessionRef.current = null;
                           setFlipState(null);
-                          const translatedPages = paginateBook(getBookChapters(nextLanguage), isDesktopSpread, roomyFront, narrowMobile);
+                          const translatedPages = paginateBook(getBookChapters(nextLanguage), isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight);
                           const translatedIndex = pageCursor === 0 ? 0 : translatedPages.findIndex((page) => page.kind === 'chapter' && page.chapterSlug === activeSlug);
                           const nextCursor = Math.max(0, translatedIndex);
                           setPageCursor(isDesktopSpread ? nextCursor - (nextCursor % 2) : nextCursor);
@@ -2201,7 +2241,7 @@ export default function BookReaderPage({
                           : 'text-[var(--text-ink)] hover:bg-[var(--bg-muted)]'
                       }`}
                     >
-                      <span>{opt.nativeName}</span>
+                      <span className="flex min-w-0 items-center gap-2"><BookLanguageFlag code={opt.code} /><span>{opt.nativeName}</span></span>
                       <span className="font-ea-mono text-[9.5px] opacity-65">{opt.short}</span>
                     </button>
                   ))}
@@ -2505,10 +2545,10 @@ export default function BookReaderPage({
         </main>
       ) : readMode === 'book' ? (
         /* Full-Screen Fixed 3D Open-Book Reading Stage (zero vertical scroll on desktop) */
-        <div className="mx-auto grid w-full max-w-[1400px] flex-1 grid-cols-1 items-center gap-4 px-3 py-3 sm:px-6 sm:py-4 lg:grid-cols-12 lg:gap-7 lg:overflow-hidden lg:py-4">
+        <div className="mx-auto grid min-h-0 w-full max-w-[1400px] flex-1 grid-cols-1 items-center gap-4 px-3 py-3 sm:px-6 sm:py-4 lg:grid-cols-12 lg:gap-7 lg:overflow-hidden lg:py-2">
           {renderDesktopTocSidebar()}
 
-          <main className="flex w-full flex-col items-center lg:col-span-9">
+          <main className="flex min-h-0 w-full flex-col items-center lg:col-span-9">
             <div
               ref={stageRef}
               data-testid="book-spread-stage"
@@ -2573,7 +2613,7 @@ export default function BookReaderPage({
 
                 {/* DESKTOP TWO-PAGE OPEN SPREAD */}
                 {isDesktopSpread ? (
-                  <div className="br-book-shell relative grid h-[clamp(540px,calc(100dvh-160px),625px)] grid-cols-2 overflow-hidden rounded-[6px]">
+                  <div className="br-book-shell relative grid h-[clamp(320px,calc(100dvh-164px),625px)] grid-cols-2 overflow-hidden rounded-[6px]">
                     {/* Static Left Base Page */}
                     <div className="relative h-full overflow-hidden border-r border-black/10 dark:border-black/50">
                       {renderPageContent(pages[displayLeftIndex], 'left')}
@@ -2669,7 +2709,7 @@ export default function BookReaderPage({
             </div>
 
             {/* Clean iOS Navigation Controls Below Book */}
-            <div className="br-no-print mt-3 flex w-full max-w-[980px] items-center justify-between gap-2 pb-1 sm:mt-4">
+            <div className="br-no-print mt-2 flex w-full max-w-[980px] shrink-0 items-center justify-between gap-2 pb-1">
               <button
                 type="button"
                 data-testid="book-prev-chapter"
