@@ -45,7 +45,7 @@ interface BooksSectionProps {
   onSelectProject?: (project: ProjectDevelopmentItem) => void;
   experienceWorks?: WorkItem[];
   overriddenExperienceIds?: Set<string>;
-  isAdminVerified?: boolean;
+  isAdminVerified?: boolean;adminOnly?:boolean;
   onSaveExperienceWork?: (work: WorkItem) => Promise<'synced' | 'local-only'>;
   onDeleteExperienceWork?: (id: string) => Promise<void>;
 }
@@ -55,7 +55,7 @@ export default function BooksSection({
   onSelectProject,
   experienceWorks: externalExperienceWorks,
   overriddenExperienceIds,
-  isAdminVerified = false,
+  isAdminVerified = false,adminOnly=false,
   onSaveExperienceWork,
   onDeleteExperienceWork,
 }: BooksSectionProps) {
@@ -63,7 +63,7 @@ export default function BooksSection({
   const management = usePortfolioManagement();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
   const adminLabels = useMemo(() => getExperienceAdminLabels(language), [language]);
-  const [category, setCategory] = useState<Section03Filter>('All');
+  const [category, setCategory] = useState<Section03Filter>(adminOnly?'Experience':'All');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingWork, setEditingWork] = useState<WorkItem | null>(null);
   const [adminToast, setAdminToast] = useState<string | null>(null);

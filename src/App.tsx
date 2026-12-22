@@ -105,7 +105,7 @@ export default function App() {
   const [showAdminPage,setShowAdminPage]=useState(isAdminRoute);
   const [adminLoginOpen, setAdminLoginOpen] = useState(isAdminRoute);
   const [isAdminVerified, setIsAdminVerified] = useState(false);
-  useEffect(()=>{managed.setAdmin(isAdminVerified);},[isAdminVerified,managed.setAdmin]);
+  useEffect(()=>{managed.setAdmin(isAdminVerified&&showAdminPage);},[isAdminVerified,showAdminPage,managed.setAdmin]);
   const [experienceStore, setExperienceStore] = useState<ExperienceRecordStore>(() =>
     loadLocalExperienceStore()
   );
@@ -407,7 +407,7 @@ export default function App() {
     </div>
   ) : null;
 
-  if(showAdminPage){return <SignalLostErrorBoundary phosphor={phosphorColor}>{offlineOverlay}{isAdminVerified?<Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]"/>}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut} onReturn={returnFromAdmin}/></Suspense>:<div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)] text-[var(--text-ink)] p-6"><div className="liquid-glass-card rounded-[28px] p-8 max-w-md w-full"><p className="font-ea-mono text-xs tracking-widest text-[var(--accent-text)]">DAFFA / PRIVATE WORKSPACE</p><h1 className="mt-3 text-3xl font-bold">Content studio</h1><p className="my-4 text-[var(--text-muted)]">This workspace is restricted to the verified owner.</p><div className="flex flex-wrap gap-2"><button className="liquid-glass-pill-btn rounded-full px-4 py-2" onClick={()=>setAdminLoginOpen(true)}>Verify identity</button><button className="liquid-glass-pill-btn rounded-full px-4 py-2" onClick={()=>returnFromAdmin()}>Back to portfolio</button></div></div>{adminLoginOpen&&<Suspense fallback={null}><AdminLoginDialog isOpen copy={commentsLocale} onClose={()=>setAdminLoginOpen(false)} onSuccess={()=>{setIsAdminVerified(true);openAdminPage();}}/></Suspense>}</div>}</SignalLostErrorBoundary>;}
+  if(showAdminPage){return <SignalLostErrorBoundary phosphor={phosphorColor}>{offlineOverlay}{isAdminVerified?<Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]"/>}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut} onReturn={()=>returnFromAdmin()} renderLegacy={(key,refresh)=><Suspense fallback={<div className="p-4 text-sm">Loading management tools…</div>}>{key==='legacy-journal'?<JournalSection isAdminVerified adminOnly onAdminChange={refresh} onSelectBerkshire={()=>{}}/>:key==='legacy-comments'?<CommentsSection isAdminVerified onAdminSignOut={handleAdminSignOut} onAdminChange={refresh}/>:key==='legacy-playlist'?<PlaylistSection isAdminVerified adminOnly onAdminChange={refresh}/>:key==='legacy-experience'?<BooksSection isAdminVerified adminOnly onSelectWork={()=>{}} experienceWorks={experienceWorks} overriddenExperienceIds={overriddenExperienceIds} onSaveExperienceWork={async w=>{const result=await handleSaveExperienceWork(w);refresh();return result;}} onDeleteExperienceWork={async id=>{await handleDeleteExperienceWork(id);refresh();}}/>:null}</Suspense>}/></Suspense>:<div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)] text-[var(--text-ink)] p-6"><div className="liquid-glass-card rounded-[28px] p-8 max-w-md w-full"><p className="font-ea-mono text-xs tracking-widest text-[var(--accent-text)]">DAFFA / PRIVATE WORKSPACE</p><h1 className="mt-3 text-3xl font-bold">Content studio</h1><p className="my-4 text-[var(--text-muted)]">This workspace is restricted to the verified owner.</p><div className="flex flex-wrap gap-2"><button className="liquid-glass-pill-btn rounded-full px-4 py-2" onClick={()=>setAdminLoginOpen(true)}>Verify identity</button><button className="liquid-glass-pill-btn rounded-full px-4 py-2" onClick={()=>returnFromAdmin()}>Back to portfolio</button></div></div>{adminLoginOpen&&<Suspense fallback={null}><AdminLoginDialog isOpen copy={commentsLocale} onClose={()=>setAdminLoginOpen(false)} onSuccess={()=>{setIsAdminVerified(true);openAdminPage();}}/></Suspense>}</div>}</SignalLostErrorBoundary>;}
 
   if (showNotFound) {
     return (
@@ -470,7 +470,6 @@ export default function App() {
       />
 
       <main id="top">
-        {isAdminVerified && <button type="button" className="fixed bottom-5 right-5 z-[110] rounded-full bg-[var(--accent-btn)] px-4 py-3 text-sm font-semibold text-white shadow-lg" onClick={openAdminPage}>Content studio</button>}
         <Elias
           reducedMotion={capture ? true : undefined}
           skipSplash={true}
@@ -525,14 +524,13 @@ export default function App() {
 
         {managed.enabled('about') && <AboutSection onViewCv={handleViewCv} />}
         {managed.enabled('education') && <EducationSection onSelectMilestone={(milestone) => setModal({ type: 'education', milestone })} />}
-        {(managed.enabled('books') || isAdminVerified) && <BooksSection
+        {(managed.enabled('books')) && <BooksSection
           onSelectWork={(work) => setModal({ type: 'work', work })}
           onSelectProject={(project) => setModal({ type: 'project', project })}
           experienceWorks={experienceWorks}
           overriddenExperienceIds={overriddenExperienceIds}
-          isAdminVerified={isAdminVerified}
-          onSaveExperienceWork={handleSaveExperienceWork}
-          onDeleteExperienceWork={handleDeleteExperienceWork}
+          isAdminVerified={false}
+
         />}
         {managed.enabled('certificates') && <CertificatesSection
           onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })}
@@ -545,10 +543,10 @@ export default function App() {
             />
           </Suspense>
         </DeferredSection>}
-        {(managed.enabled('journal') || isAdminVerified) && <DeferredSection anchorId="journal" minHeightClass="min-h-[480px]" forceMount={isAdminVerified}>
+        {(managed.enabled('journal')) && <DeferredSection anchorId="journal" minHeightClass="min-h-[480px]" >
           <Suspense fallback={<div id="journal" className="min-h-[480px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <JournalSection
-              isAdminVerified={isAdminVerified}
+              isAdminVerified={false}
               onSelectEssay={(essay) => setModal({ type: 'essay', essay })}
               onSelectBerkshire={(letter) => setModal({ type: 'berkshire', letter })}
               onOpenBook={handleOpenBook}
@@ -565,16 +563,16 @@ export default function App() {
           phone={profile.phone}
           onViewCv={handleViewCv}
         />}
-        {(managed.enabled('comments') || isAdminVerified) && <DeferredSection anchorId="comments" minHeightClass="min-h-[280px]">
+        {(managed.enabled('comments')) && <DeferredSection anchorId="comments" minHeightClass="min-h-[280px]">
           <Suspense fallback={<div className="min-h-[280px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <CommentsSection
-              isAdminVerified={isAdminVerified}
+              isAdminVerified={false}
               adminLoginOpen={adminLoginOpen}
-              onAdminSignOut={handleAdminSignOut}
+
             />
           </Suspense>
         </DeferredSection>}
-        {(managed.enabled('playlist') || isAdminVerified) && <DeferredSection
+        {(managed.enabled('playlist')) && <DeferredSection
           anchorId="playlist"
           minHeightClass="min-h-[420px]"
           forceMount={(() => {
@@ -590,7 +588,7 @@ export default function App() {
           })()}
         >
           <Suspense fallback={<div className="min-h-[420px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
-            <PlaylistSection isAdminVerified={isAdminVerified} />
+            <PlaylistSection isAdminVerified={false} />
           </Suspense>
         </DeferredSection>}
       </main>

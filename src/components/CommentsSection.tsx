@@ -97,12 +97,13 @@ interface CommentsSectionProps {
   isAdminVerified?: boolean;
   adminLoginOpen?: boolean;
   onAdminSignOut?: () => void;
+  onAdminChange?:()=>void;
 }
 
 export default function CommentsSection({
   isAdminVerified = false,
   adminLoginOpen = false,
-  onAdminSignOut,
+  onAdminSignOut,onAdminChange,
 }: CommentsSectionProps) {
   const { language } = useLocale();
   const copy = useMemo(() => getCommentsLocalePack(language), [language]);
@@ -431,6 +432,7 @@ export default function CommentsSection({
       }
 
       setComments((prev) => upsertCommentSorted(prev, result.comment));
+      if(isAdminVerified)onAdminChange?.();
       setActiveThreadId(result.comment.id);
 
       setMessage('');
@@ -495,6 +497,7 @@ export default function CommentsSection({
       }
 
       setComments((prev) => upsertCommentSorted(prev, result.comment));
+      if(isAdminVerified)onAdminChange?.();
       setReplyTarget(null);
       return true;
     } catch (err) {
@@ -543,6 +546,7 @@ export default function CommentsSection({
 
       if (result.mode === 'soft_deleted') {
         setComments((prev) => upsertCommentSorted(prev, result.comment));
+      if(isAdminVerified)onAdminChange?.();
       } else {
         setComments((prev) =>
           removeCommentById(prev, result.deletedId, result.removedParentId)
@@ -569,6 +573,7 @@ export default function CommentsSection({
       const result = await adminTogglePinCommentRemote(comment.id, !comment.isPinned);
       updateClockOffsetFromServer(result.serverNow);
       setComments((prev) => upsertCommentSorted(prev, result.comment));
+      if(isAdminVerified)onAdminChange?.();
     } catch {
       setDeleteError(copy.adminErrorActionFailed);
     } finally {

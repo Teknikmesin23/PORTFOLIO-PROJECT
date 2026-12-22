@@ -673,9 +673,9 @@ function TrackArtworkThumb({
 }
 
 export default function PlaylistSection({
-  isAdminVerified = false,
+  isAdminVerified = false,adminOnly=false,onAdminChange,
 }: {
-  isAdminVerified?: boolean;
+  isAdminVerified?: boolean;adminOnly?:boolean;onAdminChange?:()=>void;
 } = {}) {
   const { language } = useLocale();
   const copy = PLAYLIST_COPY[language] ?? PLAYLIST_COPY.en;
@@ -1557,6 +1557,8 @@ export default function PlaylistSection({
                   : !isSdkActive
                     ? copy.fullUnavailableNoApp
                     : null;
+
+  if(adminOnly)return isAdminVerified?<PlaylistManagerPanel playlists={managedPlaylists} tableReady={managedTableReady} coverCache={playlistCoverCache} onPlaylistsChanged={next=>{setManagedTableReady(true);setManagedPlaylists(next);onAdminChange?.();}} onSelectPreviewInPlayer={setSelectedPlaylistSpotifyId}/>:null;
 
   return (
     <section

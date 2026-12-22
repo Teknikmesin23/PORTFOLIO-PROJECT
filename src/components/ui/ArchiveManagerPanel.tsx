@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, Pencil, Plus, RotateCcw, 
 import { ARCHIVE_LANGUAGES, localValue, safeArchiveUrl, type ArchiveCatalogEntry, type ArchiveConfigRow, type ArchiveMetadata, type ManagedCategory, type SortMode, type useManagedArchive } from '@/src/utils/managedArchive';
 import type { SupportedLanguage } from '@/src/utils/portfolio';
 
-type Props={catalog:ArchiveCatalogEntry[]; manager:ReturnType<typeof useManagedArchive>; language:SupportedLanguage; originalFor:(id:string,locale:SupportedLanguage)=>(ArchiveCatalogEntry & {body?:string})|undefined};
+type Props={startOpen?:boolean;onChange?:()=>void;catalog:ArchiveCatalogEntry[]; manager:ReturnType<typeof useManagedArchive>; language:SupportedLanguage; originalFor:(id:string,locale:SupportedLanguage)=>(ArchiveCatalogEntry & {body?:string})|undefined};
 const categories:ManagedCategory[]=['books','journal','berkshire','notes'];
 const labels={books:'Books / E-books',journal:'Journal articles',berkshire:'Berkshire letters',notes:'Personal notes'};
 const modes:Record<SortMode,string>={default:'Original order',manual:'Manual order',newest:'Date / time · newest first',oldest:'Date / time · oldest first',title:'Title A–Z'};
@@ -12,8 +12,8 @@ const field='w-full rounded-xl border border-[var(--border-line)] bg-transparent
 function toRow(entry:ArchiveCatalogEntry, existing?:ArchiveConfigRow):ArchiveConfigRow {
   return existing || {entry_id:entry.id,category:entry.category,status:'visible',sort_order:null,sort_date:null,metadata:{}};
 }
-export default function ArchiveManagerPanel({catalog,manager,language,originalFor}:Props) {
-  const [open,setOpen]=useState(false);
+export default function ArchiveManagerPanel({catalog,manager,language,originalFor,startOpen=false,onChange}:Props) {
+  const [open,setOpen]=useState(startOpen);
   const [category,setCategory]=useState<ManagedCategory>('books');
   const [status,setStatus]=useState<'all'|'visible'|'hidden'|'deleted'>('all');
   const [query,setQuery]=useState('');
@@ -31,7 +31,7 @@ export default function ArchiveManagerPanel({catalog,manager,language,originalFo
   const rows=sorted.filter(e=>(status==='all'||(manager.map.get(e.id)?.status||'visible')===status)&&(!query||manager.text(e.id,'title',e.title).toLowerCase().includes(query.toLowerCase())));
   async function apply(changes:ArchiveConfigRow[], message:string) {
     setBusy(true);setNotice('');setError('');
-    try { await manager.save(changes);setNotice(message);return true; }
+    try { await manager.save(changes);onChange?.();setNotice(message);return true; }
     catch(e){setError(e instanceof Error?e.message:'Unable to save archive.');return false;}
     finally{setBusy(false);}
   }
