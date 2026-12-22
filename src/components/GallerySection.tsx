@@ -1,45 +1,57 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, MapPin, Tag } from "lucide-react";
 import HangingGlassGallery from "@/src/components/ui/hanging-glass-gallery";
+import { usePortfolioManagement } from "@/src/context/PortfolioManagementContext";
 import { usePreferences } from "@/src/context/PreferencesContext";
-import { GALLERY_ARTWORKS } from "@/src/data/portfolioData";
-import { formatCounter } from "@/src/utils/portfolio";
+import { GALLERY_ARTWORKS, type GalleryPlateItem } from "@/src/data/portfolioData";
+import { formatCounter, isOpenableDocumentUrl } from "@/src/utils/portfolio";
 
 interface GallerySectionProps {
-  onSelectPlate: (index: number) => void;
+  onSelectPlate: (index: number, artworks: GalleryPlateItem[]) => void;
   isModalOpen?: boolean;
 }
 
 export default function GallerySection({ onSelectPlate, isModalOpen = false }: GallerySectionProps) {
   const { t, theme } = usePreferences();
-  const [activePlate, setActivePlate] = useState(0);
+  const managed = usePortfolioManagement();
+  const [activeId, setActiveId] = useState<string>(GALLERY_ARTWORKS[0]?.id ?? "");
   const [focusRequest, setFocusRequest] = useState<{ index: number; nonce: number } | null>(null);
 
-  const localizedArtworks = GALLERY_ARTWORKS.map((item, idx) => {
-    const localized = t.gallery.plates[idx];
-    return {
-      ...item,
-      title: localized?.title ?? item.title,
-      metaType: localized?.metaType ?? item.metaType,
-      meta: localized?.meta ?? item.meta,
-      description: localized?.description ?? item.description,
-      alt: localized?.title ?? item.alt,
-    };
-  });
+  // Translate by the original stable ID, never by the current (possibly reordered) index.
+  const localizedArtworks = managed.entries('gallery', GALLERY_ARTWORKS, (item) => item.id)
+    .filter((item) => isOpenableDocumentUrl(item.src))
+    .map((item) => {
+      const originalIndex = GALLERY_ARTWORKS.findIndex((original) => original.id === item.id);
+      const localized = originalIndex < 0 ? undefined : t.gallery.plates[originalIndex];
+      const title = managed.field('gallery', item.id, 'title', localized?.title ?? item.title);
+      const metaType = managed.field('gallery', item.id, 'metaType', localized?.metaType ?? item.metaType);
+      return {
+        ...item,
+        title,
+        metaType: metaType === 'location' ? 'location' as const : 'category' as const,
+        meta: managed.field('gallery', item.id, 'meta', localized?.meta ?? item.meta),
+        description: managed.field('gallery', item.id, 'description', localized?.description ?? item.description),
+        alt: managed.field('gallery', item.id, 'alt', title || item.alt || ''),
+      };
+    });
 
-  const safeIndex =
-    ((activePlate % localizedArtworks.length) + localizedArtworks.length) %
-    localizedArtworks.length;
-  const current = localizedArtworks[safeIndex] ?? localizedArtworks[0];
-  const metaKindLabel =
-    current.metaType === "location" ? t.gallery.locationLabel : t.gallery.categoryLabel;
+  // The WebGL gallery has a built-in fallback; do not mount it with an empty managed list.
+  if (!managed.enabled('gallery') || localizedArtworks.length === 0) return null;
+
+  const safeIndex = Math.max(0, localizedArtworks.findIndex((item) => item.id === activeId));
+  const current = localizedArtworks[safeIndex];
+  const metaKindLabel = current.metaType === "location" ? t.gallery.locationLabel : t.gallery.categoryLabel;
 
   const focusPlate = (index: number) => {
     const next =
       ((index % localizedArtworks.length) + localizedArtworks.length) %
       localizedArtworks.length;
-    setActivePlate(next);
+    setActiveId(localizedArtworks[next].id);
     setFocusRequest((prev) => ({ index: next, nonce: (prev?.nonce ?? 0) + 1 }));
+  };
+
+  const selectPlate = (index: number) => {
+    if (localizedArtworks[index]) onSelectPlate(index, localizedArtworks);
   };
 
   return (
@@ -111,6 +123,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
               <button
                 type="button"
                 aria-label={t.gallery.previousButton}
+                disabled={localizedArtworks.length < 2}
                 onClick={() => focusPlate(safeIndex - 1)}
                 className="grid h-10 w-10 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] sm:h-8.5 sm:w-8.5"
               >
@@ -119,6 +132,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
               <button
                 type="button"
                 aria-label={t.gallery.nextButton}
+                disabled={localizedArtworks.length < 2}
                 onClick={() => focusPlate(safeIndex + 1)}
                 className="grid h-10 w-10 place-items-center rounded-full border border-transparent text-[var(--text-ink)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] sm:h-8.5 sm:w-8.5"
               >
@@ -128,7 +142,7 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
               <button
                 type="button"
                 data-testid="gallery-inspect-active"
-                onClick={() => onSelectPlate(safeIndex)}
+                onClick={() => selectPlate(safeIndex)}
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-[10.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--bg-page)] uppercase transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white sm:h-8.5"
               >
                 <Expand className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -154,8 +168,8 @@ export default function GallerySection({ onSelectPlate, isModalOpen = false }: G
             focusRequest={focusRequest}
             autoPlay={!isModalOpen}
             height="clamp(520px, 78svh, 740px)"
-            onActiveChange={setActivePlate}
-            onSelectImage={(index) => onSelectPlate(index)}
+            onActiveChange={(index) => { if (localizedArtworks[index]) setActiveId(localizedArtworks[index].id); }}
+            onSelectImage={selectPlate}
           />
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Award, Expand, FileCheck2 } from 'lucide-react';
+import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { useLocale } from '@/src/context/PreferencesContext';
 import { CERTIFICATES } from '@/src/data/portfolioData';
 import {
@@ -14,7 +15,16 @@ interface CertificatesSectionProps {
 
 export default function CertificatesSection({ onSelectCertificate }: CertificatesSectionProps) {
   const { language, t } = useLocale();
+  const managed = usePortfolioManagement();
+  const certificates = managed.entries('certificates', CERTIFICATES, (item) => item.id).map((item) => ({
+    ...item,
+    previewSrc: isOpenableDocumentUrl(item.previewSrc) ? item.previewSrc : '',
+    url: isOpenableDocumentUrl(item.url) ? item.url : '',
+  }));
+
   const [failedPreviews, setFailedPreviews] = useState<Record<string, boolean>>({});
+
+  if (!managed.enabled('certificates') || certificates.length === 0) return null;
 
   return (
     <section
@@ -42,19 +52,20 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 md:auto-rows-fr lg:grid-cols-3">
-          {CERTIFICATES.map((cert, index) => {
+          {certificates.map((cert, index) => {
             const localized = t.certificates.items[cert.id];
-            const displayTitle = localized?.displayTitle ?? cert.officialTitle;
-            const categoryLabel =
+            const displayTitle = managed.field('certificates', cert.id, 'displayTitle', localized?.displayTitle ?? cert.officialTitle);
+            const categoryLabel = managed.field('certificates', cert.id, 'categoryLabel',
               localized?.categoryLabel ??
               (cert.category === 'accreditation'
                 ? t.certificates.accreditationBadge
-                : t.certificates.credentialBadge);
-            const ctaLabel = localized?.ctaLabel ?? 'View Credential';
+                : t.certificates.credentialBadge));
+            const ctaLabel = managed.field('certificates', cert.id, 'ctaLabel', localized?.ctaLabel ?? 'View Credential');
             const showOfficialReference =
               language !== 'en' && displayTitle.trim() !== cert.officialTitle.trim();
             const isAccreditation = cert.category === 'accreditation';
-            const previewBroken = Boolean(failedPreviews[cert.id]);
+            const previewKey = `${cert.id}:${cert.previewSrc}`;
+            const previewBroken = !isOpenableDocumentUrl(cert.previewSrc) || Boolean(failedPreviews[previewKey]);
             const canOpenOriginal = isOpenableDocumentUrl(cert.url);
 
             return (
@@ -83,7 +94,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                       onError={() =>
                         setFailedPreviews((prev) => ({
                           ...prev,
-                          [cert.id]: true
+                          [previewKey]: true
                         }))
                       }
                       className="h-full w-full rounded-[12px] border border-white/80 bg-white object-cover object-top shadow-[0_8px_20px_-8px_rgba(0,0,0,0.22)] transition-transform duration-200 ease-out group-hover/thumb:scale-[1.03] dark:border-white/15"
@@ -120,7 +131,7 @@ export default function CertificatesSection({ onSelectCertificate }: Certificate
                           <Award className="h-3 w-3 shrink-0" aria-hidden="true" />
                         )}
                         <span>
-                          {formatCounter(index, CERTIFICATES.length)} · {categoryLabel}
+                          {formatCounter(index, certificates.length)} · {categoryLabel}
                         </span>
                       </span>
                       <span className="shrink-0 text-[var(--text-muted)]">{cert.year}</span>
