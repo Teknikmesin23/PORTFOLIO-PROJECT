@@ -342,7 +342,7 @@ function estimateBlockLines(block: BookParagraphBlock & { continued?: boolean },
   if (block.kind === 'signature-space') return profile.signatureLines;
   if (block.kind === 'question') {
     return (
-      estimateWrappedLines(block.text, Math.max(20, profile.charsPerLine - 4)) +
+      Math.max(estimateWrappedLines(block.text, Math.max(20, profile.charsPerLine - 4)), estimateProseLines(block.text, profile, false, true, true)) +
       profile.questionGapLines
     );
   }
@@ -465,7 +465,9 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       ? { ...standardProfile, maxLines: Math.max(7.5, (availableTextHeight + 10) / 24.486) , paragraphGapLines: 10 / 24.486 }
       : standardProfile;
     const profile = (ch.slug === 'daftar-isi' || ch.paragraphs.some(block => block.kind === 'signature-space')) && (isDesktopSpread || viewportWidth >= 768)
-      ? { ...roomyProfile, maxLines: roomyProfile.maxLines - roomyProfile.paragraphGapLines }
+      ? ch.slug === 'kata-pengantar'
+        ? { ...roomyProfile, signatureLines: 6.3 }
+        : { ...roomyProfile, maxLines: roomyProfile.maxLines - roomyProfile.paragraphGapLines }
       : roomyProfile;
     const headerLines = estimateChapterHeaderLines(ch, profile);
     const baseHeader = ch.slug === 'daftar-isi' ? Math.min(headerLines, 3.1) : headerLines;
@@ -486,10 +488,10 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
       const nextBlock = flowBlocks[i + 1];
       // Keep a subheading with its opening paragraph and the signature with its preceding text.
       const keepNext = nextBlock && (
-        (block.kind === 'text' && block.bold) ||
+        (block.kind === 'text' && block.bold) || block.kind === 'question' ||
         nextBlock.kind === 'signature-space'
       );
-      const nextLines = keepNext && nextBlock ? estimateBlockLines(nextBlock, profile) : 0;
+      const nextLines = keepNext && nextBlock ? (block.kind === 'question' ? Math.min(3, estimateBlockLines(nextBlock, profile)) : estimateBlockLines(nextBlock, profile)) : 0;
       const requiredLines = nextBlock?.kind === 'signature-space'
         ? blockLines + nextLines
         : blockLines + nextLines <= profile.maxLines ? blockLines + nextLines : blockLines;
@@ -654,6 +656,102 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
+// Curated key passages are presentation-only: the manuscript remains unchanged.
+const KEY_PASSAGES: Record<string, [string, string]> = {
+  "persembahan": [
+    "masih ada hari-hari baik yang layak diperjuangkan",
+    "there are good days still worth fighting for"
+  ],
+  "kata-pengantar": [
+    "perjalanan yang belum sempurna pun tetap layak dihargai",
+    "even an imperfect journey deserves to be valued"
+  ],
+  "prolog": [
+    "aku masih memiliki kesempatan untuk mencoba",
+    "I still have the opportunity to try"
+  ],
+  "bab-1": [
+    "perasaan tidak harus dipaksakan agar dapat memiliki arti",
+    "feelings need not be forced to have meaning"
+  ],
+  "bab-2": [
+    "menyayangi seseorang berarti juga mampu menahan diri dan menghargainya",
+    "loving someone also meant knowing how to restrain oneself and respect them"
+  ],
+  "bab-3": [
+    "Yang kutahu, aku harus tetap melangkah.",
+    "All I knew was that I had to keep moving."
+  ],
+  "bab-4": [
+    "tidak semua perjalanan akan berakhir sesuai dengan rencana awal",
+    "not every journey ends according to its original plan"
+  ],
+  "bab-5": [
+    "Aku tidak ingin menghakimi diriku yang dahulu hanya berdasarkan apa yang kupahami hari ini.",
+    "I do not want to judge the person I was then solely by what I understand now"
+  ],
+  "bab-6": [
+    "aku belum belajar kapan harus merasa cukup",
+    "I had not learned when to say I had enough"
+  ],
+  "bab-7": [
+    "tidak semua hal yang hilang harus segera dikembalikan",
+    "not everything lost has to be recovered right away"
+  ],
+  "bab-8": [
+    "Aku pernah belajar memikul tanggung jawab bersama ketika pada saat yang sama masih kesulitan menata kehidupanku sendiri.",
+    "I had learned to share responsibility with others while I was still struggling to get my own life in order."
+  ],
+  "bab-9": [
+    "kehidupan tidak berhenti menungguku pulih",
+    "life did not stop to wait for me to recover"
+  ],
+  "bab-10": [
+    "akan menjadi siapa diriku ketika akhirnya sampai di sana",
+    "who I would be when I got there"
+  ],
+  "bab-11": [
+    "aku masih memiliki hari ini untuk memperbaiki sesuatu, sekecil apa pun",
+    "I still have today to make something better, however small"
+  ],
+  "bab-12": [
+    "aku ingin terlebih dahulu menata kehidupan dalam diriku sendiri",
+    "I want to put my own life in order"
+  ],
+  "epilog": [
+    "ceritaku belum selesai.",
+    "my story is not over yet."
+  ],
+  "doa": [
+    "menerima masa lalu tanpa terus hidup dalam penyesalan",
+    "accept the past without living in regret"
+  ],
+  "catatan-penulis": [
+    "Kini, aku kembali melanjutkan cerita yang masih menungguku di luar buku ini.",
+    "Now I return to the story that is still waiting for me outside this book."
+  ]
+};
+
+function renderKeyPassage(text: string, slug: string, language: BookLanguage): ReactNode {
+  const passage = KEY_PASSAGES[slug]?.[language === 'id' ? 0 : 1];
+  if (!passage) return text;
+  let index = text.indexOf(passage);
+  let length = passage.length;
+  if (index < 0) {
+    // A page break may divide a highlighted passage; preserve readable emphasis
+    // on its substantial beginning or ending without altering the text.
+    const words = passage.split(' ');
+    for (let n = words.length - 1; n >= 3; n--) {
+      const prefix = words.slice(0, n).join(' ');
+      const suffix = words.slice(-n).join(' ');
+      if (text.endsWith(prefix)) { index = text.length - prefix.length; length = prefix.length; break; }
+      if (text.startsWith(suffix)) { index = 0; length = suffix.length; break; }
+    }
+  }
+  if (index < 0) return text;
+  return <>{text.slice(0, index)}<mark className="br-key-passage">{text.slice(index, index + length)}</mark>{text.slice(index + length)}</>;
+}
+
 const BOOK_READER_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 
@@ -685,6 +783,10 @@ const BOOK_READER_CSS = `
   margin-block-end: 0;
 }
 .br-printed-contents > p:first-child { margin-block-end: 0; }
+.br-key-passage { color: #75492e; background: transparent; text-decoration: underline; text-decoration-color: #ac7952; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-skip-ink: auto; }
+html.dark .br-key-passage { color: #e7c393; text-decoration-color: #c69c6b; }
+.br-prose-left p.br-reflective-question { text-align: left; text-indent: 0; font-style: italic; color: #75492e; border-inline-start: 2px solid #ac7952; padding-inline-start: 9px; }
+html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inline-start-color: #c69c6b; }
 .br-printed-contents > p { text-align: left; text-indent: 0; line-height: 1.5; }
 .br-printed-contents .br-toc-entry { font-size: inherit; line-height: 1.5; }
 
@@ -1146,7 +1248,7 @@ export default function BookReaderPage({
   const contentsText = (text: string, slug: string) => {
     if (isPhone && slug === 'daftar-isi') return text;
     const pageNumber = slug === 'daftar-isi' ? tocPageNumbers.get(text) : undefined;
-    if (pageNumber === undefined) return text;
+    if (pageNumber === undefined) return slug === 'daftar-isi' ? text : renderKeyPassage(text, slug, language);
     const chapterEntry = /^(?:Bab|Chapter) ([IVX]+): (.+)$/.exec(text);
     const sectionEntry = !chapterEntry ? /^([^:]+): (.+)$/.exec(text) : null;
     const entryLabel = chapterEntry ? (language === 'en' ? 'CHAPTER ' : 'BAB ') + chapterEntry[1] : '';
@@ -1907,7 +2009,7 @@ export default function BookReaderPage({
                 return (
                   <p
                     key={`${page.chapterSlug}-q-${idx}`}
-                    className="br-display-serif py-1 text-left text-[1.12em] font-medium italic tracking-[0.005em]"
+                    className="br-reflective-question text-left text-[1em] font-medium italic"
                   >
                     {contentsText(block.text, page.chapterSlug)}
                   </p>
@@ -2059,7 +2161,7 @@ export default function BookReaderPage({
               return (
                 <p
                   key={`${chapter.slug}-q-${idx}`}
-                  className="br-display-serif py-1.5 text-left text-[1.18em] font-medium italic tracking-[0.005em]"
+                  className="br-reflective-question text-left text-[1em] font-medium italic"
                 >
                   {contentsText(block.text, chapter.slug)}
                 </p>
