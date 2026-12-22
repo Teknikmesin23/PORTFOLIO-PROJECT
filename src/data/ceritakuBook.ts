@@ -955,15 +955,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Aku tidak menulis buku ini untuk membereskan masa lalu. Ada hal-hal yang baru bisa kupahami setelah jaraknya cukup jauh, dan ada juga yang sampai sekarang belum selesai kupahami. Menuliskannya membuatku berani menengok ke belakang tanpa merasa harus kembali menjadi orang yang dulu."
+        "text": "Menuliskan buku ini menjadi kesempatan bagiku untuk kembali melihat perjalanan yang selama ini kujalani, mulai dari masa kecil hingga penghujung tahun 2026. Tidak semua bagian mudah untuk kuceritakan, terutama ketika harus mengingat seseorang yang telah berpulang, sebuah hubungan yang tidak lagi dapat kulanjutkan, dan berbagai keputusan yang pernah membawaku pada kegagalan. Namun, aku tidak ingin menyimpan seluruh pengalaman itu hanya sebagai sebuah beban. Melalui tulisan ini, aku ingin mengingat bahwa setiap bagian dari kehidupan telah membentuk diriku hari ini, termasuk bagian-bagian yang masih ingin kuperbaiki. Buku ini bukan kisah tentang seseorang yang telah berhasil mencapai segalanya, melainkan tentang seseorang yang masih belajar memahami arti kehidupan dan keberanian untuk melanjutkannya."
       },
       {
         "kind": "text",
-        "text": "Bagian tentang Ibu paling sulit kututup. Setiap kali sampai di ujung halaman, rasanya masih ada yang ingin kuceritakan kepadanya. Barangkali nanti akan selalu begitu. Kalau selama membaca kamu sempat teringat pada seseorang yang ingin kamu ajak bicara lagi, aku senang kita bisa berhenti sejenak di tempat yang sama."
+        "text": "Kepada siapa pun yang telah meluangkan waktu untuk membaca hingga halaman ini, aku mengucapkan terima kasih. Mungkin ada bagian dari ceritaku yang mengingatkanmu pada perjalananmu sendiri, pada seseorang yang pernah hadir, impian yang belum terwujud, atau masa ketika kamu harus belajar memulai kembali. Jika demikian, semoga tulisan ini dapat menemanimu sejenak dan mengingatkan bahwa kita tidak harus menunggu kehidupan menjadi sempurna untuk tetap memiliki harapan. Aku menyadari bahwa tidak semua pengalaman manusia dapat dipahami dengan cara yang sama, tetapi aku berharap kisah sederhana ini mampu meninggalkan sesuatu yang baik bagi siapa pun yang membacanya."
       },
       {
         "kind": "text",
-        "text": "Terima kasih sudah membaca sampai di sini. Buku ini kuterbitkan sendiri sebagai edisi digital pertama (© 2026 Ananda Nur Daffa Zain). Untuk sekarang, aku menutup halaman ini dan melanjutkan apa yang belum selesai kujalani."
+        "text": "Sebagai karya yang kutulis dan kuterbitkan secara independen, buku ini menjadi catatan pribadi atas perjalanan yang pernah kujalani hingga akhir tahun 2026. Aku menyadari masih banyak kekurangan dalam tulisan ini, sebagaimana masih banyak hal yang perlu kupelajari dalam kehidupan. Pada akhirnya, aku ingin menutup halaman ini dengan rasa syukur kepada Allah, doa untuk orang-orang yang kusayangi, dan harapan agar hari-hari yang akan datang membawa kami menuju kehidupan yang lebih baik. Terima kasih telah menemani perjalanan ini. Kini, aku kembali melanjutkan cerita yang masih menungguku di luar buku ini."
       },
       {
         "kind": "signature-space",
