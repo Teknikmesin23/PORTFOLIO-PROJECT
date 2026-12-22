@@ -415,7 +415,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
     : viewportWidth >= 768 ? makeProseLineMeasure(singleProseWidth, 14.8, language)
     : { dispose: () => {} };
   const measureProse = 'measure' in measurement ? measurement.measure : undefined;
-  const canJustifyTail = 'canJustifyTail' in measurement ? measurement.canJustifyTail : undefined;
+  const canJustifyTail = undefined;
   try {
   const fittedSpread = {
     ...SPREAD_PROFILE,
@@ -705,7 +705,8 @@ const BOOK_READER_CSS = `
 }
 
 .br-prose-left p.br-paragraph-continues {
-  text-align-last: justify;
+  /* The continuing fragment keeps natural word gaps on its final line. */
+  text-align-last: start;
 }
 
 .br-prose-left p.br-paragraph-start {
