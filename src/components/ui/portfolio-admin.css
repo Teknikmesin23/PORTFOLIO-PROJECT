@@ -484,3 +484,18 @@
  .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts){gap:1px!important}
  .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger{height:25px!important;min-height:25px!important;max-height:25px!important}
 }
+
+/* Split View follows pointer directly. Release uses a short, spring-like snap. */
+@media(min-width:901px){
+ .pa-shell .pa-layout.pa-resizing:not(.pa-no-preview){grid-template-columns:var(--pa-nav-measure) minmax(0,var(--pa-live-width,var(--pa-editor-width,29%))) 14px minmax(0,1fr)!important;transition:none!important}
+ .pa-shell .pa-layout.pa-resizing:not(.pa-no-preview) .pa-main,.pa-shell .pa-layout.pa-resizing:not(.pa-no-preview) .pa-site-preview{min-width:0!important;overflow:hidden!important}
+ .pa-shell .pa-layout:not(.pa-resizing){transition:grid-template-columns .28s cubic-bezier(.17,.82,.26,1)}
+ .pa-shell .pa-splitter{position:relative;cursor:col-resize;border-radius:999px;touch-action:none;background:transparent;transition:background .14s}
+ .pa-shell .pa-splitter span{width:5px;height:39px;border-radius:999px;background:var(--pa-glass-control);border:1px solid var(--pa-glass-edge);box-shadow:var(--pa-glass-shine),0 1px 5px #0002;transition:height .18s cubic-bezier(.2,.75,.3,1),width .15s,background .15s,box-shadow .15s}
+ .pa-shell .pa-splitter:hover span,.pa-shell .pa-splitter:focus-visible span,.pa-shell .pa-resizing .pa-splitter span{width:8px;height:54px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--bg-surface)),color-mix(in srgb,var(--accent-soft) 75%,var(--bg-surface)));border-color:var(--pa-glass-selected-line);box-shadow:var(--pa-glass-shine),0 3px 12px -3px #ff482945}
+ .pa-shell .pa-splitter:hover,.pa-shell .pa-resizing .pa-splitter{background:color-mix(in srgb,var(--accent-soft) 42%,transparent)}
+ .pa-shell .pa-quicknav button,.pa-shell .pa-shortcuts button{transition:background .17s ease,border-color .17s ease,box-shadow .17s ease,transform .17s cubic-bezier(.2,.75,.25,1)}
+ .pa-shell :is(.pa-quicknav,.pa-shortcuts) button[aria-pressed=true]{background:var(--pa-glass-selected);box-shadow:var(--pa-glass-shine),0 6px 16px -12px color-mix(in srgb,var(--accent) 65%,transparent);border-radius:12px}
+ .pa-shell :is(.pa-quicknav,.pa-shortcuts) button:active{transform:scale(.98)}
+}
+@media(prefers-reduced-motion:reduce){.pa-shell .pa-layout,.pa-shell .pa-splitter span,.pa-shell .pa-quicknav button,.pa-shell .pa-shortcuts button{transition:none!important}}
