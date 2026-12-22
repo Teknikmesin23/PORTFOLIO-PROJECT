@@ -1540,3 +1540,183 @@ end;
 $$;
 revoke all on function public.owner_consume_moderator_account_budget() from public, anon;
 grant execute on function public.owner_consume_moderator_account_budget() to authenticated;
+
+
+-- Password-only moderator login: canonical moderator profile and server-only budgets.
+alter table public.comment_moderators add column if not exists avatar_url text;
+
+create or replace function public.is_valid_moderator_avatar_url(p_url text)
+returns boolean language sql immutable set search_path = '' as $$
+  select p_url is null or (
+    char_length(p_url) between 9 and 2048
+    and p_url ~* '^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?([/?#].*)?$'
+    and p_url !~ '[[:space:][:cntrl:]<>"]'
+    and strpos(p_url,chr(39))=0
+    and strpos(p_url,chr(92))=0
+  );
+$$;
+revoke all on function public.is_valid_moderator_avatar_url(text) from public,anon,authenticated;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+    where conrelid='public.comment_moderators'::regclass and conname='comment_moderators_avatar_https') then
+    alter table public.comment_moderators add constraint comment_moderators_avatar_https
+      check (public.is_valid_moderator_avatar_url(avatar_url));
+  end if;
+end $$;
+
+create or replace function public.verify_moderator_status()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare canonical_name text; canonical_avatar text;
+begin
+  if auth.uid() is not null and not public.is_verified_admin() then
+    select m.display_name,m.avatar_url into canonical_name,canonical_avatar
+    from public.comment_moderators m
+    join auth.users u on u.id=m.user_id and u.email_confirmed_at is not null
+    where m.user_id=auth.uid();
+  end if;
+  return jsonb_build_object('is_moderator',canonical_name is not null,
+    'display_name',canonical_name,'avatar_url',canonical_avatar);
+end;
+$$;
+revoke all on function public.verify_moderator_status() from public,anon;
+grant execute on function public.verify_moderator_status() to authenticated;
+
+create or replace function public.moderator_update_own_profile(p_display_name text,p_avatar_url text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  clean_name text:=btrim(coalesce(p_display_name,''));
+  clean_avatar text:=nullif(btrim(coalesce(p_avatar_url,'')),'');
+  updated public.comment_moderators;
+begin
+  if auth.uid() is null or public.is_verified_admin() then
+    raise exception 'Forbidden: moderator verification required' using errcode='42501';
+  end if;
+  if char_length(clean_name) not between 1 and 80
+    or lower(clean_name) in ('developer project','admin','owner','moderator')
+    or not public.is_valid_moderator_avatar_url(clean_avatar) then
+    raise exception 'Invalid moderator display name or avatar URL' using errcode='22023';
+  end if;
+  update public.comment_moderators m
+  set display_name=clean_name,avatar_url=clean_avatar,updated_at=now()
+  where m.user_id=auth.uid() and exists (
+    select 1 from auth.users u where u.id=m.user_id and u.email_confirmed_at is not null
+  )
+  returning m.* into updated;
+  if not found then
+    raise exception 'Forbidden: moderator verification required' using errcode='42501';
+  end if;
+  return jsonb_build_object('is_moderator',true,'display_name',updated.display_name,'avatar_url',updated.avatar_url);
+end;
+$$;
+revoke all on function public.moderator_update_own_profile(text,text) from public,anon;
+grant execute on function public.moderator_update_own_profile(text,text) to authenticated;
+
+create or replace function public.moderator_reply_comment(p_message text,p_parent_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  canonical_name text;
+  canonical_avatar text;
+  target_row public.comments;
+  root_id uuid;
+  inserted_row public.comments;
+begin
+  if auth.uid() is null or public.is_verified_admin() then
+    raise exception 'Forbidden: moderator verification required' using errcode='42501';
+  end if;
+  select m.display_name,m.avatar_url into canonical_name,canonical_avatar
+  from public.comment_moderators m
+  join auth.users u on u.id=m.user_id and u.email_confirmed_at is not null
+  where m.user_id=auth.uid()
+  for share of m;
+  if canonical_name is null then
+    raise exception 'Forbidden: moderator verification required' using errcode='42501';
+  end if;
+  if p_parent_id is null or p_message is null or char_length(btrim(p_message))<1 or char_length(p_message)>1000 then
+    raise exception 'Invalid reply or parent comment' using errcode='22023';
+  end if;
+  select * into target_row from public.comments where id=p_parent_id for share;
+  if not found or target_row.is_deleted then
+    raise exception 'Target comment not available' using errcode='22023';
+  end if;
+  root_id:=coalesce(target_row.parent_id,target_row.id);
+  if root_id<>target_row.id then
+    perform 1 from public.comments where id=root_id and parent_id is null and not is_deleted for share;
+    if not found then raise exception 'Target comment thread not available' using errcode='22023'; end if;
+  end if;
+  insert into public.comments(parent_id,reply_to_author,is_deleted,is_admin,is_moderator,is_pinned,pinned_at,author_name,message,avatar_url)
+  values(root_id,target_row.author_name,false,false,true,false,null,canonical_name,p_message,canonical_avatar)
+  returning * into inserted_row;
+  return jsonb_build_object('comment',to_jsonb(inserted_row),'server_now',now());
+end;
+$$;
+revoke all on function public.moderator_reply_comment(text,uuid) from public,anon;
+grant execute on function public.moderator_reply_comment(text,uuid) to authenticated;
+
+-- This RPC is accessible only to the trusted server with a service-role credential.
+-- A null result means there is no exactly-one eligible confirmed moderator account.
+create or replace function public.moderator_login_target()
+returns text language sql stable security definer set search_path = '' as $$
+  select case when count(*)=1 then min(u.email) else null end
+  from public.comment_moderators m
+  join auth.users u on u.id=m.user_id
+  where u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+    and not exists(select 1 from public.admin_users a where a.user_id=m.user_id);
+$$;
+revoke all on function public.moderator_login_target() from public,anon,authenticated,service_role;
+grant execute on function public.moderator_login_target() to service_role;
+
+create table if not exists public.moderator_login_budget (
+  fingerprint text primary key check (fingerprint='global' or fingerprint ~ '^[a-f0-9]{64}$'),
+  window_started_at timestamptz not null,
+  attempts integer not null check(attempts between 0 and 30),
+  updated_at timestamptz not null
+);
+alter table public.moderator_login_budget enable row level security;
+revoke all on public.moderator_login_budget from public,anon,authenticated,service_role;
+create index if not exists moderator_login_budget_updated_idx on public.moderator_login_budget(updated_at);
+
+create or replace function public.consume_moderator_login_budget(p_fingerprint text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  attempt_time timestamptz:=clock_timestamp();
+  global_row public.moderator_login_budget;
+  fingerprint_row public.moderator_login_budget;
+  global_count integer;
+  fingerprint_count integer;
+  global_window timestamptz;
+  fingerprint_window timestamptz;
+begin
+  -- Accept only a server-generated SHA-256 lowercase hex fingerprint. No raw IP, email or password.
+  if p_fingerprint is null or p_fingerprint !~ '^[a-f0-9]{64}$' then return false; end if;
+  insert into public.moderator_login_budget(fingerprint,window_started_at,attempts,updated_at)
+    values('global',attempt_time,0,attempt_time) on conflict(fingerprint) do nothing;
+  -- Every call locks the global row first: no cross-fingerprint race or reversed lock order.
+  select * into global_row from public.moderator_login_budget where fingerprint='global' for update;
+  attempt_time:=clock_timestamp();
+  -- Bounded per-call cleanup; never delete or replace the global lock row.
+  delete from public.moderator_login_budget
+    where fingerprint in (select fingerprint from public.moderator_login_budget
+      where fingerprint<>'global' and updated_at<attempt_time-interval '24 hours'
+      order by updated_at limit 100);
+  global_window:=case when global_row.window_started_at<=attempt_time-interval '10 minutes'
+    then attempt_time else global_row.window_started_at end;
+  global_count:=case when global_window=attempt_time then 0 else global_row.attempts end;
+  if global_count>=30 then return false; end if;
+  insert into public.moderator_login_budget(fingerprint,window_started_at,attempts,updated_at)
+    values(p_fingerprint,attempt_time,0,attempt_time) on conflict(fingerprint) do nothing;
+  select * into fingerprint_row from public.moderator_login_budget where fingerprint=p_fingerprint for update;
+  fingerprint_window:=case when fingerprint_row.window_started_at<=attempt_time-interval '10 minutes'
+    then attempt_time else fingerprint_row.window_started_at end;
+  fingerprint_count:=case when fingerprint_window=attempt_time then 0 else fingerprint_row.attempts end;
+  if fingerprint_count>=5 then return false; end if;
+  update public.moderator_login_budget set window_started_at=global_window,
+    attempts=global_count+1,updated_at=attempt_time where fingerprint='global';
+  update public.moderator_login_budget set window_started_at=fingerprint_window,
+    attempts=fingerprint_count+1,updated_at=attempt_time where fingerprint=p_fingerprint;
+  return true;
+end;
+$$;
+revoke all on function public.consume_moderator_login_budget(text) from public,anon,authenticated,service_role;
+grant execute on function public.consume_moderator_login_budget(text) to service_role;
