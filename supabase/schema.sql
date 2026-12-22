@@ -1251,3 +1251,38 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.get_reading_archive_config() from public;
 grant execute on function public.get_reading_archive_config() to anon, authenticated;
+
+
+-- Portfolio content administration. Existing static content stays the immutable default.
+create table if not exists public.portfolio_content_config (
+  group_key text not null check (group_key ~ '^[a-zA-Z0-9:_-]{1,120}$'),
+  entry_id text not null check (entry_id ~ '^[a-zA-Z0-9:_.-]{1,180}$'),
+  status text not null default 'visible' check (status in ('visible','hidden','deleted')),
+  sort_order integer check (sort_order is null or sort_order between 0 and 100000),
+  sort_date timestamptz,
+  created boolean not null default false,
+  metadata jsonb not null default '{}'::jsonb check(jsonb_typeof(metadata)='object' and octet_length(metadata::text)<=100000),
+  localized jsonb not null default '{}'::jsonb check(jsonb_typeof(localized)='object' and octet_length(localized::text)<=100000),
+  updated_at timestamptz not null default now(),
+  primary key(group_key,entry_id)
+);
+alter table public.portfolio_content_config enable row level security;
+revoke all on public.portfolio_content_config from anon,authenticated;
+grant select,insert,update on public.portfolio_content_config to authenticated;
+drop policy if exists "Verified admin reads portfolio content" on public.portfolio_content_config;
+create policy "Verified admin reads portfolio content" on public.portfolio_content_config for select to authenticated using ((select public.is_verified_admin()));
+drop policy if exists "Verified admin inserts portfolio content" on public.portfolio_content_config;
+create policy "Verified admin inserts portfolio content" on public.portfolio_content_config for insert to authenticated with check ((select public.is_verified_admin()));
+drop policy if exists "Verified admin updates portfolio content" on public.portfolio_content_config;
+create policy "Verified admin updates portfolio content" on public.portfolio_content_config for update to authenticated using ((select public.is_verified_admin())) with check ((select public.is_verified_admin()));
+create or replace function public.get_portfolio_content_config()
+returns table(group_key text,entry_id text,status text,sort_order integer,sort_date timestamptz,created boolean,metadata jsonb,localized jsonb)
+language sql stable security definer set search_path='' as $$
+select c.group_key,c.entry_id,c.status,c.sort_order,c.sort_date,c.created,
+case when c.status='visible' then c.metadata else '{}'::jsonb end,
+case when c.status='visible' then c.localized else '{}'::jsonb end
+from public.portfolio_content_config c
+where c.status='visible' or not c.created;
+$$;
+revoke all on function public.get_portfolio_content_config() from public;
+grant execute on function public.get_portfolio_content_config() to anon,authenticated;

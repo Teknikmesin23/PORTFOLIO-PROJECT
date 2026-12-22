@@ -1368,7 +1368,7 @@ const FeaturedBook = () => {
   // Vars
   const turnActive = finePointer && !reduceMotion
   const { delays } = MOTION
-  const book = BOOKS[index]
+  const book = BOOKS[index % BOOKS.length]
   const CoverArt = COVER_ART[book.art as keyof typeof COVER_ART]
 
   // The cover's colours, handed to the book's CSS so one set of styles draws every cover

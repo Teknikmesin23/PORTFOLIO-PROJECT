@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FileText, Mail, MessageCircle, Search, X } from 'lucide-react';
+import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { useLocale } from '@/src/context/PreferencesContext';
 import {
   filterCountryOptions,
@@ -48,6 +49,7 @@ export default function ContactSection({
   onViewCv
 }: ContactSectionProps) {
   const { language, t } = useLocale();
+  const managed=usePortfolioManagement();
   const [name, setName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [countryCode, setCountryCode] = useState('');
@@ -393,28 +395,28 @@ export default function ContactSection({
     {
       id: 'github',
       label: t.contact.socialLabels.github,
-      href: AUTHOR_PROFILE.githubUrl,
+      href: managed.field('biography','profile','githubUrl',AUTHOR_PROFILE.githubUrl),
       iconSrc: '/icons/github.svg',
       invertInDark: true
     },
     {
       id: 'orcid',
       label: t.contact.socialLabels.orcid,
-      href: AUTHOR_PROFILE.orcidUrl,
+      href: managed.field('biography','profile','orcidUrl',AUTHOR_PROFILE.orcidUrl),
       iconSrc: '/icons/orcid.svg',
       invertInDark: false
     },
     {
       id: 'linkedin',
       label: t.contact.socialLabels.linkedin,
-      href: AUTHOR_PROFILE.linkedinUrl,
+      href: managed.field('biography','profile','linkedinUrl',AUTHOR_PROFILE.linkedinUrl),
       iconSrc: '/icons/linkedin.svg',
       invertInDark: false
     },
     {
       id: 'instagram',
       label: t.contact.socialLabels.instagram,
-      href: AUTHOR_PROFILE.instagramUrl,
+      href: managed.field('biography','profile','instagramUrl',AUTHOR_PROFILE.instagramUrl),
       iconSrc: '/icons/instagram.svg',
       invertInDark: false
     }
