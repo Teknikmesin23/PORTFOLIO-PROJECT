@@ -807,3 +807,15 @@
 .pa-shell .pc-inbox .pc-message.pc-message-pinned{position:relative;padding-right:30px}
 .pa-shell .pc-inbox .pc-bubble-pin{position:absolute;right:9px;top:9px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-text);line-height:1}
 .pa-shell .pc-inbox .pc-list-pin{display:inline-flex;flex:none;color:var(--accent-text);margin:0;line-height:1}
+
+/* Strong but restrained authenticated-owner avatar ring, private studio only. */
+.pa-shell .pc-mail .pc-owner .pc-avatar,.pa-shell .pc-mail .pc-owner-thread .pc-avatar{border:2px solid rgba(255,153,79,.85);background:linear-gradient(var(--bg-surface),var(--bg-surface)) padding-box,conic-gradient(from 45deg,#ff4829,#facc15,#fb7185,#ff4829) border-box;box-shadow:0 0 0 1px #f59e0b40,0 0 12px -4px #f59e0b80}
+
+/* Cohesive iMessage glass conversation bubbles with role-specific accent material. */
+.pa-shell .pc-mail .pc-conversation .pc-message{padding:11px 14px;max-width:min(85%,620px);font-size:13px;line-height:1.58;color:var(--text-ink);border-radius:16px 16px 16px 5px;border:1px solid var(--pa-glass-line);box-shadow:var(--pa-glass-shine),0 5px 12px -9px #0004}
+.pa-shell .pc-mail .pc-conversation .pc-owner .pc-message{border-radius:16px 16px 5px 16px}
+.pa-shell .pc-mail .pc-guest .pc-message:not(.pc-muted){background:var(--pa-glass-control)}
+.pa-shell .pc-mail .pc-moderator .pc-message:not(.pc-muted){background:linear-gradient(155deg,#f0fdf9,#def4ee);border-color:#71b9aa;color:var(--text-ink);box-shadow:var(--pa-glass-shine),0 6px 15px -12px #0d9488}
+.dark .pa-shell .pc-mail .pc-moderator .pc-message:not(.pc-muted){background:linear-gradient(155deg,#213e3d,#1c3233);border-color:#408f83;color:var(--text-ink)}
+.pa-shell .pc-mail .pc-moderator .pc-avatar{border:1px solid #0d9488;box-shadow:0 0 0 1px #0d948830}
+@media(max-width:500px){.pa-shell .pc-mail .pc-conversation .pc-message{max-width:88%;padding:10px 13px}}

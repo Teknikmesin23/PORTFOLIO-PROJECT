@@ -4,6 +4,7 @@ import React, { useState, useCallback, useEffect, useMemo, useRef } from "react"
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { motion, AnimatePresence } from "motion/react";
 import {
+  BadgeCheck,
   CornerDownRight,
   Loader2,
   MessageCircle,
@@ -1107,8 +1108,8 @@ export function CleanTestimonial({
                                     className="text-[13.5px]"
                                   />
                                 ) : (
-                                  <span className="truncate text-[13.5px] font-bold text-[var(--text-ink)]">
-                                    {reply.authorName}
+                                  <span className="inline-flex items-center gap-1 truncate text-[13.5px] font-bold text-[var(--text-ink)]">
+                                    {reply.authorName}{reply.isModerator&&<span role="img" title="Verified moderator" aria-label="Verified moderator"><BadgeCheck size={15} fill="#0d9488" stroke="#fff" aria-hidden="true"/></span>}
                                   </span>
                                 )}
 
@@ -1129,6 +1130,8 @@ export function CleanTestimonial({
                                     label={labels.adminRoleLabel}
                                     compact
                                   />
+                                ) : reply.isModerator ? (
+                                  <span className="inline-flex items-center rounded-full border border-teal-600/30 bg-teal-500/10 px-2 py-0.5 text-[10px] font-semibold text-teal-800 dark:text-teal-300">Moderator</span>
                                 ) : (
                                   <VisitorRoleChip
                                     label={labels.visitorRoleLabel}

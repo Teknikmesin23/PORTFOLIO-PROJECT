@@ -50,6 +50,7 @@ export function isSupabaseConfigured(): boolean {
 let cachedClient: SupabaseClient | null = null;
 let cachedConfigKey = '';
 let v2CommentsSchemaMissing = false;
+let moderatorColumnMissing = false;
 let statsRpcUnavailable = false;
 
 function isMissingColumnError(err: { code?: string; message?: string } | null): boolean {
@@ -97,6 +98,7 @@ export function getSupabaseClient(): SupabaseClient | null {
     });
     cachedConfigKey = key;
     v2CommentsSchemaMissing = false;
+    moderatorColumnMissing = false;
     statsRpcUnavailable = false;
   }
   return cachedClient;
@@ -183,6 +185,12 @@ export async function fetchVisitorComments(): Promise<VisitorComment[]> {
     return [];
   }
 
+  if(!moderatorColumnMissing){
+    const {rows,error}=await fetchAllCommentPages((from,to)=>client.from(COMMENTS_TABLE).select('id, parent_id, reply_to_author, is_deleted, is_admin, is_moderator, is_pinned, pinned_at, author_name, message, avatar_url, reactions, created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to));
+    if(!error)return rows.map(row=>normalizeCommentRecord(row as CommentRow));
+    if(!isMissingColumnError(error))throw new Error(error.message??'Failed to fetch comments');
+    moderatorColumnMissing=true;
+  }
   if (!v2CommentsSchemaMissing) {
     const { rows, error } = await fetchAllCommentPages((from, to) =>
       client

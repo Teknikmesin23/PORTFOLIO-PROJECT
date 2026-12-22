@@ -123,7 +123,7 @@ export default function ModeratorPage() {
   const moderatorIds = useMemo(() => new Set(rows.filter((row) => row.is_moderator === true && !row.is_deleted).map((row) => row.id)), [rows]);
   const selected = threads.find((thread) => thread.root.id === selectedId) ?? threads[0] ?? null;
   const selectedComments = selected ? [selected.root, ...selected.replies] : [];
-  const replyTarget = selectedComments.find((comment) => comment.id === targetId && !comment.isDeleted) ?? selectedComments.find((comment) => !comment.isDeleted) ?? null;
+  const replyTarget = selected?.root.isDeleted ? null : (selectedComments.find((comment) => comment.id === targetId && !comment.isDeleted) ?? selectedComments.find((comment) => !comment.isDeleted) ?? null);
 
   useEffect(() => {
     // Never carry a draft to a different reply target after a public comment is removed or reordered.
@@ -300,7 +300,7 @@ export default function ModeratorPage() {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="break-words text-sm font-bold">{comment.authorName}</span>
-            {!comment.isDeleted && (comment.isAdmin || moderatorIds.has(comment.id)) && (
+            {!comment.isDeleted && !selected?.root.isDeleted && (comment.isAdmin || moderatorIds.has(comment.id)) && (
               <span className="font-ea-mono rounded-full border border-[var(--border-line)] px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[var(--accent-text)] uppercase">
                 {comment.isAdmin ? copy.admin : copy.moderator}
               </span>

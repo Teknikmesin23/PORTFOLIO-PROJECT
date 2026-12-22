@@ -27,6 +27,7 @@ export interface VisitorComment {
   replyToAuthor: string | null;
   isDeleted: boolean;
   isAdmin: boolean;
+  isModerator?: boolean;
   isPinned: boolean;
   pinnedAt: string | null;
   authorName: string;
@@ -42,6 +43,7 @@ export interface CommentRow {
   reply_to_author?: string | null;
   is_deleted?: boolean | null;
   is_admin?: boolean | null;
+  is_moderator?: boolean | null;
   is_pinned?: boolean | null;
   pinned_at?: string | null;
   author_name: string;
@@ -445,6 +447,7 @@ export function normalizeCommentRecord(row: CommentRow): VisitorComment {
     replyToAuthor: row.reply_to_author ? String(row.reply_to_author).trim() || null : null,
     isDeleted,
     isAdmin,
+    isModerator: !isDeleted&&!isAdmin&&row.is_moderator===true,
     isPinned,
     pinnedAt: isPinned && row.pinned_at ? String(row.pinned_at) : null,
     authorName: String(row.author_name ?? '').trim(),
