@@ -543,7 +543,8 @@ html.dark .br-chapter-kicker { color: #c6a878; }
 .br-chapter-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
   text-wrap: balance;
 }
 .br-chapter-ornament {
@@ -1676,7 +1677,7 @@ export default function BookReaderPage({
               {page.chapterSlug !== 'daftar-isi' && <p className="br-chapter-kicker text-[9px]">
                 {localizedChapter.label}
               </p>}
-              <h2 className="br-chapter-title mx-auto mt-1.5 max-w-[24ch] text-[24px] leading-[1.12] sm:text-[27px]">
+              <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-[23px] leading-[1.12] sm:text-[25px]">
                 {page.chapterTitle}
               </h2>
               {page.chapterSubtitle && (
@@ -1826,7 +1827,7 @@ export default function BookReaderPage({
           </div>
 
           {chapter.slug !== 'daftar-isi' && <p className="br-chapter-kicker mt-2 text-center text-[11px]">{localized.label}</p>}
-          <h2 className="br-chapter-title mx-auto mt-2 max-w-[23ch] text-center text-[30px] leading-[1.12] text-[var(--text-ink)] sm:text-[37px]">
+          <h2 className="br-chapter-title mx-auto mt-2 max-w-[29ch] text-center text-[28px] leading-[1.12] text-[var(--text-ink)] sm:text-[35px]">
             {chapter.title}
           </h2>
           {chapter.subtitle && (
