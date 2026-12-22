@@ -1,9 +1,12 @@
+import FlagIcon from '@/src/components/ui/FlagIcon';
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { ARCHIVE_LANGUAGES, localValue, safeArchiveUrl, type ArchiveCatalogEntry, type ArchiveConfigRow, type ArchiveMetadata, type ManagedCategory, type SortMode, type useManagedArchive } from '@/src/utils/managedArchive';
 import type { SupportedLanguage } from '@/src/utils/portfolio';
 
 type Props={startOpen?:boolean;onChange?:()=>void;catalog:ArchiveCatalogEntry[]; manager:ReturnType<typeof useManagedArchive>; language:SupportedLanguage; originalFor:(id:string,locale:SupportedLanguage)=>(ArchiveCatalogEntry & {body?:string})|undefined};
+const countryCodes:Record<SupportedLanguage,string>={en:'UK',id:'ID','zh-CN':'CN',ja:'JP',ko:'KR',ru:'RU'};
+const languageNames:Record<SupportedLanguage,string>={en:'English',id:'Bahasa Indonesia','zh-CN':'中文',ja:'日本語',ko:'한국어',ru:'Русский'};
 const categories:ManagedCategory[]=['books','journal','berkshire','notes'];
 const labels={books:'Books / E-books',journal:'Journal articles',berkshire:'Berkshire letters',notes:'Personal notes'};
 const modes:Record<SortMode,string>={default:'Original order',manual:'Manual order',newest:'Date / time · newest first',oldest:'Date / time · oldest first',title:'Title A–Z'};
@@ -78,7 +81,7 @@ export default function ArchiveManagerPanel({catalog,manager,language,originalFo
       {(notice||error)&&<p role={error?'alert':'status'} className={'rounded-xl border p-3 text-sm '+(error?'border-red-500/40 text-red-600':'border-emerald-500/40 text-emerald-600')}>{error||notice}</p>}
       {draft&&editing&&<div className="rounded-2xl border border-[var(--border-line)] p-4 space-y-3">
         <div className="flex items-center justify-between"><h4 className="font-bold">{editing.title||'New entry'}</h4><button className={button} onClick={()=>{setEditing(null);setDraft(null);}}><X size={15}/> Cancel</button></div>
-        <div className="flex flex-wrap gap-2">{ARCHIVE_LANGUAGES.map(l=><button key={l} className={button+(locale===l?' bg-[var(--accent-btn)] text-white':'')} onClick={()=>setLocale(l)}>{l}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{ARCHIVE_LANGUAGES.map(l=><button key={l} className={button+(locale===l?' bg-[var(--accent-btn)] text-white':'')} aria-label={languageNames[l]} title={languageNames[l]} aria-pressed={locale===l} onClick={()=>setLocale(l)}><FlagIcon code={l}/>{countryCodes[l]}</button>)}</div>
         <p className="text-xs text-[var(--text-muted)]">Original content is shown in the fields as a placeholder. Leave an override empty to keep the original text for that language.</p>
         <label className="block text-xs">Display title ({locale})<input className={field} value={draft.metadata.title?.[locale]||''} placeholder={original?.title||example.title} onChange={e=>localized('title',e.target.value)}/></label>
         <label className="block text-xs">Description ({locale})<textarea rows={3} className={field} value={draft.metadata.description?.[locale]||''} placeholder={original?.description||example.description} onChange={e=>localized('description',e.target.value)}/></label>
