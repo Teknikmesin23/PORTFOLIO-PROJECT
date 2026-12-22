@@ -319,6 +319,7 @@ function JournalCover({doc, compact = false}: {doc: JournalDoc; compact?: boolea
 
 const ORIGINAL_JOURNAL_PDF: Record<string,string> = {"6709":"https://jurnal.polines.ac.id/index.php/rekayasa/article/download/6709/110049/123899","7558":"https://e-jurnal.pnl.ac.id/polimesin/article/viewFile/7558/5776"};
 const ORIGINAL_PDF_COPY: Record<SupportedLanguage,string> = {"en":"Original PDF","id":"PDF asli","zh-CN":"原始 PDF","ja":"原本 PDF","ko":"원본 PDF","ru":"Оригинал PDF"};
+const JOURNAL_PDF_STATUS: Record<SupportedLanguage,{loading:string;unavailable:string;retry:string;source:string}> = {"en":{"loading":"Loading the official PDF…","unavailable":"The publisher is not responding right now.","retry":"Try again","source":"Open publication"},"id":{"loading":"Memuat PDF resmi…","unavailable":"Server penerbit sedang tidak dapat diakses.","retry":"Coba lagi","source":"Buka publikasi"},"zh-CN":{"loading":"正在加载官方 PDF…","unavailable":"出版机构的服务器暂时无法访问。","retry":"重试","source":"打开出版页面"},"ja":{"loading":"公式 PDF を読み込み中…","unavailable":"出版社のサーバーに現在接続できません。","retry":"再試行","source":"掲載ページを開く"},"ko":{"loading":"공식 PDF 불러오는 중…","unavailable":"출판사 서버에 현재 연결할 수 없습니다.","retry":"다시 시도","source":"출판 페이지 열기"},"ru":{"loading":"Загрузка официального PDF…","unavailable":"Сервер издателя сейчас недоступен.","retry":"Повторить","source":"Открыть публикацию"}};
 function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:SupportedLanguage;onClose:()=>void}) {
   const ref = useRef<HTMLDialogElement>(null);
   const detail=JOURNAL_DETAIL_COPY[language] || JOURNAL_DETAIL_COPY.en;
@@ -326,6 +327,20 @@ function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:Sup
   const meta=JOURNAL_COVER_META[doc.id];
   const original=ORIGINAL_JOURNAL_PDF[record.articleId];
   const proxy='/api/journal-article?id='+encodeURIComponent(record.articleId);
+  const statusCopy=JOURNAL_PDF_STATUS[language] || JOURNAL_PDF_STATUS.en;
+  const [attempt,setAttempt]=useState(0);
+  const [pdfResult,setPdfResult]=useState<{status:'loading'|'ready'|'error';url?:string}>({status:'loading'});
+  useEffect(()=>{
+    const abort=new AbortController();let url:string|undefined;
+    setPdfResult({status:'loading'});
+    fetch(proxy,{signal:abort.signal}).then(async response=>{
+      if(!response.ok || !response.headers.get('content-type')?.includes('application/pdf')) throw new Error('PDF unavailable');
+      const blob=await response.blob();
+      if(abort.signal.aborted)return;
+      url=URL.createObjectURL(blob);setPdfResult({status:'ready',url});
+    }).catch(()=>{if(!abort.signal.aborted)setPdfResult({status:'error'});});
+    return()=>{abort.abort();if(url)URL.revokeObjectURL(url);};
+  },[proxy,attempt]);
   useEffect(()=>{const dialog=ref.current;if(!dialog)return;const prior=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=prior;};},[]);
   return (
     <dialog ref={ref} data-testid="journal-pdf-reader" aria-labelledby="journal-pdf-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}}
@@ -336,7 +351,15 @@ function JournalPdfReader({doc, language, onClose}: {doc:JournalDoc;language:Sup
           <a href={original} target="_blank" rel="noopener noreferrer" className="liquid-glass-pill-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-full px-3 text-[11px] font-semibold"><ExternalLink className="h-3 w-3" aria-hidden="true"/>{ORIGINAL_PDF_COPY[language]}</a>
           <button type="button" onClick={onClose} autoFocus aria-label={detail[1]} className="liquid-glass-pill-btn inline-flex h-10 w-10 items-center justify-center rounded-full"><X className="h-5 w-5" aria-hidden="true"/></button>
         </header>
-        <iframe src={proxy+'#view=FitH'} title={doc.title} data-testid="journal-pdf-iframe" className="block min-h-0 w-full flex-1 border-0 bg-white" referrerPolicy="no-referrer" />
+        {pdfResult.status==='ready' && pdfResult.url ? <iframe src={pdfResult.url+'#view=FitH'} title={doc.title} data-testid="journal-pdf-iframe" className="block min-h-0 w-full flex-1 border-0 bg-white" referrerPolicy="no-referrer" /> :
+          <div data-testid="journal-pdf-status" role="status" className="grid min-h-0 flex-1 place-items-center p-5 text-center">
+            {pdfResult.status==='loading' ? <div><div aria-hidden="true" className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[var(--border-line)] border-t-[var(--accent)] motion-reduce:animate-none"/><p className="text-sm font-medium">{statusCopy.loading}</p></div> :
+            <div className="max-w-md"><FileText className="mx-auto mb-3 h-8 w-8 text-[var(--accent-text)]" aria-hidden="true"/><p className="text-sm font-medium">{statusCopy.unavailable}</p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <button type="button" onClick={()=>setAttempt(a=>a+1)} className="liquid-glass-pill-btn min-h-10 rounded-full px-4 text-[12px] font-semibold">{statusCopy.retry}</button>
+                <a href={meta.source} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-btn)] px-4 text-[12px] font-semibold text-white">{statusCopy.source}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true"/></a>
+              </div></div>}
+          </div>}
       </div>
     </dialog>
   );
