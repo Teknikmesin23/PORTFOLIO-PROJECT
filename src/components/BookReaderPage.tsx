@@ -72,7 +72,7 @@ const SPREAD_PROFILE: PaginationProfile = {
   headerBaseLines: 3.1,
   signatureLines: 6.4,
   quoteOverheadLines: 1.9,
-  paragraphGapLines: 0.5,
+  paragraphGapLines: 0.65,
   questionGapLines: 0.5,
   titleLineThreshold: 28,
 };
@@ -83,7 +83,7 @@ const MOBILE_PROFILE: PaginationProfile = {
   headerBaseLines: 3.1,
   signatureLines: 6.8,
   quoteOverheadLines: 1.8,
-  paragraphGapLines: 0.5,
+  paragraphGapLines: 0.65,
   questionGapLines: 0.5,
   titleLineThreshold: 24,
 };
@@ -97,7 +97,7 @@ interface BookPageModel {
   chapterSubtitle?: string;
   isChapterStart: boolean;
   isChapterEnd: boolean;
-  blocks: BookParagraphBlock[];
+  blocks: (BookParagraphBlock & { continued?: boolean })[];
   reflectionQuote?: string;
   sectionType?: BookChapter['sectionType'];
 }
@@ -222,7 +222,7 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
             isChapterStart: isStart, isChapterEnd: false,
             blocks: [...currentBlocks, { ...block, text: head }], sectionType: ch.sectionType,
           });
-          const continuingBlock = { ...block, text: tail };
+          const continuingBlock = { ...block, text: tail, continued: true };
           currentBlocks = [continuingBlock];
           currentLines = estimateBlockLines(continuingBlock, profile);
           isStart = false;
@@ -375,12 +375,26 @@ const BOOK_READER_CSS = `
 }
 
 .br-prose-left p {
-  text-align: left;
+  text-align: justify;
+  text-align-last: start;
   overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.br-prose-left p.br-paragraph-start {
+  text-indent: 1.25em;
+}
+
+.br-prose-left p.text-left,
+.br-prose-left p:has([data-testid="book-toc-page-number"]) {
+  text-align: left;
+  text-indent: 0;
 }
 
 [data-testid="book-signature-block"] p {
   text-align: right;
+  text-align-last: right;
+  text-indent: 0;
 }
 
 .br-perspective {
@@ -1421,7 +1435,7 @@ export default function BookReaderPage({
 
           <div
             lang="id"
-            className={`br-prose space-y-2.5 text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
+            className={`br-prose space-y-3 text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
           >
             {page.blocks.map((block, idx) => {
               if (block.kind === 'question') {
@@ -1452,7 +1466,7 @@ export default function BookReaderPage({
               return (
                 <p
                   key={`${page.chapterSlug}-p-${idx}`}
-                  className={`${block.italic ? 'italic' : ''} ${
+                  className={`${block.continued ? '' : 'br-paragraph-start'} ${block.italic ? 'italic' : ''} ${
                     block.bold ? 'font-semibold' : ''
                   }`}
                 >
@@ -1589,7 +1603,7 @@ export default function BookReaderPage({
             return (
               <p
                 key={`${chapter.slug}-p-${idx}`}
-                className={`${block.italic ? 'italic' : ''} ${
+                className={`br-paragraph-start ${block.italic ? 'italic' : ''} ${
                   block.bold ? 'font-semibold' : ''
                 }`}
               >
