@@ -162,12 +162,14 @@ export default function ModeratorPage() {
   const [showPassword,setShowPassword]=useState(false);
   const [loginVerified,setLoginVerified]=useState(false);
   const loginInputRef=useRef<HTMLInputElement>(null);
-  const loginCopy=({en:['Moderator access','Identity verified','Opening Moderator Studio…','Show password','Hide password','Cancel'],id:['Akses moderator','Identitas terverifikasi','Membuka Moderator Studio…','Tampilkan sandi','Sembunyikan sandi','Batal'],'zh-CN':['版主入口','身份已验证','正在打开版主工作室…','显示密码','隐藏密码','取消'],ja:['モデレーターアクセス','本人確認が完了しました','モデレーター画面を開いています…','パスワード表示','パスワード非表示','キャンセル'],ko:['모더레이터 접근','본인 확인 완료','모더레이터 스튜디오를 여는 중…','비밀번호 표시','비밀번호 숨기기','취소'],ru:['Доступ модератора','Личность подтверждена','Открываем студию модератора…','Показать пароль','Скрыть пароль','Отмена']} as const)[language];
+  const loginCopy=({en:['Moderator Verification','Identity verified','Opening Moderator Studio…','Show password','Hide password','Cancel'],id:['Verifikasi Moderator','Identitas terverifikasi','Membuka Moderator Studio…','Tampilkan sandi','Sembunyikan sandi','Batal'],'zh-CN':['版主入口','身份已验证','正在打开版主工作室…','显示密码','隐藏密码','取消'],ja:['モデレーターアクセス','本人確認が完了しました','モデレーター画面を開いています…','パスワード表示','パスワード非表示','キャンセル'],ko:['모더레이터 접근','본인 확인 완료','모더레이터 스튜디오를 여는 중…','비밀번호 표시','비밀번호 숨기기','취소'],ru:['Доступ модератора','Личность подтверждена','Открываем студию модератора…','Показать пароль','Скрыть пароль','Отмена']} as const)[language];
   useEffect(()=>{if(!loginVerified)return;const timer=window.setTimeout(()=>setLoginVerified(false),650);return()=>window.clearTimeout(timer);},[loginVerified]);
   const [recoveryMode,setRecoveryMode]=useState(false);
   const [pinError,setPinError]=useState(false);
+  const [pinShort,setPinShort]=useState(false);
+  const pinLengthText=({en:['PIN is too short.','Maximum 6 digits.'],id:['PIN kurang dari 6 angka.','Maksimal 6 angka.'],'zh-CN':['PIN 不足六位。','最多六位数字。'],ja:['PIN が6桁未満です。','最大6桁です。'],ko:['PIN이 6자리 미만입니다.','최대 6자리입니다.'],ru:['PIN короче 6 цифр.','Максимум 6 цифр.']} as const)[language];
   const pinValid = /^[0-9]{6}$/.test(password);
-  const canSubmit = recoveryMode ? !!password : pinValid && !pinError;
+  const canSubmit = recoveryMode ? !!password : pinValid;
   const [rows, setRows] = useState<PublicCommentRow[]>([]);
   const [ownedCommentIds,setOwnedCommentIds]=useState<Set<string>>(new Set());
   const [actionMenu,setActionMenu]=useState<string|null>(null);
@@ -261,7 +263,7 @@ export default function ModeratorPage() {
       setSelectedId(null);
       setTargetId(null);
       setPassword('');
-      setPinError(false);
+      setPinError(false);setPinShort(false);
       setDraft('');
       setNotice(false);
       setError(reason);
@@ -337,7 +339,9 @@ export default function ModeratorPage() {
 
   const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!client || !wideEnough || !isModeratorScreenEligible() || locked.current || !canSubmit) return;
+    if (!client || !wideEnough || !isModeratorScreenEligible() || locked.current) return;
+    if(!canSubmit){if(!recoveryMode)setPinShort(true);return;}
+    setPinShort(false);setPinError(false);
     locked.current = true;
     const version = ++sequence.current;
     setBusy(true);
@@ -676,25 +680,25 @@ export default function ModeratorPage() {
             <a href="/" className="moderator-studio-primary mt-5"><ArrowLeft size={16} aria-hidden="true" />{copy.back}</a>
           </section>
         ) : !identity || loginVerified ? (
-          <section className="ms-login-stage" data-testid="moderator-login-panel">
+          <section className="av-overlay ms-login-overlay" data-testid="moderator-login-panel"><div className="av-backdrop" aria-hidden="true"/>
             <div className="av-card liquid-glass-card ms-login-card" aria-busy={busy} aria-labelledby="moderator-login-title">
               <div className="av-chrome liquid-glass-chrome"><span className="av-window-dots" aria-hidden="true"><i/><i/><i/></span><span className="av-chrome-label"><Lock size={12}/> MODERATOR STUDIO</span><button type="button" className="av-close" aria-label={loginCopy[5]} title={loginCopy[5]} disabled={busy||loginVerified} onClick={()=>{window.location.assign('/');}}><X size={17}/></button></div>
               {loginVerified?<div className="av-success" role="status" aria-live="polite"><div className="av-success-icon"><Check size={43} strokeWidth={2.5}/></div><h2 id="moderator-login-title">{loginCopy[1]}</h2><p>{loginCopy[2]}</p><div className="av-success-progress" aria-hidden="true"><i/></div></div>:
               <form onSubmit={handleSignIn} className="av-body" noValidate>
                 <div className="av-mark"><img src="https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png" width="60" height="60" alt="DAFFA ZAIN"/><span aria-hidden="true"><ShieldCheck size={16}/></span></div>
                 <h2 id="moderator-login-title">{loginCopy[0]}</h2>
-                <p className="av-description">{recoveryMode ? studioCopy.signInHint : pinCopy.hint}</p>
-                <label className="av-label" htmlFor="moderator-password-input">{recoveryMode ? copy.password : pinCopy.label}</label>
-                <div className={'av-password liquid-glass-well'+((error||(!recoveryMode&&(pinError||!!password&&!pinValid)))?' is-error':'')}>
+                <p className="av-description">{recoveryMode ? studioCopy.signInHint : (language==="id"?"Masukkan PIN moderator untuk mengelola komentar publik.":language==="en"?"Enter the moderator PIN to manage public comments.":pinCopy.hint)}</p>
+                <label className="av-label" htmlFor="moderator-password-input">{recoveryMode ? copy.password : "PIN"}</label>
+                <div className={'av-password liquid-glass-well'+((error||(!recoveryMode&&(pinError||pinShort)))?' is-error':'')}>
                   <Lock size={16} aria-hidden="true"/>
-                  <input ref={loginInputRef} id="moderator-password-input" type={showPassword?"text":"password"} name={recoveryMode ? "moderator-password" : "moderator-pin"} autoComplete={recoveryMode ? "current-password" : "off"} inputMode={recoveryMode ? "text" : "numeric"} maxLength={recoveryMode ? undefined : 6} pattern={recoveryMode ? undefined : "[0-9]{6}"} required value={password} aria-invalid={Boolean(error)||(!recoveryMode && (pinError || (!!password && !pinValid)))} onChange={(event) => { const next=event.target.value; if(error)setError(null); if (recoveryMode) {setPassword(next);return;} if (!/^[0-9]{0,6}$/.test(next)) {setPinError(true);return;} setPassword(next);setPinError(false); }} onBeforeInput={event=>{if(recoveryMode)return;const data=(event.nativeEvent as InputEvent).data;if(!data)return;const input=event.currentTarget;const selected=(input.selectionEnd??input.value.length)-(input.selectionStart??input.value.length);if(!/^[0-9]+$/.test(data)||input.value.length-selected+data.length>6){event.preventDefault();setPinError(true);}}} onPaste={event=>{if(recoveryMode)return;const value=event.clipboardData.getData('text');const input=event.currentTarget;const selected=(input.selectionEnd??input.value.length)-(input.selectionStart??input.value.length);if(!/^[0-9]+$/.test(value)||input.value.length-selected+value.length>6){event.preventDefault();setPinError(true);}}} disabled={busy || !client} placeholder={recoveryMode?copy.password:"••••••"} className={!showPassword&&password?"av-masked":""} />
+                  <input ref={loginInputRef} id="moderator-password-input" type={showPassword?"text":"password"} name={recoveryMode ? "moderator-password" : "moderator-pin"} autoComplete={recoveryMode ? "current-password" : "off"} inputMode={recoveryMode ? "text" : "numeric"} maxLength={recoveryMode ? undefined : 6} pattern={recoveryMode ? undefined : "[0-9]{6}"} required value={password} aria-invalid={Boolean(error)||(!recoveryMode && (pinError || pinShort))} onChange={(event) => { const next=event.target.value; if(error)setError(null); if (recoveryMode) {setPassword(next);return;} if (!/^[0-9]*$/.test(next))return;if(next.length>6){setPinError(true);return;} setPassword(next);setPinError(false);setPinShort(false); }} onBeforeInput={event=>{if(recoveryMode)return;const data=(event.nativeEvent as InputEvent).data;if(!data)return;const input=event.currentTarget;const selected=(input.selectionEnd??input.value.length)-(input.selectionStart??input.value.length);if(!/^[0-9]+$/.test(data)){event.preventDefault();return;}if(input.value.length-selected+data.length>6){event.preventDefault();setPinError(true);}}} onPaste={event=>{if(recoveryMode)return;const value=event.clipboardData.getData('text');const input=event.currentTarget;const selected=(input.selectionEnd??input.value.length)-(input.selectionStart??input.value.length);if(!/^[0-9]+$/.test(value)){event.preventDefault();return;}if(input.value.length-selected+value.length>6){event.preventDefault();setPinError(true);}}} disabled={busy || !client} placeholder={recoveryMode?copy.password:"PIN"} className={!showPassword&&password?"av-masked":""} />
                   <button type="button" className="av-eye" aria-label={showPassword?loginCopy[4]:loginCopy[3]} title={showPassword?loginCopy[4]:loginCopy[3]} aria-pressed={showPassword} disabled={busy} onClick={()=>setShowPassword(v=>!v)}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button>
                 </div>
-                {!recoveryMode && (pinError || (!!password && !pinValid)) && <div role="alert" className="av-error"><AlertCircle size={16}/><span>{pinCopy.invalid}</span></div>}
+                {!recoveryMode && (pinError || pinShort) && <div role="alert" className="av-error"><AlertCircle size={16}/><span>{pinError?pinLengthText[1]:pinLengthText[0]}</span></div>}
                 {passwordChanged && <p role="status" className="moderator-studio-status mt-3">{passwordCopy.success}</p>}
                 {(!client || error) && <div role="alert" className="av-error"><AlertCircle size={16}/><span>{!client ? copy.unavailable : error === 'loginFailed' ? pinCopy.failed : copy[error!]}</span></div>}
-                <button type="submit" disabled={busy||!client||!canSubmit} className="av-submit">{busy?<><Loader2 size={17} className="av-spinner" aria-hidden="true"/>{copy.loading}</>:<>{copy.signIn}<ArrowRight size={17} aria-hidden="true"/></>}</button>
-                <button type="button" disabled={busy} className="av-cancel" onClick={()=>{setPassword('');setShowPassword(false);setPinError(false);setError(null);setPasswordChanged(false);setRecoveryMode(v=>!v);}}>{recoveryMode ? pinCopy.usePin : pinCopy.recovery}</button>
+                <button type="submit" disabled={busy||!client} className="av-submit">{busy?<><Loader2 size={17} className="av-spinner" aria-hidden="true"/>{copy.loading}</>:<>{copy.signIn}<ArrowRight size={17} aria-hidden="true"/></>}</button>
+                <button type="button" disabled={busy} className="av-cancel" onClick={()=>{setPassword('');setShowPassword(false);setPinError(false);setPinShort(false);setError(null);setPasswordChanged(false);setRecoveryMode(v=>!v);}}>{recoveryMode ? pinCopy.usePin : pinCopy.recovery}</button>
                 <button type="button" disabled={busy} className="av-cancel" onClick={()=>window.location.assign('/')}>{loginCopy[5]}</button>
               </form>}
             </div>
