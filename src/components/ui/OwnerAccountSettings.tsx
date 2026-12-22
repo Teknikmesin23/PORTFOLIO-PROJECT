@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyRound, Loader2, LockKeyhole, RefreshCw, ShieldCheck, UserPlus } from 'lucide-react';
 import ModeratorManager from '@/src/components/ui/ModeratorManager';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
+import StudioPinSettings from './StudioPinSettings';
 import { getSupabaseClient } from '@/src/utils/supabaseComments';
 import { useLocale } from '@/src/context/PreferencesContext';
 
@@ -51,6 +52,7 @@ function parseList(value:unknown):Moderator[]{
 }
 export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
  const {language}=useLocale(),t=copies[language]??copies.en,pt=profileCopies[language]??profileCopies.en;
+ const pinClient=getSupabaseClient();
  const [current,setCurrent]=useState(''),[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const [email,setEmail]=useState(''),[displayName,setDisplayName]=useState(''),[modPassword,setModPassword]=useState(''),[modConfirm,setModConfirm]=useState(''),[ownerPassword,setOwnerPassword]=useState('');
  const [mode,setMode]=useState<'create'|'reset'>('create'),[selected,setSelected]=useState('');
@@ -242,6 +244,7 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
      <ModeratorManager/>
    </div>
    <ModeratorShortcutSettings/>
+   {pinClient&&<StudioPinSettings client={pinClient} role="owner" onSignOut={onSignOut}/>}
    <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.security}</p>
  </section>;
 }
