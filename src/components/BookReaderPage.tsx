@@ -37,62 +37,6 @@ import {
   type BookParagraphBlock,
 } from '@/src/data/ceritakuBook';
 
-// Keep book typography mostly justified while capping artificial expansion between words.
-function BoundedProse({ text, className, indented }: { text: string; className?: string; indented: boolean }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const [lines, setLines] = useState<{ text: string; space: number; indent: number }[]>([]);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let cancelled = false;
-    const calculate = () => {
-      if (cancelled || !el.clientWidth) return;
-      const css = getComputedStyle(el);
-      const fontSize = parseFloat(css.fontSize) || 15;
-      const spacing = parseFloat(css.letterSpacing) || 0;
-      const ctx = document.createElement('canvas').getContext('2d');
-      if (!ctx) return;
-      ctx.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
-      const measure = (s: string) => ctx.measureText(s).width + Math.max(0, spacing) * s.length;
-      const words = text.trim().split(/\s+/);
-      const result: { text: string; space: number; indent: number }[] = [];
-      let line = '';
-      let lineWordCount = 0;
-      let indent = indented ? fontSize * 1.25 : 0;
-      const width = el.clientWidth;
-      const pushLine = (last: boolean) => {
-        const gap = Math.max(0, (width - indent - 1 - measure(line)) / Math.max(1, lineWordCount - 1));
-        result.push({ text: line, space: last || lineWordCount < 2 ? 0 : Math.min(fontSize * 0.13, gap), indent });
-        line = '';
-        lineWordCount = 0;
-        indent = 0;
-      };
-      for (const word of words) {
-        const candidate = line ? line + ' ' + word : word;
-        if (line && measure(candidate) > width - indent - 1) pushLine(false);
-        line = line ? line + ' ' + word : word;
-        lineWordCount++;
-      }
-      if (line) pushLine(true);
-      setLines(prev => JSON.stringify(prev) === JSON.stringify(result) ? prev : result);
-    };
-    calculate();
-    const observer = new ResizeObserver(calculate);
-    observer.observe(el);
-    void document.fonts?.ready.then(calculate);
-    return () => { cancelled = true; observer.disconnect(); };
-  }, [text, indented, className]);
-  return (
-    <p ref={ref} className={`br-bounded-prose ${className ?? ''}`} style={{ textIndent: 0, textAlign: 'left' }}>
-      {lines.length ? lines.map((line, i) => (
-        <span key={i} className="block" style={{ paddingInlineStart: line.indent, wordSpacing: line.space, textAlign: 'left', whiteSpace: 'normal' }}>
-          {line.text}{i === lines.length - 1 ? '' : ' '}
-        </span>
-      )) : <span style={{ display: 'block', textIndent: indented ? '1.25em' : 0 }}>{text}</span>}
-    </p>
-  );
-}
-
 function IntroTypedQuote({ text, reducedMotion }: { text: string; reducedMotion: boolean }) {
   const [count, setCount] = useState(reducedMotion ? text.length : 0);
   useEffect(() => {
@@ -581,8 +525,9 @@ const BOOK_READER_CSS = `
 .br-printed-contents > p:first-child { margin-block-end: 0; }
 
 .br-prose-left p {
-  text-align: justify;
-  text-align-last: start;
+  text-align: left;
+  text-align-last: auto;
+  word-spacing: normal;
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -1796,9 +1741,6 @@ export default function BookReaderPage({
                 );
               }
 
-              if (page.chapterSlug !== 'daftar-isi') {
-                return <BoundedProse key={`${page.chapterSlug}-p-${idx}`} text={block.text} indented={!block.continued} className={`${block.italic ? 'italic' : ''} ${block.bold ? 'font-semibold' : ''}`} />;
-              }
               return (
                 <p
                   key={`${page.chapterSlug}-p-${idx}`}
@@ -1946,9 +1888,6 @@ export default function BookReaderPage({
               );
             }
 
-            if (chapter.slug !== 'daftar-isi') {
-              return <BoundedProse key={`${chapter.slug}-p-${idx}`} text={block.text} indented className={`${block.italic ? 'italic' : ''} ${block.bold ? 'font-semibold' : ''}`} />;
-            }
             return (
               <p
                 key={`${chapter.slug}-p-${idx}`}
