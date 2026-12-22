@@ -249,7 +249,7 @@ export const PROJECT_DEVELOPMENTS: ProjectDevelopmentItem[] = [
     title: 'MECH AI Engineer',
     description:
       'Machine learning platform to analyze engineering data, compare model performance, and generate predictions.',
-    url: 'https://mechengineering.netlify.app/'
+    url: 'https://mechengineer.netlify.app/'
   },
   {
     id: 'zenn-markets',
