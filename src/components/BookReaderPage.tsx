@@ -56,6 +56,24 @@ function getReaderViewportBand() {
   return typeof window === 'undefined' ? 800 : Math.floor(window.innerHeight / 20) * 20;
 }
 
+function getReaderWidthBand() {
+  return typeof window === 'undefined' ? 1440 : Math.floor(window.innerWidth / 20) * 20;
+}
+
+function useReaderWidthBand() {
+  const [width, setWidth] = useState(getReaderWidthBand);
+  useEffect(() => {
+    let raf = 0;
+    const onResize = () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(() => setWidth(getReaderWidthBand()));
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => { window.removeEventListener('resize', onResize); if (raf) window.cancelAnimationFrame(raf); };
+  }, []);
+  return width;
+}
+
 function useReaderViewportBand() {
   const [height, setHeight] = useState(getReaderViewportBand);
   useEffect(() => {
@@ -314,9 +332,21 @@ function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile)
  * Paginates the book with explicit word-wrap line estimation so every single
  * page fits comfortably inside its matte folio with zero internal scrolling.
  */
-function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false, narrowMobile = false, viewportHeight = 800): BookPageModel[] {
-  const shortfall = Math.max(0, 540 - Math.max(320, Math.min(700, viewportHeight - 100)));
-  const fittedSpread = { ...SPREAD_PROFILE, maxLines: Math.max(8.5, SPREAD_PROFILE.maxLines - shortfall / 23) };
+function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false, narrowMobile = false, viewportHeight = 800, viewportWidth = 1440): BookPageModel[] {
+  // The enlarged reader's spread follows its nine-column desktop grid.
+  // Reserve the printed margins, hardcover, running header and folio number.
+  const gridWidth = Math.min(1500, viewportWidth) - 48;
+  const spreadWidth = Math.min(1100, (gridWidth - 11 * 28) * 9 / 12 + 8 * 28);
+  const proseWidth = (spreadWidth - 16) / 2 - 80;
+  const shellHeight = Math.max(320, Math.min(700, viewportHeight - 100));
+  const lineHeight = roomyFront ? 24.5 : 25.6;
+  const fittedSpread = {
+    ...SPREAD_PROFILE,
+    charsPerLine: Math.max(30, Math.min(63, Math.floor(proseWidth / 7.6))),
+    maxLines: Math.max(8.5, (shellHeight - 106) / lineHeight),
+    paragraphGapLines: 0.55,
+    titleLineThreshold: Math.max(19, Math.min(30, Math.floor(proseWidth / 15))),
+  };
   const standardProfile = isDesktopSpread ? fittedSpread : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
   const pages: BookPageModel[] = [];
 
@@ -983,6 +1013,7 @@ export default function BookReaderPage({
   const narrowMobile = useMediaQuery('(max-width: 359px)');
   const isShortViewport = useMediaQuery('(max-height: 740px)');
   const readerViewportHeight = useReaderViewportBand();
+  const readerViewportWidth = useReaderWidthBand();
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   const totalWords = useMemo(() => countBookWords(chapters), [chapters]);
@@ -1027,8 +1058,8 @@ export default function BookReaderPage({
   } | null>(null);
 
   const pages = useMemo(
-    () => paginateBook(chapters, isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight),
-    [chapters, isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight]
+    () => paginateBook(chapters, isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight, readerViewportWidth),
+    [chapters, isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight, readerViewportWidth]
   );
   const totalPages = pages.length;
   const tocPageNumbers = useMemo(() => {
@@ -1079,7 +1110,7 @@ export default function BookReaderPage({
           ? window.matchMedia('(min-width: 1024px)').matches
           : false;
       const roomyInit = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1440px)').matches : false;
-      const initialPages = paginateBook(chapters, spreadInit, roomyInit, typeof window !== 'undefined' && window.matchMedia('(max-width: 359px)').matches, getReaderViewportBand());
+      const initialPages = paginateBook(chapters, spreadInit, roomyInit, typeof window !== 'undefined' && window.matchMedia('(max-width: 359px)').matches, getReaderViewportBand(), getReaderWidthBand());
       const idx = initialPages.findIndex(
         (p) => p.kind === 'chapter' && p.chapterSlug === initialChapter.slug
       );
@@ -1795,7 +1826,7 @@ export default function BookReaderPage({
 
           <div
             lang={language}
-            className={`br-prose br-reading-text ${page.sectionType === 'chapter' ? 'br-page-chapter-prose' : ''} ${page.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-3'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
+            className={`br-prose br-reading-text ${page.sectionType === 'chapter' ? 'br-page-chapter-prose' : ''} ${page.chapterSlug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-2.5'} text-[14.8px] leading-[1.64] lg:text-[15.4px] lg:leading-[1.66] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
           >
             {page.blocks.map((block, idx) => {
               if (block.kind === 'question') {
@@ -2279,7 +2310,7 @@ export default function BookReaderPage({
                           cancelSettleAnimation();
                           dragSessionRef.current = null;
                           setFlipState(null);
-                          const translatedPages = paginateBook(getBookChapters(nextLanguage), isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight);
+                          const translatedPages = paginateBook(getBookChapters(nextLanguage), isDesktopSpread, roomyFront, narrowMobile, readerViewportHeight, readerViewportWidth);
                           const translatedIndex = pageCursor === 0 ? 0 : translatedPages.findIndex((page) => page.kind === 'chapter' && page.chapterSlug === activeSlug);
                           const nextCursor = Math.max(0, translatedIndex);
                           setPageCursor(isDesktopSpread ? nextCursor - (nextCursor % 2) : nextCursor);
