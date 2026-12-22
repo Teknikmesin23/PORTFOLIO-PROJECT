@@ -104,10 +104,6 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Khususan ilā rūḥi almarhumah Ika Sulistiani binti Mustofa. Al-Fatihah."
-      },
-      {
-        "kind": "text",
         "text": "Aku pernah mengira selalu ada waktu. Waktu untuk pulang membawa kabar baik, waktu untuk mengajakmu melihat dunia, dan waktu untuk mengatakan bahwa tiap langkah yang berani kuambil bermula dari rasa aman yang Ibu berikan. Ketika akhirnya aku punya sesuatu untuk kuceritakan, yang paling kurindukan justru hal paling sederhana: kesempatan duduk di dekatmu dan bercerita sampai selesai."
       },
       {
