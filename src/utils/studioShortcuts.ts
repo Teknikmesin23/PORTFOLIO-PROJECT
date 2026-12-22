@@ -43,6 +43,8 @@ export function getStudioModifiers(input: Pick<ShortcutKeyInput,'ctrlKey'|'altKe
 }
 export function normalizeStudioKey(input: Pick<StudioShortcutKeyInput,'key'|'code'>): string | null {
   const key = input.key.toLowerCase();
+  if(key==='tab'||key==='enter')return key;
+  if(key===' '||key==='spacebar'||input.code==='Space')return 'space';
   if (/^[a-z0-9]$/.test(key)) return key;
   // Shift + digit may report punctuation, and Ctrl+Alt can use alternate layout characters.
   const code = input.code ?? '';
@@ -56,7 +58,9 @@ export function normalizeStudioKey(input: Pick<StudioShortcutKeyInput,'key'|'cod
  * Ctrl + Alt + Shift + A–Z. All other modifier masks are rejected because browser
  * commands, OS Meta shortcuts, menu access, or AltGr/language-switch chords can
  * consume them before the page can reliably receive them.
- * No Tab, Enter, Space, arrows, function keys, or other navigation keys.
+ * Tab, Enter and Space can only be the final key after at least one alphanumeric
+ * with Shift alone, so they never become standalone navigation/activation shortcuts.
+ * Arrows, function keys, and other navigation keys stay reserved.
  */
 export function validateStudioShortcut(value: unknown): StudioShortcutConfig | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -70,7 +74,9 @@ export function validateStudioShortcut(value: unknown): StudioShortcutConfig | n
   const keys = (source.keys as string[]).map(key => key.toLowerCase());
   const mask = modifiers.join('+');
   if (mask === 'shift') {
-    if (keys.some(key => !/^[a-z0-9]$/.test(key))) return null;
+    const ordinary=(key:string)=>/^[a-z0-9]$/.test(key);
+    const finalSpecial=keys.length>=2&&['tab','enter','space'].includes(keys[keys.length-1]);
+    if(finalSpecial ? keys.slice(0,-1).some(key=>!ordinary(key)) : keys.some(key=>!ordinary(key)))return null;
   } else if (mask === 'ctrl+alt+shift') {
     if (keys.some(key => !/^[a-z]$/.test(key))) return null;
   } else return null;

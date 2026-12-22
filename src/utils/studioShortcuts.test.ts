@@ -69,3 +69,16 @@ test('one key, three-key sequence and shifted digit code',()=>{
   state=advanceStudioShortcut(state,event('b',200,extra),triple).nextState;
   assert.equal(advanceStudioShortcut(state,event('c',300,extra),triple).triggered,true);
 });
+
+ test('Tab, Enter, Space are allowed only as a Shift sequence final key',()=>{
+  for(const special of ['tab','enter','space']){
+    assert.equal(validateStudioShortcut({modifiers:['shift'],keys:[special]}),null);
+    assert.equal(validateStudioShortcut({modifiers:['shift'],keys:['a',special,'b']}),null);
+    assert.equal(validateStudioShortcut({modifiers:['ctrl','alt','shift'],keys:['a',special]}),null);
+    const config=validateStudioShortcut({modifiers:['shift'],keys:['a',special]})!;
+    const raw=special==='space'?' ':special==='tab'?'Tab':'Enter';
+    assert.equal(advanceStudioShortcut(INITIAL_STUDIO_SHORTCUT_STATE,event(raw,100),config).triggered,false);
+    const started=advanceStudioShortcut(INITIAL_STUDIO_SHORTCUT_STATE,event('A',100),config).nextState;
+    assert.equal(advanceStudioShortcut(started,event(raw,200),config).triggered,true);
+  }
+});
