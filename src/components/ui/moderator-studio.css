@@ -298,3 +298,10 @@
 @media(min-width:768px) and (max-width:1040px){.moderator-studio-workspace{grid-template-columns:150px minmax(0,1fr);gap:9px;padding:9px}.moderator-studio-workspace.ms-compact{grid-template-columns:64px minmax(0,1fr)}.moderator-studio-sidebar{padding-inline:8px}.moderator-studio-nav button{font-size:12px;gap:6px}.moderator-studio-discussions{grid-template-columns:minmax(135px,min(var(--ms-list-width,34%),calc(100% - 190px))) 8px minmax(0,1fr)}.moderator-studio-thread .moderator-studio-avatar{display:grid}.moderator-studio-thread-scroll{padding-inline:6px}.moderator-studio-message-scroll{padding:10px}.moderator-studio-settings{grid-template-columns:1fr}.ms-brand-title{font-size:18px;letter-spacing:.02em}}
 @media(max-width:767px){.moderator-studio-workspace{display:none}.ms-brand-title{font-size:17px}.ms-header{flex-wrap:wrap}.moderator-studio-shell{height:auto;min-height:100dvh}}
 @media(prefers-reduced-motion:reduce){.moderator-studio *, .moderator-studio *::before,.moderator-studio *::after{animation:none!important;transition:none!important}.ms-moderator-name{-webkit-text-fill-color:var(--ms-green)}.ms-owner-name{-webkit-text-fill-color:var(--text-ink)}}
+
+/* Moderator login uses exactly the owner's authenticated-card visual primitives. */
+.moderator-studio .ms-login-stage{display:grid;place-items:center;min-height:0;flex:1;padding:20px;overflow:auto}
+.moderator-studio .ms-login-card{width:min(100%,410px);max-height:calc(100dvh - 108px);margin:0;overflow:auto}
+.moderator-studio .ms-login-card .av-submit:disabled{opacity:.65}
+.moderator-studio .ms-login-card .av-mark>span{background:var(--accent-btn)}
+@media(max-width:767px){.moderator-studio .ms-login-stage{display:none}}
