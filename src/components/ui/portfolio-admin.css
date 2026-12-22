@@ -819,3 +819,7 @@
 .dark .pa-shell .pc-mail .pc-moderator .pc-message:not(.pc-muted){background:linear-gradient(155deg,#213e3d,#1c3233);border-color:#408f83;color:var(--text-ink)}
 .pa-shell .pc-mail .pc-moderator .pc-avatar{border:1px solid #0d9488;box-shadow:0 0 0 1px #0d948830}
 @media(max-width:500px){.pa-shell .pc-mail .pc-conversation .pc-message{max-width:88%;padding:10px 13px}}
+
+/* Admin-only invisible scrollbars; scroll areas retain their original overflow and input. */
+.pa-shell,.pa-shell *,.pa-context-menu,.pa-context-menu *,.pc-action-menu,.pc-action-menu *,.pc-emoji-popover,.pc-emoji-popover *,[data-testid="moderator-page"],[data-testid="moderator-page"] *{scrollbar-width:none!important;-ms-overflow-style:none!important}
+.pa-shell::-webkit-scrollbar,.pa-shell *::-webkit-scrollbar,.pa-context-menu::-webkit-scrollbar,.pa-context-menu *::-webkit-scrollbar,.pc-action-menu::-webkit-scrollbar,.pc-action-menu *::-webkit-scrollbar,.pc-emoji-popover::-webkit-scrollbar,.pc-emoji-popover *::-webkit-scrollbar,[data-testid="moderator-page"]::-webkit-scrollbar,[data-testid="moderator-page"] *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
