@@ -78,6 +78,18 @@
   [headers.values]
     Content-Type = "application/javascript; charset=utf-8"
 
+[[headers]]
+  for = "/admin"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"

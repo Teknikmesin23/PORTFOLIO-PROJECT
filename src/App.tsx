@@ -57,6 +57,8 @@ const isCaptureMode = () =>
 const isCvRoute = () =>
   typeof window !== 'undefined' && /^\/cv\/?$/i.test(window.location.pathname);
 
+const isAdminRoute = () => typeof window !== 'undefined' && /^\/admin\/?$/i.test(window.location.pathname);
+
 const isBookRoute = () =>
   typeof window !== 'undefined' && isCeritakuBookPath(window.location.pathname);
 
@@ -73,6 +75,7 @@ const isNotFoundRoute = () => {
     p === '/' ||
     /^\/index\.html$/i.test(p) ||
     /^\/cv\/?$/i.test(p) ||
+    /^\/admin\/?$/i.test(p) ||
     isCeritakuBookPath(p)
   );
 };
@@ -98,7 +101,8 @@ export default function App() {
   const [modal, setModal] = useState<ModalState>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
-  const [adminLoginOpen, setAdminLoginOpen] = useState(false);
+  const [showAdminPage,setShowAdminPage]=useState(isAdminRoute);
+  const [adminLoginOpen, setAdminLoginOpen] = useState(isAdminRoute);
   const [isAdminVerified, setIsAdminVerified] = useState(false);
   useEffect(()=>{managed.setAdmin(isAdminVerified);},[isAdminVerified,managed.setAdmin]);
   const [experienceStore, setExperienceStore] = useState<ExperienceRecordStore>(() =>
@@ -202,6 +206,7 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      setShowAdminPage(isAdminRoute());
       setShowCvPage(isCvRoute());
       setShowBookPage(isBookRoute());
       setBookChapterSlug(readInitialChapterHash());
@@ -230,7 +235,7 @@ export default function App() {
 
   // Hidden desktop admin trigger: hold Shift and press D -> Z within 3 seconds
   useEffect(() => {
-    if (showCvPage) return;
+    if (showCvPage || showAdminPage) return;
     let state: AdminShortcutState = { ...INITIAL_ADMIN_SHORTCUT_STATE };
 
     const reset = () => {
@@ -255,7 +260,7 @@ export default function App() {
 
       if (result.triggered && !adminLoginOpen) {
         event.preventDefault();
-        setAdminLoginOpen(true);
+        if(isAdminVerified)openAdminPage();else setAdminLoginOpen(true);
       }
     };
 
@@ -273,10 +278,14 @@ export default function App() {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', reset);
     };
-  }, [showCvPage, adminLoginOpen]);
+  }, [showCvPage, showAdminPage, adminLoginOpen,isAdminVerified]);
 
+  const openAdminPage=()=>{if(!isAdminRoute())window.history.pushState({view:'admin'},'','/admin');setShowAdminPage(true);setShowCvPage(false);setShowBookPage(false);setShowNotFound(false);setMenuOpen(false);setModal(null);window.scrollTo(0,0);};
+  const returnFromAdmin=(section?:string)=>{window.history.pushState({view:'portfolio'},'','/'+(section?'#'+section:''));setShowAdminPage(false);setAdminLoginOpen(false);requestAnimationFrame(()=>{if(section)document.getElementById(section)?.scrollIntoView({block:'start'});else window.scrollTo(0,0);});};
+  useEffect(()=>{if(!showAdminPage)return;const meta=document.createElement('meta');meta.name='robots';meta.content='noindex, nofollow';document.head.appendChild(meta);const title=document.title;document.title='Content studio | DAFFA ZAIN';return()=>{meta.remove();document.title=title;};},[showAdminPage]);
   const handleAdminSignOut = useCallback(() => {
     setIsAdminVerified(false);
+    if(isAdminRoute()){window.history.replaceState({view:'portfolio'},'','/');setShowAdminPage(false);setAdminLoginOpen(false);}
     void import('@/src/utils/supabaseComments').then((m) => m.signOutAdmin());
   }, []);
 
@@ -397,6 +406,8 @@ export default function App() {
     </div>
   ) : null;
 
+  if(showAdminPage){return <SignalLostErrorBoundary phosphor={phosphorColor}>{offlineOverlay}{isAdminVerified?<Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]"/>}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut} onReturn={returnFromAdmin}/></Suspense>:<div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)] text-[var(--text-ink)] p-6"><div className="liquid-glass-card rounded-[28px] p-8 max-w-md w-full"><p className="font-ea-mono text-xs tracking-widest text-[var(--accent-text)]">DAFFA / PRIVATE WORKSPACE</p><h1 className="mt-3 text-3xl font-bold">Content studio</h1><p className="my-4 text-[var(--text-muted)]">This workspace is restricted to the verified owner.</p><div className="flex flex-wrap gap-2"><button className="liquid-glass-pill-btn rounded-full px-4 py-2" onClick={()=>setAdminLoginOpen(true)}>Verify identity</button><button className="liquid-glass-pill-btn rounded-full px-4 py-2" onClick={()=>returnFromAdmin()}>Back to portfolio</button></div></div>{adminLoginOpen&&<Suspense fallback={null}><AdminLoginDialog isOpen copy={commentsLocale} onClose={()=>setAdminLoginOpen(false)} onSuccess={()=>{setIsAdminVerified(true);openAdminPage();}}/></Suspense>}</div>}</SignalLostErrorBoundary>;}
+
   if (showNotFound) {
     return (
       <SignalLostErrorBoundary phosphor={phosphorColor}>
@@ -458,7 +469,7 @@ export default function App() {
       />
 
       <main id="top">
-        {isAdminVerified && <Suspense fallback={null}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut}/></Suspense>}
+        {isAdminVerified && <button type="button" className="fixed bottom-5 right-5 z-[110] rounded-full bg-[var(--accent-btn)] px-4 py-3 text-sm font-semibold text-white shadow-lg" onClick={openAdminPage}>Content studio</button>}
         <Elias
           reducedMotion={capture ? true : undefined}
           skipSplash={true}
@@ -657,7 +668,7 @@ export default function App() {
           onToggle: () => setStatsOpen((prev) => !prev),
         }}
         onAdminHoldTrigger={() => {
-          setAdminLoginOpen(true);
+          if(isAdminVerified)openAdminPage();else setAdminLoginOpen(true);
         }}
         onLinkAction={handleFooterAction}
       />
@@ -677,7 +688,7 @@ export default function App() {
             isOpen={adminLoginOpen}
             copy={commentsLocale}
             onClose={() => setAdminLoginOpen(false)}
-            onSuccess={() => setIsAdminVerified(true)}
+            onSuccess={() => {setIsAdminVerified(true);openAdminPage();}}
           />
         </Suspense>
       )}
