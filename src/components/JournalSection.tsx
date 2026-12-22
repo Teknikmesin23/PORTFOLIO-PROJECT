@@ -418,64 +418,39 @@ export default function JournalSection({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-                  {filteredPersonalNotes.map((note) => {
-                    const loc = getLocalizedNote(note, language);
-                    return (
-                      <button
-                        key={note.id}
-                        type="button"
-                        data-testid={`personal-note-card-${note.id}`}
-                        onClick={() => setSelectedNote(note)}
-                        className="liquid-glass-card group flex h-full flex-col justify-between rounded-[22px] p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]/35"
-                      >
-                        <div className="flex flex-1 flex-col">
-                          <div className="font-ea-mono flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase tabular-nums">
-                            <span className="text-[var(--accent-text)]">
-                              {note.number} / {String(FRAGMENTS_OF_BECOMING_NOTES.length).padStart(2, '0')}
-                            </span>
-                            <span className="truncate text-[var(--text-muted)]">
-                              {loc.sourceLabel.split('—')[0].trim()}
-                            </span>
-                          </div>
-
-                          <div className="mt-4">
-                            <h4 className="font-ea-display text-[17px] leading-[1.22] font-bold tracking-[-0.02em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)]">
-                              {loc.title}
-                            </h4>
-                            <p className="mt-1 font-serif text-[13.5px] italic text-[var(--text-muted)]">
-                              {loc.subtitle}
-                            </p>
-                          </div>
-
-                          <div className="relative mt-4 flex-1 pt-2">
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute -top-2 -left-1 font-serif text-[34px] leading-none text-[var(--accent)]/25 select-none"
-                            >
-                              “
-                            </span>
-                            <blockquote className="relative line-clamp-4 pl-4 font-serif text-[14.5px] leading-[1.68] text-[var(--text-ink)]/90">
-                              {loc.quote}
-                            </blockquote>
-                          </div>
-                        </div>
-
-                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-line)]/80 pt-3.5">
-                          <span className="font-ea-mono truncate text-[10px] tracking-[0.06em] text-[var(--text-muted)]">
-                            {loc.tags.slice(0, 2).join(' · ')}
-                          </span>
-                          <span className="inline-flex shrink-0 items-center gap-1 font-ea-mono text-[10px] font-semibold tracking-[0.1em] text-[var(--text-ink)] uppercase transition-colors group-hover:text-[var(--accent-text)]">
-                            <span>{archive.readNote}</span>
-                            <ArrowUpRight
-                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="liquid-glass-card overflow-hidden rounded-[24px]" data-testid="personal-notes-list">
+                  <ul className="divide-y divide-[var(--border-line)]">
+                    {filteredPersonalNotes.map((note) => {
+                      const loc = getLocalizedNote(note, language);
+                      return (
+                        <li key={note.id}>
+                          <button
+                            type="button"
+                            data-testid={`personal-note-card-${note.id}`}
+                            onClick={() => setSelectedNote(note)}
+                            className="group grid w-full grid-cols-1 items-center gap-2.5 px-4 py-4 text-left transition-colors hover:bg-[var(--bg-muted)]/45 focus-visible:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
+                          >
+                            <div className="font-ea-mono flex min-w-0 flex-wrap items-center gap-2 text-[11px] font-semibold tracking-[0.08em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
+                              <span className="shrink-0 text-[var(--accent-text)]">{String(note.number).padStart(2, '0')} / {String(FRAGMENTS_OF_BECOMING_NOTES.length).padStart(2, '0')}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{loc.sourceLabel.split('—')[0].trim()}</span>
+                            </div>
+                            <div className="min-w-0 md:col-span-6">
+                              <h4 className="text-[17px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[19px]">{loc.title}</h4>
+                              <p className="mt-0.5 text-[13px] leading-snug text-[var(--text-muted)]">{loc.subtitle}</p>
+                            </div>
+                            <div className="font-ea-mono flex min-w-0 items-center justify-between gap-3 text-[10.5px] tracking-[0.06em] text-[var(--text-muted)] md:col-span-3 md:justify-end">
+                              <span className="min-w-0 leading-snug md:text-right">{loc.tags.slice(0, 2).join(' · ')}</span>
+                              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--text-ink)] uppercase transition-colors group-hover:text-[var(--accent-text)]">
+                                {archive.readNote}
+                                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                              </span>
+                            </div>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
             )}
