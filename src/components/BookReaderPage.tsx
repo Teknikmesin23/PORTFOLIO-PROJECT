@@ -2339,7 +2339,7 @@ export default function BookReaderPage({
                     {/* Delicate stitched center spine valley */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-black/22 shadow-[0_0_8px_rgba(0,0,0,0.28)] dark:bg-black/75"
+                      className="pointer-events-none absolute inset-y-0 left-1/2 z-[31] w-px -translate-x-1/2 bg-black/22 shadow-[0_0_8px_rgba(0,0,0,0.28)] dark:bg-black/75"
                     />
 
                     {/* Turning Folio Sheet — NEXT (silky smooth cylindrical roll, zero harsh skew) */}
@@ -2348,7 +2348,7 @@ export default function BookReaderPage({
                       const bend = Math.sin(p * Math.PI);
                       const angle = -p * 180;
                       const scaleX = 1 - bend * 0.024;
-                      const liftZ = bend * 19;
+
                       const castOpacity = bend * (0.36 - p * 0.1);
                       const sheenOpacity = bend * 0.43;
                       return (
@@ -2364,7 +2364,7 @@ export default function BookReaderPage({
                             data-flip-progress={p.toFixed(3)}
                             style={{
                               transformOrigin: 'left center',
-                              transform: `rotateY(${angle}deg) rotateZ(${bend * -1.3}deg) scaleX(${scaleX}) translateZ(${liftZ}px)`,
+                              transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
                             }}
                             className="br-leaf pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2"
                           >
@@ -2411,7 +2411,7 @@ export default function BookReaderPage({
                       const bend = Math.sin(p * Math.PI);
                       const angle = p * 180;
                       const scaleX = 1 - bend * 0.024;
-                      const liftZ = bend * 19;
+
                       const castOpacity = bend * (0.36 - p * 0.1);
                       const sheenOpacity = bend * 0.43;
                       return (
@@ -2427,7 +2427,7 @@ export default function BookReaderPage({
                             data-flip-progress={p.toFixed(3)}
                             style={{
                               transformOrigin: 'right center',
-                              transform: `rotateY(${angle}deg) rotateZ(${bend * 1.3}deg) scaleX(${scaleX}) translateZ(${liftZ}px)`,
+                              transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
                             }}
                             className="br-leaf pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2"
                           >
@@ -2494,7 +2494,7 @@ export default function BookReaderPage({
                           data-flip-progress={p.toFixed(3)}
                           style={{
                             transformOrigin: 'left center',
-                            transform: `rotateY(${angle}deg) rotateZ(${bend * -0.85}deg) scaleX(${scaleX})`,
+                            transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
                           }}
                           className="br-leaf pointer-events-none absolute inset-0 z-30"
                         >
@@ -2532,7 +2532,7 @@ export default function BookReaderPage({
                           data-flip-progress={p.toFixed(3)}
                           style={{
                             transformOrigin: 'left center',
-                            transform: `rotateY(${angle}deg) rotateZ(${bend * 0.85}deg) scaleX(${scaleX})`,
+                            transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
                           }}
                           className="br-leaf pointer-events-none absolute inset-0 z-30"
                         >
