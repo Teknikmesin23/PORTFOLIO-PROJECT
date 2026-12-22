@@ -1,7 +1,7 @@
 import './portfolio-admin.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, CheckCircle2, Loader2, LogOut, Mail, MessageCircle, RefreshCw, Send, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, Mail, MessageCircle, RefreshCw, Send, ShieldCheck } from 'lucide-react';
 import { useLocale } from '@/src/context/PreferencesContext';
 import {
   buildCommentThreads,
@@ -20,6 +20,21 @@ const COPY = {
   ko: { title:'모더레이터 작업 공간', subtitle:'인증된 모더레이터로 공개 댓글에 답변합니다.', email:'모더레이터 이메일', password:'비밀번호', signIn:'로그인', signOut:'로그아웃', back:'포트폴리오로 돌아가기', refresh:'새로 고침', threads:'공개 토론', replies:'답글', reply:'답글', replyTo:'답변 대상', comment:'답글 작성…', send:'답글 보내기', empty:'공개 토론이 없습니다.', noSelection:'토론을 선택하여 댓글을 확인하세요.', loading:'불러오는 중…', deleted:'삭제된 댓글', admin:'관리자', moderator:'모더레이터', loginFailed:'로그인할 수 없습니다. 이메일과 비밀번호를 확인하세요.', unauthorized:'권한을 확인할 수 없습니다. 다시 로그인하세요.', loadFailed:'토론을 불러올 수 없습니다. 새로 고침하세요.', replyFailed:'답글 전송에 실패했습니다. 다시 시도하세요.', sent:'답글이 게시되었습니다.', unavailable:'모더레이터 기능을 이용할 수 없습니다.', restricted:'답글만 작성 가능 · 수정, 삭제, 소유자 권한 없음.', noTarget:'답글을 달 수 있는 댓글이 없습니다.' },
   ru: { title:'Рабочая область модератора', subtitle:'Отвечайте на открытые комментарии от имени проверенного модератора.', email:'Почта модератора', password:'Пароль', signIn:'Войти', signOut:'Выйти', back:'Вернуться к портфолио', refresh:'Обновить', threads:'Открытые обсуждения', replies:'Ответы', reply:'Ответить', replyTo:'Ответ для', comment:'Напишите ответ…', send:'Отправить ответ', empty:'Открытых обсуждений пока нет.', noSelection:'Выберите обсуждение для просмотра комментариев.', loading:'Загрузка…', deleted:'Комментарий удалён', admin:'Администратор', moderator:'Модератор', loginFailed:'Не удалось войти. Проверьте почту и пароль.', unauthorized:'Не удалось подтвердить права модератора. Войдите снова.', loadFailed:'Не удалось загрузить обсуждения. Обновите страницу.', replyFailed:'Не удалось отправить ответ. Повторите попытку.', sent:'Ответ опубликован.', unavailable:'Рабочая область модератора недоступна.', restricted:'Только ответы · без редактирования, удаления и прав владельца.', noTarget:'Нет активного комментария для ответа.' },
 } as const;
+
+const PASSWORD_COPY = {
+  en: { settings:'Change password', current:'Current password', next:'New password', confirm:'Confirm new password', requirements:'At least 12 characters with uppercase and lowercase letters, a number and a symbol.', save:'Update password', cancel:'Cancel', weak:'Choose a stronger password that meets the requirements.', mismatch:'The new passwords do not match.', same:'Choose a password different from the current one.', currentFailed:'The current password could not be verified.', updateFailed:'The password could not be changed. Please try again.', success:'Password changed. Sign in again with your new password.' },
+  id: { settings:'Ganti kata sandi', current:'Kata sandi saat ini', next:'Kata sandi baru', confirm:'Konfirmasi kata sandi baru', requirements:'Minimal 12 karakter dengan huruf besar, huruf kecil, angka, dan simbol.', save:'Perbarui kata sandi', cancel:'Batal', weak:'Gunakan kata sandi yang lebih kuat sesuai persyaratan.', mismatch:'Konfirmasi kata sandi baru tidak cocok.', same:'Gunakan kata sandi yang berbeda dari kata sandi saat ini.', currentFailed:'Kata sandi saat ini tidak dapat diverifikasi.', updateFailed:'Kata sandi gagal diperbarui. Silakan coba lagi.', success:'Kata sandi berhasil diubah. Masuk kembali dengan kata sandi baru.' },
+  'zh-CN': { settings:'更改密码', current:'当前密码', next:'新密码', confirm:'确认新密码', requirements:'至少12个字符，包含大写字母、小写字母、数字和符号。', save:'更新密码', cancel:'取消', weak:'请选择符合要求的更强密码。', mismatch:'两次输入的新密码不一致。', same:'新密码必须不同于当前密码。', currentFailed:'无法验证当前密码。', updateFailed:'无法更改密码，请重试。', success:'密码已更改，请使用新密码重新登录。' },
+  ja: { settings:'パスワード変更', current:'現在のパスワード', next:'新しいパスワード', confirm:'新しいパスワードの確認', requirements:'大文字、小文字、数字、記号を含む12文字以上。', save:'パスワードを更新', cancel:'キャンセル', weak:'要件を満たす強力なパスワードを選んでください。', mismatch:'新しいパスワードが一致しません。', same:'現在のパスワードとは異なるものを選んでください。', currentFailed:'現在のパスワードを確認できません。', updateFailed:'パスワードを変更できませんでした。再試行してください。', success:'パスワードが変更されました。新しいパスワードで再ログインしてください。' },
+  ko: { settings:'비밀번호 변경', current:'현재 비밀번호', next:'새 비밀번호', confirm:'새 비밀번호 확인', requirements:'대문자, 소문자, 숫자 및 기호를 포함한 12자 이상.', save:'비밀번호 업데이트', cancel:'취소', weak:'요구 사항을 충족하는 강력한 비밀번호를 사용하세요.', mismatch:'새 비밀번호가 일치하지 않습니다.', same:'현재 비밀번호와 다른 비밀번호를 선택하세요.', currentFailed:'현재 비밀번호를 확인할 수 없습니다.', updateFailed:'비밀번호를 변경할 수 없습니다. 다시 시도하세요.', success:'비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인하세요.' },
+  ru: { settings:'Сменить пароль', current:'Текущий пароль', next:'Новый пароль', confirm:'Подтвердите новый пароль', requirements:'Не менее 12 символов, включая заглавные и строчные буквы, цифру и специальный символ.', save:'Обновить пароль', cancel:'Отмена', weak:'Выберите надёжный пароль, отвечающий требованиям.', mismatch:'Новые пароли не совпадают.', same:'Выберите пароль, отличный от текущего.', currentFailed:'Не удалось подтвердить текущий пароль.', updateFailed:'Не удалось изменить пароль. Повторите попытку.', success:'Пароль изменён. Войдите снова с новым паролем.' },
+} as const;
+type PasswordError = 'weak' | 'mismatch' | 'same' | 'currentFailed' | 'updateFailed';
+
+function strongPassword(value: string): boolean {
+  return Array.from(value).length >= 12 && /\p{Lu}/u.test(value)
+    && /\p{Ll}/u.test(value) && /\p{N}/u.test(value) && /[^\p{L}\p{N}\s]/u.test(value);
+}
 
 type PublicCommentRow = Omit<CommentRow, 'avatar_url'> & { is_moderator?: boolean | null };
 type ModeratorIdentity = { displayName: string };
@@ -81,6 +96,7 @@ async function readPublicComments(client: SupabaseClient): Promise<PublicComment
 export default function ModeratorPage() {
   const { language } = useLocale();
   const copy = COPY[language] ?? COPY.en;
+  const passwordCopy = PASSWORD_COPY[language] ?? PASSWORD_COPY.en;
   const client = useMemo(createModeratorClient, []);
   const [identity, setIdentity] = useState<ModeratorIdentity | null>(null);
   const [email, setEmail] = useState('');
@@ -92,6 +108,13 @@ export default function ModeratorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [notice, setNotice] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState<PasswordError | null>(null);
+  const [passwordChanged, setPasswordChanged] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
   const mounted = useRef(false);
   const locked = useRef(false);
   const sequence = useRef(0);
@@ -144,6 +167,12 @@ export default function ModeratorPage() {
       setDraft('');
       setNotice(false);
       setError(reason);
+      setSettingsOpen(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordError(null);
+      setPasswordChanged(false);
     }
     await client?.auth.signOut({ scope: 'local' }).catch(() => undefined);
   }, [client]);
@@ -198,6 +227,7 @@ export default function ModeratorPage() {
     setBusy(true);
     setError(null);
     setNotice(false);
+    setPasswordChanged(false);
     const credentials = { email: email.trim(), password };
     setPassword('');
     try {
@@ -229,6 +259,97 @@ export default function ModeratorPage() {
     } finally {
       locked.current = false;
       if (mounted.current) setBusy(false);
+    }
+  };
+
+  const closePasswordSettings = () => {
+    setSettingsOpen(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordError(null);
+  };
+
+  const handlePasswordChange = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!client || !identity || locked.current || !currentPassword) return;
+    setPasswordError(null);
+    if (!strongPassword(newPassword)) { setPasswordError('weak'); return; }
+    if (newPassword !== confirmPassword) { setPasswordError('mismatch'); return; }
+    if (newPassword === currentPassword) { setPasswordError('same'); return; }
+
+    locked.current = true;
+    const version = ++sequence.current;
+    setBusy(true);
+    setChangingPassword(true);
+    setError(null);
+    // Keep passwords only in this request's memory and clear all input fields immediately.
+    const previous = currentPassword;
+    const updated = newPassword;
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    const active = () => mounted.current && sequence.current === version;
+    try {
+      // Retrieve the currently authenticated moderator's own canonical identity.
+      const { data: { user }, error: userError } = await client.auth.getUser();
+      if (!active()) return;
+      if (userError || !user?.id || !user.email) { await endSession('unauthorized'); return; }
+      const uid = user.id;
+      const verifiedBefore = await verifyModerator(client);
+      if (!active()) return;
+      if (!verifiedBefore) { await endSession('unauthorized'); return; }
+
+      // Reauthenticate only this same email on the isolated moderator client.
+      const { data: reauth, error: reauthError } = await client.auth.signInWithPassword({
+        email: user.email,
+        password: previous,
+      });
+      if (!active()) {
+        await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        return;
+      }
+      if (reauthError || !reauth.user || !reauth.session) {
+        const verified = await verifyModerator(client);
+        if (!active()) return;
+        if (!verified) await endSession('unauthorized');
+        else setPasswordError('currentFailed');
+        return;
+      }
+      if (reauth.user.id !== uid) { await endSession('unauthorized'); return; }
+      const { data: { user: confirmed }, error: confirmError } = await client.auth.getUser();
+      if (!active()) return;
+      if (confirmError || confirmed?.id !== uid) { await endSession('unauthorized'); return; }
+      const verifiedAfter = await verifyModerator(client);
+      if (!active()) return;
+      if (!verifiedAfter) { await endSession('unauthorized'); return; }
+
+      const { data: changed, error: updateError } = await client.auth.updateUser({ password: updated });
+      if (!active()) return;
+      if (updateError || !changed.user) {
+        const verified = await verifyModerator(client);
+        if (!active()) return;
+        if (!verified) await endSession('unauthorized');
+        else setPasswordError('updateFailed');
+        return;
+      }
+      if (changed.user.id !== uid) { await endSession('unauthorized'); return; }
+
+      // Force a new login after changing the password; no owner session or credentials are involved.
+      await endSession();
+      if (mounted.current) setPasswordChanged(true);
+    } catch {
+      if (!active()) return;
+      const verified = await verifyModerator(client);
+      if (!active()) return;
+      if (!verified) await endSession('unauthorized');
+      else setPasswordError('updateFailed');
+    } finally {
+      locked.current = false;
+      if (mounted.current) {
+        setBusy(false);
+        setChangingPassword(false);
+      }
     }
   };
 
@@ -352,6 +473,7 @@ export default function ModeratorPage() {
                 <input type="password" name="moderator-password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy || !client}
                   className="liquid-glass-well block w-full rounded-xl px-3 py-3 text-sm outline-none" />
               </label>
+              {passwordChanged && <p role="status" className="liquid-glass-subcard rounded-xl px-3 py-2 text-sm">{passwordCopy.success}</p>}
               {(!client || error) && <p role="alert" className="rounded-xl border border-[var(--border-line)] px-3 py-2 text-sm text-[var(--accent-text)]">{!client ? copy.unavailable : copy[error!]}</p>}
               <button type="submit" disabled={busy || !client || !email.trim() || !password}
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-sm font-semibold text-[var(--bg-page)] disabled:opacity-45">
@@ -364,9 +486,39 @@ export default function ModeratorPage() {
           <>
             <div className="liquid-glass-subcard flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
               <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold"><CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" /><span className="break-all">{identity.displayName}</span></span>
+              <div className="flex flex-wrap items-center gap-2">
               <button type="button" disabled={busy} onClick={() => void refresh()} className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />{copy.refresh}</button>
+                <button type="button" disabled={busy} aria-expanded={settingsOpen} aria-controls="moderator-password-settings" onClick={() => settingsOpen ? closePasswordSettings() : setSettingsOpen(true)} className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"><KeyRound className="h-4 w-4" aria-hidden="true" />{passwordCopy.settings}</button>
+              </div>
               <p className="w-full text-xs text-[var(--text-muted)]">{copy.restricted}</p>
             </div>
+            {settingsOpen && (
+              <section id="moderator-password-settings" aria-labelledby="moderator-password-title" className="liquid-glass-card rounded-[20px] p-4 sm:p-5">
+                <h2 id="moderator-password-title" className="mb-3 flex items-center gap-2 text-sm font-bold"><KeyRound className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />{passwordCopy.settings}</h2>
+                <form onSubmit={handlePasswordChange} className="space-y-3" data-testid="moderator-password-change-form">
+                  <div className="grid min-w-0 gap-3 md:grid-cols-3">
+                    <label className="block min-w-0 space-y-1.5 text-xs font-semibold">
+                      <span>{passwordCopy.current}</span>
+                      <input type="password" name="current-password" autoComplete="current-password" required value={currentPassword} onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(null); }} disabled={busy} className="liquid-glass-well block min-w-0 w-full rounded-xl px-3 py-3 text-sm outline-none" />
+                    </label>
+                    <label className="block min-w-0 space-y-1.5 text-xs font-semibold">
+                      <span>{passwordCopy.next}</span>
+                      <input type="password" name="new-password" autoComplete="new-password" required minLength={12} value={newPassword} onChange={(event) => { setNewPassword(event.target.value); setPasswordError(null); }} aria-describedby="moderator-password-requirements" disabled={busy} className="liquid-glass-well block min-w-0 w-full rounded-xl px-3 py-3 text-sm outline-none" />
+                    </label>
+                    <label className="block min-w-0 space-y-1.5 text-xs font-semibold">
+                      <span>{passwordCopy.confirm}</span>
+                      <input type="password" name="confirm-new-password" autoComplete="new-password" required minLength={12} value={confirmPassword} onChange={(event) => { setConfirmPassword(event.target.value); setPasswordError(null); }} disabled={busy} className="liquid-glass-well block min-w-0 w-full rounded-xl px-3 py-3 text-sm outline-none" />
+                    </label>
+                  </div>
+                  <p id="moderator-password-requirements" className="text-xs leading-relaxed text-[var(--text-muted)]">{passwordCopy.requirements}</p>
+                  {passwordError && <p role="alert" className="rounded-xl border border-[var(--border-line)] px-3 py-2 text-sm text-[var(--accent-text)]">{passwordCopy[passwordError]}</p>}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="submit" disabled={busy || !currentPassword || !newPassword || !confirmPassword} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-xs font-semibold text-[var(--bg-page)] disabled:opacity-45">{changingPassword && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}{changingPassword ? copy.loading : passwordCopy.save}</button>
+                    <button type="button" disabled={busy} onClick={closePasswordSettings} className="liquid-glass-pill-btn inline-flex min-h-10 items-center justify-center rounded-full px-4 text-xs font-semibold disabled:opacity-50">{passwordCopy.cancel}</button>
+                  </div>
+                </form>
+              </section>
+            )}
             {error && <p role="alert" className="liquid-glass-card rounded-xl p-3 text-sm text-[var(--accent-text)]">{copy[error]}</p>}
             {notice && <p role="status" className="liquid-glass-card rounded-xl p-3 text-sm">{copy.sent}</p>}
             <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.6fr)]">
