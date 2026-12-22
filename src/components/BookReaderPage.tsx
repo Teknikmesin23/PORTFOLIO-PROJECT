@@ -493,6 +493,42 @@ const BOOK_READER_CSS = `
   text-indent: 0;
 }
 
+.br-chapter-kicker {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #765435;
+}
+html.dark .br-chapter-kicker { color: #c6a878; }
+.br-chapter-title {
+  font-family: Georgia, 'EB Garamond', serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.br-chapter-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #a77b4d;
+  opacity: 0.68;
+}
+html.dark .br-chapter-ornament { color: #d7b889; }
+.br-chapter-ornament::before, .br-chapter-ornament::after {
+  content: '';
+  width: 27px;
+  height: 1px;
+  background: currentColor;
+}
+.br-chapter-ornament > span {
+  width: 4px;
+  height: 4px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
 .br-perspective {
   perspective: 2500px;
 }
@@ -1543,9 +1579,7 @@ export default function BookReaderPage({
           }`}
         >
           <span className="truncate opacity-80">
-            {side === 'left' || page.isChapterStart
-              ? CERITAKU_BOOK_META.title
-              : localizedChapter.label}
+            {page.isChapterStart ? null : (side === 'left' ? CERITAKU_BOOK_META.title : localizedChapter.label)}
           </span>
           <span className="shrink-0 truncate opacity-80">
             {side === 'left' && !page.isChapterStart
@@ -1562,11 +1596,11 @@ export default function BookReaderPage({
           className="relative min-h-0 flex-1 overflow-hidden"
         >
           {page.isChapterStart && (
-            <header className="br-subtle-rule mb-4 border-b pb-3 text-center">
-              <p className="font-ea-mono text-[9px] font-semibold tracking-[0.22em] text-[var(--accent-text)] uppercase">
+            <header data-testid="book-chapter-opener" className="mb-4 pb-2.5 text-center">
+              <p className="br-chapter-kicker text-[9px]">
                 {localizedChapter.label}
               </p>
-              <h2 className="br-display-serif mt-1 text-[23px] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[26px]">
+              <h2 className="br-chapter-title mx-auto mt-1.5 max-w-[21ch] text-[24px] leading-[1.12] sm:text-[27px]">
                 {page.chapterTitle}
               </h2>
               {page.chapterSubtitle && (
@@ -1574,7 +1608,7 @@ export default function BookReaderPage({
                   {page.chapterSubtitle}
                 </p>
               )}
-              <div className="mx-auto mt-2.5 h-px w-8 bg-[var(--accent)]/60" />
+              <div className="br-chapter-ornament mt-2.5" aria-hidden="true"><span /></div>
             </header>
           )}
 
@@ -1675,10 +1709,7 @@ export default function BookReaderPage({
         className="scroll-mt-24 border-b border-[var(--border-line)] pb-14 last:border-b-0"
       >
         <header className="mb-8 border-b border-[var(--border-line)] pb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-ea-mono text-[11px] font-semibold tracking-[0.2em] text-[var(--accent-text)] uppercase">
-              {localized.label}
-            </p>
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -1717,7 +1748,8 @@ export default function BookReaderPage({
             </div>
           </div>
 
-          <h2 className="font-ea-display mt-3 text-center text-[28px] leading-[1.12] font-black tracking-[-0.025em] text-balance text-[var(--text-ink)] sm:text-[34px]">
+          <p className="br-chapter-kicker mt-2 text-center text-[11px]">{localized.label}</p>
+          <h2 className="br-chapter-title mx-auto mt-2 max-w-[23ch] text-center text-[30px] leading-[1.12] text-[var(--text-ink)] sm:text-[37px]">
             {chapter.title}
           </h2>
           {chapter.subtitle && (
@@ -1725,6 +1757,7 @@ export default function BookReaderPage({
               {chapter.subtitle}
             </p>
           )}
+          <div className="br-chapter-ornament mt-4" aria-hidden="true"><span /></div>
         </header>
 
         <div
