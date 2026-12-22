@@ -583,15 +583,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Aku tidak menulis buku ini untuk membereskan masa lalu. Aku menulisnya supaya aku bisa menatap masa lalu tanpa harus tinggal di sana."
+        "text": "Aku tidak menulis buku ini untuk membereskan masa lalu. Ada hal-hal yang baru bisa kupahami setelah jaraknya cukup jauh, dan ada juga yang sampai sekarang belum selesai kupahami. Menuliskannya membuatku berani menengok ke belakang tanpa merasa harus kembali menjadi orang yang dulu."
       },
       {
         "kind": "text",
-        "text": "Terima kasih sudah menemani perjalananku dalam edisi digital pertama yang kuterbitkan sendiri (© 2026 Ananda Nur Daffa Zain)."
+        "text": "Bagian tentang Ibu paling sulit kututup. Setiap kali sampai di ujung halaman, rasanya masih ada yang ingin kuceritakan kepadanya. Barangkali nanti akan selalu begitu. Kalau selama membaca kamu sempat teringat pada seseorang yang ingin kamu ajak bicara lagi, aku senang kita bisa berhenti sejenak di tempat yang sama."
       },
       {
         "kind": "text",
-        "text": "Mungkin suatu hari aku akan membuka buku ini lagi dan membaca beberapa bagian dengan cara yang berbeda. Untuk sekarang, cukup sampai di sini."
+        "text": "Terima kasih sudah membaca sampai di sini. Buku ini kuterbitkan sendiri sebagai edisi digital pertama (© 2026 Ananda Nur Daffa Zain). Untuk sekarang, aku menutup halaman ini dan melanjutkan apa yang belum selesai kujalani."
       },
       {
         "kind": "signature-space",
