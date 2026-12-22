@@ -581,3 +581,28 @@
  .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button{font-size:11px!important;padding:2px 6px!important}
  .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button>svg{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;padding:1px!important}
 }
+
+/* Expanded labels are ordinary text, never the old fixed-width number slot. */
+@media(min-width:901px){
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button{grid-template-columns:24px minmax(0,1fr)!important;gap:7px!important;width:100%!important;min-width:0!important;justify-content:stretch!important;justify-items:stretch!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button>span{display:block!important;width:auto!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;letter-spacing:0!important}
+ .pa-shell .pa-layout:not(.pa-compact-nav) :is(.pa-quicknav,.pa-shortcuts) button>svg{justify-self:center!important;align-self:center!important}
+}
+/* A single moving glass selection bubble. Pointer slide previews, release commits. */
+.pa-glass-segments{position:relative;isolation:isolate;display:flex;align-items:stretch;gap:3px;border-radius:13px;touch-action:pan-y;user-select:none;background:var(--pa-glass-well,var(--bg-muted));border:1px solid var(--pa-glass-line,var(--border-line));padding:3px;max-width:100%}
+.pa-glass-segments .pa-segment-bubble{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:10px;background:var(--pa-glass-control,linear-gradient(180deg,#fff,#eae6de));border:1px solid var(--pa-glass-edge,var(--border-line));box-shadow:var(--pa-glass-shine,inset 0 1px 0 #fff5),0 3px 10px -6px #0003;transition:transform .28s cubic-bezier(.2,.85,.25,1),width .28s cubic-bezier(.2,.85,.25,1),height .23s ease,opacity .12s ease}
+.pa-glass-segments.is-sliding .pa-segment-bubble{transition:transform .12s ease-out,width .12s ease-out,height .12s ease-out}
+.pa-shell .pa-glass-segments>button{position:relative;z-index:1;border:0!important;background:transparent!important;box-shadow:none!important;white-space:nowrap;color:var(--text-muted);cursor:pointer}
+.pa-shell .pa-glass-segments>button.is-active{color:var(--text-ink);font-weight:700}
+.pa-shell .pa-glass-segments.pa-device-chooser>button.is-active{color:var(--accent-text)}
+.pa-shell .pa-glass-segments.pa-subgroup-segments{flex-wrap:nowrap;align-items:stretch}
+.pa-shell .pa-glass-segments.pa-subgroup-segments>button{flex:1;padding:7px 11px}
+.pa-shell .pa-glass-segments.pa-mobile-switch{display:none}
+@media(max-width:900px){.pa-shell .pa-glass-segments.pa-mobile-switch{display:flex;margin:5px 9px;padding:3px}.pa-shell .pa-glass-segments.pa-mobile-switch>button{flex:1;padding:7px 10px;border:0!important}}
+@media(max-width:400px){.pa-shell .pa-glass-segments.pa-subgroup-segments>button{padding:7px 8px;font-size:11px!important}}
+@media(prefers-reduced-motion:reduce){.pa-glass-segments .pa-segment-bubble{transition:none!important}}
+/* Collision-aware emoji tray is anchored above the composer, within the conversation pane. */
+.pc-emoji-popover{z-index:190;padding:6px;border-radius:17px;border:1px solid var(--border-line);background:var(--bg-elevated);box-shadow:0 16px 45px -16px #0004;width:min(362px,calc(100vw - 24px),var(--radix-popover-content-available-width,362px));max-width:calc(100vw - 24px);max-height:var(--radix-popover-content-available-height,380px);overflow:auto;scrollbar-width:none;transform-origin:var(--radix-popover-content-transform-origin)}
+.pc-emoji-popover::-webkit-scrollbar{display:none}
+.pc-emoji-popover [data-testid="ios-emoji-picker"]{width:100%!important;max-width:100%!important}
+.pc-emoji-popover .EmojiPickerReact{width:100%!important;max-width:100%!important}
