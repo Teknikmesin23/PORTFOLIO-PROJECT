@@ -458,7 +458,7 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     featuredQuote:
       'I have lost some of the most beautiful chapters of my life. Yet as long as God allows me to keep stepping forward, my story is not over yet.',
     genre: 'Autobiographical Literature, Personal Reflection, Self-Development, Spirituality',
-    languageName: 'Indonesian (English UI)',
+    languageName: 'English / Indonesian',
     plannedSigningDate: '31 December 2026',
     edition: 'First Edition',
     publisher: 'Independent Personal Publication',
@@ -470,7 +470,7 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     featuredQuote:
       'Aku telah kehilangan beberapa bab yang paling indah dalam hidupku. Namun, selama Allah masih mengizinkanku melangkah, ceritaku belum selesai.',
     genre: 'Sastra Autobiografi, Refleksi Pribadi, Pengembangan Diri, Spiritualitas',
-    languageName: 'Bahasa Indonesia',
+    languageName: 'Inggris / Indonesia',
     plannedSigningDate: '31 Desember 2026',
     edition: 'Edisi Pertama',
     publisher: 'Penerbitan Pribadi Independen',
