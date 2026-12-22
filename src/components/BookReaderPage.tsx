@@ -2201,11 +2201,11 @@ export default function BookReaderPage({
                 data-testid="book-lang-toggle"
                 onClick={() => setLangMenuOpen((o) => !o)}
                 aria-expanded={langMenuOpen}
-                aria-label={bookStrings.languageLabel}
-                className="liquid-glass-pill-btn inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)]"
+                aria-label={`${bookStrings.languageLabel}: ${activeLangOption.nativeName}`}
+                title={activeLangOption.nativeName}
+                className="liquid-glass-pill-btn inline-flex h-9 items-center justify-center rounded-full px-3 text-[10px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)]"
               >
                 <BookLanguageFlag code={language} />
-                <span>{activeLangOption.short}</span>
               </button>
 
               {langMenuOpen && (
@@ -2242,7 +2242,7 @@ export default function BookReaderPage({
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2"><BookLanguageFlag code={opt.code} /><span>{opt.nativeName}</span></span>
-                      <span className="font-ea-mono text-[9.5px] opacity-65">{opt.short}</span>
+                      {language === opt.code && <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />}
                     </button>
                   ))}
                 </div>
