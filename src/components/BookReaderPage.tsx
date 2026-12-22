@@ -1476,16 +1476,16 @@ export default function BookReaderPage({
           data-testid={`book-page-${page.pageNumber}`}
           className={`br-paper ${gutterClass} relative grid h-full place-items-center overflow-hidden px-8 py-10 sm:px-12`}
         >
-          <div className="flex flex-col items-center gap-5" data-testid="book-back-cover-design">
-            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-35">
+          <div className="flex flex-col items-center gap-3.5" data-testid="book-back-cover-design">
+            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
               <span className="h-px w-6 bg-current" />
               <span className="h-1 w-1 rotate-45 bg-current" />
               <span className="h-px w-6 bg-current" />
             </span>
-            <p lang="en" data-testid="book-back-cover-line" className="br-display-serif max-w-[24ch] text-center text-[clamp(1.35rem,3vw,1.9rem)] italic leading-snug">
+            <p lang="en" data-testid="book-back-cover-line" className="br-display-serif max-w-[30ch] text-center text-[clamp(0.95rem,1.65vw,1.12rem)] font-normal italic leading-relaxed opacity-[0.64]">
               {page.blocks[0]?.kind === 'text' ? page.blocks[0].text : null}
             </p>
-            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-35">
+            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
               <span className="h-px w-6 bg-current" />
               <span className="h-1 w-1 rotate-45 bg-current" />
               <span className="h-px w-6 bg-current" />
@@ -1629,16 +1629,16 @@ export default function BookReaderPage({
     if (isBackCover) {
       return (
         <article key={chapter.slug} id={`chapter-${chapter.slug}`} data-testid={`book-chapter-${chapter.slug}`} className="grid min-h-[48vh] scroll-mt-24 place-items-center px-6">
-          <div className="flex flex-col items-center gap-5" data-testid="book-back-cover-design">
-            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-35">
+          <div className="flex flex-col items-center gap-3.5" data-testid="book-back-cover-design">
+            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
               <span className="h-px w-6 bg-current" />
               <span className="h-1 w-1 rotate-45 bg-current" />
               <span className="h-px w-6 bg-current" />
             </span>
-            <p lang="en" data-testid="book-back-cover-line" className="br-display-serif max-w-[24ch] text-center text-[clamp(1.35rem,3vw,1.9rem)] italic leading-snug">
+            <p lang="en" data-testid="book-back-cover-line" className="br-display-serif max-w-[30ch] text-center text-[clamp(0.95rem,1.65vw,1.12rem)] font-normal italic leading-relaxed opacity-[0.64]">
               {chapter.paragraphs[0]?.kind === 'text' ? chapter.paragraphs[0].text : null}
             </p>
-            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-35">
+            <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
               <span className="h-px w-6 bg-current" />
               <span className="h-1 w-1 rotate-45 bg-current" />
               <span className="h-px w-6 bg-current" />
