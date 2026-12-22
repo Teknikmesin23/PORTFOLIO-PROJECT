@@ -1,3 +1,4 @@
+import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import {
   createContext,
   useCallback,
@@ -94,6 +95,7 @@ function readInitialLanguage(): SupportedLanguage {
 }
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
+  const managed=usePortfolioManagement();
   const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme);
   const [language, setLanguageState] = useState<SupportedLanguage>(readInitialLanguage);
 
@@ -103,6 +105,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(id);
   }, [theme]);
 
+  useEffect(()=>{managed.setLanguage(language);},[language,managed.setLanguage]);
   useEffect(() => {
     document.documentElement.lang = language;
     try {
@@ -148,9 +151,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     () => ({
       language,
       setLanguage,
-      t: TRANSLATIONS[language],
+      t: managed.translate(language,TRANSLATIONS[language]),
     }),
-    [language, setLanguage]
+    [language, setLanguage,managed.translate]
   );
 
   return (

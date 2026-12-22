@@ -76,6 +76,7 @@ export interface CertificateItem {
 }
 
 export interface ProjectDevelopmentItem {
+  iconSrc?: string;
   id: string;
   title: string;
   description: string;

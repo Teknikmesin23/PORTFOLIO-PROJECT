@@ -10,6 +10,7 @@ import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
 import PushpinTearFooter from '@/src/components/ui/pushpin-tear-footer';
 import SterlingGateKineticNavigation from '@/src/components/ui/sterling-gate-kinetic-navigation';
 import { getSignalLostCopy, SignalLostErrorBoundary } from '@/src/components/SignalLostBoundary';
+import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
 import { getCommentsLocalePack } from '@/src/data/commentsTranslations';
 import { AUTHOR_PROFILE, PORTFOLIO_WORKS } from '@/src/data/portfolioData';
@@ -34,6 +35,7 @@ import {
 import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBook';
 import type { WorkItem } from '@/src/utils/portfolio';
 
+const PortfolioAdminPanel = lazy(() => import('@/src/components/ui/PortfolioAdminPanel'));
 const JournalSection = lazy(() => import('@/src/components/JournalSection'));
 const CvPage = lazy(() => import('@/src/components/CvPage'));
 const BookReaderPage = lazy(() => import('@/src/components/BookReaderPage'));
@@ -77,6 +79,8 @@ const isNotFoundRoute = () => {
 
 export default function App() {
   const { language, t } = useLocale();
+  const managed=usePortfolioManagement();
+  const profile={...AUTHOR_PROFILE,...Object.fromEntries(Object.entries(AUTHOR_PROFILE).filter(([,v])=>typeof v==='string').map(([k,v])=>[k,managed.field('biography','profile',k,v)]))} as typeof AUTHOR_PROFILE;
   const { theme } = useThemeMode();
   const signalCopy = useMemo(() => getSignalLostCopy(language), [language]);
   const phosphorColor = theme === 'dark' ? '#60a5fa' : '#2563eb';
@@ -96,6 +100,7 @@ export default function App() {
   const [statsOpen, setStatsOpen] = useState(false);
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
   const [isAdminVerified, setIsAdminVerified] = useState(false);
+  useEffect(()=>{managed.setAdmin(isAdminVerified);},[isAdminVerified,managed.setAdmin]);
   const [experienceStore, setExperienceStore] = useState<ExperienceRecordStore>(() =>
     loadLocalExperienceStore()
   );
@@ -165,32 +170,34 @@ export default function App() {
     await deleteExperienceRecordInSupabase(id);
   }, []);
 
+  const portraitUrl=managed.field('biography','profile','portraitSrc',PORTRAIT_SRC)||PORTRAIT_SRC;
   const optimizedPortraitSrc = useMemo(
-    () => optimizeCloudinaryImage(PORTRAIT_SRC, 960),
-    []
+    () => optimizeCloudinaryImage(portraitUrl, 960),
+    [portraitUrl]
   );
   const optimizedPortraitSrcSet = useMemo(
-    () => buildCloudinarySrcSet(PORTRAIT_SRC, HERO_PORTRAIT_WIDTHS),
-    []
+    () => buildCloudinarySrcSet(portraitUrl, HERO_PORTRAIT_WIDTHS),
+    [portraitUrl]
   );
 
   const heroBooks: EliasBook[] = useMemo(
-    () =>
-      PORTFOLIO_WORKS.map((w) => {
-        const localized = t.books.items[w.id];
+    () => [...managed.entries('publications',PORTFOLIO_WORKS.filter(w=>w.category==='Publications'),w=>w.id),...managed.entries('experience',experienceWorks,w=>w.id)]
+      .filter(w=>managed.enabled(w.category==='Publications'?'publications':'experience'))
+      .map(w => {
+        const group=w.category==='Publications'?'publications':'experience';
+        const localized=t.books.items[w.id];
         return {
-          label: localized?.label ?? w.label,
-          title: localized?.title ?? w.title,
-          coverLines: localized?.coverLines ?? w.coverLines,
-          topics: localized?.topics ?? w.topics,
-          art: w.art,
-          colors: w.colors,
-          chapter: localized?.chapter ?? w.chapter,
-          chapterTitle: localized?.chapterTitle ?? w.chapterTitle,
-          text: localized?.excerpt ?? w.excerpt,
+          label:managed.field(group,w.id,'label',localized?.label??w.label??''),
+          title:managed.field(group,w.id,'title',localized?.title??w.title??''),
+          coverLines:managed.field(group,w.id,'coverLines',localized?.coverLines??w.coverLines??[]),
+          topics:managed.field(group,w.id,'topics',localized?.topics??w.topics??[]),
+          art:w.art||'path',colors:w.colors||{cover:'#e8dfcf',type:'#222',spine:'#b8a894'},
+          chapter:managed.field(group,w.id,'chapter',localized?.chapter??w.chapter??''),
+          chapterTitle:managed.field(group,w.id,'chapterTitle',localized?.chapterTitle??w.chapterTitle??''),
+          text:managed.field(group,w.id,'excerpt',localized?.excerpt??w.excerpt??''),
         };
       }),
-    [t]
+    [t,managed,experienceWorks]
   );
 
   useEffect(() => {
@@ -274,6 +281,7 @@ export default function App() {
   }, []);
 
   const handleViewCv = useCallback(() => {
+    if(profile.cvPath.startsWith('https://')){window.open(profile.cvPath,'_blank','noopener,noreferrer');return;}
     if (typeof window !== 'undefined' && !isCvRoute()) {
       const search = window.location.search || '';
       window.history.pushState({ view: 'cv' }, '', `/cv${search}`);
@@ -282,7 +290,7 @@ export default function App() {
     setModal(null);
     setShowCvPage(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [profile.cvPath]);
 
   const handleBackToPortfolio = useCallback(() => {
     if (typeof window !== 'undefined' && isCvRoute()) {
@@ -443,19 +451,20 @@ export default function App() {
       <SterlingGateKineticNavigation
         isOpen={menuOpen}
         onOpenChange={setMenuOpen}
-        email={AUTHOR_PROFILE.email}
-        phone={AUTHOR_PROFILE.phone}
-        fullName={AUTHOR_PROFILE.fullName}
+        email={profile.email}
+        phone={profile.phone}
+        fullName={profile.fullName}
         onViewCv={handleViewCv}
       />
 
       <main id="top">
+        {isAdminVerified && <Suspense fallback={null}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut}/></Suspense>}
         <Elias
           reducedMotion={capture ? true : undefined}
           skipSplash={true}
           menuOpen={menuOpen}
           onMenuOpen={() => setMenuOpen((prev) => !prev)}
-          brand={{ name: AUTHOR_PROFILE.firstName, href: '#top' }}
+          brand={{ name: profile.firstName, href: '#top' }}
           navLinks={{
             left: [
               { label: t.nav.home, href: '#top', active: true },
@@ -468,7 +477,7 @@ export default function App() {
           }}
           navCta={{ label: t.nav.contact, href: '#contact' }}
           navStatus={{ label: t.nav.statusLabel, detail: t.nav.statusDetail }}
-          name={{ first: AUTHOR_PROFILE.firstName, last: AUTHOR_PROFILE.lastName }}
+          name={{ first: profile.firstName, last: profile.lastName }}
           intro={{
             roles: t.hero.roles,
             headline: t.hero.headline,
@@ -499,16 +508,12 @@ export default function App() {
             messages: t.hero.letterMessages,
             counter: t.hero.letterCounter,
           }}
-          socialLinks={[
-            { label: 'LinkedIn', href: AUTHOR_PROFILE.linkedinUrl },
-            { label: 'GitHub', href: AUTHOR_PROFILE.githubUrl },
-            { label: 'ORCID', href: AUTHOR_PROFILE.orcidUrl },
-          ]}
+          socialLinks={managed.entries('socials', [{id:'linkedin',label:'LinkedIn',href:profile.linkedinUrl,iconSrc:''},{id:'github',label:'GitHub',href:profile.githubUrl,iconSrc:''},{id:'orcid',label:'ORCID',href:profile.orcidUrl,iconSrc:''}],v=>v.id).filter(v=>v.href).map(v=>({label:v.label,href:v.href,iconSrc:v.iconSrc}))}
         />
 
-        <AboutSection onViewCv={handleViewCv} />
-        <EducationSection onSelectMilestone={(milestone) => setModal({ type: 'education', milestone })} />
-        <BooksSection
+        {managed.enabled('about') && <AboutSection onViewCv={handleViewCv} />}
+        {managed.enabled('education') && <EducationSection onSelectMilestone={(milestone) => setModal({ type: 'education', milestone })} />}
+        {(managed.enabled('books') || isAdminVerified) && <BooksSection
           onSelectWork={(work) => setModal({ type: 'work', work })}
           onSelectProject={(project) => setModal({ type: 'project', project })}
           experienceWorks={experienceWorks}
@@ -516,19 +521,19 @@ export default function App() {
           isAdminVerified={isAdminVerified}
           onSaveExperienceWork={handleSaveExperienceWork}
           onDeleteExperienceWork={handleDeleteExperienceWork}
-        />
-        <CertificatesSection
+        />}
+        {managed.enabled('certificates') && <CertificatesSection
           onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })}
-        />
-        <DeferredSection anchorId="gallery" minHeightClass="min-h-[380px]">
+        />}
+        {managed.enabled('gallery') && <DeferredSection anchorId="gallery" minHeightClass="min-h-[380px]">
           <Suspense fallback={<div className="min-h-[380px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <GallerySection
               isModalOpen={modal?.type === 'gallery'}
-              onSelectPlate={(index) => setModal({ type: 'gallery', index })}
+              onSelectPlate={(index, artworks) => setModal({ type: 'gallery', index, artworks })}
             />
           </Suspense>
-        </DeferredSection>
-        <DeferredSection anchorId="journal" minHeightClass="min-h-[480px]" forceMount={isAdminVerified}>
+        </DeferredSection>}
+        {(managed.enabled('journal') || isAdminVerified) && <DeferredSection anchorId="journal" minHeightClass="min-h-[480px]" forceMount={isAdminVerified}>
           <Suspense fallback={<div id="journal" className="min-h-[480px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <JournalSection
               isAdminVerified={isAdminVerified}
@@ -537,18 +542,18 @@ export default function App() {
               onOpenBook={handleOpenBook}
             />
           </Suspense>
-        </DeferredSection>
-        <DeferredSection anchorId="location" minHeightClass="min-h-[320px]">
+        </DeferredSection>}
+        {managed.enabled('location') && <DeferredSection anchorId="location" minHeightClass="min-h-[320px]">
           <Suspense fallback={<div className="min-h-[320px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <LocationMapSection />
           </Suspense>
-        </DeferredSection>
-        <ContactSection
-          email={AUTHOR_PROFILE.email}
-          phone={AUTHOR_PROFILE.phone}
+        </DeferredSection>}
+        {managed.enabled('contact') && <ContactSection
+          email={profile.email}
+          phone={profile.phone}
           onViewCv={handleViewCv}
-        />
-        <DeferredSection anchorId="comments" minHeightClass="min-h-[280px]">
+        />}
+        {(managed.enabled('comments') || isAdminVerified) && <DeferredSection anchorId="comments" minHeightClass="min-h-[280px]">
           <Suspense fallback={<div className="min-h-[280px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <CommentsSection
               isAdminVerified={isAdminVerified}
@@ -556,8 +561,8 @@ export default function App() {
               onAdminSignOut={handleAdminSignOut}
             />
           </Suspense>
-        </DeferredSection>
-        <DeferredSection
+        </DeferredSection>}
+        {(managed.enabled('playlist') || isAdminVerified) && <DeferredSection
           anchorId="playlist"
           minHeightClass="min-h-[420px]"
           forceMount={(() => {
@@ -575,12 +580,12 @@ export default function App() {
           <Suspense fallback={<div className="min-h-[420px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <PlaylistSection isAdminVerified={isAdminVerified} />
           </Suspense>
-        </DeferredSection>
+        </DeferredSection>}
       </main>
 
       <PushpinTearFooter
         brand="zainproject."
-        name={AUTHOR_PROFILE.fullName.toLowerCase()}
+        name={profile.fullName.toLowerCase()}
         logoHref="#top"
         logo={
           <span
@@ -600,7 +605,7 @@ export default function App() {
         seed={23}
         height="clamp(660px, 88svh, 820px)"
         fontSans="'Figtree', ui-sans-serif, system-ui, sans-serif"
-        email={AUTHOR_PROFILE.email}
+        email={profile.email}
         newsletter={{
           label: t.footer.newsletterLabel,
           placeholder: archive.footer.newsletterPlaceholder,
@@ -609,11 +614,7 @@ export default function App() {
         mark="DAFFA · ME"
         timeZone="Asia/Jakarta"
         timeLabel="WIB"
-        socials={[
-          { icon: 'linkedin', label: 'LinkedIn', href: AUTHOR_PROFILE.linkedinUrl },
-          { icon: 'github', label: 'GitHub', href: AUTHOR_PROFILE.githubUrl },
-          { icon: 'globe', label: 'ORCID', href: AUTHOR_PROFILE.orcidUrl },
-        ]}
+        socials={managed.entries('socials',[{id:'linkedin',icon:'linkedin' as const,label:'LinkedIn',href:profile.linkedinUrl,iconSrc:''},{id:'github',icon:'github' as const,label:'GitHub',href:profile.githubUrl,iconSrc:''},{id:'orcid',icon:'globe' as const,label:'ORCID',href:profile.orcidUrl,iconSrc:''}],v=>v.id).filter(v=>v.href).map(v=>({icon:v.icon==='linkedin'||v.icon==='github'?v.icon:'globe',label:v.label,href:v.href,iconSrc:v.iconSrc}))}
         columns={[
           {
             title: archive.footer.indexHeading,
@@ -639,7 +640,7 @@ export default function App() {
           { icon: 'doc', label: t.footer.terms, href: '#terms' },
         ]}
         chat={{ label: t.footer.sayHi, href: '#contact' }}
-        copyright={`© 2026 ${AUTHOR_PROFILE.fullName}`}
+        copyright={`© 2026 ${profile.fullName}`}
         credit="MECHANICAL ENGINEERING"
         handle={{ label: 'Project Development', href: '#project-development' }}
         labels={{
@@ -687,7 +688,7 @@ export default function App() {
             modal={modal}
             onClose={() => setModal(null)}
             overriddenExperienceIds={overriddenExperienceIds}
-            onNavigateGallery={(nextIndex) => setModal({ type: 'gallery', index: nextIndex })}
+            onNavigateGallery={(nextIndex) => setModal((current)=>current?.type==='gallery'?{...current,index:nextIndex}:current)}
             onNavigateBerkshire={(nextLetter) => setModal({ type: 'berkshire', letter: nextLetter })}
             onNavigateCertificate={(nextCertificate) =>
               setModal({ type: 'credential', certificate: nextCertificate })

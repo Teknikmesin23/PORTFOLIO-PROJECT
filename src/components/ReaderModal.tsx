@@ -20,12 +20,13 @@ import {
   ZoomOut
 } from 'lucide-react';
 import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
+import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { BERKSHIRE_LETTERS } from '@/src/data/berkshireLetters';
 import {
   AUTHOR_PROFILE,
   CERTIFICATES,
-  GALLERY_ARTWORKS,
-  PROJECT_DEVELOPMENTS
+  PROJECT_DEVELOPMENTS,
+  type GalleryPlateItem
 } from '@/src/data/portfolioData';
 import {
   BERKSHIRE_OFFICIAL_INDEX_URL,
@@ -39,6 +40,7 @@ import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 import {
   formatCounter,
   isOpenableDocumentUrl,
+  isValidExternalUrl,
   type CertificateItem,
   type EducationMilestone,
   type EssayItem,
@@ -53,7 +55,7 @@ export type ModalState =
   | { type: 'project'; project: ProjectDevelopmentItem }
   | { type: 'credential'; certificate: CertificateItem }
   | { type: 'education'; milestone: EducationMilestone }
-  | { type: 'gallery'; index: number }
+  | { type: 'gallery'; index: number; artworks: GalleryPlateItem[] }
   | { type: 'info'; title: string; subtitle: string; paragraphs: string[] }
   | null;
 
@@ -74,13 +76,29 @@ const CERT_ZOOM_LEVELS = [75, 100, 125, 150, 200] as const;
 export default function ReaderModal({
   modal,
   onClose,
-  overriddenExperienceIds,
   onNavigateGallery,
   onNavigateBerkshire,
   onNavigateCertificate,
   onNavigateProject
 }: ReaderModalProps) {
   const { language, t } = useLocale();
+  const management = usePortfolioManagement();
+  // Resolve the same public catalog used by the cards so arrow navigation cannot reveal hidden items.
+  const projects = management.entries('projects', PROJECT_DEVELOPMENTS.map((project) => ({
+    ...project,
+    description: t.books.groups.projects[project.id]?.description ?? project.description,
+  })), (project) => project.id).map((project) => ({
+    ...project,
+    title: management.field('projects', project.id, 'title', project.title),
+    description: management.field('projects', project.id, 'description', project.description),
+    year: management.field('projects', project.id, 'year', project.year),
+    linkLabel: management.field('projects', project.id, 'linkLabel', project.linkLabel),
+  })).filter((project) => isValidExternalUrl(project.url));
+  const certificates = management.entries('certificates', CERTIFICATES, (certificate) => certificate.id).map((certificate) => ({
+    ...certificate,
+    previewSrc: isOpenableDocumentUrl(certificate.previewSrc) ? certificate.previewSrc : '',
+    url: isOpenableDocumentUrl(certificate.url) ? certificate.url : '',
+  }));
   const { theme } = useThemeMode();
   const archive = getArchiveStrings(language);
   const [logoFailed, setLogoFailed] = useState(false);
@@ -149,7 +167,8 @@ export default function ReaderModal({
         return;
       }
       if (modal.type === 'gallery' && onNavigateGallery) {
-        const total = GALLERY_ARTWORKS.length;
+        const total = modal.artworks.length;
+        if (!total) return;
         if (event.key === 'ArrowLeft') {
           onNavigateGallery((modal.index - 1 + total) % total);
         } else if (event.key === 'ArrowRight') {
@@ -163,27 +182,27 @@ export default function ReaderModal({
           onNavigateBerkshire(newerLetter);
         }
       }
-      if (modal.type === 'credential' && onNavigateCertificate) {
-        const currentIdx = CERTIFICATES.findIndex((c) => c.id === modal.certificate.id);
+      if (modal.type === 'credential' && onNavigateCertificate && certificates.length > 1) {
+        const currentIdx = certificates.findIndex((c) => c.id === modal.certificate.id);
         if (currentIdx >= 0) {
           if (event.key === 'ArrowLeft') {
-            onNavigateCertificate(CERTIFICATES[(currentIdx - 1 + CERTIFICATES.length) % CERTIFICATES.length]);
+            onNavigateCertificate(certificates[(currentIdx - 1 + certificates.length) % certificates.length]);
           } else if (event.key === 'ArrowRight') {
-            onNavigateCertificate(CERTIFICATES[(currentIdx + 1) % CERTIFICATES.length]);
+            onNavigateCertificate(certificates[(currentIdx + 1) % certificates.length]);
           }
         }
       }
-      if (modal.type === 'project' && onNavigateProject && PROJECT_DEVELOPMENTS.length > 1) {
-        const currentIdx = PROJECT_DEVELOPMENTS.findIndex((p) => p.id === modal.project.id);
+      if (modal.type === 'project' && onNavigateProject && projects.length > 1) {
+        const currentIdx = projects.findIndex((p) => p.id === modal.project.id);
         if (currentIdx >= 0) {
           if (event.key === 'ArrowLeft') {
             onNavigateProject(
-              PROJECT_DEVELOPMENTS[
-                (currentIdx - 1 + PROJECT_DEVELOPMENTS.length) % PROJECT_DEVELOPMENTS.length
+              projects[
+                (currentIdx - 1 + projects.length) % projects.length
               ]
             );
           } else if (event.key === 'ArrowRight') {
-            onNavigateProject(PROJECT_DEVELOPMENTS[(currentIdx + 1) % PROJECT_DEVELOPMENTS.length]);
+            onNavigateProject(projects[(currentIdx + 1) % projects.length]);
           }
         }
       }
@@ -198,10 +217,22 @@ export default function ReaderModal({
     onNavigateCertificate,
     onNavigateProject,
     olderLetter,
-    newerLetter
+    newerLetter,
+    projects,
+    certificates,
   ]);
 
-  if (!modal) return null;
+  const inaccessible =
+    modal?.type === 'project' ? (!management.enabled('projects') || !projects.some((item) => item.id === modal.project.id)) :
+    modal?.type === 'credential' ? (!management.enabled('certificates') || !certificates.some((item) => item.id === modal.certificate.id)) :
+    modal?.type === 'work' ? (!management.visible(modal.work.category === 'Publications' ? 'publications' : 'experience', modal.work.id)) :
+    modal?.type === 'education' ? !management.visible('education', modal.milestone.id) :
+    modal?.type === 'gallery' ? !modal.artworks.length : false;
+  useEffect(() => {
+    if (modal && inaccessible) onClose();
+  }, [modal, inaccessible, onClose]);
+
+  if (!modal || inaccessible) return null;
 
   const isGalleryModal = modal.type === 'gallery';
   const isBerkshireModal = modal.type === 'berkshire';
@@ -514,17 +545,16 @@ export default function ReaderModal({
         })()}
 
         {modal.type === 'project' && (() => {
-          const project = modal.project;
-          const totalProjects = PROJECT_DEVELOPMENTS.length;
+          const project = projects.find((item) => item.id === modal.project.id) ?? modal.project;
+          if (!isValidExternalUrl(project.url)) return null;
+          const totalProjects = projects.length;
           const projIdx = Math.max(
             0,
-            PROJECT_DEVELOPMENTS.findIndex((item) => item.id === project.id)
+            projects.findIndex((item) => item.id === project.id)
           );
-          const prevProject = PROJECT_DEVELOPMENTS[(projIdx - 1 + totalProjects) % totalProjects];
-          const nextProject = PROJECT_DEVELOPMENTS[(projIdx + 1) % totalProjects];
-          const localizedProj = t.books.groups.projects[project.id];
-          const title = project.title;
-          const description = localizedProj?.description ?? project.description;
+          const prevProject = projects[(projIdx - 1 + totalProjects) % totalProjects];
+          const nextProject = projects[(projIdx + 1) % totalProjects];
+          const { title, description } = project;
           const frameWidth =
             projectViewport === 'mobile'
               ? '390px'
@@ -687,21 +717,16 @@ export default function ReaderModal({
 
         {modal.type === 'work' && (() => {
           const work = modal.work;
-          const isOverridden = Boolean(overriddenExperienceIds?.has(work.id));
-          const localized = isOverridden ? undefined : t.books.items[work.id];
+          // BooksSection passes an already localized, managed record.
           const catLabel =
             work.category === 'Publications' ||
             work.category === 'Monographs' ||
             work.category === 'Essays'
               ? t.books.categories[work.category]
               : work.category;
-          const title = localized?.title ?? work.title;
-          const subtitle = localized?.subtitle ?? work.subtitle;
-          const publisher = localized?.publisher ?? work.publisher;
-          const sectionTitle = localized?.chapterTitle ?? work.chapterTitle;
-          const excerpt = localized?.excerpt ?? work.excerpt;
-          const extendedParagraphs = localized?.extendedExcerpt ?? work.extendedExcerpt;
-          const takeaways = localized?.takeaways ?? work.takeaways;
+          const { title, subtitle, publisher, excerpt, takeaways } = work;
+          const sectionTitle = work.chapterTitle;
+          const extendedParagraphs = work.extendedExcerpt;
           const metaLine = [work.year, catLabel, publisher]
             .filter((part): part is string => Boolean(part && part.trim().length > 0))
             .join(' · ');
@@ -760,7 +785,7 @@ export default function ReaderModal({
                 </ul>
               </div>
 
-              {work.externalUrl && (
+              {isValidExternalUrl(work.externalUrl) && (
                 <div className="mt-7 border-t border-[var(--border-line)] pt-5">
                   <a
                     href={work.externalUrl}
@@ -812,21 +837,21 @@ export default function ReaderModal({
         })()}
 
         {modal.type === 'credential' && (() => {
-          const cert = modal.certificate;
-          const totalCerts = CERTIFICATES.length;
+          const cert = certificates.find((item) => item.id === modal.certificate.id) ?? modal.certificate;
+          const totalCerts = certificates.length;
           const certIdx = Math.max(
             0,
-            CERTIFICATES.findIndex((item) => item.id === cert.id)
+            certificates.findIndex((item) => item.id === cert.id)
           );
-          const prevCert = CERTIFICATES[(certIdx - 1 + totalCerts) % totalCerts];
-          const nextCert = CERTIFICATES[(certIdx + 1) % totalCerts];
+          const prevCert = certificates[(certIdx - 1 + totalCerts) % totalCerts];
+          const nextCert = certificates[(certIdx + 1) % totalCerts];
           const localized = t.certificates.items[cert.id];
-          const displayTitle = localized?.displayTitle ?? cert.officialTitle;
-          const categoryLabel =
+          const displayTitle = management.field('certificates', cert.id, 'displayTitle', localized?.displayTitle ?? cert.officialTitle);
+          const categoryLabel = management.field('certificates', cert.id, 'categoryLabel',
             localized?.categoryLabel ??
             (cert.category === 'accreditation'
               ? t.certificates.accreditationBadge
-              : t.certificates.credentialBadge);
+              : t.certificates.credentialBadge));
           const showOfficialReference =
             language !== 'en' && displayTitle.trim() !== cert.officialTitle.trim();
           const canOpenOriginal = isOpenableDocumentUrl(cert.url);
@@ -947,7 +972,7 @@ export default function ReaderModal({
 
               {/* Center Dark Exhibition Stage */}
               <div className="relative flex min-h-[280px] flex-1 overflow-hidden bg-[#0f1116] sm:min-h-[420px]">
-                {onNavigateCertificate && (
+                {onNavigateCertificate && totalCerts > 1 && (
                   <>
                     <button
                       type="button"
@@ -973,7 +998,7 @@ export default function ReaderModal({
 
                 <div className="flex min-h-full w-full flex-1 overflow-auto p-5 sm:p-8 md:px-16">
                   <img
-                    src={cert.previewSrc}
+                    src={cert.previewSrc || undefined}
                     alt={displayTitle}
                     referrerPolicy="no-referrer"
                     style={
@@ -1044,28 +1069,29 @@ export default function ReaderModal({
           const localized = t.education.timelineOverrides[milestone.id];
           const primaryEntry = t.education.primaryEntries.find((e) => e.id === milestone.id);
           const earlierEntry = t.education.earlierEntries.find((e) => e.id === milestone.id);
-          const stage = localized?.stage ?? milestone.stage;
-          const degreeOrLevel =
-            primaryEntry?.degree ?? earlierEntry?.level ?? localized?.title ?? milestone.title;
-          const period =
-            primaryEntry?.period ?? earlierEntry?.period ?? localized?.period ?? milestone.period;
-          const summary =
-            primaryEntry?.description ?? localized?.summary ?? milestone.summary;
-          const focus = localized?.focus ?? earlierEntry?.track ?? milestone.focus;
-          const locationLabel =
+          const stage = management.field('education', milestone.id, 'stage', localized?.stage ?? milestone.stage);
+          const degreeOrLevel = management.field('education', milestone.id, 'title',
+            primaryEntry?.degree ?? earlierEntry?.level ?? localized?.title ?? milestone.title);
+          const period = management.field('education', milestone.id, 'period',
+            primaryEntry?.period ?? earlierEntry?.period ?? localized?.period ?? milestone.period);
+          const summary = management.field('education', milestone.id, 'summary',
+            primaryEntry?.description ?? localized?.summary ?? milestone.summary);
+          const focus = management.field('education', milestone.id, 'focus',
+            localized?.focus ?? earlierEntry?.track ?? milestone.focus);
+          const locationLabel = management.field('education', milestone.id, 'location',
             localized?.locationLabel ??
             primaryEntry?.locationLabel ??
             earlierEntry?.locationLabel ??
-            milestone.location;
+            milestone.location);
 
           return (
             <div data-testid={`education-modal-${milestone.id}`}>
               <div className="flex flex-col gap-5 pr-10 sm:flex-row sm:items-center">
                 <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border border-black/[0.09] bg-white p-4 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.28)] sm:h-32 sm:w-32 sm:p-4">
-                  {!logoFailed ? (
+                  {!logoFailed && isOpenableDocumentUrl(milestone.logoUrl) ? (
                     <img
                       src={optimizeCloudinaryImage(milestone.logoUrl, 320)}
-                      alt={`${milestone.institution} crest`}
+                      alt={`${management.field('education', milestone.id, 'institution', milestone.institution)} crest`}
                       referrerPolicy="no-referrer"
                       onError={() => setLogoFailed(true)}
                       className="h-auto max-h-full w-auto max-w-full object-contain select-none"
@@ -1085,7 +1111,7 @@ export default function ReaderModal({
                     id="reader-modal-title"
                     className="font-ea-display mt-2 text-2xl leading-[1.06] font-black tracking-[-0.025em] text-[var(--text-ink)] uppercase sm:text-[28px]"
                   >
-                    {milestone.institution}
+                    {management.field('education', milestone.id, 'institution', milestone.institution)}
                   </h2>
                   <p className="mt-1 text-[14.5px] font-semibold text-[var(--text-ink)]/82">
                     {degreeOrLevel}
@@ -1120,10 +1146,10 @@ export default function ReaderModal({
 
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <span className="font-ea-mono text-[11.5px] text-[var(--text-muted)]">
-                  {milestone.location}
+                  {locationLabel}
                 </span>
                 <a
-                  href={milestone.locationUrl}
+                  href={isValidExternalUrl(milestone.locationUrl) ? milestone.locationUrl : undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-[var(--text-ink)] px-4.5 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--bg-page)] uppercase transition-colors hover:bg-[var(--accent)] hover:text-white"
@@ -1138,14 +1164,11 @@ export default function ReaderModal({
         })()}
 
         {modal.type === 'gallery' && (() => {
-          const total = GALLERY_ARTWORKS.length;
+          const total = modal.artworks.length;
+          if (!total) return null;
           const idx = ((modal.index % total) + total) % total;
-          const basePlate = GALLERY_ARTWORKS[idx];
-          const localizedPlate = t.gallery.plates[idx];
-          const title = localizedPlate?.title ?? basePlate.title;
-          const metaType = localizedPlate?.metaType ?? basePlate.metaType;
-          const meta = localizedPlate?.meta ?? basePlate.meta;
-          const description = localizedPlate?.description ?? basePlate.description;
+          const basePlate = modal.artworks[idx];
+          const { title, metaType, meta, description } = basePlate;
           const metaLabel =
             metaType === 'location' ? t.gallery.locationLabel : t.gallery.categoryLabel;
 
@@ -1195,7 +1218,7 @@ export default function ReaderModal({
                   </p>
                 </div>
 
-                {onNavigateGallery && (
+                {onNavigateGallery && total > 1 && (
                   <div className="grid grid-cols-2 gap-2.5 border-t border-[var(--border-line)] pt-5 sm:gap-3">
                     <button
                       type="button"

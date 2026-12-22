@@ -184,7 +184,7 @@ export type IconName =
   | "github" | "21st" | "x" | "ig" | "linkedin" | "dribbble" | "chat" | "globe" | "mail" | "link" | "shield" | "doc"
 
 export type TearLink = { label: string; href?: string }
-export type IconLink = { icon: IconName; label: string; href?: string }
+export type IconLink = { icon: IconName; label: string; href?: string; iconSrc?: string }
 export type FooterColumn = { title: string; links: TearLink[]; cta?: TearLink }
 export type FooterMicroCopy = {
   backToTop?: string
@@ -1175,7 +1175,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
           <span className="tpf-row-gap" style={{ width: ".6em" }} />
           {socials.map((l, i) => (
             <A key={i} href={l.href} className="tpf-ib" label={l.label}>
-              <Icon name={l.icon} />
+              {l.iconSrc?<img src={l.iconSrc} alt="" aria-hidden="true" loading="lazy" style={{width:'1em',height:'1em',objectFit:'contain'}}/>:<Icon name={l.icon} />}
             </A>
           ))}
         </div>
