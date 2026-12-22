@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -55,47 +55,79 @@ const DRAG_COMPLETE_THRESHOLD = 0.22;
 const FLICK_VELOCITY_THRESHOLD = 0.45;
 const TOC_PAGE_SIZE = 6;
 
-const paperFlexTextures = (['left', 'right'] as const).map((edge) => {
-  const start = edge === 'right' ? '0' : '1';
-  const end = edge === 'right' ? '1' : '0';
-  const texture = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">' +
-    '<defs><linearGradient id="b" x1="' + start + '" x2="' + end + '" y1="0" y2="0">' +
-    '<stop offset="0" stop-color="#808080"/><stop offset=".05" stop-color="#808080"/><stop offset=".20" stop-color="#989980"/><stop offset=".39" stop-color="#8c9380"/>' +
-    '<stop offset=".68" stop-color="#8a9080"/><stop offset=".86" stop-color="#9da880"/>' +
-    '<stop offset="1" stop-color="#c1df80"/></linearGradient></defs>' +
-    '<rect width="128" height="128" fill="url(#b)"/></svg>';
-  return { edge, source: 'data:image/svg+xml,' + encodeURIComponent(texture) };
-});
-
-function PaperFlexFilters({ progress }: { progress: number }) {
-  const scale = Math.sin(progress * Math.PI) * 29;
-  return (
-    <svg aria-hidden="true" width="0" height="0" className="pointer-events-none absolute">
-      <defs>
-        {paperFlexTextures.map(({ edge, source }) => (
-          <filter
-            key={edge} id={'br-paper-flex-' + edge} x="0%" y="0%" width="100%" height="100%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feImage href={source} x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="flexTexture" />
-            <feDisplacementMap in="SourceGraphic" in2="flexTexture" scale={scale} xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        ))}
-      </defs>
-    </svg>
-  );
+// Join adjacent tangents to form a continuous, inextensible page arc.
+function paperBendPanels(progress: number, count: number) {
+  const p = Math.max(0, Math.min(1, progress));
+  const bend = Math.sin(Math.PI * p);
+  let x = 0;
+  let z = 0;
+  return Array.from({ length: count }, (_, index) => {
+    const u = (index + 0.5) / count;
+    const t = Math.PI * p + bend * (1.88 * (u - 0.48) + 0.20 * Math.sin(2 * Math.PI * u));
+    const panel = { x, z, degrees: t * 180 / Math.PI, u, bend };
+    x += Math.cos(t) / count;
+    z += Math.sin(t) / count;
+    return panel;
+  });
 }
 
-function paperCurlEdge(progress: number, freeEdge: 'left' | 'right') {
-  const bending = Math.sin(progress * Math.PI);
-  if (bending < 0.001) return undefined;
-  const edge = [[0, 4.3], [12, 2.5], [25, 1.05], [40, 0.32], [55, 0.55], [70, 1.55], [86, 3], [100, 4.4]];
-  const hinge = freeEdge === 'right' ? 0 : 100;
-  const outline = edge.map(([y, inset]) => {
-    const amount = bending * inset;
-    return (freeEdge === 'right' ? 100 - amount : amount).toFixed(2) + '% ' + y + '%';
-  });
-  return 'polygon(' + hinge + '% 0%, ' + outline.join(', ') + ', ' + hinge + '% 100%)';
+function CurlingPaper({
+  direction, progress, width, front, back, mobile = false,
+}: {
+  direction: 'next' | 'prev';
+  progress: number;
+  width: number;
+  front: ReactNode;
+  back?: ReactNode;
+  mobile?: boolean;
+}) {
+  const startsAtLeft = mobile || direction === 'next';
+  const edge = startsAtLeft ? 'left' : 'right';
+  const count = mobile ? 8 : 12;
+  const phase = mobile && direction === 'prev' ? 1 - progress : progress;
+  const panels = paperBendPanels(phase, count);
+  return (
+    <div
+      aria-hidden="true"
+      data-testid={`book-flip-sheet-${direction}`}
+      data-flip-progress={progress.toFixed(3)}
+      className={`br-leaf pointer-events-none absolute inset-y-0 z-30 ${mobile ? 'inset-x-0' : (startsAtLeft ? 'right-0 w-1/2' : 'left-0 w-1/2')}`}
+    >
+      {panels.map(({ x, z, degrees, u, bend }, index) => {
+        const frontIndex = startsAtLeft ? index : count - 1 - index;
+        const backIndex = count - 1 - frontIndex;
+        const shade = bend * (0.08 + 0.21 * Math.abs(Math.cos((degrees + 12) * Math.PI / 180)));
+        const shadeAlpha = shade.toFixed(3);
+        return (
+          <div
+            key={index}
+            data-paper-rib={index}
+            className="absolute inset-y-0"
+            style={{
+              [edge]: `${x * 100}%`,
+              width: `${100 / count}%`,
+              transformStyle: 'preserve-3d',
+              transformOrigin: `${edge} center`,
+              transform: `translateZ(${z * width}px) rotateY(${startsAtLeft ? -degrees : degrees}deg)`,
+            }}
+          >
+            <div className="br-leaf-face" style={{ transform: 'translateZ(0.08px)' }}>
+              <div className="absolute inset-y-0" style={{ width: `${count * 100}%`, left: `${-frontIndex * 100}%` }}>
+                {front}
+              </div>
+              <span className="pointer-events-none absolute inset-0" style={{ backgroundColor: `rgba(65,39,21,${shadeAlpha})`, opacity: 0.75 - u * 0.2 }} />
+            </div>
+            <div className={`br-leaf-face ${mobile ? 'br-leaf-back-blank' : ''}`} style={{ transform: 'rotateY(180deg) translateZ(0.08px)' }}>
+              <div className="absolute inset-y-0" style={{ width: `${count * 100}%`, left: `${-backIndex * 100}%` }}>
+                {back}
+              </div>
+              <span className="pointer-events-none absolute inset-0" style={{ backgroundColor: `rgba(65,39,21,${shadeAlpha})` }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 interface PaginationProfile {
@@ -1617,6 +1649,12 @@ export default function BookReaderPage({
       : flipState.fromCursor + 1
     : pageCursor + 1;
 
+  const activeFlipSequence = flipState?.seq;
+  const curlPageWidth = useMemo(() => {
+    const width = stageRef.current?.querySelector<HTMLElement>('.br-book-shell')?.clientWidth;
+    return width ? width / (isDesktopSpread ? 2 : 1) : 400;
+  }, [activeFlipSequence, isDesktopSpread]);
+
   const renderScrollChapter = (chapter: BookChapter) => {
     const isBookmarked = bookmarkSlug === chapter.slug;
     const isBackCover = chapter.slug === 'sampul-belakang';
@@ -2288,7 +2326,6 @@ export default function BookReaderPage({
                 flipState?.isDragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
             >
-              {flipState && <PaperFlexFilters progress={flipState.progress} />}
               {/* Soft ambient desk shadow under linen binding */}
               <div
                 aria-hidden="true"
@@ -2390,131 +2427,20 @@ export default function BookReaderPage({
                       className="pointer-events-none absolute inset-y-0 left-1/2 z-[31] w-px -translate-x-1/2 bg-black/22 shadow-[0_0_8px_rgba(0,0,0,0.28)] dark:bg-black/75"
                     />
 
-                    {/* Turning Folio Sheet — NEXT (silky smooth cylindrical roll, zero harsh skew) */}
-                    {flipState && flipState.direction === 'next' && (() => {
-                      const p = flipState.progress;
-                      const bend = Math.sin(p * Math.PI);
-                      const angle = -p * 180;
-                      const scaleX = 1 - bend * 0.024;
-
-                      const castOpacity = bend * (0.36 - p * 0.1);
-                      const sheenOpacity = bend * 0.43;
-                      return (
-                        <>
-                          <div
-                            aria-hidden="true"
-                            style={{ opacity: castOpacity }}
-                            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 bg-gradient-to-r from-black/70 via-black/20 to-transparent"
-                          />
-                          <div
-                            key={`next-${flipState.seq}`}
-                            data-testid="book-flip-sheet-next"
-                            data-flip-progress={p.toFixed(3)}
-                            style={{
-                              transformOrigin: 'left center',
-                              transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
-                            }}
-                            className="br-leaf pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2"
-                          >
-                            {/* Front face: old right page */}
-                            <div
-                              style={{
-                                filter: bend > 0.015 ? 'url(#br-paper-flex-right)' : undefined,
-                                clipPath: paperCurlEdge(p, 'right'),
-                                boxShadow: `-${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
-                              }}
-                              className="br-leaf-face br-leaf-front"
-                            >
-                              {renderPageContent(pages[flipState.fromCursor + 1], 'right')}
-                              <div
-                                aria-hidden="true"
-                                style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.52)_0%,rgba(0,0,0,.18)_7%,rgba(255,255,255,.30)_19%,transparent_38%,rgba(0,0,0,.12)_100%)]"
-                              />
-                            </div>
-                            {/* Back face: new left page */}
-                            <div
-                              style={{
-                                filter: bend > 0.015 ? 'url(#br-paper-flex-left)' : undefined,
-                                clipPath: paperCurlEdge(p, 'left'),
-                                boxShadow: `${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
-                              }}
-                              className="br-leaf-face br-leaf-back"
-                            >
-                              {renderPageContent(pages[flipState.toCursor], 'left')}
-                              <div
-                                aria-hidden="true"
-                                style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-[linear-gradient(270deg,rgba(0,0,0,.52)_0%,rgba(0,0,0,.18)_7%,rgba(255,255,255,.30)_19%,transparent_38%,rgba(0,0,0,.12)_100%)]"
-                              />
-                            </div>
-                          </div>
-                        </>
-                      );
-                    })()}
-
-                    {/* Turning Folio Sheet — PREV (silky smooth cylindrical roll, zero harsh skew) */}
-                    {flipState && flipState.direction === 'prev' && (() => {
-                      const p = flipState.progress;
-                      const bend = Math.sin(p * Math.PI);
-                      const angle = p * 180;
-                      const scaleX = 1 - bend * 0.024;
-
-                      const castOpacity = bend * (0.36 - p * 0.1);
-                      const sheenOpacity = bend * 0.43;
-                      return (
-                        <>
-                          <div
-                            aria-hidden="true"
-                            style={{ opacity: castOpacity }}
-                            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 bg-gradient-to-l from-black/70 via-black/20 to-transparent"
-                          />
-                          <div
-                            key={`prev-${flipState.seq}`}
-                            data-testid="book-flip-sheet-prev"
-                            data-flip-progress={p.toFixed(3)}
-                            style={{
-                              transformOrigin: 'right center',
-                              transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
-                            }}
-                            className="br-leaf pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2"
-                          >
-                            {/* Front face: old left page */}
-                            <div
-                              style={{
-                                filter: bend > 0.015 ? 'url(#br-paper-flex-left)' : undefined,
-                                clipPath: paperCurlEdge(p, 'left'),
-                                boxShadow: `${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
-                              }}
-                              className="br-leaf-face br-leaf-front"
-                            >
-                              {renderPageContent(pages[flipState.fromCursor], 'left')}
-                              <div
-                                aria-hidden="true"
-                                style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-[linear-gradient(270deg,rgba(0,0,0,.52)_0%,rgba(0,0,0,.18)_7%,rgba(255,255,255,.30)_19%,transparent_38%,rgba(0,0,0,.12)_100%)]"
-                              />
-                            </div>
-                            {/* Back face: new right page */}
-                            <div
-                              style={{
-                                filter: bend > 0.015 ? 'url(#br-paper-flex-right)' : undefined,
-                                clipPath: paperCurlEdge(p, 'right'),
-                                boxShadow: `-${4 + bend * 18}px 0 ${16 + bend * 28}px rgba(0,0,0,${0.09 + bend * 0.2})`,
-                              }}
-                              className="br-leaf-face br-leaf-back"
-                            >
-                              {renderPageContent(pages[flipState.toCursor + 1], 'right')}
-                              <div
-                                aria-hidden="true"
-                                style={{ opacity: sheenOpacity }}
-                                className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.52)_0%,rgba(0,0,0,.18)_7%,rgba(255,255,255,.30)_19%,transparent_38%,rgba(0,0,0,.12)_100%)]"
-                              />
-                            </div>
-                          </div>
-                        </>
-                      );
-                    })()}
+                    {flipState && (
+                      <CurlingPaper
+                        key={flipState.seq}
+                        direction={flipState.direction}
+                        progress={flipState.progress}
+                        width={curlPageWidth}
+                        front={flipState.direction === 'next'
+                          ? renderPageContent(pages[flipState.fromCursor + 1], 'right')
+                          : renderPageContent(pages[flipState.fromCursor], 'left')}
+                        back={flipState.direction === 'next'
+                          ? renderPageContent(pages[flipState.toCursor], 'left')
+                          : renderPageContent(pages[flipState.toCursor + 1], 'right')}
+                      />
+                    )}
                   </div>
                 ) : (
                   /* MOBILE SINGLE FOLIO — silky draggable opaque double-sided sheet */
@@ -2530,81 +2456,19 @@ export default function BookReaderPage({
                       )}
                     </div>
 
-                    {flipState && flipState.direction === 'next' && (() => {
-                      const p = flipState.progress;
-                      const bend = Math.sin(p * Math.PI);
-                      const angle = -p * 180;
-                      const scaleX = 1 - bend * 0.02;
-                      return (
-                        <div
-                          key={`m-next-${flipState.seq}`}
-                          data-testid="book-flip-sheet-next"
-                          data-flip-progress={p.toFixed(3)}
-                          style={{
-                            transformOrigin: 'left center',
-                            transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
-                          }}
-                          className="br-leaf pointer-events-none absolute inset-0 z-30"
-                        >
-                          <div
-                            style={{
-                              filter: bend > 0.015 ? 'url(#br-paper-flex-right)' : undefined,
-                              clipPath: paperCurlEdge(p, 'right'),
-                                boxShadow: `-${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
-                            }}
-                            className="br-leaf-face br-leaf-front"
-                          >
-                            {renderPageContent(pages[flipState.fromCursor], 'single')}
-                            <div
-                              aria-hidden="true"
-                              style={{ opacity: bend * 0.3 }}
-                              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/48 via-white/15 to-black/16"
-                            />
-                          </div>
-                          <div className="br-leaf-face br-leaf-back br-leaf-back-blank">
-                            <div className="br-gutter-right h-full w-full opacity-45" />
-                          </div>
-                        </div>
-                      );
-                    })()}
-
-                    {flipState && flipState.direction === 'prev' && (() => {
-                      const p = flipState.progress;
-                      const bend = Math.sin(p * Math.PI);
-                      const angle = -(1 - p) * 180;
-                      const scaleX = 1 - bend * 0.02;
-                      return (
-                        <div
-                          key={`m-prev-${flipState.seq}`}
-                          data-testid="book-flip-sheet-prev"
-                          data-flip-progress={p.toFixed(3)}
-                          style={{
-                            transformOrigin: 'left center',
-                            transform: `rotateY(${angle}deg) scaleX(${scaleX})`,
-                          }}
-                          className="br-leaf pointer-events-none absolute inset-0 z-30"
-                        >
-                          <div
-                            style={{
-                              filter: bend > 0.015 ? 'url(#br-paper-flex-right)' : undefined,
-                              clipPath: paperCurlEdge(p, 'right'),
-                                boxShadow: `${4 + bend * 16}px 0 ${14 + bend * 22}px rgba(0,0,0,${0.12 + bend * 0.22})`,
-                            }}
-                            className="br-leaf-face br-leaf-front"
-                          >
-                            {renderPageContent(pages[flipState.toCursor], 'single')}
-                            <div
-                              aria-hidden="true"
-                              style={{ opacity: bend * 0.3 }}
-                              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/48 via-white/15 to-black/16"
-                            />
-                          </div>
-                          <div className="br-leaf-face br-leaf-back br-leaf-back-blank">
-                            <div className="br-gutter-left h-full w-full opacity-45" />
-                          </div>
-                        </div>
-                      );
-                    })()}
+                    {flipState && (
+                      <CurlingPaper
+                        key={flipState.seq}
+                        direction={flipState.direction}
+                        progress={flipState.progress}
+                        width={curlPageWidth}
+                        front={renderPageContent(
+                          pages[flipState.direction === 'next' ? flipState.fromCursor : flipState.toCursor],
+                          'single'
+                        )}
+                        mobile
+                      />
+                    )}
                   </div>
                 )}
               </div>
