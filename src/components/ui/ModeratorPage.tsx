@@ -8,6 +8,7 @@ import PrivateModeratorChat from './PrivateModeratorChat';
 import StudioNavGlyph from './StudioNavGlyph';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
 import StudioPinSettings from './StudioPinSettings';
+import ModeratorAvatarEditor,{validAvatarDraft,resolveModeratorAvatar} from './ModeratorAvatarEditor';
 import {isModeratorScreenEligible} from '@/src/utils/studioDevice';
 import { useLocale } from '@/src/context/PreferencesContext';
 import {
@@ -191,6 +192,7 @@ export default function ModeratorPage() {
   const [threadFilter,setThreadFilter]=useState<'all'|'admin'|'visitor'|'needs'>('all');
   const [profileName, setProfileName] = useState('');
   const [profileAvatar, setProfileAvatar] = useState('');
+  const [avatarPreparing,setAvatarPreparing]=useState(false);
   const [profileError, setProfileError] = useState<'profileInvalid' | 'profileFailed' | null>(null);
   const [profileSaved, setProfileSaved] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -494,13 +496,13 @@ export default function ModeratorPage() {
 
   const handleProfileSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!client || !identity || !wideEnough || locked.current) return;
+    if (!client || !identity || !wideEnough || locked.current || avatarPreparing) return;
     const name = profileName.trim();
     const avatarInput = profileAvatar.trim();
-    const avatar = safeModeratorAvatar(avatarInput);
+    const avatarValid = validAvatarDraft(avatarInput);
     setProfileError(null);
     setProfileSaved(false);
-    if (!name || Array.from(name).length > 80 || ['developer project','admin','owner','moderator'].includes(name.toLowerCase()) || (avatarInput && !avatar)) {
+    if (!name || Array.from(name).length > 80 || ['developer project','admin','owner','moderator'].includes(name.toLowerCase()) || !avatarValid) {
       setProfileError('profileInvalid');
       return;
     }
@@ -511,6 +513,8 @@ export default function ModeratorPage() {
       const verified = await verifyModerator(client);
       if (!mounted.current || version !== sequence.current) return;
       if (!verified || verified.userId !== identity.userId) { await endSession('unauthorized'); return; }
+      const avatar=await resolveModeratorAvatar(client,avatarInput);
+      if (!mounted.current || version !== sequence.current) return;
       const { error: updateError } = await client.rpc('moderator_update_own_profile', {
         p_display_name: name,
         p_avatar_url: avatar,
@@ -787,12 +791,10 @@ export default function ModeratorPage() {
                       <label className="block space-y-1.5 text-xs font-semibold"><span>{studioCopy.name}</span>
                         <input type="text" name="moderator-display-name" required maxLength={80} value={profileName} onChange={(event) => { setProfileName(event.target.value); setProfileSaved(false); setProfileError(null); }} disabled={busy} className="moderator-studio-input" />
                       </label>
-                      <label className="block space-y-1.5 text-xs font-semibold"><span>{studioCopy.avatar}</span>
-                        <input type="url" name="moderator-avatar-url" maxLength={2048} value={profileAvatar} onChange={(event) => { setProfileAvatar(event.target.value); setProfileSaved(false); setProfileError(null); }} disabled={busy} placeholder="https://" className="moderator-studio-input" />
-                      </label>
+                      <ModeratorAvatarEditor name={profileName} value={profileAvatar} onChange={v=>{setProfileAvatar(v);setProfileSaved(false);setProfileError(null);}} onProcessing={setAvatarPreparing} disabled={busy}/>
                       {profileError && <p role="alert" className="moderator-studio-error">{studioCopy[profileError]}</p>}
                       {profileSaved && <p role="status" className="moderator-studio-status">{studioCopy.profileSaved}</p>}
-                      <button type="submit" disabled={busy || !profileName.trim()} className="moderator-studio-primary">{studioCopy.saveProfile}</button>
+                      <button type="submit" disabled={busy || avatarPreparing || !profileName.trim()} className="moderator-studio-primary studio-profile-primary">{studioCopy.saveProfile}</button>
                     </form>
                   </section>
                   {client && <div className="moderator-studio-settings-card"><StudioPinSettings client={client} role="moderator" onSignOut={() => void endSession()}/></div>}
