@@ -170,13 +170,14 @@ export default function App() {
     await deleteExperienceRecordInSupabase(id);
   }, []);
 
+  const portraitUrl=managed.field('biography','profile','portraitSrc',PORTRAIT_SRC)||PORTRAIT_SRC;
   const optimizedPortraitSrc = useMemo(
-    () => optimizeCloudinaryImage(PORTRAIT_SRC, 960),
-    []
+    () => optimizeCloudinaryImage(portraitUrl, 960),
+    [portraitUrl]
   );
   const optimizedPortraitSrcSet = useMemo(
-    () => buildCloudinarySrcSet(PORTRAIT_SRC, HERO_PORTRAIT_WIDTHS),
-    []
+    () => buildCloudinarySrcSet(portraitUrl, HERO_PORTRAIT_WIDTHS),
+    [portraitUrl]
   );
 
   const heroBooks: EliasBook[] = useMemo(
@@ -280,6 +281,7 @@ export default function App() {
   }, []);
 
   const handleViewCv = useCallback(() => {
+    if(profile.cvPath.startsWith('https://')){window.open(profile.cvPath,'_blank','noopener,noreferrer');return;}
     if (typeof window !== 'undefined' && !isCvRoute()) {
       const search = window.location.search || '';
       window.history.pushState({ view: 'cv' }, '', `/cv${search}`);
@@ -288,7 +290,7 @@ export default function App() {
     setModal(null);
     setShowCvPage(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [profile.cvPath]);
 
   const handleBackToPortfolio = useCallback(() => {
     if (typeof window !== 'undefined' && isCvRoute()) {
@@ -506,11 +508,7 @@ export default function App() {
             messages: t.hero.letterMessages,
             counter: t.hero.letterCounter,
           }}
-          socialLinks={[
-            { label: 'LinkedIn', href: profile.linkedinUrl },
-            { label: 'GitHub', href: profile.githubUrl },
-            { label: 'ORCID', href: profile.orcidUrl },
-          ]}
+          socialLinks={managed.entries('socials', [{id:'linkedin',label:'LinkedIn',href:profile.linkedinUrl,iconSrc:''},{id:'github',label:'GitHub',href:profile.githubUrl,iconSrc:''},{id:'orcid',label:'ORCID',href:profile.orcidUrl,iconSrc:''}],v=>v.id).filter(v=>v.href).map(v=>({label:v.label,href:v.href,iconSrc:v.iconSrc}))}
         />
 
         {managed.enabled('about') && <AboutSection onViewCv={handleViewCv} />}
@@ -616,11 +614,7 @@ export default function App() {
         mark="DAFFA · ME"
         timeZone="Asia/Jakarta"
         timeLabel="WIB"
-        socials={[
-          { icon: 'linkedin', label: 'LinkedIn', href: profile.linkedinUrl },
-          { icon: 'github', label: 'GitHub', href: profile.githubUrl },
-          { icon: 'globe', label: 'ORCID', href: profile.orcidUrl },
-        ]}
+        socials={managed.entries('socials',[{id:'linkedin',icon:'linkedin' as const,label:'LinkedIn',href:profile.linkedinUrl,iconSrc:''},{id:'github',icon:'github' as const,label:'GitHub',href:profile.githubUrl,iconSrc:''},{id:'orcid',icon:'globe' as const,label:'ORCID',href:profile.orcidUrl,iconSrc:''}],v=>v.id).filter(v=>v.href).map(v=>({icon:v.icon==='linkedin'||v.icon==='github'?v.icon:'globe',label:v.label,href:v.href,iconSrc:v.iconSrc}))}
         columns={[
           {
             title: archive.footer.indexHeading,

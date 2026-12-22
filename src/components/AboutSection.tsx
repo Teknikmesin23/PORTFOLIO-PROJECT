@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   FileText,
@@ -30,8 +30,10 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
   const managed = usePortfolioManagement();
   const [portraitLoadFailed, setPortraitLoadFailed] = useState(false);
 
-  const portraitSrc = useMemo(() => optimizeCloudinaryImage(PORTRAIT_SRC, 220), []);
-  const portraitSrcSet = useMemo(() => buildCloudinarySrcSet(PORTRAIT_SRC, [120, 220, 320]), []);
+  const portraitUrl=managed.field('biography','profile','portraitSrc',PORTRAIT_SRC)||PORTRAIT_SRC;
+  const portraitSrc = useMemo(() => optimizeCloudinaryImage(portraitUrl, 220), [portraitUrl]);
+  const portraitSrcSet = useMemo(() => buildCloudinarySrcSet(portraitUrl, [120, 220, 320]), [portraitUrl]);
+  useEffect(()=>setPortraitLoadFailed(false),[portraitUrl]);
 
   const profileName = managed.field('biography', 'profile', 'fullName', AUTHOR_PROFILE.fullName);
   const affiliation = managed.field('biography', 'profile', 'affiliation', 'UMY · CGU');

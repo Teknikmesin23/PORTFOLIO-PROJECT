@@ -587,7 +587,7 @@ export default function BooksSection({
 
                         <div className="font-ea-mono mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] tracking-[0.12em] uppercase">
                           <span className="inline-flex items-center gap-2 font-semibold whitespace-nowrap text-[var(--accent-text)]">
-                            <FolderCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            {project.iconSrc?<img src={project.iconSrc} alt="" aria-hidden="true" loading="lazy" className="h-3.5 w-3.5 shrink-0 object-contain"/>:<FolderCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                             <span>{t.books.groups.projectsTitle}</span>
                           </span>
                           <span className="truncate text-[var(--text-muted)]">{hostLabel}</span>

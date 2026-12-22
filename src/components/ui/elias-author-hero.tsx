@@ -80,6 +80,7 @@ export interface EliasSocialLink {
   label: string
   /** Link target, opens in a new tab */
   href: string
+  iconSrc?: string
 }
 
 export interface EliasMotion {
@@ -1077,7 +1078,7 @@ const SocialLinks = () => {
             transition={enter(index * 2)}
           >
             <a href={link.href} target='_blank' rel='noreferrer' className='ea-link inline-flex min-h-10 items-center'>
-              {link.label}
+              {link.iconSrc&&<img src={link.iconSrc} alt="" aria-hidden="true" loading="lazy" className="mr-1 h-4 w-4 object-contain"/>}{link.label}
             </a>
           </m.li>
         </Fragment>

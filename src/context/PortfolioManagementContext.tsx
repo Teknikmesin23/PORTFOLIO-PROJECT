@@ -28,7 +28,7 @@ export function safePublicUrl(value:unknown,key='url'):boolean{
 }
 function safeField(name:string,value:unknown):boolean{
  if(!safeKey(name)||name==='id'||name==='entry_id')return false;
- if(/(?:url|src|href)$/i.test(name))return safePublicUrl(value,name);
+ if(/(?:url|src|href|cvPath)$/i.test(name))return safePublicUrl(value,name);
  return true;
 }
 function mergeValues(base:Record<string,unknown>,patch:Record<string,unknown>|undefined):Record<string,unknown>{

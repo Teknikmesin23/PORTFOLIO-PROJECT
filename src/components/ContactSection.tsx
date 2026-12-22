@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FileText, Mail, MessageCircle, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FileText, Mail, MessageCircle, Search, X, Globe } from 'lucide-react';
 import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { useLocale } from '@/src/context/PreferencesContext';
 import {
@@ -384,7 +384,7 @@ export default function ContactSection({
     setPreviewOpen(true);
   };
 
-  const socialItems = [
+  const socialItems = managed.entries('socials', [
     {
       id: 'whatsapp',
       label: t.contact.socialLabels.whatsapp,
@@ -420,7 +420,7 @@ export default function ContactSection({
       iconSrc: '/icons/instagram.svg',
       invertInDark: false
     }
-  ];
+  ], item=>item.id).filter(item=>item.href);
 
   return (
     <section
@@ -578,12 +578,13 @@ export default function ContactSection({
                         data-testid={`contact-${item.id}-link`}
                         className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[var(--text-ink)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
-                        <img
+                        {item.iconSrc ? <img
                           src={item.iconSrc}
                           alt=""
                           aria-hidden="true"
-                          className={`h-6 w-6 object-contain ${item.invertInDark ? 'dark:invert' : ''}`}
-                        />
+                          loading={managed.row('socials',item.id)?.metadata.iconSrc?'lazy':undefined}
+                          className={`h-6 w-6 object-contain ${item.invertInDark&&!managed.row('socials',item.id)?.metadata.iconSrc ? 'dark:invert' : ''}`}
+                        /> : <Globe className="h-6 w-6" aria-hidden="true"/>}
                       </a>
                     ))}
                   </nav>
