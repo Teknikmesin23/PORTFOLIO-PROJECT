@@ -303,17 +303,17 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
         nextBlock.kind === 'signature-space'
       );
       const nextLines = keepNext && nextBlock ? estimateBlockLines(nextBlock, profile) : 0;
-      const requiredLines = blockLines + nextLines <= profile.maxLines
+      const requiredLines = nextBlock?.kind === 'signature-space'
         ? blockLines + nextLines
-        : blockLines;
+        : blockLines + nextLines <= profile.maxLines ? blockLines + nextLines : blockLines;
 
-      const beforePrefaceSignature = ch.slug === 'kata-pengantar' && nextBlock?.kind === 'signature-space' && currentBlocks.length > 0;
+      const beforeSignature = nextBlock?.kind === 'signature-space';
       if (
-        block.kind === 'text' && !block.bold && (!keepNext || beforePrefaceSignature) &&
-        ch.slug !== 'daftar-isi' && ch.sectionType !== 'closing' && ch.sectionType !== 'copyright' &&
-        currentLines + (beforePrefaceSignature ? requiredLines : blockLines) > profile.maxLines
+        block.kind === 'text' && !block.bold && (!keepNext || beforeSignature) &&
+        ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
+        currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
-        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforePrefaceSignature ? nextLines : 0);
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0);
         if (parts) {
           const [head, tail] = parts;
           pages.push({
@@ -330,9 +330,8 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFr
         }
       }
 
-      // The author's closing has two paragraphs first; its last paragraph travels with the signature.
-      const startClosingSignaturePage = ch.slug === 'catatan-penulis' && i === 2 && isStart;
-      if (currentBlocks.length > 0 && (startClosingSignaturePage || currentLines + requiredLines > profile.maxLines)) {
+      // Fill the current page naturally and keep the final signature with prose.
+      if (currentBlocks.length > 0 && currentLines + requiredLines > profile.maxLines) {
         pages.push({
           pageNumber: nextNum++,
           kind: 'chapter',
