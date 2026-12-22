@@ -565,15 +565,19 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Ya Allah, ampuni kesalahanku. Jernihkan pikiranku, kuatkan langkahku, dan ajari aku bersabar ketika hasil yang kuharapkan belum datang."
+        "text": "Ya Allah, ampuni kesalahanku, termasuk yang baru kusadari setelah aku kehilangan sesuatu. Jernihkan pikiranku sebelum aku mengambil keputusan. Beri aku keberanian untuk bekerja, sabar ketika hasilnya belum datang, dan hati yang tahu kapan harus merasa cukup."
       },
       {
         "kind": "text",
-        "text": "Ya Allah, ampunilah Ibu, rahmatilah dia, terimalah amal ibadahnya, serta lapangkan dan terangilah kuburnya. Pertemukan kami kembali dalam rahmat-Mu."
+        "text": "Limpahkan rahmat-Mu kepada Ibuku, Ika Sulistyani. Ampuni kekhilafannya, terima amal ibadahnya, lapangkan dan terangilah tempat peristirahatannya. Jika berkenan, pertemukan kami kembali di sisi-Mu, di tempat yang tidak mengenal perpisahan."
       },
       {
         "kind": "text",
-        "text": "Jagalah Ayah, keluargaku, sahabatku, dan semua yang pernah berbuat baik kepadaku. Berkahilah ilmu dan rezekiku. Aamiin ya Rabbal ‘alamin."
+        "text": "Jaga Ayah, keluargaku, sahabatku, dan orang-orang yang pernah menolongku. Anugerahkan kebaikan kepada perempuan yang pernah kucintai, meski jalan kami tidak lagi sama. Berkahilah pendidikanku, rezekiku, dan keluarga yang kelak Engkau titipkan kepadaku. Ajari aku menjaga orang-orang yang kucintai tanpa menggantungkan seluruh kebahagiaanku pada apa yang bisa kugenggam."
+      },
+      {
+        "kind": "text",
+        "text": "Aamiin ya Rabbal ‘alamin."
       }
     ]
   },
