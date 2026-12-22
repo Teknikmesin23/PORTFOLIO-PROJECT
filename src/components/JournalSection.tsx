@@ -11,6 +11,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import ExternalEbookCollection, { filterEbooks } from '@/src/components/ExternalEbookCollection';
 import CeritakuBookCover from '@/src/components/ui/CeritakuBookCover';
 import { BOOK_PORTFOLIO_COPY } from '@/src/data/bookPortfolioCopy';
 import { useLocale } from '@/src/context/PreferencesContext';
@@ -157,8 +158,11 @@ export default function JournalSection({
       ? filteredBerkshire
       : filteredBerkshire.slice(0, 3);
 
+  const filteredEbooks = useMemo(() => category === 'books' || category === 'all' ? filterEbooks(normalizedQuery, language) : [], [category, normalizedQuery, language]);
+
   const totalMatches =
     (showCeritakuBook ? 1 : 0) +
+    filteredEbooks.length +
     filteredPersonalNotes.length +
     filteredDocuments.length +
     filteredBerkshire.length;
@@ -400,6 +404,8 @@ export default function JournalSection({
                 </div>
               </article>
             )}
+
+            <ExternalEbookCollection books={filteredEbooks} language={language} />
 
             {/* Personal Notes Collection: Fragments of Becoming (Five stand-alone reflections) */}
             {filteredPersonalNotes.length > 0 && (
