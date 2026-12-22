@@ -282,8 +282,8 @@ const useMediaQuery = (query: string) => {
 const reveal = (reduceMotion: boolean | null, delay: number, duration = 1): Transition => {
   if (reduceMotion) return { duration: 0 }
   // Keep essential content visible promptly on narrow touch screens. Desktop retains its full entrance.
-  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches
-  return mobile ? { delay: 0, duration: Math.min(duration, 0.16), ease: EASE } : { delay, duration, ease: EASE }
+  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  return mobile ? { duration: 0 } : { delay, duration, ease: EASE }
 }
 
 
@@ -514,12 +514,14 @@ const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => 
   // Hooks
   const reduceMotion = useReduce()
   const started = useIntroStarted()
+  const mobile = useMediaQuery('(max-width: 767px)')
 
   // Vars
   const letters = [...text]
   const offset = from === 'below' ? '105%' : '-105%'
 
   useEffect(() => {
+    if (mobile) return
     let active = true
     let rafId = 0
 
@@ -534,7 +536,9 @@ const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => 
       active = false
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [text])
+  }, [text, mobile])
+
+  if (mobile) return <span aria-hidden className='inline-block whitespace-nowrap'>{text}</span>
 
   return (
     <span ref={wordRef} aria-hidden className='inline-block whitespace-nowrap'>
@@ -1253,7 +1257,7 @@ const TomorrowLetter = () => {
 
   // Hooks
   const reduceMotion = useReduce()
-  const compactMobile = useMediaQuery('(max-width: 767px) and (pointer: coarse)')
+  const compactMobile = useMediaQuery('(max-width: 767px)')
   const staticLetter = reduceMotion || compactMobile
   const started = useIntroStarted()
   const onScreen = useHeroOnScreen()
