@@ -853,3 +853,10 @@
 .pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art svg{width:19px!important;height:19px!important}
 @media(min-width:901px) and (max-height:760px){.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art{width:24px;height:24px;min-width:24px;min-height:24px}.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art svg{width:17px!important;height:17px!important}}
 @media(min-width:901px) and (max-height:610px){.pa-shell .pa-unified-nav .pa-nav-art,.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art{width:20px;height:20px;min-width:20px;min-height:20px;border-radius:6px}.pa-shell .pa-unified-nav .pa-nav-art svg,.pa-shell .pa-layout.pa-compact-nav .pa-unified-nav .pa-nav-art svg{width:14px!important;height:14px!important}}
+
+/* Genuine Fluent Color assets, vendor-local, with a subtle iOS-style material tile. */
+.pa-shell .pa-unified-nav .pa-nav-art.pa-nav-fluent{background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(235,241,247,.91));border:1px solid color-mix(in srgb,var(--pa-icon-color) 22%,#fff);box-shadow:inset 0 1px 1px #ffffffa8,inset 0 -2px 3px #a6b6c122,0 3px 7px -4px #31416655}
+.pa-shell .pa-unified-nav .pa-nav-art.pa-nav-fluent::before{background:linear-gradient(180deg,#ffffff70,transparent)}
+.pa-shell .pa-unified-nav .pa-nav-art.pa-nav-fluent img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;padding:1px;box-sizing:border-box;filter:drop-shadow(0 1px 1px #0002)}
+.dark .pa-shell .pa-unified-nav .pa-nav-art.pa-nav-fluent{background:linear-gradient(155deg,#3d475b,#263144);border-color:color-mix(in srgb,var(--pa-icon-color) 28%,#4f5a71);box-shadow:inset 0 1px 1px #ffffff2b,0 3px 7px -4px #0006}
+.dark .pa-shell .pa-unified-nav .pa-nav-art.pa-nav-fluent::before{background:linear-gradient(180deg,#ffffff20,transparent)}
