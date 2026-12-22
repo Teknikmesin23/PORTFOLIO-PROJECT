@@ -20,6 +20,7 @@ import {
   INITIAL_ADMIN_SHORTCUT_STATE,
   advanceAdminShortcut,
   isEditableEventTarget,
+  moderatorShortcutSequence,
   type AdminShortcutState,
 } from '@/src/utils/adminTriggers';
 import { buildCloudinarySrcSet, optimizeCloudinaryImage } from '@/src/utils/cloudinary';
@@ -35,6 +36,7 @@ import {
 import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBook';
 import type { WorkItem } from '@/src/utils/portfolio';
 
+const OwnerCommentWorkspace = lazy(() => import('@/src/components/ui/OwnerCommentWorkspace'));
 const ModeratorPage = lazy(() => import('@/src/components/ui/ModeratorPage'));
 const OwnerAccountSettings = lazy(() => import('@/src/components/ui/OwnerAccountSettings'));
 const PortfolioAdminPanel = lazy(() => import('@/src/components/ui/PortfolioAdminPanel'));
@@ -238,11 +240,13 @@ export default function App() {
 
   // Hidden desktop admin trigger: hold Shift and press D -> Z within 3 seconds
   useEffect(() => {
-    if (showCvPage || showAdminPage || isStudioFrame()) return;
+    if (showCvPage || showAdminPage || isStudioFrame() || /^\/moderator\/?$/i.test(window.location.pathname)) return;
     let state: AdminShortcutState = { ...INITIAL_ADMIN_SHORTCUT_STATE };
+    let moderatorState:AdminShortcutState={...INITIAL_ADMIN_SHORTCUT_STATE};
 
     const reset = () => {
       state = { ...INITIAL_ADMIN_SHORTCUT_STATE };
+      moderatorState={...INITIAL_ADMIN_SHORTCUT_STATE};
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -260,6 +264,9 @@ export default function App() {
         isEditableTarget: editable,
       });
       state = result.nextState;
+      const mod=advanceAdminShortcut(moderatorState,{key:event.key,shiftKey:event.shiftKey,ctrlKey:event.ctrlKey,altKey:event.altKey,metaKey:event.metaKey,repeat:event.repeat,nowMs:Date.now(),isEditableTarget:editable},moderatorShortcutSequence());
+      moderatorState=mod.nextState;
+      if(mod.triggered&&!adminLoginOpen&&window.matchMedia('(min-width:768px)').matches){event.preventDefault();window.location.assign('/moderator');return;}
 
       if (result.triggered && !adminLoginOpen) {
         event.preventDefault();
@@ -410,7 +417,7 @@ export default function App() {
   ) : null;
 
   if(typeof window!=='undefined'&&/^\/moderator\/?$/i.test(window.location.pathname))return <Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]"/>}><ModeratorPage/></Suspense>;
-  if(showAdminPage){return <SignalLostErrorBoundary phosphor={phosphorColor}>{offlineOverlay}{isAdminVerified?<Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]"/>}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut} onReturn={()=>returnFromAdmin()} renderLegacy={(key,refresh)=><Suspense fallback={<div className="p-4 text-sm">Loading management tools…</div>}>{key==='legacy-settings'?<OwnerAccountSettings onSignOut={handleAdminSignOut}/>:key==='legacy-journal'?<JournalSection isAdminVerified adminOnly onAdminChange={refresh} onSelectBerkshire={()=>{}}/>:key==='legacy-comments'?<CommentsSection isAdminVerified onAdminSignOut={handleAdminSignOut} onAdminChange={refresh}/>:key==='legacy-playlist'?<PlaylistSection isAdminVerified adminOnly onAdminChange={refresh}/>:key==='legacy-experience'?<BooksSection isAdminVerified adminOnly onSelectWork={()=>{}} experienceWorks={experienceWorks} overriddenExperienceIds={overriddenExperienceIds} onSaveExperienceWork={async w=>{const result=await handleSaveExperienceWork(w);refresh();return result;}} onDeleteExperienceWork={async id=>{await handleDeleteExperienceWork(id);refresh();}}/>:null}</Suspense>}/></Suspense>:<div className="cv-studio-stage min-h-screen flex items-center justify-center text-[var(--text-ink)] p-5"><div className="liquid-glass-card rounded-[28px] px-6 py-8 sm:px-9 max-w-md w-full text-center"><div className="flex flex-col items-center gap-4"><span className="liquid-glass-pill-btn inline-flex items-center justify-center rounded-[16px] p-1"><img src="https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png" width="54" height="54" className="rounded-xl dark:invert dark:hue-rotate-180" alt="DAFFA ZAIN"/></span><h1 className="text-2xl font-bold tracking-wide leading-tight">CONTENT STUDIO</h1></div><p className="mt-3 mb-6 mx-auto max-w-[280px] text-[13px] leading-relaxed text-[var(--text-muted)]">This workspace is restricted to the verified owner.</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><button className="liquid-glass-pill-btn rounded-full min-h-[44px] w-full px-3 py-2 text-[13px] font-semibold inline-flex items-center justify-center" onClick={()=>setAdminLoginOpen(true)}>Verify identity</button><button className="liquid-glass-pill-btn rounded-full min-h-[44px] w-full px-3 py-2 text-[13px] font-semibold inline-flex items-center justify-center" onClick={()=>returnFromAdmin()}>Back to portfolio</button></div></div>{adminLoginOpen&&<Suspense fallback={null}><AdminLoginDialog isOpen copy={commentsLocale} onClose={()=>setAdminLoginOpen(false)} onSuccess={()=>{setIsAdminVerified(true);openAdminPage();}}/></Suspense>}</div>}</SignalLostErrorBoundary>;}
+  if(showAdminPage){return <SignalLostErrorBoundary phosphor={phosphorColor}>{offlineOverlay}{isAdminVerified?<Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]"/>}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut} onReturn={()=>returnFromAdmin()} renderLegacy={(key,refresh)=><Suspense fallback={<div className="p-4 text-sm">Loading management tools…</div>}>{key==='legacy-settings'?<OwnerAccountSettings onSignOut={handleAdminSignOut}/>:key==='legacy-journal'?<JournalSection isAdminVerified adminOnly onAdminChange={refresh} onSelectBerkshire={()=>{}}/>:key==='legacy-comments'?<OwnerCommentWorkspace onSignOut={handleAdminSignOut} onAdminChange={refresh}/>:key==='legacy-playlist'?<PlaylistSection isAdminVerified adminOnly onAdminChange={refresh}/>:key==='legacy-experience'?<BooksSection isAdminVerified adminOnly onSelectWork={()=>{}} experienceWorks={experienceWorks} overriddenExperienceIds={overriddenExperienceIds} onSaveExperienceWork={async w=>{const result=await handleSaveExperienceWork(w);refresh();return result;}} onDeleteExperienceWork={async id=>{await handleDeleteExperienceWork(id);refresh();}}/>:null}</Suspense>}/></Suspense>:<div className="cv-studio-stage min-h-screen flex items-center justify-center text-[var(--text-ink)] p-5"><div className="liquid-glass-card rounded-[28px] px-6 py-8 sm:px-9 max-w-md w-full text-center"><div className="flex flex-col items-center gap-4"><span className="liquid-glass-pill-btn inline-flex items-center justify-center rounded-[16px] p-1"><img src="https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png" width="54" height="54" className="rounded-xl dark:invert dark:hue-rotate-180" alt="DAFFA ZAIN"/></span><h1 className="text-2xl font-bold tracking-wide leading-tight">CONTENT STUDIO</h1></div><p className="mt-3 mb-6 mx-auto max-w-[280px] text-[13px] leading-relaxed text-[var(--text-muted)]">This workspace is restricted to the verified owner.</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><button className="liquid-glass-pill-btn rounded-full min-h-[44px] w-full px-3 py-2 text-[13px] font-semibold inline-flex items-center justify-center" onClick={()=>setAdminLoginOpen(true)}>Verify identity</button><button className="liquid-glass-pill-btn rounded-full min-h-[44px] w-full px-3 py-2 text-[13px] font-semibold inline-flex items-center justify-center" onClick={()=>returnFromAdmin()}>Back to portfolio</button></div></div>{adminLoginOpen&&<Suspense fallback={null}><AdminLoginDialog isOpen copy={commentsLocale} onClose={()=>setAdminLoginOpen(false)} onSuccess={()=>{setIsAdminVerified(true);openAdminPage();}}/></Suspense>}</div>}</SignalLostErrorBoundary>;}
 
   if (showNotFound) {
     return (

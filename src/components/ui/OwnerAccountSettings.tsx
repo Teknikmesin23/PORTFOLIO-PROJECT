@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyRound, Loader2, LockKeyhole, RefreshCw, ShieldCheck, UserPlus } from 'lucide-react';
 import ModeratorManager from '@/src/components/ui/ModeratorManager';
+import ModeratorShortcutSettings from './ModeratorShortcutSettings';
 import { getSupabaseClient } from '@/src/utils/supabaseComments';
 import { useLocale } from '@/src/context/PreferencesContext';
 
@@ -167,6 +168,7 @@ export default function OwnerAccountSettings({onSignOut}:{onSignOut:()=>void}) {
      <div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={busy!==null} className={button+' bg-[var(--accent-btn)] text-white'} onClick={()=>void execute()}>{busy&&<Loader2 size={14} className="animate-spin"/>}{t.confirm}</button><button className={button} type="button" disabled={busy!==null} onClick={cancel}>{t.cancel}</button></div>
    </div>}
    <ModeratorManager/>
+   <ModeratorShortcutSettings/>
    <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t.security}</p>
  </section>;
 }

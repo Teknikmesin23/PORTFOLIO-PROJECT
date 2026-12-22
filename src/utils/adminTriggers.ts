@@ -60,7 +60,8 @@ export function isEditableEventTarget(target: EventTarget | null): boolean {
  */
 export function advanceAdminShortcut(
   state: AdminShortcutState,
-  input: ShortcutKeyInput
+  input: ShortcutKeyInput,
+  sequence: readonly string[] = ADMIN_SHORTCUT_SEQUENCE
 ): { nextState: AdminShortcutState; triggered: boolean } {
   if (input.isEditableTarget) {
     return { nextState: INITIAL_ADMIN_SHORTCUT_STATE, triggered: false };
@@ -84,13 +85,13 @@ export function advanceAdminShortcut(
     return { nextState: state, triggered: false };
   }
 
-  const expectedKey = ADMIN_SHORTCUT_SEQUENCE[state.step];
+  const expectedKey = sequence[state.step];
   const withinWindow =
     state.step === 0 || input.nowMs - state.startedAtMs <= ADMIN_SHORTCUT_WINDOW_MS;
 
   if (withinWindow && normalizedKey === expectedKey) {
     const nextStep = state.step + 1;
-    if (nextStep >= ADMIN_SHORTCUT_SEQUENCE.length) {
+    if (nextStep >= sequence.length) {
       return { nextState: INITIAL_ADMIN_SHORTCUT_STATE, triggered: true };
     }
     return {
@@ -103,7 +104,7 @@ export function advanceAdminShortcut(
   }
 
   // Allow fresh start if user restarts with 'd' while holding Shift
-  if (normalizedKey === ADMIN_SHORTCUT_SEQUENCE[0]) {
+  if (normalizedKey === sequence[0]) {
     return {
       nextState: {
         step: 1,
@@ -125,3 +126,6 @@ export function hasLongPressMoved(
 ): boolean {
   return Math.hypot(currentX - startX, currentY - startY) > thresholdPx;
 }
+
+/** Moderator shortcut is a local navigation preference, never authentication. */
+export function moderatorShortcutSequence():readonly string[]{try{const v=localStorage.getItem('daffa_moderator_shortcut');return ['m',v==='mo'?'o':v==='mx'?'x':'z'];}catch{return ['m','z'];}}
