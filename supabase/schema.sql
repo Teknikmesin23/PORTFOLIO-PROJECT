@@ -1761,3 +1761,259 @@ end;
 $$;
 revoke all on function public.owner_update_comment_moderator(uuid,text,text) from public,anon;
 grant execute on function public.owner_update_comment_moderator(uuid,text,text) to authenticated;
+
+
+-- Optional server-mediated Studio PIN login (separate from primary Auth passwords).
+-- Assignment room column is shared with private_moderator_chat.sql; no existing room is rotated.
+alter table public.comment_moderators
+  add column if not exists private_chat_room_id uuid not null default gen_random_uuid();
+create unique index if not exists comment_moderators_private_chat_room_uniq
+  on public.comment_moderators(private_chat_room_id);
+
+create table if not exists public.studio_pin_verifiers (
+  role text primary key check(role in ('owner','moderator')),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  assignment_room_id uuid,
+  salt text not null check(salt ~ '^([a-f0-9]{32}|[a-f0-9]{64})$'),
+  verifier text not null check(verifier ~ '^[a-f0-9]{64}$'),
+  updated_at timestamptz not null default clock_timestamp(),
+  check((role='owner' and assignment_room_id is null)
+    or (role='moderator' and assignment_room_id is not null))
+);
+alter table public.studio_pin_verifiers enable row level security;
+revoke all on public.studio_pin_verifiers from public,anon,authenticated,service_role;
+
+-- No direct client/service table access. Only the service-only wrappers below use this helper.
+create or replace function public.studio_pin_current_target(p_role text)
+returns table(user_id uuid,email text,assignment_room_id uuid)
+language sql stable security definer set search_path='' as $$
+  select a.user_id,u.email::text,null::uuid
+  from public.admin_users a join auth.users u on u.id=a.user_id
+  where p_role='owner'
+    and (select count(*) from public.admin_users)=1
+    and not exists(select 1 from public.comment_moderators m where m.user_id=a.user_id)
+    and u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+    and (u.banned_until is null or u.banned_until<=statement_timestamp())
+    and not coalesce(u.is_anonymous,false)
+  union all
+  select m.user_id,u.email::text,m.private_chat_room_id
+  from public.comment_moderators m join auth.users u on u.id=m.user_id
+  where p_role='moderator'
+    and (select count(*) from public.comment_moderators)=1
+    and (select count(*) from public.admin_users)=1
+    and not exists(select 1 from public.admin_users a where a.user_id=m.user_id)
+    and u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+    and (u.banned_until is null or u.banned_until<=statement_timestamp())
+    and not coalesce(u.is_anonymous,false);
+$$;
+revoke all on function public.studio_pin_current_target(text) from public,anon,authenticated,service_role;
+
+create or replace function public.studio_pin_target(p_role text)
+returns jsonb language sql stable security definer set search_path='' as $$
+  select jsonb_build_object(
+    'user_id',t.user_id,'email',t.email,'assignment_room_id',t.assignment_room_id,
+    'salt',v.salt,'verifier',v.verifier,'enabled',v.role is not null
+  )
+  from public.studio_pin_current_target(p_role) t
+  left join public.studio_pin_verifiers v on v.role=p_role and v.user_id=t.user_id
+    and v.assignment_room_id is not distinct from t.assignment_room_id;
+$$;
+revoke all on function public.studio_pin_target(text) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_target(text) to service_role;
+
+-- Lock the exact active role + Auth row when setting or deleting a verifier.
+-- A moderator revocation/removal must wait until the write is complete, and then invalidates it.
+create or replace function public.studio_pin_lock_target(p_role text,p_user_id uuid)
+returns table(user_id uuid,email text,assignment_room_id uuid)
+language plpgsql security definer set search_path='' as $$
+declare live record;
+begin
+  if p_role='owner' then
+    select a.user_id,u.email::text as email,null::uuid as assignment_room_id into live
+    from public.admin_users a join auth.users u on u.id=a.user_id
+    where a.user_id=p_user_id and (select count(*) from public.admin_users)=1
+      and not exists(select 1 from public.comment_moderators m where m.user_id=a.user_id)
+      and u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+      and (u.banned_until is null or u.banned_until<=clock_timestamp())
+      and not coalesce(u.is_anonymous,false)
+    for share of a,u;
+  elsif p_role='moderator' then
+    select m.user_id,u.email::text as email,m.private_chat_room_id as assignment_room_id into live
+    from public.comment_moderators m join auth.users u on u.id=m.user_id
+    where m.user_id=p_user_id and (select count(*) from public.comment_moderators)=1
+      and (select count(*) from public.admin_users)=1
+      and not exists(select 1 from public.admin_users a where a.user_id=m.user_id)
+      and u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+      and (u.banned_until is null or u.banned_until<=clock_timestamp())
+      and not coalesce(u.is_anonymous,false)
+    for share of m,u;
+  else raise exception 'Invalid Studio role' using errcode='22023';
+  end if;
+  if not found then raise exception 'Studio role unavailable' using errcode='42501'; end if;
+  return query select t.user_id,t.email,t.assignment_room_id
+    from public.studio_pin_current_target(p_role) t
+    where t.user_id=live.user_id and t.assignment_room_id is not distinct from live.assignment_room_id;
+  if not found then raise exception 'Studio assignment changed' using errcode='42501'; end if;
+end;
+$$;
+revoke all on function public.studio_pin_lock_target(text,uuid) from public,anon,authenticated,service_role;
+
+create or replace function public.studio_pin_set(p_role text,p_user_id uuid,p_salt text,p_verifier text,p_expected_room_id uuid default null)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare target record;
+begin
+  if p_salt is null or p_salt !~ '^([a-f0-9]{32}|[a-f0-9]{64})$'
+    or p_verifier is null or p_verifier !~ '^[a-f0-9]{64}$' or p_user_id is null then
+    raise exception 'Invalid Studio PIN verifier' using errcode='22023';
+  end if;
+  select * into target from public.studio_pin_lock_target(p_role,p_user_id);
+  if target.assignment_room_id is distinct from p_expected_room_id then
+    raise exception 'Studio assignment changed' using errcode='42501';
+  end if;
+  insert into public.studio_pin_verifiers(role,user_id,assignment_room_id,salt,verifier)
+  values(p_role,target.user_id,target.assignment_room_id,p_salt,p_verifier)
+  on conflict(role) do update set user_id=excluded.user_id,assignment_room_id=excluded.assignment_room_id,
+    salt=excluded.salt,verifier=excluded.verifier,updated_at=clock_timestamp();
+  return true;
+end;
+$$;
+revoke all on function public.studio_pin_set(text,uuid,text,text,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_set(text,uuid,text,text,uuid) to service_role;
+
+create or replace function public.studio_pin_delete(p_role text,p_user_id uuid,p_expected_room_id uuid default null)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare target record;
+begin
+  select * into target from public.studio_pin_lock_target(p_role,p_user_id);
+  if target.assignment_room_id is distinct from p_expected_room_id then
+    raise exception 'Studio assignment changed' using errcode='42501';
+  end if;
+  delete from public.studio_pin_verifiers v where v.role=p_role and v.user_id=target.user_id
+    and v.assignment_room_id is not distinct from target.assignment_room_id;
+  return true;
+end;
+$$;
+revoke all on function public.studio_pin_delete(text,uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_delete(text,uuid,uuid) to service_role;
+
+-- Deleting/reassigning a roster entry permanently invalidates its PIN. In particular,
+-- re-administering the same Auth UID in a new moderator room cannot revive the old PIN.
+create or replace function public.studio_pin_invalidate_moderator_assignment()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  if tg_op='DELETE' then
+    delete from public.studio_pin_verifiers v where v.role='moderator' and v.user_id=old.user_id
+      and v.assignment_room_id=old.private_chat_room_id;
+    return old;
+  end if;
+  if old.user_id is distinct from new.user_id or old.private_chat_room_id is distinct from new.private_chat_room_id then
+    delete from public.studio_pin_verifiers v where v.role='moderator' and v.user_id=old.user_id
+      and v.assignment_room_id=old.private_chat_room_id;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.studio_pin_invalidate_moderator_assignment() from public,anon,authenticated,service_role;
+drop trigger if exists studio_pin_moderator_assignment_changed on public.comment_moderators;
+create trigger studio_pin_moderator_assignment_changed
+  after delete or update of user_id,private_chat_room_id on public.comment_moderators
+  for each row execute function public.studio_pin_invalidate_moderator_assignment();
+
+create or replace function public.studio_pin_invalidate_owner_assignment()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  if tg_op='DELETE' then
+    delete from public.studio_pin_verifiers v where v.role='owner' and v.user_id=old.user_id;
+    return old;
+  end if;
+  if old.user_id is distinct from new.user_id then
+    delete from public.studio_pin_verifiers v where v.role='owner' and v.user_id=old.user_id;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.studio_pin_invalidate_owner_assignment() from public,anon,authenticated,service_role;
+drop trigger if exists studio_pin_owner_assignment_changed on public.admin_users;
+create trigger studio_pin_owner_assignment_changed
+  after delete or update of user_id on public.admin_users
+  for each row execute function public.studio_pin_invalidate_owner_assignment();
+
+-- Dedicated role-separated PIN budget, independent of primary password sign-in.
+-- No raw IP, email, PIN, password or Auth credential is stored.
+create table if not exists public.studio_pin_attempt_budget (
+  role text not null check(role in ('owner','moderator')),
+  fingerprint text not null check(fingerprint='global' or fingerprint ~ '^[a-f0-9]{64}$'),
+  window_started_at timestamptz not null,
+  attempts integer not null check(attempts between 0 and 10),
+  locked_until timestamptz,
+  updated_at timestamptz not null,
+  primary key(role,fingerprint),
+  check(fingerprint='global' or (attempts<=5 and locked_until is null))
+);
+alter table public.studio_pin_attempt_budget enable row level security;
+revoke all on public.studio_pin_attempt_budget from public,anon,authenticated,service_role;
+create index if not exists studio_pin_attempt_budget_prune_idx on public.studio_pin_attempt_budget(role,updated_at);
+
+create or replace function public.studio_pin_consume(p_role text,p_fingerprint text)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare
+  now_at timestamptz:=clock_timestamp();
+  g public.studio_pin_attempt_budget;
+  f public.studio_pin_attempt_budget;
+  g_count integer;
+  f_count integer;
+  f_window timestamptz;
+begin
+  if p_role is null or p_role not in ('owner','moderator') or
+    p_fingerprint is null or p_fingerprint !~ '^[a-f0-9]{64}$' then return false; end if;
+  insert into public.studio_pin_attempt_budget(role,fingerprint,window_started_at,attempts,updated_at)
+    values(p_role,'global',now_at,0,now_at) on conflict(role,fingerprint) do nothing;
+  select * into g from public.studio_pin_attempt_budget
+    where role=p_role and fingerprint='global' for update;
+  now_at:=clock_timestamp();
+  delete from public.studio_pin_attempt_budget b
+    where b.role=p_role and b.fingerprint in (
+      select p.fingerprint from public.studio_pin_attempt_budget p
+      where p.role=p_role and p.fingerprint<>'global' and p.updated_at<now_at-interval '24 hours'
+      order by p.updated_at limit 100
+    );
+  if g.locked_until is not null and g.locked_until>now_at then return false; end if;
+  g_count:=case when g.locked_until is not null and g.locked_until<=now_at then 0 else g.attempts end;
+  if g_count>=10 then
+    update public.studio_pin_attempt_budget set locked_until=now_at+interval '15 minutes',updated_at=now_at
+      where role=p_role and fingerprint='global';
+    return false;
+  end if;
+  insert into public.studio_pin_attempt_budget(role,fingerprint,window_started_at,attempts,updated_at)
+    values(p_role,p_fingerprint,now_at,0,now_at) on conflict(role,fingerprint) do nothing;
+  select * into f from public.studio_pin_attempt_budget
+    where role=p_role and fingerprint=p_fingerprint for update;
+  f_window:=case when f.window_started_at<=now_at-interval '10 minutes' then now_at else f.window_started_at end;
+  f_count:=case when f_window=now_at then 0 else f.attempts end;
+  if f_count>=5 then return false; end if;
+  update public.studio_pin_attempt_budget
+    set attempts=g_count+1,locked_until=case when g_count+1>=10 then now_at+interval '15 minutes' else null end,
+      window_started_at=case when g_count=0 then now_at else g.window_started_at end,updated_at=now_at
+    where role=p_role and fingerprint='global';
+  update public.studio_pin_attempt_budget set attempts=f_count+1,window_started_at=f_window,updated_at=now_at
+    where role=p_role and fingerprint=p_fingerprint;
+  return true;
+end;
+$$;
+revoke all on function public.studio_pin_consume(text,text) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_consume(text,text) to service_role;
+
+-- The trusted server calls this only after a successful verified PIN sign-in.
+-- No reset of fingerprint counters, of the other role, or of primary Auth credentials.
+create or replace function public.studio_pin_success(p_role text)
+returns boolean language plpgsql security definer set search_path='' as $$
+begin
+  if p_role is null or p_role not in ('owner','moderator') then return false; end if;
+  update public.studio_pin_attempt_budget set attempts=0,locked_until=null,
+    window_started_at=clock_timestamp(),updated_at=clock_timestamp()
+    where role=p_role and fingerprint='global';
+  return true;
+end;
+$$;
+revoke all on function public.studio_pin_success(text) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_success(text) to service_role;
