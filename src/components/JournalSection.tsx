@@ -296,8 +296,8 @@ export default function JournalSection({
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--accent)]/[0.06] blur-3xl dark:bg-[var(--accent)]/[0.11]"
                 />
-                <div className="relative grid grid-cols-1 items-center gap-7 md:grid-cols-[216px_1fr] lg:gap-10">
-                  <div className="mx-auto w-[188px] shrink-0 md:w-full">
+                <div className="relative grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(210px,29%)_minmax(0,1fr)] lg:gap-9">
+                  <div className="mx-auto w-full max-w-[220px] shrink-0 md:max-w-[300px]">
                     <button
                       type="button"
                       onClick={() => onOpenBook?.(null)}
@@ -315,10 +315,10 @@ export default function JournalSection({
                     </button>
                   </div>
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 w-full">
                     {/* Crisp iOS Liquid Glass Eyebrow Badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-ea-mono inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase backdrop-blur-md">
+                      <span className="font-ea-mono inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 py-1 text-[11.5px] font-semibold tracking-[0.12em] text-[var(--accent-text)] uppercase backdrop-blur-md">
                         <BookOpen className="h-3 w-3" aria-hidden="true" />
                         <span>{archive.categories.books}</span>
                       </span>
@@ -330,38 +330,38 @@ export default function JournalSection({
                       </span>
                     </div>
 
-                    <h3 className="font-ea-display mt-3.5 text-[28px] leading-[1.06] font-black tracking-[-0.03em] text-[var(--text-ink)] sm:text-[34px]">
+                    <h3 className="font-ea-display mt-4 text-[30px] leading-[1.08] font-bold tracking-[-0.025em] text-[var(--text-ink)] sm:text-[38px] lg:text-[44px]">
                       {CERITAKU_BOOK_META.title}
                     </h3>
-                    <p className="mt-1.5 font-serif text-[16px] leading-[1.52] italic text-[var(--text-muted)] sm:text-[17px]">
+                    <p className="mt-1.5 font-serif text-[17px] leading-[1.45] italic text-[var(--text-muted)] sm:text-[19px]">
                       {bookMeta.subtitle}
                     </p>
-                    <p className="mt-2.5 text-[13.5px] font-semibold tracking-[-0.005em] text-[var(--text-ink)]">
+                    <p className="mt-3 text-[15px] font-semibold tracking-[-0.005em] text-[var(--text-ink)]">
                       {CERITAKU_BOOK_META.author}
                     </p>
 
-                    <p className="mt-3.5 max-w-[66ch] text-[14.5px] leading-[1.72] text-[var(--text-ink)]/82">
+                    <p className="mt-4 w-full text-[15px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify lg:text-[16px]">
                       {bookMeta.description}
                     </p>
 
                     {/* Clean Liquid Glass Reading Metadata Strip */}
-                    <div className="mt-4.5 flex flex-wrap items-center gap-2 text-[11.5px] font-medium text-[var(--text-ink)]/80">
-                      <span className="liquid-glass-subcard inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 tabular-nums">
+                    <div className="mt-5 grid grid-cols-1 gap-2 text-[12px] font-medium text-[var(--text-ink)]/85 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                      <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center tabular-nums sm:col-span-2 xl:col-span-1">
                         <Clock className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
                         <span>
                           ± {bookReadMinutes} {bookStrings.minReadWord} · {totalBookWords.toLocaleString(language === 'id' ? 'id-ID' : 'en-US')} {bookStrings.wordsWord}
                         </span>
                       </span>
-                      <span className="liquid-glass-subcard inline-flex items-center rounded-full px-3 py-1.5">
+                      <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center rounded-full px-3 py-2 text-center">
                         {bookMeta.edition}
                       </span>
-                      <span className="liquid-glass-subcard inline-flex items-center rounded-full px-3 py-1.5 tabular-nums">
+                      <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center rounded-full px-3 py-2 text-center tabular-nums">
                         {CERITAKU_BOOK_META.storyPeriod}
                       </span>
                     </div>
 
                     {/* Subtle Genre Chips */}
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
                       {bookMeta.genre
                         .split(/[,·、・]/)
                         .map((item) => item.trim())
@@ -369,19 +369,19 @@ export default function JournalSection({
                         .map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-black/[0.06] bg-black/[0.025] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)] dark:border-white/[0.08] dark:bg-white/[0.04]"
+                            className="rounded-full border border-black/[0.06] bg-black/[0.025] px-3 py-1 text-[12px] font-medium text-[var(--text-muted)] dark:border-white/[0.08] dark:bg-white/[0.04]"
                           >
                             {tag}
                           </span>
                         ))}
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[var(--border-line)] pt-4 sm:grid-cols-2">
                       <button
                         type="button"
                         data-testid="archive-read-book-btn"
                         onClick={() => onOpenBook?.(null)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-btn)] px-6 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0"
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-6 text-[11.5px] font-semibold tracking-[0.1em] text-white uppercase shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0"
                       >
                         <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{bookStrings.readBook}</span>
@@ -391,7 +391,7 @@ export default function JournalSection({
                         type="button"
                         data-testid="archive-view-book-details-btn"
                         onClick={() => setBookDetailsOpen(true)}
-                        className="liquid-glass-pill-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[11.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:text-[var(--accent-text)] active:translate-y-0"
+                        className="liquid-glass-pill-btn inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-5 text-[11.5px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:text-[var(--accent-text)] active:translate-y-0"
                       >
                         <Info className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{bookStrings.viewDetails}</span>
