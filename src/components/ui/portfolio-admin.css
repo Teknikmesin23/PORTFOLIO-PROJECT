@@ -499,3 +499,47 @@
  .pa-shell :is(.pa-quicknav,.pa-shortcuts) button:active{transform:scale(.98)}
 }
 @media(prefers-reduced-motion:reduce){.pa-shell .pa-layout,.pa-shell .pa-splitter span,.pa-shell .pa-quicknav button,.pa-shell .pa-shortcuts button{transition:none!important}}
+
+/* Color-coded macOS-style category icons, with one compact rail centerline. */
+.pa-quicknav button:nth-child(1){--pa-icon-color:#2867cf;--pa-icon-bright:#70a9ff}
+.pa-quicknav button:nth-child(2){--pa-icon-color:#148b9c;--pa-icon-bright:#5cd6e8}
+.pa-quicknav button:nth-child(3){--pa-icon-color:#8055cb;--pa-icon-bright:#b39af8}
+.pa-quicknav button:nth-child(4){--pa-icon-color:#249379;--pa-icon-bright:#58d5ac}
+.pa-quicknav button:nth-child(5){--pa-icon-color:#d86c22;--pa-icon-bright:#ffac63}
+.pa-quicknav button:nth-child(6){--pa-icon-color:#af6f16;--pa-icon-bright:#f2c25e}
+.pa-quicknav button:nth-child(7){--pa-icon-color:#bc478f;--pa-icon-bright:#f58fcb}
+.pa-quicknav button:nth-child(8){--pa-icon-color:#3778c9;--pa-icon-bright:#80bcff}
+.pa-quicknav button:nth-child(9){--pa-icon-color:#21895a;--pa-icon-bright:#62d79b}
+.pa-quicknav button:nth-child(10){--pa-icon-color:#7958c9;--pa-icon-bright:#b7a3ff}
+.pa-shortcuts button:nth-child(1){--pa-icon-color:#a86f27;--pa-icon-bright:#edbb6d}
+.pa-shortcuts button:nth-child(2){--pa-icon-color:#1d9462;--pa-icon-bright:#66db9b}
+.pa-shortcuts button:nth-child(3){--pa-icon-color:#c04476;--pa-icon-bright:#ff8fb8}
+.pa-shortcuts button:nth-child(4){--pa-icon-color:#3574be;--pa-icon-bright:#80baff}
+.dark .pa-fixed-menu :is(.pa-quicknav,.pa-shortcuts) button{--pa-icon-color:var(--pa-icon-bright)}
+.pa-shell .pa-fixed-menu :is(.pa-quicknav,.pa-shortcuts) button>svg{color:var(--pa-icon-color,var(--accent-text));background:color-mix(in srgb,var(--pa-icon-color,var(--accent-text)) 11%,transparent);stroke-width:1.9}
+@media(min-width:901px){
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(26px,calc((100dvh - 172px)/15),40px);padding:8px 0 9px!important;align-items:center;justify-content:flex-start;min-height:0}
+ .pa-shell .pa-layout.pa-compact-nav .pa-nav-window-controls{flex:none;margin:0 0 7px!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts){min-height:0;display:grid!important;justify-items:center!important;align-items:center!important;align-content:stretch!important;justify-content:center!important;gap:0!important;width:100%!important}
+ .pa-shell .pa-layout.pa-compact-nav .pa-quicknav{flex:10 1 0;grid-template-rows:repeat(10,minmax(0,1fr));grid-template-columns:1fr}
+ .pa-shell .pa-layout.pa-compact-nav .pa-shortcuts{flex:4 1 0;grid-template-rows:repeat(4,minmax(0,1fr));grid-template-columns:1fr;align-self:center;width:100%!important;border-top:0!important;padding:8px 0 0!important;margin:5px 0 0!important;position:relative}
+ .pa-shell .pa-layout.pa-compact-nav .pa-shortcuts::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:36px;height:1px;background:var(--pa-glass-line)}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger{width:40px!important;height:var(--pa-rail-button)!important;min-width:40px!important;max-width:40px!important;min-height:var(--pa-rail-button)!important;max-height:var(--pa-rail-button)!important;margin:0 auto!important;padding:0!important;border-radius:11px!important;display:grid!important;place-items:center!important;gap:0!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button{background:color-mix(in srgb,var(--pa-icon-color) 11%,transparent);border:1px solid color-mix(in srgb,var(--pa-icon-color) 15%,transparent);box-shadow:inset 0 1px 0 #ffffff16;transition:background .14s,border-color .14s,box-shadow .14s,transform .14s}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button>svg,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger>svg:first-child{width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important;box-sizing:border-box!important;padding:0!important;margin:0!important;stroke-width:2!important;background:transparent!important;align-self:center!important;justify-self:center!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button>svg{color:var(--pa-icon-color)!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button[aria-pressed=true]{background:var(--pa-glass-selected)!important;border:1px solid var(--pa-glass-selected-line)!important;box-shadow:var(--pa-glass-shine),0 5px 14px -11px var(--accent)!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button:hover:not([aria-pressed=true]){background:color-mix(in srgb,var(--pa-icon-color) 19%,transparent);border-color:color-mix(in srgb,var(--pa-icon-color) 33%,transparent)}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button:active{transform:scale(.95)}
+}
+@media(min-width:901px) and (max-height:760px){
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(24px,calc((100dvh - 160px)/15),32px);padding:6px 0 7px!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button>svg,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger>svg:first-child{width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important}
+}
+@media(min-width:901px) and (max-height:610px){
+ .pa-shell .pa-layout.pa-compact-nav .pa-fixed-menu{--pa-rail-button:clamp(20px,calc((100dvh - 142px)/15),27px);padding:4px 0!important}
+ .pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button>svg,.pa-shell .pa-layout.pa-compact-nav .pa-section-trigger>svg:first-child{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important}
+ .pa-shell .pa-layout.pa-compact-nav .pa-nav-window-controls{margin-bottom:3px!important}
+ .pa-shell .pa-layout.pa-compact-nav .pa-shortcuts{padding-top:5px!important;margin-top:3px!important}
+}
+@media(prefers-reduced-motion:reduce){.pa-shell .pa-layout.pa-compact-nav :is(.pa-quicknav,.pa-shortcuts) button{transition:none!important}}
