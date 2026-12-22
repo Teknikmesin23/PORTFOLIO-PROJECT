@@ -130,36 +130,36 @@ function EbookDetails({book, language, onClose, onRead}: {book: Book; language: 
   return (
     <dialog ref={ref} data-testid="ebook-details-modal" aria-labelledby="ebook-details-title"
       onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if(e.target === e.currentTarget) onClose(); }}
-      className="liquid-glass-card m-auto overflow-y-auto rounded-[28px] border border-[var(--border-line)] bg-[var(--bg-muted)] p-5 text-[var(--text-ink)] shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm sm:p-7" style={{width:"min(1060px, calc(100% - 24px))", maxHeight:"calc(100dvh - 24px)", maxWidth:"none"}}>
+      className="liquid-glass-card m-auto overflow-y-auto rounded-[28px] border border-[var(--border-line)] bg-[var(--bg-muted)] p-3.5 text-[var(--text-ink)] shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm sm:p-7" style={{width:"min(1060px, calc(100% - 24px))", maxHeight:"calc(100dvh - 24px)", maxWidth:"none",scrollbarWidth:"thin"}}>
       <button type="button" onClick={onClose} aria-label={detail.close} autoFocus className="liquid-glass-pill-btn absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full hover:text-[var(--accent-text)] sm:right-5 sm:top-5"><X className="h-4 w-4" aria-hidden="true"/></button>
-      <div className="grid grid-cols-1 gap-5 pt-3 md:grid-cols-[220px_minmax(0,1fr)] md:gap-7 md:pt-0">
+      <div className="grid grid-cols-1 gap-3 pt-2 md:grid-cols-[220px_minmax(0,1fr)] md:gap-7 md:pt-0">
         <aside className="flex flex-row items-center justify-center gap-3 md:flex-col md:gap-4 md:border-r md:border-[var(--border-line)] md:pr-6">
-          <div className="group w-[115px] shrink-0 sm:w-[160px] md:w-full md:max-w-[190px]"><EbookCover book={book}/></div>
+          <div className="group w-[100px] shrink-0 sm:w-[160px] md:w-full md:max-w-[190px]"><EbookCover book={book}/></div>
           <div className="min-w-0 w-full max-w-[230px] text-center md:border-t md:border-[var(--border-line)] md:pt-3">
             <p className="font-ea-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{detail.curated}</p>
-            <img data-testid="ebook-curator-seal" src="/author-seal-certified.svg" alt="ANDZ" title={detail.note} width={96} height={96} decoding="async" className="mx-auto my-1 h-[76px] w-[76px] select-none object-contain md:h-[92px] md:w-[92px]"/>
+            <img data-testid="ebook-curator-seal" src="/author-seal-certified.svg" alt="ANDZ" title={detail.note} width={96} height={96} decoding="async" className="mx-auto my-1 h-[68px] w-[68px] select-none object-contain md:h-[92px] md:w-[92px]"/>
             <p className="font-ea-display text-[13px] font-semibold leading-snug">Ananda Nur Daffa Zain</p>
           </div>
         </aside>
         <div className="min-w-0">
           <div className="text-center md:pr-6">
             <p className="font-ea-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]">{copy.category} · PDF</p>
-            <h2 id="ebook-details-title" className="mt-2 break-words font-serif text-[26px] font-semibold leading-[1.12] tracking-[-0.025em] sm:text-[34px]">{book.title}</h2>
-            <p className="mt-2 text-[14px] font-semibold">{book.author}</p>
+            <h2 id="ebook-details-title" className="mt-1.5 break-words font-serif text-[24px] font-semibold leading-[1.12] tracking-[-0.025em] sm:text-[34px]">{book.title}</h2>
+            <p className="mt-1.5 text-[13px] font-semibold md:text-[14px]">{book.author}</p>
           </div>
-          <p className="font-ea-mono mt-6 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-text)]">{detail.abstract}</p>
-          <p className="mt-2 text-[14px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify">{book.summary[language] || book.summary.en}</p>
-          <dl className="mt-5 grid grid-cols-3 gap-1.5 rounded-2xl border border-[var(--border-line)] bg-[var(--bg-muted)]/30 p-1.5 text-center">
+          <p className="font-ea-mono mt-3 text-[10.5px] md:mt-6 font-semibold uppercase tracking-[0.12em] text-[var(--accent-text)]">{detail.abstract}</p>
+          <p className="mt-1.5 text-[13px] leading-[1.6] text-[var(--text-ink)]/90 md:mt-2 md:text-[14px] md:leading-[1.7] md:text-justify">{book.summary[language] || book.summary.en}</p>
+          <dl className="mt-3 grid grid-cols-3 md:mt-5 gap-1.5 rounded-2xl border border-[var(--border-line)] bg-[var(--bg-muted)]/30 p-1.5 text-center">
             {[[detail.format,'PDF'],[detail.pages,String(edition.pages)],[detail.language,editionName(edition)]].map(([label,value]) => <div key={label} className="min-w-0 rounded-xl border border-[var(--border-line)]/60 px-1 py-2"><dt className="font-ea-mono text-[9px] uppercase tracking-wide text-[var(--text-muted)]">{label}</dt><dd className="mt-1 break-words text-[13px] font-semibold">{value}</dd></div>)}
           </dl>
-          <p className="font-ea-mono mt-5 text-center text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--text-muted)]">{detail.editions}</p>
+          <p className="font-ea-mono mt-3 text-center text-[10px] md:mt-5 font-semibold uppercase tracking-[0.15em] text-[var(--text-muted)]">{detail.editions}</p>
           <div className={`mt-2 grid gap-2 ${book.editions.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {book.editions.map(item => <button key={item.id} type="button" onClick={() => setEdition(item)} aria-pressed={item.id === edition.id}
-              className={`liquid-glass-subcard min-w-0 rounded-xl border px-2 py-3 text-center transition-colors ${item.id === edition.id ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent-text)]' : 'border-[var(--border-line)]'}`}>
+              className={`liquid-glass-subcard min-w-0 rounded-xl border px-2 py-2 text-center transition-colors md:py-3 ${item.id === edition.id ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent-text)]' : 'border-[var(--border-line)]'}`}>
               <span className="block text-sm font-semibold">{editionName(item)}</span><span className="mt-1 block text-[11px] text-[var(--text-muted)]">{item.pages} {copy.pages}{item.translated ? ' · ' + copy.translation : ''}</span>
             </button>)}
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[var(--border-line)] pt-4">
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-line)] pt-3 md:mt-5 md:gap-3 md:pt-4">
             <button type="button" onClick={onClose} className="liquid-glass-pill-btn min-h-[44px] rounded-full px-3 text-[11px] font-semibold uppercase tracking-wide">{detail.close}</button>
             <button type="button" onClick={() => onRead(edition)} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-3 text-[11px] font-semibold uppercase tracking-wide text-white shadow-[0_10px_22px_-12px_rgba(255,72,41,0.65)] hover:opacity-95"><BookOpen className="h-4 w-4 shrink-0" aria-hidden="true"/>{detail.read}</button>
           </div>
