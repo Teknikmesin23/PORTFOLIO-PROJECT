@@ -227,10 +227,6 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Informasi Penerbitan: Hak Cipta dan Penerbitan"
-      },
-      {
-        "kind": "text",
         "text": "Sampul Belakang: Ceritaku Belum Selesai"
       }
     ]
@@ -591,7 +587,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Terima kasih sudah berjalan sejauh ini bersamaku. Setelah halaman ini, masih ada kehidupan yang ingin kujalani dengan lebih baik."
+        "text": "Terima kasih sudah menemani perjalananku dalam edisi digital pertama yang kuterbitkan sendiri (© 2026 Ananda Nur Daffa Zain)."
       },
       {
         "kind": "signature-space",
@@ -599,28 +595,6 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
         "authorName": "Ananda Nur Daffa Zain",
         "closingLine": "Penulis",
         "statusNote": ""
-      }
-    ]
-  },
-  {
-    "slug": "hak-cipta",
-    "order": 19,
-    "label": "Informasi Penerbitan",
-    "title": "Hak Cipta dan Penerbitan",
-    "sectionType": "copyright",
-    "dropCap": false,
-    "paragraphs": [
-      {
-        "kind": "text",
-        "text": "© 2026 Ananda Nur Daffa Zain."
-      },
-      {
-        "kind": "text",
-        "text": "Edisi Pertama · Penerbitan independen."
-      },
-      {
-        "kind": "text",
-        "text": "Tanggal terbit edisi: 31 Desember 2026."
       }
     ]
   },
