@@ -1,7 +1,9 @@
 import './portfolio-admin.css';
+import './moderator-studio.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, Mail, MessageCircle, RefreshCw, Send, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare } from 'lucide-react';
+import PrivateModeratorChat from './PrivateModeratorChat';
 import { useLocale } from '@/src/context/PreferencesContext';
 import {
   buildCommentThreads,
@@ -13,12 +15,12 @@ import {
 } from '@/src/utils/comments';
 
 const COPY = {
-  en: { title:'Moderator workspace', subtitle:'Reply to public comments with your verified moderator identity.', email:'Moderator email', password:'Password', signIn:'Sign in', signOut:'Sign out', back:'Back to portfolio', refresh:'Refresh', threads:'Public discussions', replies:'Replies', reply:'Reply', replyTo:'Replying to', comment:'Write a reply…', send:'Send reply', empty:'No public discussions yet.', noSelection:'Select a discussion to review its comments.', loading:'Loading…', deleted:'Comment removed', admin:'Admin', moderator:'Moderator', loginFailed:'Sign-in failed. Check your moderator email and password.', unauthorized:'Moderator access could not be verified. Sign in again.', loadFailed:'Could not load discussions. Please refresh.', replyFailed:'The reply could not be sent. Please try again.', sent:'Reply published.', unavailable:'Moderator access is unavailable.', restricted:'Reply-only access · no editing, deletion, or owner privileges.', noTarget:'No active comment is available to reply to.' },
-  id: { title:'Ruang moderator', subtitle:'Balas komentar publik dengan identitas moderator terverifikasi.', email:'Email moderator', password:'Kata sandi', signIn:'Masuk', signOut:'Keluar', back:'Kembali ke portofolio', refresh:'Muat ulang', threads:'Diskusi publik', replies:'Balasan', reply:'Balas', replyTo:'Membalas', comment:'Tulis balasan…', send:'Kirim balasan', empty:'Belum ada diskusi publik.', noSelection:'Pilih diskusi untuk melihat komentarnya.', loading:'Memuat…', deleted:'Komentar dihapus', admin:'Admin', moderator:'Moderator', loginFailed:'Gagal masuk. Periksa email dan kata sandi moderator.', unauthorized:'Akses moderator tidak dapat diverifikasi. Masuk kembali.', loadFailed:'Diskusi gagal dimuat. Silakan muat ulang.', replyFailed:'Balasan gagal dikirim. Silakan coba lagi.', sent:'Balasan dipublikasikan.', unavailable:'Akses moderator tidak tersedia.', restricted:'Hanya membalas · tidak dapat mengedit, menghapus, atau mengakses hak pemilik.', noTarget:'Tidak ada komentar aktif untuk dibalas.' },
-  'zh-CN': { title:'版主工作区', subtitle:'使用已验证的版主身份回复公开评论。', email:'版主邮箱', password:'密码', signIn:'登录', signOut:'退出', back:'返回作品集', refresh:'刷新', threads:'公开讨论', replies:'回复', reply:'回复', replyTo:'正在回复', comment:'撰写回复…', send:'发送回复', empty:'暂无公开讨论。', noSelection:'选择讨论以查看评论。', loading:'加载中…', deleted:'评论已删除', admin:'管理员', moderator:'版主', loginFailed:'登录失败。请检查邮箱和密码。', unauthorized:'无法验证版主权限，请重新登录。', loadFailed:'无法加载讨论，请刷新。', replyFailed:'发送失败，请重试。', sent:'回复已发布。', unavailable:'版主入口不可用。', restricted:'仅回复 · 无编辑、删除或所有者权限。', noTarget:'没有可回复的有效评论。' },
-  ja: { title:'モデレーター作業画面', subtitle:'認証済みモデレーターとして公開コメントに返信します。', email:'モデレーターのメール', password:'パスワード', signIn:'ログイン', signOut:'ログアウト', back:'ポートフォリオに戻る', refresh:'更新', threads:'公開ディスカッション', replies:'返信', reply:'返信', replyTo:'返信先', comment:'返信を書く…', send:'返信を送信', empty:'公開ディスカッションはまだありません。', noSelection:'ディスカッションを選択してください。', loading:'読み込み中…', deleted:'削除されたコメント', admin:'管理者', moderator:'モデレーター', loginFailed:'ログインできませんでした。メールとパスワードを確認してください。', unauthorized:'権限を確認できません。再ログインしてください。', loadFailed:'読み込めませんでした。更新してください。', replyFailed:'送信できませんでした。もう一度お試しください。', sent:'返信を公開しました。', unavailable:'モデレーター機能は利用できません。', restricted:'返信のみ · 編集、削除、所有者権限なし。', noTarget:'返信できるコメントがありません。' },
-  ko: { title:'모더레이터 작업 공간', subtitle:'인증된 모더레이터로 공개 댓글에 답변합니다.', email:'모더레이터 이메일', password:'비밀번호', signIn:'로그인', signOut:'로그아웃', back:'포트폴리오로 돌아가기', refresh:'새로 고침', threads:'공개 토론', replies:'답글', reply:'답글', replyTo:'답변 대상', comment:'답글 작성…', send:'답글 보내기', empty:'공개 토론이 없습니다.', noSelection:'토론을 선택하여 댓글을 확인하세요.', loading:'불러오는 중…', deleted:'삭제된 댓글', admin:'관리자', moderator:'모더레이터', loginFailed:'로그인할 수 없습니다. 이메일과 비밀번호를 확인하세요.', unauthorized:'권한을 확인할 수 없습니다. 다시 로그인하세요.', loadFailed:'토론을 불러올 수 없습니다. 새로 고침하세요.', replyFailed:'답글 전송에 실패했습니다. 다시 시도하세요.', sent:'답글이 게시되었습니다.', unavailable:'모더레이터 기능을 이용할 수 없습니다.', restricted:'답글만 작성 가능 · 수정, 삭제, 소유자 권한 없음.', noTarget:'답글을 달 수 있는 댓글이 없습니다.' },
-  ru: { title:'Рабочая область модератора', subtitle:'Отвечайте на открытые комментарии от имени проверенного модератора.', email:'Почта модератора', password:'Пароль', signIn:'Войти', signOut:'Выйти', back:'Вернуться к портфолио', refresh:'Обновить', threads:'Открытые обсуждения', replies:'Ответы', reply:'Ответить', replyTo:'Ответ для', comment:'Напишите ответ…', send:'Отправить ответ', empty:'Открытых обсуждений пока нет.', noSelection:'Выберите обсуждение для просмотра комментариев.', loading:'Загрузка…', deleted:'Комментарий удалён', admin:'Администратор', moderator:'Модератор', loginFailed:'Не удалось войти. Проверьте почту и пароль.', unauthorized:'Не удалось подтвердить права модератора. Войдите снова.', loadFailed:'Не удалось загрузить обсуждения. Обновите страницу.', replyFailed:'Не удалось отправить ответ. Повторите попытку.', sent:'Ответ опубликован.', unavailable:'Рабочая область модератора недоступна.', restricted:'Только ответы · без редактирования, удаления и прав владельца.', noTarget:'Нет активного комментария для ответа.' },
+  en: { title:'Moderator workspace', subtitle:'Reply to public comments with your verified moderator identity.', password:'Password', signIn:'Sign in', signOut:'Sign out', back:'Back to portfolio', refresh:'Refresh', threads:'Public discussions', replies:'Replies', reply:'Reply', replyTo:'Replying to', comment:'Write a reply…', send:'Send reply', empty:'No public discussions yet.', noSelection:'Select a discussion to review its comments.', loading:'Loading…', deleted:'Comment removed', admin:'Admin', moderator:'Moderator', loginFailed:'Sign-in failed. Check your moderator password.', unauthorized:'Moderator access could not be verified. Sign in again.', loadFailed:'Could not load discussions. Please refresh.', replyFailed:'The reply could not be sent. Please try again.', sent:'Reply published.', unavailable:'Moderator access is unavailable.', restricted:'Reply-only access · no editing, deletion, or owner privileges.', noTarget:'No active comment is available to reply to.' },
+  id: { title:'Ruang moderator', subtitle:'Balas komentar publik dengan identitas moderator terverifikasi.', password:'Kata sandi', signIn:'Masuk', signOut:'Keluar', back:'Kembali ke portofolio', refresh:'Muat ulang', threads:'Diskusi publik', replies:'Balasan', reply:'Balas', replyTo:'Membalas', comment:'Tulis balasan…', send:'Kirim balasan', empty:'Belum ada diskusi publik.', noSelection:'Pilih diskusi untuk melihat komentarnya.', loading:'Memuat…', deleted:'Komentar dihapus', admin:'Admin', moderator:'Moderator', loginFailed:'Gagal masuk. Periksa kata sandi moderator.', unauthorized:'Akses moderator tidak dapat diverifikasi. Masuk kembali.', loadFailed:'Diskusi gagal dimuat. Silakan muat ulang.', replyFailed:'Balasan gagal dikirim. Silakan coba lagi.', sent:'Balasan dipublikasikan.', unavailable:'Akses moderator tidak tersedia.', restricted:'Hanya membalas · tidak dapat mengedit, menghapus, atau mengakses hak pemilik.', noTarget:'Tidak ada komentar aktif untuk dibalas.' },
+  'zh-CN': { title:'版主工作区', subtitle:'使用已验证的版主身份回复公开评论。', password:'密码', signIn:'登录', signOut:'退出', back:'返回作品集', refresh:'刷新', threads:'公开讨论', replies:'回复', reply:'回复', replyTo:'正在回复', comment:'撰写回复…', send:'发送回复', empty:'暂无公开讨论。', noSelection:'选择讨论以查看评论。', loading:'加载中…', deleted:'评论已删除', admin:'管理员', moderator:'版主', loginFailed:'登录失败。请检查版主密码。', unauthorized:'无法验证版主权限，请重新登录。', loadFailed:'无法加载讨论，请刷新。', replyFailed:'发送失败，请重试。', sent:'回复已发布。', unavailable:'版主入口不可用。', restricted:'仅回复 · 无编辑、删除或所有者权限。', noTarget:'没有可回复的有效评论。' },
+  ja: { title:'モデレーター作業画面', subtitle:'認証済みモデレーターとして公開コメントに返信します。', password:'パスワード', signIn:'ログイン', signOut:'ログアウト', back:'ポートフォリオに戻る', refresh:'更新', threads:'公開ディスカッション', replies:'返信', reply:'返信', replyTo:'返信先', comment:'返信を書く…', send:'返信を送信', empty:'公開ディスカッションはまだありません。', noSelection:'ディスカッションを選択してください。', loading:'読み込み中…', deleted:'削除されたコメント', admin:'管理者', moderator:'モデレーター', loginFailed:'ログインできませんでした。モデレーターのパスワードを確認してください。', unauthorized:'権限を確認できません。再ログインしてください。', loadFailed:'読み込めませんでした。更新してください。', replyFailed:'送信できませんでした。もう一度お試しください。', sent:'返信を公開しました。', unavailable:'モデレーター機能は利用できません。', restricted:'返信のみ · 編集、削除、所有者権限なし。', noTarget:'返信できるコメントがありません。' },
+  ko: { title:'모더레이터 작업 공간', subtitle:'인증된 모더레이터로 공개 댓글에 답변합니다.', password:'비밀번호', signIn:'로그인', signOut:'로그아웃', back:'포트폴리오로 돌아가기', refresh:'새로 고침', threads:'공개 토론', replies:'답글', reply:'답글', replyTo:'답변 대상', comment:'답글 작성…', send:'답글 보내기', empty:'공개 토론이 없습니다.', noSelection:'토론을 선택하여 댓글을 확인하세요.', loading:'불러오는 중…', deleted:'삭제된 댓글', admin:'관리자', moderator:'모더레이터', loginFailed:'로그인할 수 없습니다. 모더레이터 비밀번호를 확인하세요.', unauthorized:'권한을 확인할 수 없습니다. 다시 로그인하세요.', loadFailed:'토론을 불러올 수 없습니다. 새로 고침하세요.', replyFailed:'답글 전송에 실패했습니다. 다시 시도하세요.', sent:'답글이 게시되었습니다.', unavailable:'모더레이터 기능을 이용할 수 없습니다.', restricted:'답글만 작성 가능 · 수정, 삭제, 소유자 권한 없음.', noTarget:'답글을 달 수 있는 댓글이 없습니다.' },
+  ru: { title:'Рабочая область модератора', subtitle:'Отвечайте на открытые комментарии от имени проверенного модератора.', password:'Пароль', signIn:'Войти', signOut:'Выйти', back:'Вернуться к портфолио', refresh:'Обновить', threads:'Открытые обсуждения', replies:'Ответы', reply:'Ответить', replyTo:'Ответ для', comment:'Напишите ответ…', send:'Отправить ответ', empty:'Открытых обсуждений пока нет.', noSelection:'Выберите обсуждение для просмотра комментариев.', loading:'Загрузка…', deleted:'Комментарий удалён', admin:'Администратор', moderator:'Модератор', loginFailed:'Не удалось войти. Проверьте пароль модератора.', unauthorized:'Не удалось подтвердить права модератора. Войдите снова.', loadFailed:'Не удалось загрузить обсуждения. Обновите страницу.', replyFailed:'Не удалось отправить ответ. Повторите попытку.', sent:'Ответ опубликован.', unavailable:'Рабочая область модератора недоступна.', restricted:'Только ответы · без редактирования, удаления и прав владельца.', noTarget:'Нет активного комментария для ответа.' },
 } as const;
 
 const PASSWORD_COPY = {
@@ -36,11 +38,40 @@ function strongPassword(value: string): boolean {
     && /\p{Ll}/u.test(value) && /\p{N}/u.test(value) && /[^\p{L}\p{N}\s]/u.test(value);
 }
 
-type PublicCommentRow = Omit<CommentRow, 'avatar_url'> & { is_moderator?: boolean | null };
-type ModeratorIdentity = { displayName: string };
+const STUDIO_COPY = {
+  en: { workspace:'Public comments', privateRoom:'Private room', settings:'Settings', verified:'Verified moderator', signInHint:'Enter the password assigned to your moderator account.', deviceTitle:'Open on a larger screen', deviceBody:'Moderator Studio is available on desktop and tablet screens (768 px or wider).', name:'Display name', avatar:'Avatar image URL (HTTPS)', profileTitle:'Your profile', profileHint:'Your name and avatar appear on your moderator replies. An optional external avatar host can see requests for that image; never put credentials or private email addresses in its URL.', saveProfile:'Save profile', profileSaved:'Profile updated.', profileInvalid:'Enter a valid display name and optional HTTPS image URL.', profileFailed:'Your profile could not be saved.', account:'Account', dashboard:'Workspace', conversation:'Conversation' },
+  id: { workspace:'Komentar publik', privateRoom:'Ruang privat', settings:'Pengaturan', verified:'Moderator terverifikasi', signInHint:'Masukkan kata sandi yang ditetapkan untuk akun moderator Anda.', deviceTitle:'Buka di layar yang lebih besar', deviceBody:'Moderator Studio tersedia di desktop dan tablet (lebar minimal 768 px).', name:'Nama tampilan', avatar:'URL foto profil (HTTPS)', profileTitle:'Profil Anda', profileHint:'Nama dan foto Anda tampil pada balasan moderator. Host foto eksternal opsional dapat melihat permintaan gambar; jangan masukkan kredensial atau email pribadi dalam URL.', saveProfile:'Simpan profil', profileSaved:'Profil diperbarui.', profileInvalid:'Masukkan nama tampilan yang valid dan URL HTTPS opsional.', profileFailed:'Profil gagal disimpan.', account:'Akun', dashboard:'Ruang kerja', conversation:'Percakapan' },
+  'zh-CN': { workspace:'公开评论', privateRoom:'私人房间', settings:'设置', verified:'已验证版主', signInHint:'请输入为您的版主账户设置的密码。', deviceTitle:'请使用更大的屏幕', deviceBody:'版主工作室适用于桌面和平板屏幕（宽度至少768像素）。', name:'显示名称', avatar:'头像图片网址（HTTPS）', profileTitle:'您的个人资料', profileHint:'您的名称和头像会显示在版主回复中。可选的外部图片服务可以看到图片请求；请勿在网址中放入凭据或私人邮箱。', saveProfile:'保存个人资料', profileSaved:'个人资料已更新。', profileInvalid:'请输入有效的显示名称和可选的HTTPS图片网址。', profileFailed:'无法保存个人资料。', account:'账户', dashboard:'工作区', conversation:'对话' },
+  ja: { workspace:'公開コメント', privateRoom:'プライベートルーム', settings:'設定', verified:'認証済みモデレーター', signInHint:'モデレーターアカウントに設定されたパスワードを入力してください。', deviceTitle:'大きな画面で開いてください', deviceBody:'モデレータースタジオはデスクトップとタブレット（幅768px以上）で利用できます。', name:'表示名', avatar:'アバター画像URL（HTTPS）', profileTitle:'プロフィール', profileHint:'モデレーターの返信に名前とアバターが表示されます。外部画像ホストは画像リクエストを確認できるため、URLに認証情報や個人のメールを含めないでください。', saveProfile:'プロフィールを保存', profileSaved:'プロフィールを更新しました。', profileInvalid:'有効な表示名と任意のHTTPS画像URLを入力してください。', profileFailed:'プロフィールを保存できませんでした。', account:'アカウント', dashboard:'作業画面', conversation:'会話' },
+  ko: { workspace:'공개 댓글', privateRoom:'비공개 대화방', settings:'설정', verified:'인증된 모더레이터', signInHint:'모더레이터 계정에 설정된 비밀번호를 입력하세요.', deviceTitle:'더 큰 화면에서 열어 주세요', deviceBody:'모더레이터 스튜디오는 데스크톱 및 태블릿(너비 768px 이상)에서 사용할 수 있습니다.', name:'표시 이름', avatar:'프로필 이미지 URL(HTTPS)', profileTitle:'내 프로필', profileHint:'내 이름과 프로필 이미지가 모더레이터 답글에 표시됩니다. 외부 이미지 호스트는 이미지 요청을 볼 수 있으므로 URL에 자격 증명이나 개인 이메일을 넣지 마세요.', saveProfile:'프로필 저장', profileSaved:'프로필이 업데이트되었습니다.', profileInvalid:'유효한 표시 이름과 선택적 HTTPS 이미지 URL을 입력하세요.', profileFailed:'프로필을 저장할 수 없습니다.', account:'계정', dashboard:'작업 공간', conversation:'대화' },
+  ru: { workspace:'Открытые комментарии', privateRoom:'Личная комната', settings:'Настройки', verified:'Проверенный модератор', signInHint:'Введите пароль, назначенный вашей учётной записи модератора.', deviceTitle:'Откройте на большом экране', deviceBody:'Студия модератора доступна на компьютерах и планшетах (ширина от 768 px).', name:'Отображаемое имя', avatar:'URL изображения аватара (HTTPS)', profileTitle:'Ваш профиль', profileHint:'Ваше имя и аватар будут видны в ответах модератора. Внешний хост изображения может видеть запросы к нему; не указывайте в URL учётные данные или личную почту.', saveProfile:'Сохранить профиль', profileSaved:'Профиль обновлён.', profileInvalid:'Укажите допустимое имя и необязательный HTTPS URL изображения.', profileFailed:'Не удалось сохранить профиль.', account:'Учётная запись', dashboard:'Рабочая область', conversation:'Разговор' },
+} as const;
+type StudioView = 'comments' | 'private' | 'settings';
+
+function safeModeratorAvatar(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const url = value.trim();
+  if (!/^https:\/\//i.test(url) || url.length > 2048 || /[\s<>"']/u.test(url)) return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && !!parsed.hostname && !parsed.username && !parsed.password ? url : null;
+  } catch { return null; }
+}
+
+function StudioAvatar({ name, url, className = '' }: { name: string; url: string | null; className?: string }) {
+  const safeUrl = safeModeratorAvatar(url);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [safeUrl]);
+  return <span className={`moderator-studio-avatar ${className}`} aria-hidden="true">
+    {safeUrl && !failed ? <img src={safeUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : getAuthorInitials(name)}
+  </span>;
+}
+
+type PublicCommentRow = CommentRow & { is_moderator?: boolean | null };
+type ModeratorIdentity = { displayName: string; avatarUrl: string | null; userId: string };
 type MessageKey = 'loginFailed' | 'unauthorized' | 'loadFailed' | 'replyFailed';
 
-const PUBLIC_COLUMNS = 'id,parent_id,reply_to_author,is_deleted,is_admin,is_moderator,is_pinned,pinned_at,author_name,message,created_at';
+const PUBLIC_COLUMNS = 'id,parent_id,reply_to_author,is_deleted,is_admin,is_moderator,is_pinned,pinned_at,author_name,message,avatar_url,created_at';
 
 function createModeratorClient(): SupabaseClient | null {
   const url = String(import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
@@ -66,10 +97,10 @@ async function verifyModerator(client: SupabaseClient): Promise<ModeratorIdentit
     if (sessionError || !session.session?.access_token) return null;
     const { data, error } = await client.rpc('verify_moderator_status');
     if (error || !data || typeof data !== 'object' || Array.isArray(data)) return null;
-    const payload = data as { is_moderator?: unknown; display_name?: unknown };
+    const payload = data as { is_moderator?: unknown; display_name?: unknown; avatar_url?: unknown };
     const displayName = typeof payload.display_name === 'string' ? payload.display_name.trim() : '';
     if (payload.is_moderator !== true || !displayName) return null;
-    return { displayName };
+    return { displayName, avatarUrl: safeModeratorAvatar(payload.avatar_url), userId: session.session.user.id };
   } catch {
     return null;
   }
@@ -97,9 +128,9 @@ export default function ModeratorPage() {
   const { language } = useLocale();
   const copy = COPY[language] ?? COPY.en;
   const passwordCopy = PASSWORD_COPY[language] ?? PASSWORD_COPY.en;
+  const studioCopy = STUDIO_COPY[language] ?? STUDIO_COPY.en;
   const client = useMemo(createModeratorClient, []);
   const [identity, setIdentity] = useState<ModeratorIdentity | null>(null);
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rows, setRows] = useState<PublicCommentRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -108,7 +139,12 @@ export default function ModeratorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [notice, setNotice] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [wideEnough, setWideEnough] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
+  const [view, setView] = useState<StudioView>('comments');
+  const [profileName, setProfileName] = useState('');
+  const [profileAvatar, setProfileAvatar] = useState('');
+  const [profileError, setProfileError] = useState<'profileInvalid' | 'profileFailed' | null>(null);
+  const [profileSaved, setProfileSaved] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -142,7 +178,7 @@ export default function ModeratorPage() {
     };
   }, [client]);
 
-  const comments = useMemo(() => rows.map((row) => normalizeCommentRecord({ ...row, avatar_url: null })), [rows]);
+  const comments = useMemo(() => rows.map(normalizeCommentRecord), [rows]);
   const threads = useMemo(() => buildCommentThreads(comments), [comments]);
   const moderatorIds = useMemo(() => new Set(rows.filter((row) => row.is_moderator === true && !row.is_deleted).map((row) => row.id)), [rows]);
   const selected = threads.find((thread) => thread.root.id === selectedId) ?? threads[0] ?? null;
@@ -163,11 +199,14 @@ export default function ModeratorPage() {
       setSelectedId(null);
       setTargetId(null);
       setPassword('');
-      setEmail('');
       setDraft('');
       setNotice(false);
       setError(reason);
-      setSettingsOpen(false);
+      setView('comments');
+      setProfileName('');
+      setProfileAvatar('');
+      setProfileError(null);
+      setProfileSaved(false);
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -176,6 +215,19 @@ export default function ModeratorPage() {
     }
     await client?.auth.signOut({ scope: 'local' }).catch(() => undefined);
   }, [client]);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 768px)');
+    const listener = () => setWideEnough(query.matches);
+    listener();
+    query.addEventListener('change', listener);
+    return () => query.removeEventListener('change', listener);
+  }, []);
+  useEffect(() => {
+    if (!wideEnough && (identity || locked.current)) {
+      void endSession();
+    }
+  }, [wideEnough, identity, endSession]);
 
   const refresh = useCallback(async () => {
     if (!client || locked.current) return;
@@ -221,32 +273,43 @@ export default function ModeratorPage() {
 
   const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!client || locked.current || !email.trim() || !password) return;
+    if (!client || !wideEnough || !window.matchMedia('(min-width: 768px)').matches || locked.current || !password) return;
     locked.current = true;
     const version = ++sequence.current;
     setBusy(true);
     setError(null);
     setNotice(false);
     setPasswordChanged(false);
-    const credentials = { email: email.trim(), password };
+    const secret = password;
     setPassword('');
     try {
-      const { data, error: authError } = await client.auth.signInWithPassword(credentials);
-      if (!mounted.current || version !== sequence.current) {
-        await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
-        return;
-      }
-      if (authError || !data.user) {
+      const { data, error: authError } = await client.functions.invoke('moderator-password-login', {
+        body: { password: secret },
+      });
+      if (!mounted.current || version !== sequence.current) return;
+      const session = data && typeof data === 'object' ? data as { ok?: unknown; access_token?: unknown; refresh_token?: unknown } : null;
+      if (authError || session?.ok !== true || typeof session.access_token !== 'string' || typeof session.refresh_token !== 'string'
+          || !session.access_token || !session.refresh_token) {
         await endSession('loginFailed');
         return;
       }
+      const { data: established, error: sessionError } = await client.auth.setSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+      });
+      if (!mounted.current || version !== sequence.current || !window.matchMedia('(min-width: 768px)').matches) {
+        await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        return;
+      }
+      if (sessionError || !established.session || !established.user) { await endSession('loginFailed'); return; }
+      // Never trust the gateway response alone; authorize using the existing guarded server RPC.
       const verified = await verifyModerator(client);
       if (!mounted.current || version !== sequence.current) {
         await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
         return;
       }
-      if (!verified) { await endSession('unauthorized'); return; }
-      setEmail('');
+      if (!verified || verified.userId !== established.user.id) { await endSession('unauthorized'); return; }
+      setView('comments');
       setIdentity(verified);
       try {
         const current = await readPublicComments(client);
@@ -263,7 +326,6 @@ export default function ModeratorPage() {
   };
 
   const closePasswordSettings = () => {
-    setSettingsOpen(false);
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
@@ -272,7 +334,7 @@ export default function ModeratorPage() {
 
   const handlePasswordChange = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!client || !identity || locked.current || !currentPassword) return;
+    if (!client || !wideEnough || !identity || locked.current || !currentPassword) return;
     setPasswordError(null);
     if (!strongPassword(newPassword)) { setPasswordError('weak'); return; }
     if (newPassword !== confirmPassword) { setPasswordError('mismatch'); return; }
@@ -294,11 +356,11 @@ export default function ModeratorPage() {
       // Retrieve the currently authenticated moderator's own canonical identity.
       const { data: { user }, error: userError } = await client.auth.getUser();
       if (!active()) return;
-      if (userError || !user?.id || !user.email) { await endSession('unauthorized'); return; }
+      if (userError || !user?.id || !user.email || user.id !== identity.userId) { await endSession('unauthorized'); return; }
       const uid = user.id;
       const verifiedBefore = await verifyModerator(client);
       if (!active()) return;
-      if (!verifiedBefore) { await endSession('unauthorized'); return; }
+      if (!verifiedBefore || verifiedBefore.userId !== uid) { await endSession('unauthorized'); return; }
 
       // Reauthenticate only this same email on the isolated moderator client.
       const { data: reauth, error: reauthError } = await client.auth.signInWithPassword({
@@ -322,7 +384,7 @@ export default function ModeratorPage() {
       if (confirmError || confirmed?.id !== uid) { await endSession('unauthorized'); return; }
       const verifiedAfter = await verifyModerator(client);
       if (!active()) return;
-      if (!verifiedAfter) { await endSession('unauthorized'); return; }
+      if (!verifiedAfter || verifiedAfter.userId !== uid) { await endSession('unauthorized'); return; }
 
       const { data: changed, error: updateError } = await client.auth.updateUser({ password: updated });
       if (!active()) return;
@@ -353,10 +415,62 @@ export default function ModeratorPage() {
     }
   };
 
+  const openView = (next: StudioView) => {
+    if (busy) return;
+    closePasswordSettings();
+    setProfileError(null);
+    setProfileSaved(false);
+    if (next === 'settings' && identity) {
+      setProfileName(identity.displayName);
+      setProfileAvatar(identity.avatarUrl ?? '');
+    }
+    setView(next);
+  };
+
+  const handleProfileSave = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!client || !identity || !wideEnough || locked.current) return;
+    const name = profileName.trim();
+    const avatarInput = profileAvatar.trim();
+    const avatar = safeModeratorAvatar(avatarInput);
+    setProfileError(null);
+    setProfileSaved(false);
+    if (!name || Array.from(name).length > 80 || ['developer project','admin','owner','moderator'].includes(name.toLowerCase()) || (avatarInput && !avatar)) {
+      setProfileError('profileInvalid');
+      return;
+    }
+    locked.current = true;
+    const version = ++sequence.current;
+    setBusy(true);
+    try {
+      const verified = await verifyModerator(client);
+      if (!mounted.current || version !== sequence.current) return;
+      if (!verified || verified.userId !== identity.userId) { await endSession('unauthorized'); return; }
+      const { error: updateError } = await client.rpc('moderator_update_own_profile', {
+        p_display_name: name,
+        p_avatar_url: avatar,
+      });
+      if (!mounted.current || version !== sequence.current) return;
+      const refreshed = await verifyModerator(client);
+      if (!mounted.current || version !== sequence.current) return;
+      if (!refreshed || refreshed.userId !== identity.userId) { await endSession('unauthorized'); return; }
+      setIdentity(refreshed);
+      if (updateError) { setProfileError('profileFailed'); return; }
+      setProfileName(refreshed.displayName);
+      setProfileAvatar(refreshed.avatarUrl ?? '');
+      setProfileSaved(true);
+    } catch {
+      if (mounted.current && version === sequence.current) setProfileError('profileFailed');
+    } finally {
+      locked.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  };
+
   const handleReply = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = draft.trim();
-    if (!client || !identity || !replyTarget || replyTarget.isDeleted || !message || message.length > COMMENT_MAX_LENGTH || locked.current) return;
+    if (!client || !wideEnough || !identity || !replyTarget || replyTarget.isDeleted || !message || message.length > COMMENT_MAX_LENGTH || locked.current) return;
     locked.current = true;
     const version = ++sequence.current;
     setBusy(true);
@@ -366,7 +480,7 @@ export default function ModeratorPage() {
     try {
       const verified = await verifyModerator(client);
       if (!mounted.current || version !== sequence.current) return;
-      if (!verified) { await endSession('unauthorized'); return; }
+      if (!verified || verified.userId !== identity.userId) { await endSession('unauthorized'); return; }
       // The dedicated RPC is the only write path. No direct insert or owner/visitor fallback.
       const { error: replyError } = await client.rpc('moderator_reply_comment', {
         p_message: message,
@@ -415,149 +529,208 @@ export default function ModeratorPage() {
     return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(language, { dateStyle: 'medium', timeStyle: 'short' });
   };
 
-  const renderComment = (comment: VisitorComment) => (
-    <article key={comment.id} className="liquid-glass-subcard rounded-2xl p-4 sm:p-5">
-      <div className="flex min-w-0 items-start gap-3">
-        <span aria-hidden="true" className="liquid-glass-well grid h-9 w-9 shrink-0 place-items-center rounded-full font-semibold text-[var(--accent-text)]">{getAuthorInitials(comment.authorName)}</span>
+  const renderComment = (comment: VisitorComment) => {
+    const moderator = !comment.isDeleted && moderatorIds.has(comment.id);
+    const isOwnModeratorComment = moderator && comment.authorName === identity?.displayName;
+    return (
+      <article key={comment.id} className={`moderator-studio-message ${moderator ? 'moderator-studio-message-verified' : ''}`}>
+        <StudioAvatar name={comment.authorName} url={comment.avatarUrl ?? (isOwnModeratorComment ? identity?.avatarUrl ?? null : null)} className="moderator-studio-avatar-sm" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="break-words text-sm font-bold">{comment.authorName}</span>
-            {!comment.isDeleted && !selected?.root.isDeleted && (comment.isAdmin || moderatorIds.has(comment.id)) && (
-              <span className="font-ea-mono rounded-full border border-[var(--border-line)] px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[var(--accent-text)] uppercase">
+            {!comment.isDeleted && (comment.isAdmin || moderator) && (
+              <span className={moderator ? 'moderator-studio-badge' : 'moderator-studio-owner-badge'}>
+                {moderator && <CheckCircle2 size={12} aria-hidden="true"/>}
                 {comment.isAdmin ? copy.admin : copy.moderator}
               </span>
             )}
+            <time dateTime={comment.createdAt} className="ml-auto text-[10px] text-[var(--text-muted)]">{formatDate(comment.createdAt)}</time>
           </div>
-          <time dateTime={comment.createdAt} className="font-ea-mono text-[10px] text-[var(--text-muted)]">{formatDate(comment.createdAt)}</time>
-          {comment.replyToAuthor && !comment.isDeleted && <p className="mt-2 text-xs text-[var(--text-muted)]">{copy.replyTo} {comment.replyToAuthor}</p>}
+          {comment.replyToAuthor && !comment.isDeleted && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{copy.replyTo} {comment.replyToAuthor}</p>}
           <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>
-          {!comment.isDeleted && (
+          {!comment.isDeleted && !selected?.root.isDeleted && (
             <button type="button" disabled={busy} aria-pressed={replyTarget?.id === comment.id} onClick={() => selectReply(comment)}
-              className="liquid-glass-pill-btn mt-3 inline-flex min-h-9 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors hover:text-[var(--accent-text)] disabled:opacity-50">
-              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />{copy.reply}
+              className={`moderator-studio-chip mt-3 ${replyTarget?.id === comment.id ? 'moderator-studio-chip-selected' : ''}`}>
+              <MessageCircle size={14} aria-hidden="true" />{copy.reply}
             </button>
           )}
         </div>
-      </div>
-    </article>
-  );
+      </article>
+    );
+  };
 
   return (
-    <main data-testid="moderator-page" className="min-h-screen bg-[var(--bg-page)] px-4 py-5 text-[var(--text-ink)] sm:px-8 sm:py-8">
-      <div className="mx-auto max-w-[1280px] space-y-5">
-        <header className="liquid-glass-card flex flex-wrap items-center justify-between gap-4 rounded-[22px] p-5 sm:p-6">
-          <div className="min-w-0">
-            <p className="font-ea-mono mb-2 flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[var(--accent-text)] uppercase"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> {copy.moderator}</p>
-            <h1 className="font-ea-display text-2xl font-black tracking-tight sm:text-3xl">{copy.title}</h1>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">{copy.subtitle}</p>
+    <main data-testid="moderator-page" className="moderator-studio">
+      <div className="moderator-studio-shell">
+        <header className="moderator-studio-topbar">
+          <div className="moderator-studio-brand">
+            <div className="moderator-studio-brand-icon"><ShieldCheck size={26} strokeWidth={1.8} aria-hidden="true" /></div>
+            <div>
+              <p className="moderator-studio-eyebrow">PRIVATE WORKSPACE</p>
+              <h1 className="moderator-studio-title">MODERATOR STUDIO</h1>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <a href="/" className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{copy.back}</a>
-            {identity && <button type="button" disabled={busy} onClick={() => void endSession()} className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"><LogOut className="h-4 w-4" aria-hidden="true" />{copy.signOut}</button>}
+          <div className="flex flex-wrap items-center gap-2">
+            <a href="/" className="moderator-studio-chip"><ArrowLeft size={16} aria-hidden="true" />{copy.back}</a>
+            {identity && wideEnough && (
+              <button type="button" disabled={busy} onClick={() => void endSession()} className="moderator-studio-chip"><LogOut size={15} aria-hidden="true" />{copy.signOut}</button>
+            )}
           </div>
         </header>
 
-        {!identity ? (
-          <section className="liquid-glass-card mx-auto max-w-md rounded-[24px] p-6 sm:p-8">
-            <form onSubmit={handleSignIn} className="space-y-4">
-              <label className="block space-y-2 text-sm font-semibold">
-                <span>{copy.email}</span>
-                <div className="liquid-glass-well flex items-center gap-2 rounded-xl px-3">
-                  <Mail className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                  <input type="email" name="moderator-email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy || !client}
-                    className="w-full min-w-0 bg-transparent py-3 text-sm outline-none" />
-                </div>
-              </label>
+        {!wideEnough ? (
+          <section className="moderator-studio-auth moderator-studio-panel" data-testid="moderator-device-gate">
+            <div className="moderator-studio-auth-icon"><Monitor size={32} aria-hidden="true" /></div>
+            <h2 className="text-2xl font-bold tracking-tight">{studioCopy.deviceTitle}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{studioCopy.deviceBody}</p>
+            <a href="/" className="moderator-studio-primary mt-5"><ArrowLeft size={16} aria-hidden="true" />{copy.back}</a>
+          </section>
+        ) : !identity ? (
+          <section className="moderator-studio-auth moderator-studio-panel" data-testid="moderator-login-panel">
+            <div className="moderator-studio-auth-icon"><LockKeyhole size={30} strokeWidth={1.75} aria-hidden="true" /></div>
+            <p className="moderator-studio-eyebrow">{copy.moderator}</p>
+            <h2 className="text-3xl font-black tracking-tight">{copy.signIn}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{studioCopy.signInHint}</p>
+            <form onSubmit={handleSignIn} className="mt-7 space-y-4 text-left">
               <label className="block space-y-2 text-sm font-semibold">
                 <span>{copy.password}</span>
-                <input type="password" name="moderator-password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy || !client}
-                  className="liquid-glass-well block w-full rounded-xl px-3 py-3 text-sm outline-none" />
+                <div className="moderator-studio-input-wrap">
+                  <KeyRound size={17} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+                  <input type="password" name="moderator-password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy || !client} className="moderator-studio-input moderator-studio-input-inline" />
+                </div>
               </label>
-              {passwordChanged && <p role="status" className="liquid-glass-subcard rounded-xl px-3 py-2 text-sm">{passwordCopy.success}</p>}
-              {(!client || error) && <p role="alert" className="rounded-xl border border-[var(--border-line)] px-3 py-2 text-sm text-[var(--accent-text)]">{!client ? copy.unavailable : copy[error!]}</p>}
-              <button type="submit" disabled={busy || !client || !email.trim() || !password}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-sm font-semibold text-[var(--bg-page)] disabled:opacity-45">
-                {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true"/>}{busy ? copy.loading : copy.signIn}
+              {passwordChanged && <p role="status" className="moderator-studio-status">{passwordCopy.success}</p>}
+              {(!client || error) && <p role="alert" className="moderator-studio-error">{!client ? copy.unavailable : copy[error!]}</p>}
+              <button type="submit" disabled={busy || !client || !password} className="moderator-studio-primary w-full">
+                {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}{busy ? copy.loading : copy.signIn}
               </button>
-              <p className="text-center text-xs leading-relaxed text-[var(--text-muted)]">{copy.restricted}</p>
             </form>
+            <p className="mt-5 border-t border-[var(--border-line)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">{copy.restricted}</p>
           </section>
         ) : (
-          <>
-            <div className="liquid-glass-subcard flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
-              <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold"><CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" /><span className="break-all">{identity.displayName}</span></span>
-              <div className="flex flex-wrap items-center gap-2">
-              <button type="button" disabled={busy} onClick={() => void refresh()} className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />{copy.refresh}</button>
-                <button type="button" disabled={busy} aria-expanded={settingsOpen} aria-controls="moderator-password-settings" onClick={() => settingsOpen ? closePasswordSettings() : setSettingsOpen(true)} className="liquid-glass-pill-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"><KeyRound className="h-4 w-4" aria-hidden="true" />{passwordCopy.settings}</button>
-              </div>
-              <p className="w-full text-xs text-[var(--text-muted)]">{copy.restricted}</p>
-            </div>
-            {settingsOpen && (
-              <section id="moderator-password-settings" aria-labelledby="moderator-password-title" className="liquid-glass-card rounded-[20px] p-4 sm:p-5">
-                <h2 id="moderator-password-title" className="mb-3 flex items-center gap-2 text-sm font-bold"><KeyRound className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />{passwordCopy.settings}</h2>
-                <form onSubmit={handlePasswordChange} className="space-y-3" data-testid="moderator-password-change-form">
-                  <div className="grid min-w-0 gap-3 md:grid-cols-3">
-                    <label className="block min-w-0 space-y-1.5 text-xs font-semibold">
-                      <span>{passwordCopy.current}</span>
-                      <input type="password" name="current-password" autoComplete="current-password" required value={currentPassword} onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(null); }} disabled={busy} className="liquid-glass-well block min-w-0 w-full rounded-xl px-3 py-3 text-sm outline-none" />
-                    </label>
-                    <label className="block min-w-0 space-y-1.5 text-xs font-semibold">
-                      <span>{passwordCopy.next}</span>
-                      <input type="password" name="new-password" autoComplete="new-password" required minLength={12} value={newPassword} onChange={(event) => { setNewPassword(event.target.value); setPasswordError(null); }} aria-describedby="moderator-password-requirements" disabled={busy} className="liquid-glass-well block min-w-0 w-full rounded-xl px-3 py-3 text-sm outline-none" />
-                    </label>
-                    <label className="block min-w-0 space-y-1.5 text-xs font-semibold">
-                      <span>{passwordCopy.confirm}</span>
-                      <input type="password" name="confirm-new-password" autoComplete="new-password" required minLength={12} value={confirmPassword} onChange={(event) => { setConfirmPassword(event.target.value); setPasswordError(null); }} disabled={busy} className="liquid-glass-well block min-w-0 w-full rounded-xl px-3 py-3 text-sm outline-none" />
-                    </label>
-                  </div>
-                  <p id="moderator-password-requirements" className="text-xs leading-relaxed text-[var(--text-muted)]">{passwordCopy.requirements}</p>
-                  {passwordError && <p role="alert" className="rounded-xl border border-[var(--border-line)] px-3 py-2 text-sm text-[var(--accent-text)]">{passwordCopy[passwordError]}</p>}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button type="submit" disabled={busy || !currentPassword || !newPassword || !confirmPassword} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-xs font-semibold text-[var(--bg-page)] disabled:opacity-45">{changingPassword && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}{changingPassword ? copy.loading : passwordCopy.save}</button>
-                    <button type="button" disabled={busy} onClick={closePasswordSettings} className="liquid-glass-pill-btn inline-flex min-h-10 items-center justify-center rounded-full px-4 text-xs font-semibold disabled:opacity-50">{passwordCopy.cancel}</button>
-                  </div>
-                </form>
-              </section>
-            )}
-            {error && <p role="alert" className="liquid-glass-card rounded-xl p-3 text-sm text-[var(--accent-text)]">{copy[error]}</p>}
-            {notice && <p role="status" className="liquid-glass-card rounded-xl p-3 text-sm">{copy.sent}</p>}
-            <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.6fr)]">
-              <section aria-labelledby="moderator-discussions-title" className="liquid-glass-card min-w-0 rounded-[22px] p-4">
-                <h2 id="moderator-discussions-title" className="mb-3 font-semibold">{copy.threads} ({threads.length})</h2>
-                {threads.length === 0 && <p className="py-5 text-sm text-[var(--text-muted)]">{busy ? copy.loading : copy.empty}</p>}
-                <div className="max-h-[65vh] space-y-2 overflow-y-auto">
-                  {threads.map((thread) => (
-                    <button type="button" key={thread.root.id} disabled={busy} onClick={() => selectDiscussion(thread.root.id)}
-                      aria-pressed={selected?.root.id === thread.root.id}
-                      className={`liquid-glass-subcard block w-full rounded-xl border p-3 text-left transition-colors hover:border-[var(--accent)] disabled:opacity-50 ${selected?.root.id === thread.root.id ? 'border-[var(--accent)]' : 'border-transparent'}`}>
-                      <span className="block truncate text-sm font-bold">{thread.root.authorName}</span>
-                      <span className="mt-1 block line-clamp-2 break-words text-xs leading-relaxed text-[var(--text-muted)]">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
-                      <span className="font-ea-mono mt-2 block text-[10px] text-[var(--accent-text)]">{thread.replies.length} {copy.replies}</span>
-                    </button>
-                  ))}
+          <div className="moderator-studio-workspace">
+            <aside className="moderator-studio-sidebar moderator-studio-panel">
+              <div className="moderator-studio-profile-card">
+                <div className="moderator-studio-verified-avatar">
+                  <StudioAvatar name={identity.displayName} url={identity.avatarUrl} />
+                  <span className="moderator-studio-verified-orb" title={studioCopy.verified}><CheckCircle2 size={15} aria-hidden="true" /></span>
                 </div>
-              </section>
-              <section aria-label={copy.threads} className="liquid-glass-card min-w-0 space-y-4 rounded-[22px] p-4 sm:p-5">
-                {!selected ? <p className="py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
-                  <>
-                    <div className="space-y-3">{renderComment(selected.root)}</div>
-                    {selected.replies.length > 0 && <div className="space-y-3 border-l border-[var(--border-line)] pl-3 sm:pl-5">{selected.replies.map(renderComment)}</div>}
-                    {replyTarget ? (
-                      <form onSubmit={handleReply} className="space-y-3 border-t border-[var(--border-line)] pt-4">
-                        <label className="block text-sm font-semibold" htmlFor="moderator-reply-input">{copy.replyTo} {replyTarget.authorName}</label>
-                        <textarea id="moderator-reply-input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={4} disabled={busy}
-                          className="liquid-glass-well block w-full resize-y rounded-2xl px-4 py-3 text-sm outline-none" />
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-ea-mono text-xs text-[var(--text-muted)]">{draft.length}/{COMMENT_MAX_LENGTH}</span>
-                          <button type="submit" disabled={busy || !draft.trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--text-ink)] px-4 text-xs font-semibold text-[var(--bg-page)] disabled:opacity-45"><Send className="h-4 w-4" aria-hidden="true" />{copy.send}</button>
+                <h2 className="mt-3 break-words text-base font-bold leading-tight">{identity.displayName}</h2>
+                <span className="moderator-studio-badge mt-2"><CheckCircle2 size={12} aria-hidden="true" />{studioCopy.verified}</span>
+              </div>
+              <div className="moderator-studio-nav-label">{studioCopy.dashboard}</div>
+              <nav aria-label={studioCopy.dashboard} className="moderator-studio-nav">
+                <button type="button" disabled={busy} aria-current={view === 'comments' ? 'page' : undefined} onClick={() => openView('comments')}><MessagesSquare size={18} aria-hidden="true"/><span>{studioCopy.workspace}</span><span className="moderator-studio-count">{threads.length}</span></button>
+                <button type="button" disabled={busy} aria-current={view === 'private' ? 'page' : undefined} onClick={() => openView('private')}><LockKeyhole size={18} aria-hidden="true"/><span>{studioCopy.privateRoom}</span></button>
+                <button type="button" disabled={busy} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => openView('settings')}><Settings2 size={18} aria-hidden="true"/><span>{studioCopy.settings}</span></button>
+              </nav>
+              <p className="moderator-studio-sidebar-note">{copy.restricted}</p>
+            </aside>
+
+            <section className="moderator-studio-content moderator-studio-panel">
+              <div className="moderator-studio-content-header">
+                <div className="min-w-0">
+                  <p className="moderator-studio-eyebrow">{studioCopy.dashboard}</p>
+                  <h2 className="mt-1 text-2xl font-black tracking-tight">{view === 'comments' ? studioCopy.workspace : view === 'private' ? studioCopy.privateRoom : studioCopy.settings}</h2>
+                  {view === 'comments' && <p className="mt-1 text-xs text-[var(--text-muted)]">{copy.subtitle}</p>}
+                </div>
+                {view === 'comments' && <button type="button" disabled={busy} onClick={() => void refresh()} className="moderator-studio-chip"><RefreshCw size={15} className={busy ? 'animate-spin' : ''} aria-hidden="true" />{copy.refresh}</button>}
+              </div>
+
+              {error && <p role="alert" className="moderator-studio-error mx-4 mt-3">{copy[error]}</p>}
+              {notice && view === 'comments' && <p role="status" className="moderator-studio-status mx-4 mt-3">{copy.sent}</p>}
+
+              {view === 'comments' && (
+                <div className="moderator-studio-discussions">
+                  <section aria-labelledby="moderator-discussions-title" className="moderator-studio-thread-list">
+                    <h3 id="moderator-discussions-title" className="moderator-studio-panel-label">{copy.threads} ({threads.length})</h3>
+                    <div className="moderator-studio-scroll moderator-studio-thread-scroll">
+                      {threads.length === 0 && <p className="py-5 text-sm text-[var(--text-muted)]">{busy ? copy.loading : copy.empty}</p>}
+                      {threads.map((thread) => (
+                        <button type="button" key={thread.root.id} disabled={busy} onClick={() => selectDiscussion(thread.root.id)}
+                          aria-pressed={selected?.root.id === thread.root.id} className="moderator-studio-thread">
+                          <StudioAvatar name={thread.root.authorName} url={thread.root.avatarUrl} className="moderator-studio-avatar-sm" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-bold">{thread.root.authorName}</span>
+                            <span className="mt-1 block line-clamp-2 break-words text-xs leading-relaxed text-[var(--text-muted)]">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
+                            <span className="mt-1.5 block text-[10px] font-semibold text-[var(--text-muted)]">{thread.replies.length} {copy.replies}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                  <section aria-label={studioCopy.conversation} className="moderator-studio-conversation">
+                    <h3 className="moderator-studio-panel-label">{studioCopy.conversation}</h3>
+                    {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
+                      <>
+                        <div className="moderator-studio-scroll moderator-studio-message-scroll">
+                          {renderComment(selected.root)}
+                          {selected.replies.length > 0 && <div className="moderator-studio-replies">{selected.replies.map(renderComment)}</div>}
                         </div>
-                      </form>
-                    ) : <p className="text-sm text-[var(--text-muted)]">{copy.noTarget}</p>}
-                  </>
-                )}
-              </section>
-            </div>
-          </>
+                        {replyTarget ? (
+                          <form onSubmit={handleReply} className="moderator-studio-composer">
+                            <label className="block text-sm font-semibold" htmlFor="moderator-reply-input">{copy.replyTo} {replyTarget.authorName}</label>
+                            <textarea id="moderator-reply-input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={3} disabled={busy} className="moderator-studio-input mt-2 resize-y" />
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs text-[var(--text-muted)]">{draft.length}/{COMMENT_MAX_LENGTH}</span>
+                              <button type="submit" disabled={busy || !draft.trim()} className="moderator-studio-primary"><Send size={15} aria-hidden="true" />{copy.send}</button>
+                            </div>
+                          </form>
+                        ) : <p className="moderator-studio-composer text-sm text-[var(--text-muted)]">{copy.noTarget}</p>}
+                      </>
+                    )}
+                  </section>
+                </div>
+              )}
+
+              {view === 'private' && client && (
+                <section className="moderator-studio-private-room" aria-label={studioCopy.privateRoom}>
+                  <PrivateModeratorChat client={client} />
+                </section>
+              )}
+
+              {view === 'settings' && (
+                <div className="moderator-studio-settings">
+                  <section aria-labelledby="mod-profile-title" className="moderator-studio-settings-card">
+                    <h3 id="mod-profile-title" className="moderator-studio-settings-title"><UserRound size={18} aria-hidden="true" />{studioCopy.profileTitle}</h3>
+                    <p className="mb-4 mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{studioCopy.profileHint}</p>
+                    <form onSubmit={handleProfileSave} className="space-y-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="moderator-studio-verified-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl} /></div>
+                        <span className="moderator-studio-badge"><CheckCircle2 size={12} aria-hidden="true" />{studioCopy.verified}</span>
+                      </div>
+                      <label className="block space-y-1.5 text-xs font-semibold"><span>{studioCopy.name}</span>
+                        <input type="text" name="moderator-display-name" required maxLength={80} value={profileName} onChange={(event) => { setProfileName(event.target.value); setProfileSaved(false); setProfileError(null); }} disabled={busy} className="moderator-studio-input" />
+                      </label>
+                      <label className="block space-y-1.5 text-xs font-semibold"><span>{studioCopy.avatar}</span>
+                        <input type="url" name="moderator-avatar-url" maxLength={2048} value={profileAvatar} onChange={(event) => { setProfileAvatar(event.target.value); setProfileSaved(false); setProfileError(null); }} disabled={busy} placeholder="https://" className="moderator-studio-input" />
+                      </label>
+                      {profileError && <p role="alert" className="moderator-studio-error">{studioCopy[profileError]}</p>}
+                      {profileSaved && <p role="status" className="moderator-studio-status">{studioCopy.profileSaved}</p>}
+                      <button type="submit" disabled={busy || !profileName.trim()} className="moderator-studio-primary">{studioCopy.saveProfile}</button>
+                    </form>
+                  </section>
+                  <section aria-labelledby="moderator-password-title" className="moderator-studio-settings-card">
+                    <h3 id="moderator-password-title" className="moderator-studio-settings-title"><KeyRound size={18} aria-hidden="true" />{passwordCopy.settings}</h3>
+                    <form onSubmit={handlePasswordChange} className="mt-4 space-y-3" data-testid="moderator-password-change-form">
+                      <label className="block min-w-0 space-y-1.5 text-xs font-semibold"><span>{passwordCopy.current}</span>
+                        <input type="password" name="current-password" autoComplete="current-password" required value={currentPassword} onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(null); }} disabled={busy} className="moderator-studio-input" /></label>
+                      <label className="block min-w-0 space-y-1.5 text-xs font-semibold"><span>{passwordCopy.next}</span>
+                        <input type="password" name="new-password" autoComplete="new-password" required minLength={12} value={newPassword} onChange={(event) => { setNewPassword(event.target.value); setPasswordError(null); }} aria-describedby="moderator-password-requirements" disabled={busy} className="moderator-studio-input" /></label>
+                      <label className="block min-w-0 space-y-1.5 text-xs font-semibold"><span>{passwordCopy.confirm}</span>
+                        <input type="password" name="confirm-new-password" autoComplete="new-password" required minLength={12} value={confirmPassword} onChange={(event) => { setConfirmPassword(event.target.value); setPasswordError(null); }} disabled={busy} className="moderator-studio-input" /></label>
+                      <p id="moderator-password-requirements" className="text-xs leading-relaxed text-[var(--text-muted)]">{passwordCopy.requirements}</p>
+                      {passwordError && <p role="alert" className="moderator-studio-error">{passwordCopy[passwordError]}</p>}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button type="submit" disabled={busy || !currentPassword || !newPassword || !confirmPassword} className="moderator-studio-primary">{changingPassword && <Loader2 size={16} className="animate-spin" aria-hidden="true"/>}{changingPassword ? copy.loading : passwordCopy.save}</button>
+                        <button type="button" disabled={busy} onClick={closePasswordSettings} className="moderator-studio-chip">{passwordCopy.cancel}</button>
+                      </div>
+                    </form>
+                  </section>
+                </div>
+              )}
+            </section>
+          </div>
         )}
       </div>
     </main>
