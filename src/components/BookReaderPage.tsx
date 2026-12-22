@@ -1508,10 +1508,7 @@ export default function BookReaderPage({
           data-testid={`book-page-${page.pageNumber}`}
           className={`br-paper ${gutterClass} relative flex h-full flex-col justify-between overflow-hidden px-6 py-7 sm:px-9 sm:py-8`}
         >
-          <div
-            aria-hidden="true"
-            className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border"
-          />
+          <div aria-hidden="true" data-testid="book-hardcover-frame" className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border" />
           <div className="br-muted-ink text-center font-ea-mono text-[9px] tracking-[0.28em] uppercase">
             {CERITAKU_BOOK_META.storyPeriod} · {bookMeta.edition}
           </div>
@@ -1558,6 +1555,7 @@ export default function BookReaderPage({
           data-testid={`book-page-${page.pageNumber}`}
           className={`br-paper ${gutterClass} relative grid h-full place-items-center overflow-hidden px-8 py-10 sm:px-12`}
         >
+          <div aria-hidden="true" data-testid="book-hardcover-frame" className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border" />
           <div className="flex flex-col items-center gap-3.5" data-testid="book-back-cover-design">
             <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
               <span className="h-px w-6 bg-current" />
