@@ -310,7 +310,7 @@ export function BookDetailsModal({
       onClick={onClose}
     >
       <div
-        className="book-detail-panel liquid-glass-card relative max-h-[calc(100svh-1.5rem)] w-full max-w-[1060px] overflow-y-auto rounded-[28px] p-5 text-[var(--text-ink)] sm:p-6"
+        className="book-detail-panel liquid-glass-card relative max-h-[calc(100dvh-1.5rem)] w-full max-w-[1060px] overflow-y-auto rounded-[28px] p-5 text-[var(--text-ink)] sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <style>{`
@@ -318,6 +318,21 @@ export function BookDetailsModal({
           @keyframes book-detail-copy-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
           .book-detail-panel { animation: book-detail-enter 240ms ease-out both; }
           .book-detail-copy { animation: book-detail-copy-enter 360ms ease-out 90ms both; }
+          @media (max-width: 639px) {
+            .book-detail-panel { padding: 14px; max-height: calc(100dvh - 16px); }
+            .book-detail-grid { gap: 10px; }
+            .book-detail-aside { flex-direction: row; gap: 12px; padding-right: 28px; }
+            .book-detail-cover { width: 66px; flex-shrink: 0; margin: 0; }
+            .book-detail-quote { margin: 0; padding: 6px 0; font-size: 12px; line-height: 1.35; }
+            #book-details-modal-title { font-size: 23px; line-height: 1.12; }
+            .book-detail-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
+            .book-detail-meta > div { padding: 5px 3px; overflow-wrap: anywhere; }
+            .book-detail-meta dt { font-size: 8.5px; letter-spacing: .025em; }
+            .book-detail-meta dd { font-size: 10.5px; }
+            .book-detail-editions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+            .book-detail-editions > div { padding: 5px 4px; }
+            .book-detail-editions > div > p { font-size: 11px; }
+          }
           @media (prefers-reduced-motion: reduce) { .book-detail-panel, .book-detail-copy { animation: none; } }
         `}</style>
         <button
@@ -329,15 +344,15 @@ export function BookDetailsModal({
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-5">
-          <aside className="flex min-w-0 flex-col items-center lg:border-r lg:border-[var(--border-line)] lg:pr-6">
-          <div className="mx-auto w-[142px] sm:w-[168px] lg:w-[176px]">
+        <div className="book-detail-grid grid grid-cols-1 items-center gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-5">
+          <aside className="book-detail-aside flex min-w-0 flex-col items-center lg:border-r lg:border-[var(--border-line)] lg:pr-6">
+          <div className="book-detail-cover mx-auto w-[142px] sm:w-[168px] lg:w-[176px]">
             <div className="overflow-hidden rounded-[8px] shadow-lg">
               <CeritakuBookCover compact />
             </div>
           </div>
 
-        <blockquote className="mt-4 border-y border-[var(--border-line)] py-3 text-center font-serif text-[15px] leading-[1.5] italic text-[var(--text-ink)]">
+        <blockquote className="book-detail-quote mt-4 border-y border-[var(--border-line)] py-3 text-center font-serif text-[15px] leading-[1.5] italic text-[var(--text-ink)]">
           “{bookMeta.featuredQuote}”
         </blockquote>
 
@@ -364,7 +379,7 @@ export function BookDetailsModal({
               {labels.synopsis}
             </p>
           </div>
-        <dl className="book-detail-copy mt-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-line)] bg-[var(--bg-muted)]/30 p-1.5 text-center text-[12px] sm:grid-cols-3">
+        <dl className="book-detail-meta book-detail-copy mt-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-line)] bg-[var(--bg-muted)]/30 p-1.5 text-center text-[12px] sm:grid-cols-3">
               <div className="rounded-xl border border-[var(--border-line)]/60 px-2 py-2">
                 <dt className="font-ea-mono text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
                   {s.pubYear}
@@ -402,7 +417,7 @@ export function BookDetailsModal({
             </dl>
             <div className="book-detail-copy mt-3">
               <p className="font-ea-mono mb-1.5 text-center text-[10px] font-semibold tracking-[0.15em] text-[var(--text-muted)] uppercase">{labels.editions}</p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="book-detail-editions grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {([{ name: labels.en, words: englishWords, primary: true }, { name: labels.id, words: indonesianWords, primary: false }]).map(edition => (
                   <div key={edition.name} className="liquid-glass-subcard rounded-xl px-3 py-2 text-center">
                     <p className="font-semibold text-[14px]">{edition.name} {edition.primary && <span className="ml-1 rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[9px] font-semibold text-[var(--accent-text)] uppercase">{labels.default}</span>}</p>

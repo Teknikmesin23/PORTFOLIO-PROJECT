@@ -82,7 +82,7 @@ export default function DeferredSection({
       document.removeEventListener('click', onDocumentClick, { capture: true });
       io?.disconnect();
     };
-  }, [anchorId, rootMargin, shouldMount]);
+  }, [anchorId, rootMargin, shouldMount, forceMount]);
 
   if (shouldMount) {
     return <>{children}</>;
