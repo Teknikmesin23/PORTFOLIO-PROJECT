@@ -41,10 +41,139 @@ import {
   type ArchiveCategory,
 } from '@/src/data/readingArchive';
 import type { BerkshireLetterEntry } from '@/src/utils/berkshire';
-import type { EssayItem } from '@/src/utils/portfolio';
+import type { EssayItem, SupportedLanguage } from '@/src/utils/portfolio';
 
 const BookDetailsModal = lazy(() => import('@/src/components/ui/PersonalNoteModal').then(m => ({ default: m.BookDetailsModal })));
 const PersonalNoteModal = lazy(() => import('@/src/components/ui/PersonalNoteModal').then(m => ({ default: m.PersonalNoteModal })));
+
+// Editorial covers match the publication palette already used in the portfolio.
+const JOURNAL_COVER_META = {
+  "doc-polimesin-cnc-h13": {
+    "journal": "Jurnal Polimesin",
+    "doi": "10.30811/jpl.v24i1.7558",
+    "volume": "Vol. 24 · No. 1",
+    "lines": [
+      "CNC",
+      "TURNING",
+      "AISI H13",
+      "ANN"
+    ],
+    "color": "#241918",
+    "accent": "#e84a2d",
+    "author": "Sunardi Sunardi · Ananda Nur Daffa Zain",
+    "source": "https://e-jurnal.pnl.ac.id/polimesin/article/view/7558"
+  },
+  "doc-jrm-pca-kmeans": {
+    "journal": "Jurnal Rekayasa Mesin",
+    "doi": "10.32497/jrm.v20i2.6709",
+    "volume": "Vol. 20 · No. 2",
+    "lines": [
+      "FUEL &",
+      "EMISSIONS",
+      "PCA +",
+      "K-MEANS"
+    ],
+    "color": "#1a2722",
+    "accent": "#5f9277",
+    "author": "Sunardi · Ananda Nur Daffa Zain",
+    "source": "https://doi.org/10.32497/jrm.v20i2.6709"
+  }
+} as Record<string, {journal:string; doi:string; volume:string; lines:string[]; color:string; accent:string; author:string; source:string}>;
+const JOURNAL_ABSTRACTS: Record<string, Record<SupportedLanguage, string>> = {
+  "doc-polimesin-cnc-h13": {
+    "en": "This study uses 324 experimental CNC-turning records to develop separate neural networks for predicting surface roughness (Ra) and resultant force (F) in hardened AISI H13 steel. Cutting speed, feed, and depth of cut are normalized, and eight optimizers are compared. Nadam with a learning rate of 0.0001 and batch size of 16 performs best. Leave-one-out validation yields R² of 0.9939 for force (MAE 4.3313 N; RMSE 7.5955 N) and 0.6454 for roughness (MAE 0.1440 µm; RMSE 0.1960 µm), suggesting a practical basis for machining process monitoring and optimization.",
+    "id": "Penelitian ini menggunakan 324 data eksperimen pembubutan CNC untuk mengembangkan dua jaringan saraf tiruan yang memprediksi kekasaran permukaan (Ra) dan gaya resultan (F) pada baja AISI H13 yang dikeraskan. Kecepatan potong, laju pemakanan, dan kedalaman potong dinormalisasi, kemudian delapan algoritma optimasi dibandingkan. Nadam dengan laju pembelajaran 0,0001 dan ukuran batch 16 memberikan hasil terbaik. Validasi leave-one-out menghasilkan R² sebesar 0,9939 untuk gaya (MAE 4,3313 N; RMSE 7,5955 N) dan 0,6454 untuk kekasaran (MAE 0,1440 µm; RMSE 0,1960 µm), sebagai dasar pemantauan dan optimasi proses pemesinan.",
+    "zh": "本研究基于324条数控车削实验记录，分别构建人工神经网络，预测淬硬AISI H13钢的表面粗糙度（Ra）与合力（F）。对切削速度、进给量和切削深度进行归一化，并比较八种优化算法。Nadam在学习率0.0001、批量大小16的条件下表现最佳。留一交叉验证显示，合力预测的R²为0.9939（MAE 4.3313 N，RMSE 7.5955 N），粗糙度预测的R²为0.6454（MAE 0.1440 µm，RMSE 0.1960 µm），为加工过程监测和优化提供了依据。",
+    "ja": "本研究では324件のCNC旋削実験データを用い、硬化AISI H13鋼の表面粗さ（Ra）と合力（F）を別々の人工ニューラルネットワークで予測した。切削速度、送り、切込み深さを正規化し、8種類の最適化手法を比較した結果、学習率0.0001、バッチサイズ16のNadamが最良だった。一個抜き交差検証におけるR²は合力が0.9939（MAE 4.3313 N、RMSE 7.5955 N）、粗さが0.6454（MAE 0.1440 µm、RMSE 0.1960 µm）となり、加工プロセスの監視と最適化への応用可能性を示した。",
+    "ko": "이 연구는 CNC 선삭 실험 데이터 324개를 활용하여 경화 AISI H13 강의 표면 거칠기(Ra)와 합력(F)을 각각 예측하는 인공신경망을 개발했다. 절삭 속도, 이송량, 절삭 깊이를 정규화하고 여덟 가지 최적화 알고리즘을 비교한 결과, 학습률 0.0001과 배치 크기 16의 Nadam이 가장 우수했다. 하나씩 제외하는 교차검증에서 합력의 R²는 0.9939(MAE 4.3313 N, RMSE 7.5955 N), 표면 거칠기는 0.6454(MAE 0.1440 µm, RMSE 0.1960 µm)로 나타나 가공 공정 모니터링과 최적화의 기반을 제시한다.",
+    "ru": "На основе 324 экспериментальных записей токарной обработки с ЧПУ в исследовании построены отдельные нейронные сети для прогнозирования шероховатости поверхности (Ra) и результирующей силы (F) закалённой стали AISI H13. Скорость резания, подача и глубина нормированы; сопоставлены восемь оптимизаторов. Лучшим оказался Nadam со скоростью обучения 0,0001 и размером пакета 16. При перекрёстной проверке с исключением по одному наблюдению R² составил 0,9939 для силы (MAE 4,3313 Н; RMSE 7,5955 Н) и 0,6454 для шероховатости (MAE 0,1440 мкм; RMSE 0,1960 мкм), что служит основой для мониторинга и оптимизации обработки."
+  },
+  "doc-jrm-pca-kmeans": {
+    "en": "This research examines vehicle fuel consumption and CO₂ emissions using unsupervised machine learning. Principal Component Analysis reduces the dimensions of a public automotive dataset while retaining its important variation, and K-Means groups vehicles into three profiles according to engine characteristics, fuel use, and emissions. Two-dimensional plots reveal meaningful differences between low-, moderate-, and high-consumption groups, offering an interpretable basis for comparing automotive energy efficiency and environmental performance.",
+    "id": "Penelitian ini mengkaji konsumsi bahan bakar dan emisi CO₂ kendaraan dengan pembelajaran mesin tak terawasi. Principal Component Analysis menyederhanakan dimensi dataset otomotif publik sekaligus mempertahankan variasi penting, kemudian K-Means mengelompokkan kendaraan ke dalam tiga profil berdasarkan karakteristik mesin, konsumsi bahan bakar, dan emisi. Visualisasi dua dimensi memperlihatkan perbedaan yang bermakna antara kelompok konsumsi rendah, sedang, dan tinggi, sehingga mendukung evaluasi efisiensi energi dan kinerja lingkungan kendaraan.",
+    "zh": "本研究利用无监督机器学习分析车辆燃油消耗与二氧化碳排放。主成分分析在保留重要变化的同时降低公共汽车数据集的维度，随后K-Means根据发动机特征、油耗与排放将车辆划分为三类。二维可视化展示低、中、高油耗组之间的明显差异，为评估汽车能效与环境表现提供可解释的依据。",
+    "ja": "本研究は教師なし機械学習を活用して自動車の燃料消費量とCO₂排出量を分析した。主成分分析によって公開データの重要な変動を保ちながら次元を削減し、K-Meansによってエンジン特性、燃料消費、排出量に基づく3群に分類した。二次元可視化から低・中・高消費群の違いが確認され、自動車のエネルギー効率と環境性能を比較するための解釈可能な基盤を示した。",
+    "ko": "본 연구는 비지도 머신러닝을 활용하여 자동차의 연료 소비량과 CO₂ 배출량을 분석했다. 주성분 분석으로 공개 자동차 데이터의 주요 변동성을 유지하면서 차원을 축소하고, K-Means로 엔진 특성, 연료 사용량 및 배출량에 따라 차량을 세 그룹으로 분류했다. 이차원 시각화에서 저·중·고 연료 소비 집단의 의미 있는 차이가 나타나 에너지 효율과 환경 성능을 비교할 수 있는 해석 가능한 기반을 제공한다.",
+    "ru": "В исследовании расход топлива и выбросы CO₂ автомобилей анализируются методами машинного обучения без учителя. Метод главных компонент сокращает размерность открытого набора данных, сохраняя существенную изменчивость, а K-Means распределяет автомобили по трём группам на основе характеристик двигателя, расхода топлива и выбросов. Двумерная визуализация выявляет различия между группами с низким, средним и высоким потреблением, позволяя сравнивать энергоэффективность и экологические показатели."
+  }
+};
+const JOURNAL_CARD_COPY = {
+  "en": {
+    "abstract": "Abstract summary",
+    "read": "Read article",
+    "doi": "DOI"
+  },
+  "id": {
+    "abstract": "Ringkasan abstrak",
+    "read": "Baca artikel",
+    "doi": "DOI"
+  },
+  "zh": {
+    "abstract": "摘要概述",
+    "read": "阅读文章",
+    "doi": "DOI"
+  },
+  "ja": {
+    "abstract": "抄録の要約",
+    "read": "論文を読む",
+    "doi": "DOI"
+  },
+  "ko": {
+    "abstract": "초록 요약",
+    "read": "논문 읽기",
+    "doi": "DOI"
+  },
+  "ru": {
+    "abstract": "Краткое содержание аннотации",
+    "read": "Читать статью",
+    "doi": "DOI"
+  }
+};
+
+function JournalArticleCard({doc, language, categoryLabel}: {doc: typeof ARCHIVE_STATIC_DOCUMENTS[number]; language: SupportedLanguage; categoryLabel: string}) {
+  const meta = JOURNAL_COVER_META[doc.id];
+  const labels = JOURNAL_CARD_COPY[language] || JOURNAL_CARD_COPY.en;
+  const abs = JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en;
+  return (
+    <article data-testid={'archive-journal-card-' + doc.id} className="liquid-glass-card relative overflow-hidden rounded-[28px] p-5 sm:p-7 lg:p-8">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--accent)]/[0.06] blur-3xl dark:bg-[var(--accent)]/[0.11]" />
+      <div className="relative grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(210px,29%)_minmax(0,1fr)] lg:gap-9">
+        <div className="mx-auto w-full max-w-[210px] md:max-w-[270px]">
+          <a href={doc.url} target="_blank" rel="noopener noreferrer" aria-label={labels.read + ': ' + doc.title}
+            className="group relative block w-full rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4">
+            <span aria-hidden="true" className="absolute inset-y-[5px] -right-[5px] w-[8px] rounded-r-[4px] border-y border-r border-black/10 bg-gradient-to-r from-[#dfd6c6] via-[#f2ece0] to-[#d6ccb8]" />
+            <div className="relative aspect-[3/4] overflow-hidden rounded-[6px_12px_12px_6px] border border-white/10 shadow-[0_26px_52px_-20px_rgba(0,0,0,.48)] transition-transform group-hover:-translate-y-1 motion-reduce:transform-none" style={{backgroundColor:meta?.color || '#241918',color:'#f5f1ea'}}>
+              <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[8px]" style={{background:meta?.accent}}/>
+              <svg viewBox="0 0 240 320" aria-hidden="true" className="absolute inset-0 h-full w-full opacity-25" fill="none" stroke={meta?.accent || '#e84a2d'} strokeWidth="1">
+                <circle cx="208" cy="242" r="83"/><circle cx="208" cy="242" r="65"/><circle cx="208" cy="242" r="44"/><path d="M14 267 65 225 104 242 165 193 215 207 242 172M14 285 65 243 104 260 165 211 215 225 242 190" />
+              </svg>
+              <div className="relative flex h-full flex-col justify-between p-5 pl-6 sm:p-6 sm:pl-7">
+                <div><span className="font-ea-mono text-[9px] tracking-widest opacity-80">{doc.year} · {meta?.volume}</span><p className="mt-2 text-[11px] font-semibold leading-tight">{meta?.journal || doc.source}</p><span className="mt-3 block h-px w-10" style={{background:meta?.accent}}/></div>
+                <div className="font-ea-display text-[clamp(22px,3vw,36px)] font-black leading-[.97] tracking-tight">{meta?.lines.map(line=><span key={line} className="block">{line}</span>)}</div>
+                <div><p className="font-ea-mono text-[9px] leading-snug tracking-wide opacity-85">SUNARDI · DAFFA ZAIN</p><p className="mt-2 text-[9px] opacity-70">{doc.code}</p></div>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div className="min-w-0">
+          <span className="font-ea-mono inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-text)]"><FileText className="h-3.5 w-3.5" aria-hidden="true"/>{categoryLabel}</span>
+          <h3 className="font-ea-display mt-4 text-[24px] leading-[1.17] font-bold tracking-[-0.025em] text-[var(--text-ink)] sm:text-[28px] lg:text-[34px]">{doc.title}</h3>
+          <p className="mt-3 text-[14px] font-semibold text-[var(--text-ink)]">{meta?.author}</p>
+          <p className="mt-1 text-[13px] font-medium text-[var(--text-muted)]">{doc.source} · {meta?.volume}</p>
+          <p className="font-ea-mono mt-4 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">{labels.abstract}</p>
+          <p lang={language} className="mt-1.5 text-[14px] leading-[1.7] text-[var(--text-ink)]/90 md:text-justify lg:text-[15px]">{abs}</p>
+          <div className="mt-4 grid grid-cols-1 gap-2 text-[12px] font-medium text-[var(--text-ink)]/85 sm:grid-cols-2">
+            <span className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center">{doc.code} · {doc.year} · {doc.formatLabel}</span>
+            <a href={'https://doi.org/' + meta?.doi} target="_blank" rel="noopener noreferrer" className="liquid-glass-subcard inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center break-all hover:text-[var(--accent-text)]">{labels.doi}: {meta?.doi}</a>
+          </div>
+          <div className="mt-5 border-t border-[var(--border-line)] pt-4">
+            <a href={doc.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-btn)] px-5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgba(255,72,41,0.68)] hover:opacity-95"><BookOpen className="h-3.5 w-3.5" aria-hidden="true"/>{labels.read}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></a>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 interface JournalSectionProps {
   onSelectEssay?: (essay: EssayItem) => void;
@@ -134,10 +263,10 @@ export default function JournalSection({
     return ARCHIVE_STATIC_DOCUMENTS.filter((doc) => {
       if (category !== 'all' && doc.category !== category) return false;
       if (!normalizedQuery) return true;
-      const haystack = `${doc.code} ${doc.year} ${doc.title} ${doc.source} ${doc.fileName} ${doc.formatLabel}`.toLowerCase();
+      const haystack = `${doc.code} ${doc.year} ${doc.title} ${doc.source} ${doc.fileName} ${doc.formatLabel} ${JOURNAL_COVER_META[doc.id]?.author || ''} ${JOURNAL_COVER_META[doc.id]?.doi || ''} ${JOURNAL_ABSTRACTS[doc.id]?.[language] || ''}`.toLowerCase();
       return haystack.includes(normalizedQuery);
     });
-  }, [category, normalizedQuery]);
+  }, [category, normalizedQuery, language]);
 
   const filteredBerkshire = useMemo(() => {
     if (category !== 'all' && category !== 'berkshire') return [];
@@ -168,7 +297,7 @@ export default function JournalSection({
     filteredBerkshire.length;
 
   const hasArchiveRows =
-    filteredDocuments.length > 0 || filteredBerkshire.length > 0;
+    visibleBerkshire.length > 0;
 
   return (
     <section
@@ -461,47 +590,14 @@ export default function JournalSection({
               </div>
             )}
 
-            {/* Existing Journal Articles, Essays, Notes & Berkshire Letters List */}
+            {filteredDocuments.length > 0 && <div data-testid="archive-journal-cards" className="space-y-8">
+              {filteredDocuments.map(doc => <JournalArticleCard key={doc.id} doc={doc} language={language} categoryLabel={archive.categories[doc.category]} />)}
+            </div>}
+
+            {/* Official Berkshire Letters List */}
             {hasArchiveRows && (
               <div className="liquid-glass-card overflow-hidden rounded-[24px]">
                 <ul className="divide-y divide-[var(--border-line)]">
-                  {/* Static Journal Articles (verbatim titles, filenames, URLs) */}
-                  {filteredDocuments.map((doc) => (
-                    <li key={doc.id}>
-                      <a
-                        href={doc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group grid w-full grid-cols-1 items-baseline gap-3 px-4 py-5 text-left transition-colors hover:bg-[var(--bg-muted)]/45 sm:px-6 md:grid-cols-12 md:gap-6"
-                      >
-                        <div className="font-ea-mono flex items-center gap-3 text-[12px] tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums md:col-span-3">
-                          <span className="text-[var(--accent-text)]">{doc.code}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{doc.year}</span>
-                        </div>
-
-                        <div className="min-w-0 md:col-span-6">
-                          <h3 className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[var(--text-ink)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[20px]">
-                            {doc.title}
-                          </h3>
-                          <p className="mt-1 text-[13.5px] text-[var(--text-muted)]">{doc.source}</p>
-                          <p className="font-ea-mono mt-1.5 inline-flex max-w-full items-center gap-1.5 text-[11px] text-[var(--text-muted)]/90">
-                            <FileText className="h-3 w-3 shrink-0 text-[var(--accent-text)]/80" aria-hidden="true" />
-                            <span className="truncate">{doc.fileName}</span>
-                          </p>
-                        </div>
-
-                        <div className="font-ea-mono flex items-center justify-between gap-3 text-[11px] tracking-[0.12em] text-[var(--text-muted)] uppercase md:col-span-3 md:justify-end">
-                          <span className="text-right">
-                            {archive.categories[doc.category]}{' '}
-                            <span className="text-[var(--accent-text)]">/</span> {doc.formatLabel}
-                          </span>
-                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-text)]" />
-                        </div>
-                      </a>
-                    </li>
-                  ))}
-
                   {/* Official Berkshire Hathaway Shareholder Letters (1977–2024): uniform title + official metadata only */}
                   {visibleBerkshire.map((letter) => {
                     const uniformTitle = formatBerkshireTitle(language, letter.fiscalYear);
