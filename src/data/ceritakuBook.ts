@@ -593,19 +593,55 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Pada masa pendaftaran KKN, sekitar Juni dan Juli, aku mengira bagian tersulitnya adalah menyesuaikan diri dengan kelompok baru. Saat kami bertemu untuk memilih koordinator dan membagi tugas, justru aku yang terpilih menjadi ketua. Aku bukan tidak mau bertanggung jawab. Aku hanya belum tahu cara memimpin, dan pengalaman kuliah yang selama ini berpusat pada akademik tidak serta-merta mengajariku menghadapi banyak pendapat sekaligus."
+        "text": "Menjelang pertengahan tahun 2026, aku mulai mempersiapkan diri untuk menjalani Kuliah Kerja Nyata. Setelah sekian lama terbiasa dengan kehidupan perkuliahan yang berpusat pada tugas dan pencapaian akademik, kegiatan ini akan mempertemukanku dengan pengalaman yang berbeda. Aku harus tinggal bersama orang-orang yang sebelumnya belum begitu kukenal, bekerja dalam satu kelompok, dan menjalani keseharian di tengah masyarakat. Aku belum tahu banyak tentang apa yang akan kuhadapi selama berada di sana."
       },
       {
         "kind": "text",
-        "text": "Kami dua kali datang untuk mengamati desa sebelum penerjunan. Pagi tanggal 29 Juli, kelompok-kelompok dari tiga universitas mengikuti upacara di balai padukuhan. Acara itu menandai permulaan sebulan pengabdian. Bagiku, itu juga permulaan hari-hari ketika aku harus tetap mendengarkan orang lain, bahkan ketika pikiranku sendiri sedang sibuk mencari jawaban."
+        "text": "Ketika kelompok kami mulai melakukan pertemuan dan membagi tanggung jawab, aku terpilih menjadi ketua. Selama ini aku bukan seseorang yang memiliki banyak pengalaman dalam organisasi, apalagi memimpin sebuah kelompok dengan berbagai karakter dan cara berpikir. Aku lebih terbiasa mengatur urusan serta targetku sendiri. Namun, kali ini aku harus belajar mempertimbangkan kepentingan orang lain dalam setiap keputusan yang kuambil. Sebelum kegiatan dimulai, kami sempat mengunjungi desa untuk mengenal lingkungan dan mempersiapkan rencana yang akan kami jalankan."
       },
       {
         "kind": "text",
-        "text": "Di pertengahan KKN, beberapa evaluasi berjalan keras. Aku tidak selalu sanggup menerima cara penyampaiannya, tetapi aku juga tidak ingin mengabaikan hal yang bisa kuperbaiki. Aku berjanji untuk melakukan introspeksi. Di luar tugas itu, persoalan yang paling mendesak justru sangat sederhana: aku sudah tidak punya uang untuk makan, dan kiriman bulanan tidak lagi datang. Dana bantuan dari kampuslah yang bisa kuandalkan sampai kegiatan itu selesai."
+        "text": "Pada pagi hari tanggal 29 Juli 2026, kami mengikuti kegiatan penerjunan bersama kelompok-kelompok mahasiswa lain di balai padukuhan. Sejak hari itu, posko menjadi tempat tinggal kami selama kurang lebih satu bulan. Minggu pertama sebenarnya belum dipenuhi oleh kegiatan yang berarti. Kami lebih banyak menyesuaikan diri, mengenal satu sama lain, dan membiasakan diri dengan lingkungan sekitar. Rasanya seperti memindahkan kehidupan sehari-hari ke sebuah tempat baru, sebelum benar-benar memahami apa yang harus kami lakukan di sana."
       },
       {
         "kind": "text",
-        "text": "Hari ini aku tidak mengingat KKN hanya karena pernah memegang posisi ketua. Aku mengingatnya karena aku pernah mengambil tanggung jawab ketika sekaligus sedang kesulitan mengurus diriku sendiri. Pengalaman itu belum membuatku pandai memimpin. Ia membuatku lebih berhati-hati saat menilai orang lain: kita tidak selalu tahu apa yang sedang mereka hitung dalam kepala ketika duduk bersama kita."
+        "text": "Posko kami berada di tepi sebuah jalan yang sering dilalui warga menuju ladang. Hampir setiap hari ada orang-orang yang melintas, mulai dari anak-anak hingga orang-orang yang lebih tua. Pak Dukuh berpesan agar kami membiasakan diri menyapa mereka. Dari hal sederhana itu, kami mulai mengenal suasana desa dan orang-orang yang tinggal di sekitarnya. Aku menyadari bahwa sebelum datang membawa berbagai rencana, kami perlu terlebih dahulu belajar menjadi bagian dari lingkungan yang telah menerima kehadiran kami."
+      },
+      {
+        "kind": "text",
+        "text": "Memasuki minggu kedua, kami mulai menjalankan program kerja yang telah dipersiapkan bersama dan disetujui oleh Pak Dukuh. Salah satu kegiatan yang terus kami lakukan hingga menjelang akhir masa pengabdian adalah mendampingi anak-anak belajar mengaji di beberapa masjid dan musala. Setiap sore, kami menghabiskan waktu bersama mereka untuk membaca Al-Qur'an, mengenalkan dasar-dasar fikih, dan membicarakan hal-hal sederhana yang dekat dengan kehidupan sehari-hari. Kami berusaha membuat kegiatan itu menyenangkan melalui pertanyaan, kuis, dan interaksi yang sesuai dengan dunia mereka."
+      },
+      {
+        "kind": "text",
+        "text": "Di antara berbagai kesibukan selama KKN, waktu bersama anak-anak menjadi salah satu kenangan tersendiri. Mereka membawa suasana yang berbeda dari kehidupan perkuliahan yang selama ini kukenal. Menghadapi mereka membuatku belajar bahwa menyampaikan sesuatu tidak selalu membutuhkan penjelasan yang panjang. Terkadang, cara yang sederhana dan menyenangkan justru membuat seseorang lebih mudah memahami apa yang ingin kita ajarkan. Tanpa terasa, kegiatan yang semula hanya merupakan bagian dari program kerja menjadi bagian dari keseharian kami di desa."
+      },
+      {
+        "kind": "text",
+        "text": "Pertengahan Agustus membawa suasana yang semakin ramai. Kami berada di tengah persiapan perayaan Hari Kemerdekaan, ketika masyarakat mulai mengadakan berbagai perlombaan dan kegiatan bersama. Kami ikut membantu menjadi panitia, mendukung jalannya perlombaan, serta terlibat dalam kegiatan budaya, termasuk pertunjukan ketoprak. Di sela-selanya, kami juga mengikuti pengajian rutin bersama warga. Hari-hari yang sebelumnya terasa cukup tenang perlahan dipenuhi kesibukan, pertemuan, dan pengalaman yang membuat kami semakin mengenal kehidupan masyarakat di tempat itu."
+      },
+      {
+        "kind": "text",
+        "text": "Kami juga memiliki kesempatan untuk mendampingi kelompok ibu-ibu yang mengembangkan produk berbahan dasar lidah buaya. Bersama mereka, kami membicarakan berbagai kemungkinan untuk meningkatkan kualitas produk dan memperluas jangkauan pemasarannya. Kami turut membantu menyiapkan sebuah website sederhana sebagai sarana memperkenalkan produk tersebut. Pengalaman itu membuatku melihat bahwa pengetahuan yang diperoleh selama kuliah dapat memiliki arti yang berbeda ketika digunakan untuk membantu kebutuhan nyata di tengah masyarakat."
+      },
+      {
+        "kind": "text",
+        "text": "Tentu saja, tidak semua hari yang kami lewati terasa menyenangkan. Sebagai ketua, aku harus menghadapi berbagai perbedaan pendapat, kesibukan yang berjalan bersamaan, dan tanggung jawab yang tidak selalu mudah kuselesaikan. Pada beberapa kesempatan, evaluasi terhadap caraku menjalankan peran itu terasa cukup berat. Ada masukan yang sulit kuterima pada awalnya, tetapi aku mencoba mengingat bahwa aku masih memiliki banyak kekurangan. Aku berusaha memahami apa yang dapat kuperbaiki, sekalipun tidak semua hal berjalan sebagaimana yang kuharapkan."
+      },
+      {
+        "kind": "text",
+        "text": "Di balik berbagai kegiatan tersebut, ada persoalan pribadi yang sedang kuhadapi. Keadaan keuanganku saat itu benar-benar tidak baik. Kiriman bulanan yang sebelumnya kuandalkan sudah tidak lagi datang, sementara kebutuhan sehari-hari tetap harus kupenuhi. Ada masa ketika aku harus memikirkan bagaimana mendapatkan makanan dan bertahan sampai kegiatan berakhir. Dana bantuan dari kampus menjadi salah satu hal yang sangat berarti bagiku saat itu. Di tengah kesibukan mengurus berbagai tanggung jawab kelompok, aku juga sedang berusaha mengurus kehidupanku sendiri."
+      },
+      {
+        "kind": "text",
+        "text": "Menjelang minggu terakhir, kami masih mengikuti berbagai kegiatan bersama warga, termasuk sebuah pengajian yang diselenggarakan di tingkat kelurahan. Hari-hari mulai terasa berbeda ketika masa pengabdian semakin dekat dengan akhir. Lingkungan yang awalnya asing sudah menjadi bagian dari keseharian kami. Jalan di depan posko, kegiatan sore bersama anak-anak, dan kesibukan bersama masyarakat merupakan hal-hal sederhana yang kemudian menjadi kenangan dari perjalanan ini."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika kegiatan itu berakhir pada 27 Agustus 2026, aku pulang membawa lebih banyak pengalaman daripada yang semula kubayangkan. Ada kebersamaan yang menyenangkan, perbedaan yang tidak selalu mudah diselesaikan, serta pelajaran yang membuatku lebih memahami diriku sendiri. Aku tidak merasa telah menjadi seorang pemimpin yang baik hanya karena berhasil menyelesaikan masa pengabdian tersebut. Justru aku menyadari masih banyak hal yang harus kupelajari, terutama tentang mendengarkan, menerima masukan, dan memahami bahwa setiap orang memiliki cara yang berbeda dalam menghadapi kehidupan."
+      },
+      {
+        "kind": "text",
+        "text": "Tiga puluh hari itu mengajarkanku bahwa kehidupan tidak selalu dapat dijalani dengan cara yang sama seperti mengerjakan sebuah tugas di bangku kuliah. Di tengah masyarakat, ada manusia dengan berbagai cerita, kebutuhan, dan kebiasaan yang perlu dipahami. Aku pernah belajar memikul tanggung jawab bersama ketika pada saat yang sama masih kesulitan menata kehidupanku sendiri. Setelah KKN berakhir, aku berharap dapat menyusun kembali langkah-langkahku dengan lebih baik. Namun, aku belum menyangka bahwa September yang segera datang akan membawa perubahan lain dalam kehidupanku, termasuk kehilangan seseorang yang telah lama menjadi bagian dari ceritaku."
       }
     ]
   },
