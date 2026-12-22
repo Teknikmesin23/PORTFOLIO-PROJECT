@@ -171,7 +171,18 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
       const block = ch.paragraphs[i];
       const blockLines = estimateBlockLines(block, profile);
 
-      if (currentBlocks.length > 0 && currentLines + blockLines > profile.maxLines) {
+      const nextBlock = ch.paragraphs[i + 1];
+      // Keep a subheading with its opening paragraph and the signature with its preceding text.
+      const keepNext = nextBlock && (
+        (block.kind === 'text' && block.bold) ||
+        nextBlock.kind === 'signature-space'
+      );
+      const nextLines = keepNext && nextBlock ? estimateBlockLines(nextBlock, profile) : 0;
+      const requiredLines = blockLines + nextLines <= profile.maxLines
+        ? blockLines + nextLines
+        : blockLines;
+
+      if (currentBlocks.length > 0 && currentLines + requiredLines > profile.maxLines) {
         pages.push({
           pageNumber: nextNum++,
           kind: 'chapter',
