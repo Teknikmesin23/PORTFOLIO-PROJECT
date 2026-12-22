@@ -195,7 +195,9 @@ function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean): BookPa
 
     for (let i = 0; i < ch.paragraphs.length; i += 1) {
       const block = ch.paragraphs[i];
-      const blockLines = estimateBlockLines(block, profile);
+      const blockLines = ch.slug === 'daftar-isi' && block.kind === 'text'
+        ? estimateWrappedLines(block.text, Math.max(22, profile.charsPerLine - 12)) + profile.paragraphGapLines
+        : estimateBlockLines(block, profile);
 
       const nextBlock = ch.paragraphs[i + 1];
       // Keep a subheading with its opening paragraph and the signature with its preceding text.
@@ -735,8 +737,8 @@ export default function BookReaderPage({
       <span className="grid grid-cols-[4rem_minmax(0,1fr)_2.25rem] items-end gap-x-2 text-left">
         {entryLabel && <span className="whitespace-nowrap font-semibold">{entryLabel}</span>}
         <span className={entryLabel ? 'flex min-w-0 items-end gap-2' : 'col-span-2 flex min-w-0 items-end gap-2'}>
-          <span className="min-w-0">{entryTitle}</span>
-          <span aria-hidden="true" className="mb-[0.43em] min-w-2 flex-1 border-b border-dotted border-current opacity-40" />
+          <span className="min-w-0 break-words">{entryTitle}</span>
+          <span aria-hidden="true" className="mb-[0.43em] min-w-[1.75rem] flex-1 shrink-0 border-b border-dotted border-current opacity-40 sm:min-w-[2.25rem]" />
         </span>
         <span className="shrink-0 text-right tabular-nums" data-testid="book-toc-page-number">{pageNumber}</span>
       </span>
