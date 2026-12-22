@@ -820,21 +820,23 @@ function SignatureArtwork({
         />
       {showSeal && (
         <svg data-testid="book-author-seal" role="img" aria-label="Personal author seal ANDZ, Independent Author, 2026" viewBox="0 0 100 100" className="pointer-events-none absolute bottom-0 right-0 z-10 h-[73px] w-[73px] text-[#856747] opacity-[0.40] sm:h-[80px] sm:w-[80px] dark:text-[#c6a878]" style={{ transform: "rotate(-8deg)" }}>
-          <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.55" fill="none" />
-          <circle cx="50" cy="50" r="41" stroke="currentColor" strokeWidth="0.7" strokeDasharray="1.4 1.6" fill="none" />
+          <circle cx="50" cy="50" r="47" stroke="currentColor" strokeWidth="1.2" fill="none" />
+          <circle cx="50" cy="50" r="33.5" stroke="currentColor" strokeWidth="0.65" fill="none" />
           <defs>
-            <path id={sealId + '-top'} d="M 13 47 A 37 37 0 0 1 87 47" />
-            <path id={sealId + '-bottom'} d="M 16 57 A 34 34 0 0 0 84 57" />
+            <path id={sealId + '-top'} d="M 9 50 A 41 41 0 0 1 91 50" />
+            <path id={sealId + '-bottom'} d="M 9 50 A 41 41 0 0 0 91 50" />
           </defs>
-          <text textAnchor="middle" fontFamily="Georgia, serif" fontSize="8.5" letterSpacing="1.2" fill="currentColor">
-            <textPath href={'#' + sealId + '-top'} startOffset="50%">INDEPENDENT</textPath>
+          <text fontFamily="Georgia, serif" fontSize="7.3" letterSpacing="0.8" textAnchor="middle" fill="currentColor">
+            <textPath href={'#' + sealId + '-top'} startOffset="50%">ANANDA NUR DAFFA ZAIN</textPath>
           </text>
-          <path d="M25 34H75 M25 68H75" stroke="currentColor" strokeWidth="0.65" />
-          <text x="50" y="53" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="600" fill="currentColor">ANDZ</text>
-          <text x="50" y="64" textAnchor="middle" fontFamily="Georgia, serif" fontSize="7.5" letterSpacing="1.5" fill="currentColor">2026</text>
-          <text textAnchor="middle" fontFamily="Georgia, serif" fontSize="9" letterSpacing="2" fill="currentColor">
-            <textPath href={'#' + sealId + '-bottom'} startOffset="50%">AUTHOR</textPath>
+          <text fontFamily="Georgia, serif" fontSize="7.6" letterSpacing="1.1" textAnchor="middle" fill="currentColor">
+            <textPath href={'#' + sealId + '-bottom'} startOffset="50%">INDEPENDENT AUTHOR</textPath>
           </text>
+          <circle cx="9" cy="50" r="1.1" fill="currentColor" />
+          <circle cx="91" cy="50" r="1.1" fill="currentColor" />
+          <text x="50" y="52" textAnchor="middle" fontFamily="Georgia, serif" fontSize="20" letterSpacing="0.55" fontWeight="600" fill="currentColor">ANDZ</text>
+          <path d="M36 57H64" stroke="currentColor" strokeWidth="0.55" />
+          <text x="50" y="67" textAnchor="middle" fontFamily="Georgia, serif" fontSize="8.5" letterSpacing="1.8" fill="currentColor">2026</text>
         </svg>
       )}
       </div>
