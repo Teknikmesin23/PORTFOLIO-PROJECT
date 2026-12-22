@@ -905,15 +905,39 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Ya Allah, ampuni kesalahanku, termasuk yang baru kusadari setelah aku kehilangan sesuatu. Jernihkan pikiranku sebelum aku mengambil keputusan. Beri aku keberanian untuk bekerja, sabar ketika hasilnya belum datang, dan hati yang tahu kapan harus merasa cukup."
+        "text": "Ya Allah, Tuhan Yang Maha Pengasih lagi Maha Penyayang, segala puji dan syukur kupanjatkan kepada-Mu atas kehidupan, kesempatan, serta setiap nikmat yang telah Engkau berikan. Ampunilah segala dosa, kesalahan, dan kekhilafanku, baik yang kusadari maupun yang tidak kusadari. Terimalah taubatku, bersihkanlah hatiku, dan bimbinglah aku agar senantiasa berada di jalan yang Engkau ridai. Jangan biarkan kesibukan mengejar kehidupan dunia membuatku lalai untuk mengingat-Mu."
       },
       {
         "kind": "text",
-        "text": "Limpahkan rahmat-Mu kepada Ibuku, Ika Sulistyani. Ampuni kekhilafannya, terima amal ibadahnya, lapangkan dan terangilah tempat peristirahatannya. Jika berkenan, pertemukan kami kembali di sisi-Mu, di tempat yang tidak mengenal perpisahan."
+        "text": "Ya Allah, ketika aku menghadapi kegagalan, berikanlah aku kemampuan untuk mengambil pelajaran dan bukan sekadar tenggelam dalam kesedihan. Ajari aku menerima masa lalu tanpa terus hidup dalam penyesalan, mengakui kesalahanku tanpa kehilangan keyakinan untuk memperbaikinya, dan bangkit meskipun jalan yang harus kutempuh terasa berat. Tenangkanlah hatiku ketika pikiranku dipenuhi kekhawatiran, lapangkanlah dadaku ketika keadaan tidak sesuai dengan harapanku, dan berikanlah kepadaku jalan keluar yang terbaik menurut kehendak-Mu."
       },
       {
         "kind": "text",
-        "text": "Jaga Ayah, keluargaku, sahabatku, dan orang-orang yang pernah menolongku. Anugerahkan kebaikan kepada perempuan yang pernah kucintai, meski jalan kami tidak lagi sama. Berkahilah pendidikanku, rezekiku, dan keluarga yang kelak Engkau titipkan kepadaku. Ajari aku menjaga orang-orang yang kucintai tanpa menggantungkan seluruh kebahagiaanku pada apa yang bisa kugenggam."
+        "text": "Ya Allah, limpahkanlah rahmat dan kasih sayang-Mu kepada almarhumah Ibuku tercinta, Ika Sulistiani. Ampunilah dosa-dosanya, terimalah amal ibadahnya, lapangkan dan terangilah kuburnya, serta tempatkanlah ia di antara hamba-hamba-Mu yang Engkau muliakan. Balaslah segala pengorbanan dan kasih sayang yang telah ia berikan kepada keluargaku. Jadikanlah doa dan setiap kebaikan yang kulakukan sebagai bentuk baktiku kepadanya, dan apabila Engkau berkehendak, pertemukanlah kami kembali di surga-Mu, di tempat yang tidak mengenal kesedihan dan perpisahan."
+      },
+      {
+        "kind": "text",
+        "text": "Ya Allah, jagalah Ayah, kakak perempuanku, seluruh keluargaku, sahabat-sahabatku, dan orang-orang yang telah memberikan kebaikan dalam perjalananku. Anugerahkanlah kepada mereka kesehatan, keselamatan, keberkahan umur, dan ketenangan hati. Mampukanlah aku membahagiakan mereka selama masih memiliki kesempatan, membalas kebaikan mereka, memenuhi setiap amanah, serta menjadi seseorang yang dapat dipercaya dan bermanfaat bagi lingkungan di sekitarku."
+      },
+      {
+        "kind": "text",
+        "text": "Ya Allah, limpahkanlah kebaikan kepada seseorang yang pernah kucintai. Mudahkanlah urusannya, berkahilah ilmu dan pendidikannya, serta kabulkanlah hajat-hajat baik yang ia perjuangkan. Tuntunlah ia menuju kehidupan yang Engkau ridai. Apabila memang bukan takdir kami untuk berjalan bersama, lapangkanlah hatiku untuk menerima ketetapan itu dengan ikhlas. Jauhkanlah kami dari kebencian dan segala keburukan, serta berikanlah masing-masing dari kami jalan hidup yang terbaik menurut-Mu."
+      },
+      {
+        "kind": "text",
+        "text": "Ya Allah, mudahkanlah aku menyelesaikan pendidikanku dengan baik dan tepat waktu. Berkahilah ilmu, pekerjaan, usaha, dan setiap langkah yang kuambil dalam memperjuangkan masa depan. Bukakanlah pintu rezeki yang halal, baik, luas, dan penuh keberkahan, agar aku mampu memenuhi kewajibanku, membantu keluargaku, melunasi tanggung jawabku, bersedekah, menunaikan zakat, dan kelak memenuhi panggilan-Mu ke Tanah Suci. Jangan jadikan rezeki sebagai sesuatu yang menjauhkanku dari-Mu, tetapi jadikanlah ia sarana agar aku semakin taat dan mampu memberikan manfaat bagi sesama."
+      },
+      {
+        "kind": "text",
+        "text": "Ya Allah, karuniakanlah kepadaku kesehatan, kejernihan pikiran, kedisiplinan, serta kemampuan mengendalikan diri. Jauhkanlah aku dari keserakahan, keputusasaan, kesombongan, keputusan yang merugikan, dan segala hal yang melalaikan. Ajari aku menjaga apa yang telah Engkau titipkan, bersabar ketika hasil belum datang, dan bersyukur tanpa harus selalu merasa kurang. Kuatkanlah aku untuk menepati janji, menyelesaikan kewajiban, serta menjadikan setiap hari sebagai kesempatan memperbaiki diri."
+      },
+      {
+        "kind": "text",
+        "text": "Ya Allah, apabila kelak Engkau mengizinkanku membangun sebuah keluarga, karuniakanlah kepadaku pasangan yang baik, salehah, dan dapat saling menguatkan dalam ketaatan kepada-Mu. Anugerahkanlah kepada kami keturunan yang saleh dan salehah, serta rumah tangga yang sakinah, mawaddah, dan rahmah. Bimbinglah aku agar mampu menjadi seorang anak, suami, dan ayah yang bertanggung jawab, penuh kasih sayang, sabar, serta mampu menjaga setiap amanah yang Engkau berikan."
+      },
+      {
+        "kind": "text",
+        "text": "Ya Allah, pada akhirnya aku menyerahkan segala hajat, impian, dan perjalanan masa depanku kepada-Mu. Jika apa yang kuinginkan baik bagi agama, kehidupan, dan akhiratku, maka dekatkanlah, mudahkanlah, serta berkahilah jalannya. Namun, jika bukan itu yang terbaik bagiku, jauhkanlah dengan cara yang baik dan gantikanlah dengan sesuatu yang lebih baik. Jangan biarkan aku kehilangan harapan kepada-Mu ketika menghadapi kesulitan, dan jangan biarkan kebahagiaan membuatku lupa bersyukur. Karuniakanlah kepadaku kebaikan di dunia dan di akhirat, serta akhir kehidupan yang Engkau ridai."
       },
       {
         "kind": "text",
