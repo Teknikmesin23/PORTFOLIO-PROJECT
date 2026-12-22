@@ -315,7 +315,7 @@ function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile)
  * page fits comfortably inside its matte folio with zero internal scrolling.
  */
 function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false, narrowMobile = false, viewportHeight = 800): BookPageModel[] {
-  const shortfall = Math.max(0, 540 - Math.max(320, Math.min(625, viewportHeight - 164)));
+  const shortfall = Math.max(0, 540 - Math.max(320, Math.min(700, viewportHeight - 100)));
   const fittedSpread = { ...SPREAD_PROFILE, maxLines: Math.max(8.5, SPREAD_PROFILE.maxLines - shortfall / 23) };
   const standardProfile = isDesktopSpread ? fittedSpread : narrowMobile ? { ...MOBILE_PROFILE, charsPerLine: 34, maxLines: 19.8, titleLineThreshold: 23 } : MOBILE_PROFILE;
   const pages: BookPageModel[] = [];
@@ -2069,6 +2069,59 @@ export default function BookReaderPage({
     </div>
   );
 
+  const renderPageNavigation = (sidebar = false) => (
+    <div className={`br-no-print ${sidebar ? 'grid grid-cols-2 gap-2 border-t border-[var(--border-line)] pt-3' : 'mt-2 flex w-full max-w-[980px] shrink-0 items-center justify-between gap-2 pb-1'}`}>
+              <button
+                type="button"
+                data-testid="book-prev-chapter"
+                disabled={!canTurnPrev}
+                onClick={() => turnPage('prev')}
+                className={`liquid-glass-pill-btn inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full text-[12px] font-semibold text-[var(--text-ink)] transition-colors hover:text-[var(--accent-text)] disabled:cursor-not-allowed disabled:opacity-35 ${sidebar ? 'col-start-1 row-start-1 px-2' : 'px-4'}`}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{bookStrings.previous}</span>
+              </button>
+
+              <div className={`flex items-center gap-2.5 ${sidebar ? 'col-span-2 row-start-2 justify-center' : ''}`}>
+                <span
+                  data-testid="book-page-indicator"
+                  className="font-ea-mono text-[11px] font-medium tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums"
+                >
+                  {isDesktopSpread && pageCursor + 1 < totalPages
+                    ? `${pageCursor + 1}–${pageCursor + 2} / ${totalPages}`
+                    : `${pageCursor + 1} / ${totalPages}`}
+                </span>
+                <button
+                  type="button"
+                  data-testid={`copy-link-${activeSlug}`}
+                  onClick={() => void handleCopyChapterLink(activeSlug)}
+                  aria-label={bookStrings.copyChapterLinkAria}
+                  className="liquid-glass-pill-btn grid h-9 w-9 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:text-[var(--accent-text)]"
+                >
+                  {copiedChapterSlug === activeSlug ? (
+                    <Check
+                      className="h-3.5 w-3.5 text-[#15803d] dark:text-[#1ed760]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                data-testid="book-next-chapter"
+                disabled={!canTurnNext}
+                onClick={() => turnPage('next')}
+                className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-[var(--accent-btn)] text-[12px] font-semibold text-white shadow-[0_10px_22px_-12px_rgba(255,72,41,0.65)] transition-opacity hover:opacity-92 disabled:cursor-not-allowed disabled:opacity-35 ${sidebar ? 'col-start-2 row-start-1 px-2' : 'px-5'}`}
+              >
+                <span>{bookStrings.next}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+  );
+
   const renderDesktopTocSidebar = () => (
     <aside className="hidden lg:col-span-3 lg:block">
       <div className="sticky top-20 space-y-4">
@@ -2142,6 +2195,7 @@ export default function BookReaderPage({
             </div>
           )}
         </nav>
+        {readMode === 'book' && isDesktopSpread && renderPageNavigation(true)}
       </div>
     </aside>
   );
@@ -2546,7 +2600,7 @@ export default function BookReaderPage({
         </main>
       ) : readMode === 'book' ? (
         /* Full-Screen Fixed 3D Open-Book Reading Stage (zero vertical scroll on desktop) */
-        <div className="mx-auto grid min-h-0 w-full max-w-[1400px] flex-1 grid-cols-1 items-center gap-4 px-3 py-3 sm:px-6 sm:py-4 lg:grid-cols-12 lg:gap-7 lg:overflow-hidden lg:py-2">
+        <div className="mx-auto grid min-h-0 w-full max-w-[1500px] flex-1 grid-cols-1 items-center gap-4 px-3 py-3 sm:px-6 sm:py-4 lg:grid-cols-12 lg:gap-7 lg:overflow-hidden lg:py-2">
           {renderDesktopTocSidebar()}
 
           <main className="flex min-h-0 w-full flex-col items-center lg:col-span-9">
@@ -2557,7 +2611,7 @@ export default function BookReaderPage({
               onPointerMove={handleStagePointerMove}
               onPointerUp={(e) => finishStagePointer(e, false)}
               onPointerCancel={(e) => finishStagePointer(e, true)}
-              className={`br-perspective br-stage-draggable relative w-full max-w-[980px] ${
+              className={`br-perspective br-stage-draggable relative w-full max-w-[1100px] ${
                 flipState?.isDragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
             >
@@ -2614,7 +2668,7 @@ export default function BookReaderPage({
 
                 {/* DESKTOP TWO-PAGE OPEN SPREAD */}
                 {isDesktopSpread ? (
-                  <div className="br-book-shell relative grid h-[clamp(320px,calc(100dvh-164px),625px)] grid-cols-2 overflow-hidden rounded-[6px]">
+                  <div className="br-book-shell relative grid h-[clamp(320px,calc(100dvh-100px),700px)] grid-cols-2 overflow-hidden rounded-[6px]">
                     {/* Static Left Base Page */}
                     <div className="relative h-full overflow-hidden border-r border-black/10 dark:border-black/50">
                       {renderPageContent(pages[displayLeftIndex], 'left')}
@@ -2709,57 +2763,7 @@ export default function BookReaderPage({
               </div>
             </div>
 
-            {/* Clean iOS Navigation Controls Below Book */}
-            <div className="br-no-print mt-2 flex w-full max-w-[980px] shrink-0 items-center justify-between gap-2 pb-1">
-              <button
-                type="button"
-                data-testid="book-prev-chapter"
-                disabled={!canTurnPrev}
-                onClick={() => turnPage('prev')}
-                className="liquid-glass-pill-btn inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-[12px] font-semibold text-[var(--text-ink)] transition-colors hover:text-[var(--accent-text)] disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{bookStrings.previous}</span>
-              </button>
-
-              <div className="flex items-center gap-2.5">
-                <span
-                  data-testid="book-page-indicator"
-                  className="font-ea-mono text-[11px] font-medium tracking-[0.12em] text-[var(--text-muted)] uppercase tabular-nums"
-                >
-                  {isDesktopSpread && pageCursor + 1 < totalPages
-                    ? `${pageCursor + 1}–${pageCursor + 2} / ${totalPages}`
-                    : `${pageCursor + 1} / ${totalPages}`}
-                </span>
-                <button
-                  type="button"
-                  data-testid={`copy-link-${activeSlug}`}
-                  onClick={() => void handleCopyChapterLink(activeSlug)}
-                  aria-label={bookStrings.copyChapterLinkAria}
-                  className="liquid-glass-pill-btn grid h-9 w-9 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:text-[var(--accent-text)]"
-                >
-                  {copiedChapterSlug === activeSlug ? (
-                    <Check
-                      className="h-3.5 w-3.5 text-[#15803d] dark:text-[#1ed760]"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-
-              <button
-                type="button"
-                data-testid="book-next-chapter"
-                disabled={!canTurnNext}
-                onClick={() => turnPage('next')}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[var(--accent-btn)] px-5 text-[12px] font-semibold text-white shadow-[0_10px_22px_-12px_rgba(255,72,41,0.65)] transition-opacity hover:opacity-92 disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                <span>{bookStrings.next}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
+            {!isDesktopSpread && renderPageNavigation(false)}
           </main>
         </div>
       ) : (
