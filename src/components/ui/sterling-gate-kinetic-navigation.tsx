@@ -88,8 +88,9 @@ export function SterlingGateKineticNavigation({
     }
   }, []);
 
-  // Track currently viewed section using rAF-throttled cached offsets to avoid forced reflows
+  // The closed drawer needs no scroll/resize measurements. Recompute only when it opens.
   useEffect(() => {
+    if (!isOpen) return;
     let rafId = 0;
     let offsets: Array<{ id: string; top: number }> = [];
 

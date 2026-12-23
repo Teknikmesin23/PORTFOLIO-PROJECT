@@ -5,7 +5,6 @@ import type { ModalState } from '@/src/components/ReaderModal';
 import DeferredSection from '@/src/components/ui/DeferredSection';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
 import PushpinTearFooter from '@/src/components/ui/pushpin-tear-footer';
-import SterlingGateKineticNavigation from '@/src/components/ui/sterling-gate-kinetic-navigation';
 import { getSignalLostCopy, SignalLostErrorBoundary } from '@/src/components/SignalLostBoundary';
 import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
@@ -40,6 +39,7 @@ const PortfolioAdminPanel = lazy(async () => { await import('@/src/components/ui
 const JournalSection = lazy(() => import('@/src/components/JournalSection'));
 const CvPage = lazy(() => import('@/src/components/CvPage'));
 const BookReaderPage = lazy(() => import('@/src/components/BookReaderPage'));
+const SterlingGateKineticNavigation = lazy(() => import('@/src/components/ui/sterling-gate-kinetic-navigation'));
 const EducationSection = lazy(() => import('@/src/components/EducationSection'));
 const CertificatesSection = lazy(() => import('@/src/components/CertificatesSection'));
 const ContactSection = lazy(() => import('@/src/components/ContactSection'));
@@ -105,6 +105,7 @@ export default function App() {
   const [offlineDismissed, setOfflineDismissed] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const [showAdminPage,setShowAdminPage]=useState(isAdminRoute);
   const [adminLoginOpen, setAdminLoginOpen] = useState(isAdminRoute);
@@ -448,21 +449,21 @@ export default function App() {
       {offlineOverlay}
 
       {/* Sterling Gate GSAP Kinetic Fullscreen Navigation Drawer */}
-      <SterlingGateKineticNavigation
+      {(menuMounted || menuOpen) && <Suspense fallback={null}><SterlingGateKineticNavigation
         isOpen={menuOpen}
         onOpenChange={setMenuOpen}
         email={profile.email}
         phone={profile.phone}
         fullName={profile.fullName}
         onViewCv={handleViewCv}
-      />
+      /></Suspense>}
 
       <main id="top">
         <Elias
           reducedMotion={capture ? true : undefined}
           skipSplash={true}
           menuOpen={menuOpen}
-          onMenuOpen={() => setMenuOpen((prev) => !prev)}
+          onMenuOpen={() => { setMenuMounted(true); setMenuOpen((prev) => !prev); }}
           brand={{ name: profile.firstName, href: '#top' }}
           navLinks={{
             left: [
