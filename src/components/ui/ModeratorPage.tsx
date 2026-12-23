@@ -1,9 +1,10 @@
 import './portfolio-admin.css';
 import './moderator-studio.css';
+import './moderator-identity.css';
 import './admin-login-dialog.css';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen, Lock, Eye, EyeOff, X, AlertCircle, ArrowRight, Check, ArrowUp, Maximize, Minimize, Reply, Search, Pencil, Trash2, Pin, PinOff, MoreHorizontal, Smile, ThumbsUp, Heart, PartyPopper } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, LogOut, MessageCircle, RefreshCw, Send, ShieldCheck, Settings2, Monitor, LockKeyhole, UserRound, MessagesSquare, FileCheck2, Sun, Moon, BadgeCheck, PanelLeftClose, PanelLeftOpen, Lock, Eye, EyeOff, X, AlertCircle, ArrowRight, Check, ArrowUp, Maximize, Minimize, Reply, Search, Pencil, Trash2, Pin, PinOff, MoreHorizontal, ChevronDown, Smile, ThumbsUp, Heart, PartyPopper } from 'lucide-react';
 import * as Popover from '@radix-ui/react-popover';
 import Reactions,{type Reaction, type ReactionOption} from './reactions';
 import {getCommentsLocalePack} from '@/src/data/commentsTranslations';
@@ -795,7 +796,7 @@ export default function ModeratorPage() {
                           aria-pressed={selected?.root.id === thread.root.id} className={"moderator-studio-thread"+(thread.root.isAdmin&&!thread.root.isDeleted?" ms-owner-thread":"")}>
                           <StudioAvatar name={thread.root.authorName} url={thread.root.avatarUrl} className="moderator-studio-avatar-sm" />
                           <span className="min-w-0 flex-1">
-                            <span className="ms-thread-name"><span className={'truncate font-bold '+(thread.root.isAdmin&&!thread.root.isDeleted?'ea-admin-shimmer-text ms-owner-name':'')}>{thread.root.authorName}</span>{!thread.root.isDeleted&&(thread.root.isAdmin||thread.root.isModerator)&&verifiedBadge(thread.root.isAdmin)}</span>
+                            <span className="ms-thread-name"><span className={'truncate font-bold '+(thread.root.isAdmin&&!thread.root.isDeleted?'ea-admin-shimmer-text ms-owner-name':thread.root.isModerator&&!thread.root.isDeleted?'ea-moderator-name':'')}>{thread.root.authorName}</span>{!thread.root.isDeleted&&(thread.root.isAdmin||thread.root.isModerator)&&verifiedBadge(thread.root.isAdmin)}</span>
                             <span className="ms-thread-preview">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
                             <span className="ms-thread-meta">{thread.replies.length} {copy.replies} <span>·</span> {formatDate(thread.root.createdAt)}</span>
                           </span>
@@ -805,7 +806,7 @@ export default function ModeratorPage() {
                   </section>
                   <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={21} aria-valuemax={55} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(21,Math.min(55,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?21:55);}}} onDoubleClick={()=>setListWidth(29)}><span/></div>
                   <section ref={conversationRef} aria-label={studioCopy.conversation} className="moderator-studio-conversation">
-                    <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name">{selected.root.authorName}{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{language==='id'?'Komentar publik':language==='en'?'Public comment':studioCopy.workspace} · {selected.replies.length} {copy.replies.toLowerCase()}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
+                    <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name"><span className={!selected.root.isDeleted&&selected.root.isModerator?"ea-moderator-name":undefined}>{selected.root.authorName}</span>{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{language==='id'?'Komentar publik':language==='en'?'Public comment':studioCopy.workspace} · {selected.replies.length} {copy.replies.toLowerCase()}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
                     {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
                       <>
                         <div className="moderator-studio-scroll moderator-studio-message-scroll">
@@ -837,14 +838,10 @@ export default function ModeratorPage() {
 
               {view === 'settings' && (
                 <div className="moderator-studio-settings">
-                  <section aria-labelledby="mod-profile-title" className="moderator-studio-settings-card">
-                    <h3 id="mod-profile-title" className="moderator-studio-settings-title"><UserRound size={18} aria-hidden="true" />{studioCopy.profileTitle}</h3>
-                    <p className="mb-4 mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{studioCopy.profileHint}</p>
-                    <form onSubmit={handleProfileSave} className="space-y-4">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <div className="moderator-studio-verified-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl} /></div>
-                        <span className="moderator-studio-badge">{verifiedBadge(false)}{studioCopy.verified}</span>
-                      </div>
+                  <section aria-labelledby="mod-profile-title" className="moderator-studio-settings-card ms-profile-card">
+                    <div className="ms-settings-heading"><h3 id="mod-profile-title" className="moderator-studio-settings-title"><UserRound size={18} aria-hidden="true" />{studioCopy.profileTitle}</h3><span className="moderator-studio-badge">{verifiedBadge(false)}{studioCopy.verified}</span></div>
+                    <p className="ms-settings-note">{language==='id'?'Profil otomatis tampil pada komentar dan balasan.':language==='en'?'Your profile automatically appears on comments and replies.':studioCopy.profileHint}</p>
+                    <form onSubmit={handleProfileSave} className="ms-profile-form">
                       <label className="block space-y-1.5 text-xs font-semibold"><span>{studioCopy.name}</span>
                         <input type="text" name="moderator-display-name" required maxLength={80} value={profileName} onChange={(event) => { setProfileName(event.target.value); setProfileSaved(false); setProfileError(null); }} disabled={busy} className="moderator-studio-input" />
                       </label>
@@ -854,10 +851,10 @@ export default function ModeratorPage() {
                       <button type="submit" disabled={busy || avatarPreparing || !profileName.trim()} className="moderator-studio-primary studio-profile-primary">{studioCopy.saveProfile}</button>
                     </form>
                   </section>
-                  {client && <div className="moderator-studio-settings-card"><StudioPinSettings client={client} role="moderator" onSignOut={() => void endSession()}/></div>}
-                  <section aria-labelledby="moderator-password-title" className="moderator-studio-settings-card">
-                    <h3 id="moderator-password-title" className="moderator-studio-settings-title"><KeyRound size={18} aria-hidden="true" />{pinCopy.changeRecovery}</h3>
-                    <form onSubmit={handlePasswordChange} className="mt-4 space-y-3" data-testid="moderator-password-change-form">
+                  {client && <section className="moderator-studio-settings-card ms-password-card"><StudioPinSettings client={client} role="moderator" onSignOut={() => void endSession()}/>
+                  <details className="ms-advanced-recovery">
+                    <summary><KeyRound size={15} aria-hidden="true"/><span>{pinCopy.changeRecovery}</span><ChevronDown size={14} aria-hidden="true"/></summary>
+                    <form onSubmit={handlePasswordChange} className="ms-recovery-form" data-testid="moderator-password-change-form">
                       <label className="block min-w-0 space-y-1.5 text-xs font-semibold"><span>{passwordCopy.current}</span>
                         <input type="password" name="current-password" autoComplete="current-password" required value={currentPassword} onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(null); }} disabled={busy} className="moderator-studio-input" /></label>
                       <label className="block min-w-0 space-y-1.5 text-xs font-semibold"><span>{passwordCopy.next}</span>
@@ -871,7 +868,7 @@ export default function ModeratorPage() {
                         <button type="button" disabled={busy} onClick={closePasswordSettings} className="moderator-studio-chip">{passwordCopy.cancel}</button>
                       </div>
                     </form>
-                  </section>
+                  </details></section>}
                   <div className="moderator-studio-settings-shortcuts"><ModeratorShortcutSettings roles={['moderator']}/></div>
                 </div>
               )}

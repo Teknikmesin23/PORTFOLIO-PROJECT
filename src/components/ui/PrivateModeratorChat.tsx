@@ -6,6 +6,7 @@ import {useLocale} from '@/src/context/PreferencesContext';
 import {getCommentsLocalePack} from '@/src/data/commentsTranslations';
 import {ADMIN_AVATAR_URL,ADMIN_DISPLAY_NAME,getAuthorInitials,insertEmojiAtCursor,sanitizeAvatarUrl} from '@/src/utils/comments';
 import './private-room-multimedia.css';
+import './moderator-identity.css';
 const EmojiPicker=lazy(()=>import('./IosEmojiPicker'));
 
 type Role='owner'|'moderator';
@@ -38,7 +39,7 @@ const kinds:Record<string,{kind:Kind;ext:string}>={
  'audio/webm':{kind:'voice',ext:'webm'},'audio/ogg':{kind:'voice',ext:'ogg'},'audio/mp4':{kind:'voice',ext:'m4a'},'audio/mpeg':{kind:'voice',ext:'mp3'},'audio/wav':{kind:'voice',ext:'wav'},'audio/x-wav':{kind:'voice',ext:'wav'},
  'video/mp4':{kind:'video',ext:'mp4'},'video/webm':{kind:'video',ext:'webm'},
  'application/pdf':{kind:'file',ext:'pdf'},'text/plain':{kind:'file',ext:'txt'},'text/csv':{kind:'file',ext:'csv'},
- 'application/zip':{kind:'file',ext:'zip'},'application/x-zip-compressed':{kind:'file',ext:'zip'},
+ 'application/octet-stream':{kind:'file',ext:'bin'},'application/zip':{kind:'file',ext:'zip'},'application/x-zip-compressed':{kind:'file',ext:'zip'},
  'application/msword':{kind:'file',ext:'doc'},'application/vnd.openxmlformats-officedocument.wordprocessingml.document':{kind:'file',ext:'docx'},
  'application/vnd.ms-excel':{kind:'file',ext:'xls'},'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':{kind:'file',ext:'xlsx'},
  'application/vnd.ms-powerpoint':{kind:'file',ext:'ppt'},'application/vnd.openxmlformats-officedocument.presentationml.presentation':{kind:'file',ext:'pptx'}
@@ -52,7 +53,7 @@ function toPending(blob:Blob,name:string,duration?:number):Pending|null{
  const ext=name.toLowerCase().split('.').pop()||'';
  let mime=normalMime(blob.type);
  if(!mime||mime==='application/octet-stream')mime=Object.entries(kinds).find(([,v])=>v.ext===ext)?.[0]||'';
- const k=kinds[mime];if(!k||blob.size<1||blob.size>LIMIT)return null;
+ if(!kinds[mime])mime='application/octet-stream';const k=kinds[mime];if(blob.size<1||blob.size>LIMIT)return null;
  return {id:crypto.randomUUID(),blob:new Blob([blob],{type:mime}),name:cleanName(name),mime,kind:k.kind,ext:k.ext,duration};
 }
 function PeerAvatar({name,url}:{name:string;url:string|null}){
@@ -105,6 +106,7 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
  const activeLabel=({en:'Room active',id:'Ruang aktif','zh-CN':'房间已启用',ja:'ルーム有効',ko:'활성 채팅방',ru:'Комната активна'} as const)[language]||'Room active';
  const [room,setRoom]=useState<Room|null>(null),[ready,setReady]=useState(false),[loading,setLoading]=useState(true),[messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [pending,setPending]=useState<Pending|null>(null),[recording,setRecording]=useState<'idle'|'requesting'|'recording'>('idle'),[seconds,setSeconds]=useState(0),[emojiOpen,setEmojiOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false),[search,setSearch]=useState('');
+ const [realtime,setRealtime]=useState(false);
  const [clearConfirm,setClearConfirm]=useState(false),[clearing,setClearing]=useState(false),[historyNotice,setHistoryNotice]=useState(''),[purgePending,setPurgePending]=useState(0);
  const [limit,setLimit]=useState(100),limitRef=useRef(100);
  const [fullScreen,setFullScreen]=useState<HTMLElement|undefined>(document.fullscreenElement instanceof HTMLElement?document.fullscreenElement:undefined);
@@ -114,7 +116,7 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
  const streamRef=useRef<MediaStream|null>(null),recorderRef=useRef<MediaRecorder|null>(null),recordEpoch=useRef(0),recordTimer=useRef<number|null>(null),recordStart=useRef(0),keepRecording=useRef(false);
  const releaseMic=useCallback(()=>{streamRef.current?.getTracks().forEach(track=>track.stop());streamRef.current=null;if(recordTimer.current!==null)window.clearInterval(recordTimer.current);recordTimer.current=null;},[]);
  const cancelVoice=useCallback(()=>{recordEpoch.current++;keepRecording.current=false;const recorder=recorderRef.current;recorderRef.current=null;if(recorder&&recorder.state!=='inactive'){try{recorder.stop();}catch{}}releaseMic();setRecording('idle');setSeconds(0);},[releaseMic]);
- const clear=useCallback(()=>{roomRef.current=null;setRoom(null);setMessages([]);setDraft('');setPending(null);setEmojiOpen(false);setSearch('');setSearchOpen(false);setReady(false);setClearConfirm(false);setHistoryNotice('');setPurgePending(0);cancelVoice();limitRef.current=100;setLimit(100);},[cancelVoice]);
+ const clear=useCallback(()=>{roomRef.current=null;setRoom(null);setMessages([]);setDraft('');setPending(null);setEmojiOpen(false);setSearch('');setSearchOpen(false);setReady(false);setRealtime(false);setClearConfirm(false);setHistoryNotice('');setPurgePending(0);cancelVoice();limitRef.current=100;setLimit(100);},[cancelVoice]);
  const refresh=useCallback(async()=>{
   const task=++sequence.current;
   try{
@@ -141,7 +143,14 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
   const {data:authListener}=client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){authUserRef.current=null;sequence.current++;clear();setLoading(false);}else if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){const uid=session?.user.id||null;if(uid!==authUserRef.current){authUserRef.current=uid;sequence.current++;clear();setLoading(true);}if(uid)window.setTimeout(()=>void refresh(),0);}else if(event==='TOKEN_REFRESHED')window.setTimeout(()=>void refresh(),0);});
   return()=>{alive.current=false;sequence.current++;recordEpoch.current++;keepRecording.current=false;const rec=recorderRef.current;recorderRef.current=null;if(rec&&rec.state!=='inactive'){try{rec.stop();}catch{}}releaseMic();window.clearInterval(timer);document.removeEventListener('visibilitychange',onFocus);document.removeEventListener('fullscreenchange',fs);authListener.subscription.unsubscribe();};
  },[client,clear,refresh,releaseMic]);
- useEffect(()=>{if(!room||!ready)return;const channel=client.channel('private-moderator-room-'+room.room_id).on('postgres_changes',{event:'INSERT',schema:'public',table:'private_moderator_chat_messages',filter:'room_id=eq.'+room.room_id},()=>{if(document.visibilityState==='visible')void refresh();}).on('postgres_changes',{event:'INSERT',schema:'public',table:'private_moderator_chat_room_events',filter:'room_id=eq.'+room.room_id},()=>{if(document.visibilityState==='visible')void refresh();}).subscribe();return()=>{void client.removeChannel(channel);};},[client,room?.room_id,room?.role,ready,refresh]);
+ useEffect(()=>{if(!room||!ready)return;const currentId=room.room_id;const channel=client.channel('private-moderator-room-'+currentId).on('postgres_changes',{event:'INSERT',schema:'public',table:'private_moderator_chat_messages',filter:'room_id=eq.'+currentId},payload=>{
+   if(!alive.current||roomRef.current?.room_id!==currentId)return;
+   const row=payload.new as Message;if(row?.id&&row.room_id===currentId&&isRole(row.sender_role)&&typeof row.body==='string'){setMessages(prev=>prev.some(x=>x.id===row.id)?prev:[...prev,row].sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)).slice(-limitRef.current));}
+   if(document.visibilityState==='visible')void refresh();
+ }).on('postgres_changes',{event:'INSERT',schema:'public',table:'private_moderator_chat_room_events',filter:'room_id=eq.'+currentId},()=>{
+   if(!alive.current||roomRef.current?.room_id!==currentId)return;setMessages([]);void refresh();
+ }).subscribe(status=>{if(alive.current&&roomRef.current?.room_id===currentId)setRealtime(status==='SUBSCRIBED');});
+ return()=>{void client.removeChannel(channel);};},[client,room?.room_id,room?.role,ready,refresh]);
  const lastMessage=messages[messages.length-1]?.id;
  useEffect(()=>{const feed=feedRef.current;if(feed)feed.scrollTop=feed.scrollHeight;},[lastMessage]);
  useEffect(()=>{const input=textRef.current;if(input){input.style.height='auto';input.style.height=Math.min(100,input.scrollHeight)+'px';}},[draft]);
@@ -225,7 +234,7 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
  const participant=(role:Role)=>role==='owner'?{name:ADMIN_DISPLAY_NAME,avatar:ADMIN_AVATAR_URL}:{name:room?.moderatorName||copy.moderator,avatar:room?.moderatorAvatar||null};
  const formatDate=(date:string)=>new Date(date).toDateString()===new Date().toDateString()?t[20]:new Date(date).toLocaleDateString(language,{dateStyle:'medium'});
  return <section ref={roomElement} className="private-studio-room pr-multimedia" aria-label={copy.title}>
-  <header className="private-room-header pr-header">{ready&&room?<PeerAvatar name={peerName||copy.title} url={peerAvatar||null}/>:<span className="private-room-lock"><LockKeyhole size={18}/></span>}<div><strong>{ready&&room?<>{peerName}<BadgeCheck className="pr-verified" size={16} fill={room.role==='owner'?'#0d9488':'#168af4'} stroke="#fff" strokeWidth={2}/></>:copy.title}</strong><small><LockKeyhole size={11}/>{copy.desc}</small></div>{ready&&room&&<span className="private-room-active" role="status"><span aria-hidden="true"/>{activeLabel}</span>}<button type="button" className="pr-icon-btn" title={t[17]} aria-label={t[17]} aria-expanded={searchOpen} onClick={()=>{setSearchOpen(v=>!v);setSearch('');}} disabled={!ready}><Search size={17}/></button><button type="button" className="pr-icon-btn" title={copy.refresh} aria-label={copy.refresh} disabled={clearing} onClick={()=>void refresh()}><RefreshCw size={16}/></button>{ready&&room?.role==='owner'&&<button type="button" className="pr-clear-trigger" title={ct.clear} aria-label={ct.clear} aria-expanded={clearConfirm} disabled={busy||recording!=='idle'} onClick={()=>{setClearConfirm(v=>!v);setEmojiOpen(false);setError('');}}><Trash2 size={16}/><span>{ct.clear}</span></button>}</header>
+  <header className="private-room-header pr-header">{ready&&room?<PeerAvatar name={peerName||copy.title} url={peerAvatar||null}/>:<span className="private-room-lock"><LockKeyhole size={18}/></span>}<div><strong>{ready&&room?<><span className={room.role==='owner'?'ea-moderator-name':undefined}>{peerName}</span><BadgeCheck className="pr-verified" size={16} fill={room.role==='owner'?'#0d9488':'#168af4'} stroke="#fff" strokeWidth={2}/></>:copy.title}</strong><small><LockKeyhole size={11}/>{copy.desc}</small></div>{ready&&room&&<span className="private-room-active" role="status"><span aria-hidden="true"/>{realtime?(language==='id'?'Realtime aktif':'Live'):(language==='id'?'Sinkronisasi':'Syncing')}</span>}<button type="button" className="pr-icon-btn" title={t[17]} aria-label={t[17]} aria-expanded={searchOpen} onClick={()=>{setSearchOpen(v=>!v);setSearch('');}} disabled={!ready}><Search size={17}/></button><button type="button" className="pr-icon-btn" title={copy.refresh} aria-label={copy.refresh} disabled={clearing} onClick={()=>void refresh()}><RefreshCw size={16}/></button>{ready&&room?.role==='owner'&&<button type="button" className="pr-clear-trigger" title={ct.clear} aria-label={ct.clear} aria-expanded={clearConfirm} disabled={busy||recording!=='idle'} onClick={()=>{setClearConfirm(v=>!v);setEmojiOpen(false);setError('');}}><Trash2 size={16}/><span>{ct.clear}</span></button>}</header>
   {loading?<div className="private-room-empty" role="status"><Loader2 size={25} className="animate-spin"/>{copy.loading}</div>:!ready||!room?<div className="private-room-empty"><LockKeyhole size={30}/><p>{error||copy.inactive}</p></div>:<>
    {clearConfirm&&room.role==='owner'&&<div className="pr-clear-confirm" role="group" aria-label={ct.confirm}><span className="pr-clear-warning"><AlertCircle size={20}/></span><div><strong>{ct.confirm}</strong><p>{ct.warning}</p><div className="pr-clear-buttons"><button type="button" className="pr-history" disabled={busy} onClick={()=>setClearConfirm(false)}>{ct.cancel}</button><button type="button" className="pr-danger-button" disabled={busy} onClick={()=>void clearHistory(false)}>{ct.confirmButton}</button></div></div></div>}
    {room.role==='owner'&&(historyNotice||purgePending>0)&&<div className="pr-history-notice" role="status">{historyNotice||ct.pending}{purgePending>0&&!clearing&&<button type="button" className="pr-history" onClick={()=>void clearHistory(true)} disabled={busy}>{ct.retry}</button>}</div>}
@@ -235,13 +244,13 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
     {visibleMessages.length===0?<div className="private-room-empty"><MessageCircle size={30}/><p>{search?t[18]:copy.empty}</p><small>{!search?t[23]:''}</small></div>:visibleMessages.map((m,i)=>{
       const who=participant(m.sender_role);const own=m.sender_role===room.role;const day=i===0||new Date(visibleMessages[i-1].created_at).toDateString()!==new Date(m.created_at).toDateString();
       return <div className="pr-message-wrap" key={m.id}>{day&&<div className="pr-date"><span>{formatDate(m.created_at)}</span></div>}
-      <article className={'private-room-message pr-message '+(own?'is-mine':'')+' role-'+m.sender_role}><PeerAvatar name={who.name} url={who.avatar}/><div className="pr-message-content"><div className="private-room-author"><strong>{who.name}</strong><BadgeCheck size={15} fill={m.sender_role==='owner'?'#168af4':'#0d9488'} stroke="#fff" strokeWidth={2}/><time>{new Date(m.created_at).toLocaleTimeString(language,{hour:'2-digit',minute:'2-digit'})}</time></div><div className="pr-bubble">{m.attachment_path&&<RoomAttachment client={client} message={m} labels={t}/>} {(!m.attachment_path||m.attachment_has_caption)&&<p>{m.body}</p>}</div></div></article></div>;
+      <article className={'private-room-message pr-message '+(own?'is-mine':'')+' role-'+m.sender_role}><PeerAvatar name={who.name} url={who.avatar}/><div className="pr-message-content"><div className="private-room-author"><strong className={m.sender_role==='moderator'?'ea-moderator-name':undefined}>{who.name}</strong><BadgeCheck size={15} fill={m.sender_role==='owner'?'#168af4':'#0d9488'} stroke="#fff" strokeWidth={2}/><time>{new Date(m.created_at).toLocaleTimeString(language,{hour:'2-digit',minute:'2-digit'})}</time></div><div className="pr-bubble">{m.attachment_path&&<RoomAttachment client={client} message={m} labels={t}/>} {(!m.attachment_path||m.attachment_has_caption)&&<p>{m.body}</p>}</div></div></article></div>;
     })}
    </div>
    {error&&<p className="private-room-error pr-error" role="alert">{error}</p>}
    <form className="private-room-compose pr-composer" onSubmit={send}>
     <input type="file" className="pr-hidden-input" ref={photoRef} accept="image/jpeg,image/png,image/webp,image/gif" aria-label={t[1]} onChange={e=>{chooseFile(e.target.files?.[0]);e.target.value='';}}/>
-    <input type="file" className="pr-hidden-input" ref={fileRef} accept={accept} aria-label={t[0]} onChange={e=>{chooseFile(e.target.files?.[0]);e.target.value='';}}/>
+    <input type="file" className="pr-hidden-input" ref={fileRef} aria-label={t[0]} onChange={e=>{chooseFile(e.target.files?.[0]);e.target.value='';}}/>
     {pending&&<PendingPreview item={pending} labels={t} onRemove={()=>setPending(null)} disabled={busy}/>}
     {recording!=='idle'?<div className="pr-recording-bar"><span className="pr-record-dot"/><strong>{recording==='requesting'?t[22]:t[6]+' '+timeLabel(seconds)}</strong><div className="pr-wave" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{animationDelay:(i%5)*.09+'s'}}/>)}</div><button type="button" className="pr-icon-btn" aria-label={t[5]} title={t[5]} onClick={cancelVoice}><X size={19}/></button><button type="button" className="pr-record-stop" disabled={recording!=='recording'} title={t[4]} aria-label={t[4]} onClick={stopVoice}><Square size={17} fill="currentColor"/></button></div>:<div className="pr-composer-row">
      <button type="button" className="pr-icon-btn pr-attach" title={t[0]} aria-label={t[0]} disabled={busy||!!pending} onClick={()=>fileRef.current?.click()}><Paperclip size={19}/></button>
