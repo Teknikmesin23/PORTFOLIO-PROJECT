@@ -1,11 +1,10 @@
 import {useEffect,useRef,type ReactNode} from 'react';
 
-const SCROLL_INTERVAL=4200;
+const ROLL_SPEED=28; // CSS pixels per second, never jump between cards
 export default function ReplyViewport({count,paused,assistLabel,onCycleComplete,children}:{count:number;paused:boolean;assistLabel:string;onCycleComplete:()=>void;children:ReactNode}){
  const ref=useRef<HTMLDivElement>(null);
  const callback=useRef(onCycleComplete);callback.current=onCycleComplete;
  const lastInteraction=useRef(0);
- const isHover=useRef(false);
  const scrollable=count>2;
  useEffect(()=>{
   const node=ref.current;
@@ -29,32 +28,44 @@ export default function ReplyViewport({count,paused,assistLabel,onCycleComplete,
  useEffect(()=>{
   const node=ref.current;
   if(!node||!scrollable||paused)return;
-  let visible=false;
+  let visible=false,frame:number|null=null,lastFrame=0,position=node.scrollTop,direction:1|-1=1,reportedEnd=false;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const observe=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);},{threshold:0.12});
-  if(observe)observe.observe(node);else visible=true;
-  const enter=(e:PointerEvent)=>{if(e.pointerType==='mouse')isHover.current=true;};
-  const leave=()=>{isHover.current=false;};
-  const interact=()=>{lastInteraction.current=Date.now();};
-  node.addEventListener('pointerenter',enter);node.addEventListener('pointerleave',leave);
+  const notifyEnd=()=>{if(!reportedEnd){reportedEnd=true;callback.current();}};
+  const cancel=()=>{if(frame!==null)window.cancelAnimationFrame(frame);frame=null;lastFrame=0;};
+  const schedule=()=>{if(frame===null&&visible&&!document.hidden&&!reduced.matches)frame=window.requestAnimationFrame(advance);};
+  function advance(now:number){
+   frame=null;
+   if(!visible||document.hidden||reduced.matches){lastFrame=0;return;}
+   const elapsed=lastFrame?Math.min((now-lastFrame)/1000,.05):0;
+   lastFrame=now;
+   // Manual use always wins. Hover alone does not stop this rolling display.
+   if(node.contains(document.activeElement)||Date.now()-lastInteraction.current<6500){
+    position=node.scrollTop;schedule();return;
+   }
+   const max=Math.max(0,node.scrollHeight-node.clientHeight);
+   if(max<=2){notifyEnd();schedule();return;}
+   if(Math.abs(node.scrollTop-position)>3)position=node.scrollTop;
+   const remaining=direction===1?max-position:position;
+   const pace=ROLL_SPEED*(.55+.45*Math.min(1,Math.max(0,remaining)/28));
+   position+=direction*pace*elapsed;
+   if(position>=max){position=max;direction=-1;notifyEnd();}
+   else if(position<=0){position=0;direction=1;}
+   // Preserve fractional distance across frames; assigning integer scroll positions
+   // avoids browser rounding preventing a slow roll from progressing.
+   node.scrollTop=Math.round(position);
+   schedule();
+  }
+  const observe=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+   visible=entries.some(e=>e.isIntersecting);if(visible)schedule();else cancel();
+  },{threshold:.12});
+  if(observe)observe.observe(node);else{visible=true;schedule();}
+  const interact=()=>{lastInteraction.current=Date.now();position=node.scrollTop;};
+  const visibility=()=>{if(document.hidden||reduced.matches)cancel();else schedule();};
   node.addEventListener('wheel',interact,{passive:true});node.addEventListener('touchstart',interact,{passive:true});node.addEventListener('pointerdown',interact,{passive:true});node.addEventListener('keydown',interact);
-  const advance=()=>{
-   if(!visible||document.hidden||reduced.matches||isHover.current||(window.matchMedia('(hover:hover)').matches&&node.matches(':hover'))||node.contains(document.activeElement)||Date.now()-lastInteraction.current<9000)return;
-   const max=node.scrollHeight-node.clientHeight;
-   if(max<=2){callback.current();return;}
-   if(node.scrollTop>=max-3){callback.current();node.scrollTo({top:0,behavior:'smooth'});return;}
-   const top=node.getBoundingClientRect().top;
-   const padding=parseFloat(getComputedStyle(node).paddingTop)||0;
-   const next=Array.from(node.querySelectorAll<HTMLElement>('.ea-public-comment-card')).map(card=>card.getBoundingClientRect().top-top+node.scrollTop-padding).find(y=>y>node.scrollTop+8);
-   // Long individual replies also progress in view-sized steps rather than jumping past text.
-   const target=Math.min(max,node.scrollTop+node.clientHeight*.82,next??max);
-   node.scrollTo({top:target,behavior:'smooth'});
-  };
-  // A manual scroll to the end counts as reading the thread.
-  const onScroll=()=>{if(node.scrollHeight-node.clientHeight>2&&node.scrollTop>=node.scrollHeight-node.clientHeight-3)callback.current();};
+  const onScroll=()=>{if(node.scrollHeight-node.clientHeight>2&&node.scrollTop>=node.scrollHeight-node.clientHeight-2)notifyEnd();};
   node.addEventListener('scroll',onScroll,{passive:true});
-  const timer=window.setInterval(advance,SCROLL_INTERVAL);
-  return()=>{window.clearInterval(timer);observe?.disconnect();node.removeEventListener('pointerenter',enter);node.removeEventListener('pointerleave',leave);node.removeEventListener('wheel',interact);node.removeEventListener('touchstart',interact);node.removeEventListener('pointerdown',interact);node.removeEventListener('keydown',interact);node.removeEventListener('scroll',onScroll);isHover.current=false;};
- },[scrollable,paused]);
+  document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',visibility);
+  return()=>{cancel();observe?.disconnect();node.removeEventListener('wheel',interact);node.removeEventListener('touchstart',interact);node.removeEventListener('pointerdown',interact);node.removeEventListener('keydown',interact);node.removeEventListener('scroll',onScroll);document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',visibility);};
+ },[scrollable,paused,count]);
  return <div ref={ref} className="ea-reply-viewport" data-scrollable={scrollable?"true":"false"} data-no-swipe="true" tabIndex={scrollable?0:undefined} role={scrollable?"region":undefined} aria-label={scrollable?count+' '+assistLabel:undefined}>{children}</div>;
 }
