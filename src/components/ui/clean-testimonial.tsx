@@ -18,7 +18,7 @@ import {
 import {
   AdminAuthorName,
   AdminAvatar,
-  AdminRoleBadge,
+  CommentRoleBadge,
 } from "@/src/components/ui/AdminIdentityBadge";
 import {
   canAutoplayRun,
@@ -127,30 +127,8 @@ function AvatarThumb({
   );
 }
 
-function VisitorRoleChip({
-  label,
-  compact = false,
-}: {
-  label: string;
-  compact?: boolean;
-}) {
-  return (
-    <span
-      data-testid="visitor-role-badge"
-      className={`font-ea-mono inline-flex shrink-0 items-center rounded-full border border-[var(--border-line)] bg-[var(--bg-page)]/80 font-semibold tracking-[0.08em] text-[var(--text-muted)] uppercase ${
-        compact ? "px-2 py-0.5 text-[9.5px]" : "px-2.5 py-0.5 text-[10px]"
-      }`}
-    >
-      {label}
-    </span>
-  );
-}
-
 function PublicCommentRoleBadge({item,labels}:{item:VisitorComment;labels:CleanTestimonialLabels}) {
-  if(item.isDeleted)return null;
-  if(item.isAdmin)return <AdminRoleBadge label={labels.adminRoleLabel} compact/>;
-  if(item.isModerator)return <span data-testid="moderator-role-badge" className="font-ea-mono inline-flex shrink-0 items-center gap-1 rounded-full border border-teal-500/40 bg-teal-500/10 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-teal-700 dark:text-teal-300"><BadgeCheck size={11} aria-hidden="true"/>Moderator</span>;
-  return <VisitorRoleChip label={labels.visitorRoleLabel} compact/>;
+  return <CommentRoleBadge {...item} adminLabel={labels.adminRoleLabel} visitorLabel={labels.visitorRoleLabel}/>;
 }
 
 function formatCommentTimestamp(
@@ -679,7 +657,7 @@ export function CleanTestimonial({
                 {thread.root.isAdmin && !thread.root.isDeleted ? (
                   <AdminAvatar sizeClass="h-full w-full" alt={authorLabel} />
                 ) : (
-                  <div className="h-full w-full overflow-hidden rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)]">
+                  <div className={"h-full w-full overflow-hidden rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)]"+(thread.root.isModerator&&!thread.root.isDeleted?" ea-moderator-avatar":"")}>
                     <AvatarThumb
                       authorName={authorLabel}
                       avatarUrl={
@@ -859,7 +837,7 @@ export function CleanTestimonial({
                     alt={currentRoot.authorName}
                   />
                 ) : (
-                  <div className="h-11 w-11 shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--bg-surface)] p-0.5 sm:h-12 sm:w-12">
+                  <div className={"h-11 w-11 shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--bg-surface)] p-0.5 sm:h-12 sm:w-12"+(currentRoot.isModerator&&!currentRoot.isDeleted?" ea-moderator-avatar":"")}>
                     <div className="h-full w-full overflow-hidden rounded-full">
                       <AvatarThumb
                         authorName={
@@ -908,7 +886,7 @@ export function CleanTestimonial({
                     ) : currentRoot.isAdmin ? (
                       <><AdminAuthorName name={currentRoot.authorName} className="min-w-0 truncate text-[15.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0,verticalAlign:'middle'}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></>
                     ) : (
-                      <><span className={"min-w-0 truncate"+(currentRoot.isModerator?" ea-moderator-name":"")}>{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label="Verified moderator" title="Verified moderator" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#0d9488" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}</>
+                      <><span className={"min-w-0 truncate"+(currentRoot.isModerator?" ea-moderator-name":"")}>{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label="Verified moderator" title="Verified moderator" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}</>
                     )}
                   </div>
 
@@ -1076,7 +1054,7 @@ export function CleanTestimonial({
                                 alt={reply.authorName}
                               />
                             ) : (
-                              <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)]">
+                              <div className={"h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)]"+(reply.isModerator&&!reply.isDeleted?" ea-moderator-avatar":"")}>
                                 <AvatarThumb
                                   authorName={reply.authorName}
                                   avatarUrl={reply.avatarUrl}
@@ -1104,7 +1082,7 @@ export function CleanTestimonial({
                                   <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[13.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 truncate text-[13.5px] font-bold text-[var(--text-ink)]">
-                                    <span className={reply.isModerator?"ea-moderator-name":undefined}>{reply.authorName}</span>{reply.isModerator&&<span role="img" title="Verified moderator" aria-label="Verified moderator"><BadgeCheck size={15} fill="#0d9488" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
+                                    <span className={reply.isModerator?"ea-moderator-name":undefined}>{reply.authorName}</span>{reply.isModerator&&<span role="img" title="Verified moderator" aria-label="Verified moderator"><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
                                   </span>
                                 )}
 

@@ -1,3 +1,4 @@
+import {CommentRoleBadge,AdminAvatar} from './AdminIdentityBadge';
 import './portfolio-admin.css';
 import './moderator-studio.css';
 import './moderator-identity.css';
@@ -624,7 +625,7 @@ export default function ModeratorPage() {
     }catch{if(mounted.current&&version===sequence.current)setModerationStatus({kind:'error',text:manageCopy[11]});}
     finally{locked.current=false;if(mounted.current)setBusy(false);}
   };
-  const verifiedBadge=(isAdmin:boolean)=> <span className="pc-verified-check ms-exact-verified" role="img" title={isAdmin?'Verified admin':'Verified moderator'} aria-label={isAdmin?'Verified admin':'Verified moderator'}><BadgeCheck size={16} aria-hidden="true" fill={isAdmin?"#168af4":"#0d9488"} stroke="#fff" strokeWidth={2}/></span>;
+  const verifiedBadge=(isAdmin:boolean)=> <span className="pc-verified-check ms-exact-verified" role="img" title={isAdmin?'Verified admin':'Verified moderator'} aria-label={isAdmin?'Verified admin':'Verified moderator'}><BadgeCheck size={16} aria-hidden="true" fill={isAdmin?"#168af4":"#dc2626"} stroke="#fff" strokeWidth={2}/></span>;
   const selectDiscussion = (rootId: string) => {
     setSelectedId(rootId);
     setActionMenu(null);setConfirmDelete(null);setEditTarget(null);setEditDraft('');setModerationStatus(null);
@@ -678,14 +679,14 @@ export default function ModeratorPage() {
     const canManage=!comment.isDeleted&&!comment.isAdmin&&(!moderator||isOwnModeratorComment);
     return (
       <article key={comment.id} className={`moderator-studio-message ${!comment.isDeleted&&comment.isAdmin ? 'ms-owner-message' : moderator ? 'moderator-studio-message-verified' : ''}`}>
-        <StudioAvatar name={comment.authorName} url={comment.avatarUrl ?? (isOwnModeratorComment ? identity?.avatarUrl ?? null : null)} className={'moderator-studio-avatar-sm'+(moderator?' ms-moderator-avatar':'')} />
+        {comment.isAdmin&&!comment.isDeleted?<AdminAvatar sizeClass="moderator-studio-avatar-sm" alt={comment.authorName}/>:<StudioAvatar name={comment.authorName} url={isOwnModeratorComment?identity?.avatarUrl??null:comment.avatarUrl} className={'moderator-studio-avatar-sm'+(moderator?' ms-moderator-avatar ea-moderator-avatar':'')} />}
         <div className="ms-message-body">
           <div className="ms-message-meta">
             <span className={'ms-message-author '+(!comment.isDeleted&&comment.isAdmin?'ea-admin-shimmer-text ms-owner-name':moderator?'ms-moderator-name':'')}>{comment.authorName}</span>
             {!comment.isDeleted && (comment.isAdmin || moderator) && (
               verifiedBadge(comment.isAdmin)
             )}
-            <time dateTime={comment.createdAt} className="ms-message-time">{formatDate(comment.createdAt)}</time>
+            <span className="ea-status-line"><CommentRoleBadge {...comment} adminLabel={reactionCopy.adminRoleLabel} visitorLabel={reactionCopy.visitorRoleLabel}/><time dateTime={comment.createdAt} className="ms-message-time">{formatDate(comment.createdAt)}</time></span>
           </div>
           {comment.replyToAuthor && !comment.isDeleted && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{copy.replyTo} {comment.replyToAuthor}</p>}
           {editTarget===comment.id&&isOwnModeratorComment?<div className="ms-message-edit"><textarea aria-label={manageCopy[1]} rows={3} maxLength={COMMENT_MAX_LENGTH} value={editDraft} onChange={e=>setEditDraft(e.target.value)} className="moderator-studio-input"/><div><button type="button" className="moderator-studio-chip" onClick={()=>{setEditTarget(null);setEditDraft('');}}>{manageCopy[6]}</button><button type="button" disabled={busy||!editDraft.trim()} className="moderator-studio-primary" onClick={()=>void handleManage(comment,'edit')}>{manageCopy[7]}</button></div></div>:<p className="ms-chat-bubble mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>}
@@ -794,7 +795,7 @@ export default function ModeratorPage() {
                       {visibleThreads.map((thread) => (
                         <button type="button" key={thread.root.id} disabled={busy} onClick={() => selectDiscussion(thread.root.id)}
                           aria-pressed={selected?.root.id === thread.root.id} className={"moderator-studio-thread"+(thread.root.isAdmin&&!thread.root.isDeleted?" ms-owner-thread":"")}>
-                          <StudioAvatar name={thread.root.authorName} url={thread.root.avatarUrl} className="moderator-studio-avatar-sm" />
+                          {thread.root.isAdmin&&!thread.root.isDeleted?<AdminAvatar sizeClass="moderator-studio-avatar-sm" alt={thread.root.authorName}/>:<StudioAvatar name={thread.root.authorName} url={thread.root.avatarUrl} className={'moderator-studio-avatar-sm'+(thread.root.isModerator&&!thread.root.isDeleted?' ea-moderator-avatar':'')} />}
                           <span className="min-w-0 flex-1">
                             <span className="ms-thread-name"><span className={'truncate font-bold '+(thread.root.isAdmin&&!thread.root.isDeleted?'ea-admin-shimmer-text ms-owner-name':thread.root.isModerator&&!thread.root.isDeleted?'ea-moderator-name':'')}>{thread.root.authorName}</span>{!thread.root.isDeleted&&(thread.root.isAdmin||thread.root.isModerator)&&verifiedBadge(thread.root.isAdmin)}</span>
                             <span className="ms-thread-preview">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
@@ -806,7 +807,7 @@ export default function ModeratorPage() {
                   </section>
                   <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={21} aria-valuemax={55} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(21,Math.min(55,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?21:55);}}} onDoubleClick={()=>setListWidth(29)}><span/></div>
                   <section ref={conversationRef} aria-label={studioCopy.conversation} className="moderator-studio-conversation">
-                    <div className="ms-conversation-heading">{selected?<><StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className="moderator-studio-avatar-sm"/><div className="min-w-0"><strong className="ms-thread-name"><span className={!selected.root.isDeleted&&selected.root.isModerator?"ea-moderator-name":undefined}>{selected.root.authorName}</span>{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{language==='id'?'Komentar publik':language==='en'?'Public comment':studioCopy.workspace} · {selected.replies.length} {copy.replies.toLowerCase()}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
+                    <div className="ms-conversation-heading">{selected?<>{selected.root.isAdmin&&!selected.root.isDeleted?<AdminAvatar sizeClass="moderator-studio-avatar-sm" alt={selected.root.authorName}/>:<StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className={'moderator-studio-avatar-sm'+(selected.root.isModerator&&!selected.root.isDeleted?' ea-moderator-avatar':'')}/>}<div className="min-w-0"><strong className="ms-thread-name"><span className={!selected.root.isDeleted?(selected.root.isAdmin?'ea-admin-shimmer-text ms-owner-name':selected.root.isModerator?'ea-moderator-name':undefined):undefined}>{selected.root.authorName}</span>{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{language==='id'?'Komentar publik':language==='en'?'Public comment':studioCopy.workspace} · {selected.replies.length} {copy.replies.toLowerCase()}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
                     {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
                       <>
                         <div className="moderator-studio-scroll moderator-studio-message-scroll">

@@ -1,3 +1,4 @@
+@import './moderator-identity.css';
 /* Loaded only by verified-owner workspace. Public portfolio styles untouched. */
 .pa-shell{min-height:100dvh;background:var(--bg-page);color:var(--text-ink);font-family:inherit;--pa-line:var(--border-line);--pa-surface:var(--bg-surface);--pa-muted:var(--text-muted)}
 .pa-shell *{box-sizing:border-box}

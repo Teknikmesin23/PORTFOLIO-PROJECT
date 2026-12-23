@@ -83,3 +83,11 @@ export function AdminRoleBadge({
     </span>
   );
 }
+
+/** The same visible status chip in every public-comment surface. */
+export function CommentRoleBadge({isAdmin,isModerator,isDeleted,adminLabel=ADMIN_ROLE_LABEL,visitorLabel='Visitor'}:{isAdmin?:boolean;isModerator?:boolean;isDeleted?:boolean;adminLabel?:string;visitorLabel?:string}) {
+ if(isDeleted)return null;
+ if(isAdmin)return <AdminRoleBadge label={adminLabel} compact/>;
+ if(isModerator)return <span data-testid="moderator-role-badge" className="font-ea-mono inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-red-700 dark:text-red-300"><BadgeCheck size={11} aria-hidden="true"/>Moderator</span>;
+ return <span data-testid="visitor-role-badge" className="font-ea-mono inline-flex shrink-0 items-center rounded-full border border-[var(--border-line)] bg-[var(--bg-page)]/80 px-2 py-0.5 text-[9.5px] font-semibold tracking-[0.08em] text-[var(--text-muted)] uppercase">{visitorLabel}</span>;
+}
