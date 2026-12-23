@@ -409,3 +409,24 @@
  .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{--reply-avatar-inset:8px;--reply-row-top:7px;}
  .ea-public-replies .ea-public-comment-card>.ea-public-body,.ea-public-replies .ea-public-comment-card>.ea-public-actions{margin-inline-start:41px}
 }
+
+/* Stable physical discussion footprint: the following Spotify section never follows
+   the carousel root, reply expansion, loading, or reply composer dimensions. */
+.ea-public-discussion-stage{--ea-discussion-height:460px;position:relative;block-size:var(--ea-discussion-height);min-width:0;min-block-size:0;isolation:isolate}
+.ea-public-discussion-feed,.ea-public-discussion-stage>[data-testid="comments-loading"]{block-size:100%;min-block-size:0;min-width:0}
+.ea-public-discussion-stage [data-testid="comments-empty-state"]{block-size:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ea-public-discussion-stage .ea-public-comments-wrap{display:flex!important;flex-direction:column;block-size:100%;max-block-size:100%;min-block-size:0;overflow:hidden!important}
+.ea-public-discussion-stage .ea-public-comments-wrap>div:first-child{flex:0 0 auto;min-width:0}
+.ea-public-slide-viewport{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;overflow-anchor:none;overscroll-behavior-y:auto;scroll-padding-block:6px 12px}
+.ea-public-slide-viewport::-webkit-scrollbar,.ea-public-reply-overlay::-webkit-scrollbar{display:none;width:0;height:0}
+.ea-public-slide-viewport:focus-visible{outline:2px solid #168af4;outline-offset:-2px;border-radius:10px}
+.ea-public-discussion-stage[data-compose-open="true"] .ea-public-discussion-feed>.ea-public-comments-wrap{visibility:hidden}
+.ea-public-reply-overlay{position:absolute;inset:0;z-index:2;overflow:auto;scrollbar-width:none;-ms-overflow-style:none;background:var(--bg-page);border-radius:24px;overscroll-behavior:contain}
+.ea-public-reply-overlay>form{margin:0!important;min-block-size:100%;box-sizing:border-box}
+@media(max-width:900px){.ea-public-discussion-stage{--ea-discussion-height:490px}}
+@media(max-width:640px){.ea-public-discussion-stage{--ea-discussion-height:480px}.ea-public-reply-overlay{border-radius:20px}}
+
+/* Both identity guide lines share a subtle translucent tone. */
+.ea-public-comments-wrap{--ea-profile-rail:color-mix(in srgb,var(--border-line) 80%,transparent)}
+.ea-public-comment-card:not([data-testid^="comment-reply-"])>.ea-public-identity>div:last-child{border-inline-start-color:var(--ea-profile-rail)!important}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="true"]::before{background:var(--ea-profile-rail);opacity:1}

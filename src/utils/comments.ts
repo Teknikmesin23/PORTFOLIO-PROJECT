@@ -1,4 +1,39 @@
-export const COMMENT_MAX_LENGTH = 1000;
+export const COMMENT_MAX_LENGTH = 4000;
+export const COMMENT_MAX_WORDS = 150;
+export const STAFF_COMMENT_MAX_WORDS = 300;
+/** Word ends preserve exact punctuation, spelling and original content. */
+function commentWordEnds(value:string):number[]{
+  const ends:number[]=[];
+  const segmenter=typeof Intl.Segmenter==='function'&&/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(value)?new Intl.Segmenter(undefined,{granularity:'word'}):null;
+  for(const match of value.matchAll(/\S+/gu)){
+    const part=match[0],offset=match.index!;
+    if(segmenter&&/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(part)){
+      const words=Array.from(segmenter.segment(part)).filter(x=>x.isWordLike);
+      if(words.length){words.forEach(word=>ends.push(offset+word.index+word.segment.length));continue;}
+    }
+    ends.push(offset+part.length);
+  }
+  return ends;
+}
+export function countCommentWords(value:string):number{return commentWordEnds(value).length;}
+/** Clip excessive pasted words without deleting valid text already present around an insertion. */
+export function limitCommentWords(next:string,previous='',maxWords=COMMENT_MAX_WORDS):string{
+  const ends=commentWordEnds(next);
+  if(ends.length<=maxWords)return next;
+  if(previous&&countCommentWords(previous)<=maxWords){
+    let start=0;while(start<previous.length&&start<next.length&&previous[start]===next[start])start++;
+    let suffix=0;while(suffix<previous.length-start&&suffix<next.length-start&&previous[previous.length-1-suffix]===next[next.length-1-suffix])suffix++;
+    if(suffix>0){
+      if(countCommentWords(previous)>=maxWords && start+suffix===previous.length)return previous;
+      const prefix=next.slice(0,start),tail=next.slice(next.length-suffix),added=Array.from(next.slice(start,next.length-suffix));
+      let lo=0,hi=added.length;
+      while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(countCommentWords(prefix+added.slice(0,mid).join('')+tail )<=maxWords)lo=mid;else hi=mid-1;}
+      const candidate=prefix+added.slice(0,lo).join('')+tail;
+      if(countCommentWords(candidate )<=maxWords)return candidate;
+    }
+  }
+  return next.slice(0,ends[maxWords-1]);
+}
 export const AUTHOR_NAME_MAX_LENGTH = 80;
 export const DELETE_WINDOW_MS = 30_000;
 export const AVATAR_MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -62,7 +97,7 @@ export interface CommentThread {
 
 export interface CommentValidationErrors {
   authorName?: 'required' | 'too_long';
-  message?: 'required' | 'too_long';
+  message?: 'required' | 'too_long' | 'too_many_words';
 }
 
 export interface CommentOwnershipRecord {
@@ -168,7 +203,8 @@ export function getInitialsHueClass(name: string): string {
 export function validateCommentInput(
   authorName: string,
   message: string,
-  maxLength = COMMENT_MAX_LENGTH
+  maxLength = COMMENT_MAX_LENGTH,
+  maxWords = COMMENT_MAX_WORDS
 ): CommentValidationErrors {
   const errors: CommentValidationErrors = {};
   const trimmedName = authorName.trim();
@@ -180,6 +216,8 @@ export function validateCommentInput(
 
   if (!message.trim()) {
     errors.message = 'required';
+  } else if (countCommentWords(message) > maxWords) {
+    errors.message = 'too_many_words';
   } else if (message.length > maxLength) {
     errors.message = 'too_long';
   }

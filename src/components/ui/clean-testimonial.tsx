@@ -242,6 +242,7 @@ export function CleanTestimonial({
   pauseAutoAdvance = false,
 }: CleanTestimonialProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const slideViewportRef=useRef<HTMLDivElement|null>(null);
   const avatarStripRef=useRef<HTMLDivElement|null>(null);
   const swipeRef = useRef<{
     id: number | null;
@@ -384,6 +385,15 @@ export function CleanTestimonial({
   const moreReplyLabel=(n:number)=>ui.count('viewMore',n);
   const hideReplyLabel=ui.t('hideReplies');
   useEffect(()=>{setExpandedReplyRoot(null);setShowAllReplies(false);},[currentRoot?.id]);
+  useEffect(()=>{
+    const viewport=slideViewportRef.current;if(!viewport)return;
+    const frame=requestAnimationFrame(()=>{
+      if(!repliesExpanded){viewport.scrollTop=0;return;}
+      const tray=viewport.querySelector('.ea-public-replies');
+      if(tray)viewport.scrollTo({top:Math.max(0,tray.getBoundingClientRect().top-viewport.getBoundingClientRect().top+viewport.scrollTop-6),behavior:prefersReducedMotion?'auto':'smooth'});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[repliesExpanded,currentRoot?.id,prefersReducedMotion]);
 
   const readDurationMs = useMemo(
     () => (currentRoot ? computeCommentReadDurationMs(currentRoot) : 3000),
@@ -845,7 +855,7 @@ export function CleanTestimonial({
       </div>
 
       {/* Animated Slide Body (strictly transform + opacity, zero blur animation, stable min-height) */}
-      <div className="min-w-0">
+      <div ref={slideViewportRef} className="ea-public-slide-viewport min-w-0" tabIndex={0}>
         <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
           <motion.div
             key={currentRoot.id}

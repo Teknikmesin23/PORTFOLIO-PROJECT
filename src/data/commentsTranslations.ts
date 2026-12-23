@@ -167,7 +167,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorNameRequired: 'Nama tampilan wajib diisi.',
     errorNameTooLong: 'Nama tampilan maksimal 80 karakter.',
     errorMessageRequired: 'Isi komentar wajib diisi.',
-    errorMessageTooLong: 'Isi komentar maksimal 1.000 karakter.',
+    errorMessageTooLong: 'Isi komentar maksimal 4.000 karakter.',
     errorSubmitFailed:
       'Komentar gagal dikirim ke server. Isian kamu tetap aman — silakan coba lagi.',
     errorDeleteFailed:
@@ -301,7 +301,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorNameRequired: 'Display name is required.',
     errorNameTooLong: 'Display name must be 80 characters or fewer.',
     errorMessageRequired: 'Comment text is required.',
-    errorMessageTooLong: 'Comment cannot exceed 1,000 characters.',
+    errorMessageTooLong: 'Comment cannot exceed 4,000 characters.',
     errorSubmitFailed:
       'Could not send comment. Your input is preserved — please try again.',
     errorDeleteFailed:
@@ -435,7 +435,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorNameRequired: '请填写显示名称。',
     errorNameTooLong: '显示名称最多 80 个字符。',
     errorMessageRequired: '请填写留言内容。',
-    errorMessageTooLong: '留言内容不能超过 1,000 个字符。',
+    errorMessageTooLong: '留言内容不能超过 4,000 个字符。',
     errorSubmitFailed: '发送失败，您的表单内容已保留，请重试。',
     errorDeleteFailed: '无法删除留言（已超时或浏览器配置不匹配）。',
     errorLoadFailed: '无法加载访客留言。',
@@ -566,7 +566,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorNameRequired: '表示名を入力してください。',
     errorNameTooLong: '表示名は80文字以内で入力してください。',
     errorMessageRequired: 'コメント内容を入力してください。',
-    errorMessageTooLong: 'コメントは1,000文字以内で入力してください。',
+    errorMessageTooLong: 'コメントは4,000文字以内で入力してください。',
     errorSubmitFailed: '送信に失敗しました。入力内容は保持されていますので再度お試しください。',
     errorDeleteFailed: '削除期限が過ぎているか、送信したブラウザと一致しないため削除できません。',
     errorLoadFailed: 'コメントの読み込みに失敗しました。',
@@ -697,7 +697,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorNameRequired: '표시 이름을 입력해주세요.',
     errorNameTooLong: '표시 이름은 80자 이하로 입력해주세요.',
     errorMessageRequired: '댓글 내용을 입력해주세요.',
-    errorMessageTooLong: '댓글은 1,000자를 초과할 수 없습니다.',
+    errorMessageTooLong: '댓글은 4,000자를 초과할 수 없습니다.',
     errorSubmitFailed: '전송에 실패했습니다. 입력 내용은 유지되었으니 다시 시도해주세요.',
     errorDeleteFailed: '삭제 가능 시간이 지났거나 작성한 브라우저 프로필과 다릅니다.',
     errorLoadFailed: '댓글을 불러오지 못했습니다.',
@@ -828,7 +828,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorNameRequired: 'Укажите отображаемое имя.',
     errorNameTooLong: 'Имя не должно превышать 80 символов.',
     errorMessageRequired: 'Введите текст комментария.',
-    errorMessageTooLong: 'Комментарий не должен превышать 1 000 символов.',
+    errorMessageTooLong: 'Комментарий не должен превышать 4 000 символов.',
     errorSubmitFailed:
       'Не удалось отправить комментарий. Ваши данные сохранены — попробуйте ещё раз.',
     errorDeleteFailed:

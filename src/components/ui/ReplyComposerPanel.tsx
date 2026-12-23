@@ -16,6 +16,10 @@ import type { CommentsLocalePack } from '@/src/data/commentsTranslations';
 import {
   ADMIN_DISPLAY_NAME,
   COMMENT_MAX_LENGTH,
+  COMMENT_MAX_WORDS,
+  STAFF_COMMENT_MAX_WORDS,
+  countCommentWords,
+  limitCommentWords,
   insertEmojiAtCursor,
   validateCommentInput,
   type CommentValidationErrors,
@@ -54,6 +58,7 @@ export default function ReplyComposerPanel({
 }: ReplyComposerPanelProps) {
   const {language}=useLocale();
   const ui=getCommentUi(language);
+  const wordLimit=isAdminVerified?STAFF_COMMENT_MAX_WORDS:COMMENT_MAX_WORDS;
   const [name, setName] = useState(initialName);
   const [body, setBody] = useState('');
   const [errors, setErrors] = useState<CommentValidationErrors>({});
@@ -83,18 +88,19 @@ export default function ReplyComposerPanel({
       return;
     }
 
-    setBody(result.value);
+    const limited=limitCommentWords(result.value,body,wordLimit);
+    setBody(limited);
     if (errors.message) {
       setErrors((prev) => ({ ...prev, message: undefined }));
     }
-    selectionRef.current = { start: result.caretPos, end: result.caretPos };
+    selectionRef.current = { start: Math.min(result.caretPos,limited.length), end: Math.min(result.caretPos,limited.length) };
     setEmojiOpen(false);
 
     window.requestAnimationFrame(() => {
       const target = bodyRef.current;
       if (!target) return;
       target.focus();
-      target.setSelectionRange(result.caretPos, result.caretPos);
+      target.setSelectionRange(Math.min(result.caretPos,limited.length), Math.min(result.caretPos,limited.length));
     });
   };
 
@@ -102,7 +108,7 @@ export default function ReplyComposerPanel({
     e.preventDefault();
     if (isSubmitting) return;
     const effectiveName = isAdminVerified ? ADMIN_DISPLAY_NAME : name;
-    const validation = validateCommentInput(effectiveName, body, COMMENT_MAX_LENGTH);
+    const validation = validateCommentInput(effectiveName, body, COMMENT_MAX_LENGTH,wordLimit);
     setErrors(validation);
     if (Object.keys(validation).length > 0) return;
     const ok = await onSubmit(effectiveName, body);
@@ -213,15 +219,17 @@ export default function ReplyComposerPanel({
             onKeyUp={syncSelection}
             onClick={syncSelection}
             onChange={(e) => {
-              setBody(e.target.value);
+              const value=(e.nativeEvent as InputEvent).isComposing?e.target.value:limitCommentWords(e.target.value,body,wordLimit);
+              setBody(value);
               selectionRef.current = {
-                start: e.target.selectionStart ?? e.target.value.length,
-                end: e.target.selectionEnd ?? e.target.value.length,
+                start: Math.min(e.target.selectionStart ?? value.length,value.length),
+                end: Math.min(e.target.selectionEnd ?? value.length,value.length),
               };
               if (errors.message) {
                 setErrors((prev) => ({ ...prev, message: undefined }));
               }
             }}
+            onCompositionEnd={e=>setBody(limitCommentWords(e.currentTarget.value,'',wordLimit))}
             placeholder={copy.replyPlaceholder}
             aria-label={copy.replyPlaceholder}
             className="font-ea-sans w-full resize-none bg-transparent px-3.5 pt-2.5 pb-1.5 text-[14px] leading-[1.55] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:outline-none"
@@ -264,7 +272,8 @@ export default function ReplyComposerPanel({
               </PopoverPrimitive.Portal>
             </PopoverPrimitive.Root>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <span data-testid="reply-word-counter" className={`font-ea-mono text-[11px] tabular-nums ${countCommentWords(body)>wordLimit?'text-[var(--accent)]':'text-[var(--text-muted)]'}`}>{countCommentWords(body)} / {wordLimit} {ui.t('words')}</span>
               <button
                 type="button"
                 onClick={onCancel}
@@ -275,7 +284,7 @@ export default function ReplyComposerPanel({
               <button
                 type="submit"
                 data-testid="reply-submit-btn"
-                disabled={isSubmitting}
+                disabled={isSubmitting || countCommentWords(body)>wordLimit}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-4 py-1.5 text-[11.5px] font-semibold text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:opacity-60"
               >
                 {isSubmitting ? (
@@ -291,7 +300,9 @@ export default function ReplyComposerPanel({
 
         {errors.message && (
           <p role="alert" className="text-[11.5px] font-medium text-[var(--accent)]">
-            {errors.message === 'too_long'
+            {errors.message==='too_many_words'||countCommentWords(body)>wordLimit
+              ? ui.count('wordLimitError',wordLimit)
+              : errors.message === 'too_long'
               ? copy.errorMessageTooLong
               : copy.errorMessageRequired}
           </p>
