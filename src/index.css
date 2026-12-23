@@ -1162,3 +1162,25 @@ textarea[data-testid="reply-body-input"]:is(:placeholder-shown,[data-ea-chat-pla
  border:0!important;box-shadow:none!important;
 }
 .pa-shell .pa-dashboard-avatar{border:1.5px solid var(--ea-profile-admin)!important}
+
+/* Hide only the scrollbar chrome everywhere; do not modify any overflow or scroll behavior. */
+html, body, body * {
+ scrollbar-width: none !important;
+ -ms-overflow-style: none !important;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar, body *::-webkit-scrollbar {
+ display: none !important;
+ width: 0 !important;
+ height: 0 !important;
+}
+.ea-country-dropdown.liquid-glass-card {
+ background: linear-gradient(155deg,var(--bg-elevated) 0%,var(--bg-surface) 66%,var(--bg-page) 100%) !important;
+ border: 1px solid var(--border-line) !important;
+ box-shadow: inset 0 1px 0 color-mix(in srgb,var(--bg-elevated) 85%,transparent),0 18px 42px -16px #0005 !important;
+ isolation: isolate;
+}
+.ea-country-dropdown .ea-country-list { overscroll-behavior-y: contain; }
+.ea-country-flag {
+ display: inline-block; width: 23px; height: 17px; flex: 0 0 23px;
+ object-fit: contain; border-radius: 3px; box-shadow: 0 0 0 1px var(--border-line);
+}
