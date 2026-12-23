@@ -1126,3 +1126,29 @@ body {
 
 
 
+
+/* A gentle, color-only placeholder accent for every comment and chat composer. */
+@property --ea-chat-placeholder-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7c8591;
+}
+@keyframes ea-chat-placeholder-breathe {
+  0%, 100% { --ea-chat-placeholder-color: color-mix(in srgb, var(--text-muted) 90%, var(--text-ink)); }
+  50% { --ea-chat-placeholder-color: color-mix(in srgb, var(--text-muted) 60%, #168af4); }
+}
+:is(#comments textarea[placeholder], textarea[data-testid="reply-body-input"], #pc-owner-message, #moderator-reply-input, .pr-multimedia .pr-input-wrap textarea) {
+  --ea-chat-placeholder-color: color-mix(in srgb, var(--text-muted) 90%, var(--text-ink));
+}
+:is(#comments textarea[placeholder], textarea[data-testid="reply-body-input"], #pc-owner-message, #moderator-reply-input, .pr-multimedia .pr-input-wrap textarea):placeholder-shown:not(:focus):not(:disabled) {
+  animation: ea-chat-placeholder-breathe 4.8s ease-in-out infinite;
+}
+:is(#comments textarea[placeholder], textarea[data-testid="reply-body-input"], #pc-owner-message, #moderator-reply-input, .pr-multimedia .pr-input-wrap textarea)::placeholder {
+  color: var(--ea-chat-placeholder-color, var(--text-muted)) !important;
+  opacity: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#comments textarea[placeholder], textarea[data-testid="reply-body-input"], #pc-owner-message, #moderator-reply-input, .pr-multimedia .pr-input-wrap textarea) {
+    animation: none !important;
+  }
+}
