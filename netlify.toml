@@ -81,24 +81,28 @@
 [[headers]]
   for = "/admin"
   [headers.values]
+    Permissions-Policy = "camera=(), microphone=(self), payment=()"
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
 [[headers]]
   for = "/admin/*"
   [headers.values]
+    Permissions-Policy = "camera=(), microphone=(self), payment=()"
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
 [[headers]]
   for = "/moderator"
   [headers.values]
+    Permissions-Policy = "camera=(), microphone=(self), payment=()"
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
 [[headers]]
   for = "/moderator/*"
   [headers.values]
+    Permissions-Policy = "camera=(), microphone=(self), payment=()"
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
