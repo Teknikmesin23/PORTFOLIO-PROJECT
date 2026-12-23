@@ -289,54 +289,48 @@
  .ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button{width:36px!important;height:36px!important;flex-basis:36px}
 }
 
-/* Flat public comments section, from composer to statistics to discussion. */
-#comments .comments-liquid-glass-frame:has(>.liquid-glass-chrome),
-#comments [data-testid="comments-summary-bar"],
-#comments [data-testid="reply-composer-form"],
-#comments [data-testid="comments-loading"]{
- border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;
-}
-#comments .comments-liquid-glass-frame:has(>.liquid-glass-chrome)>.liquid-glass-chrome,
-#comments [data-testid="reply-composer-form"]>.liquid-glass-chrome{
- background:transparent!important;box-shadow:none!important;border:0!important;
- border-bottom:1px solid var(--border-line)!important;padding:0 0 11px!important;
-}
-#comments .comments-liquid-glass-frame:has(>.liquid-glass-chrome)>.liquid-glass-chrome>div:first-child{display:none}
-#comments .comments-liquid-glass-frame:has(>.liquid-glass-chrome)>.liquid-glass-chrome>h3{
- font-size:16px;font-weight:700;letter-spacing:-.015em;
-}
-#comments .comments-liquid-glass-frame:has(>.liquid-glass-chrome)>div:nth-child(2){padding:16px 0 0!important}
-#comments [data-testid="comments-summary-bar"]{
- padding:15px 0!important;border-top:1px solid var(--border-line)!important;border-bottom:1px solid var(--border-line)!important;
-}
-#comments [data-testid="comment-name-input"],#comments [data-testid="reply-name-input"],
-#comments .liquid-glass-well:has(>#visitor-comment-body),#comments .liquid-glass-well:has(>textarea[data-testid="reply-body-input"]){
- background:var(--bg-surface)!important;border:1px solid var(--border-line)!important;box-shadow:none!important;border-radius:13px!important;
-}
-#comments .liquid-glass-well:has(>#visitor-comment-body)>div:last-child,
-#comments .liquid-glass-well:has(>textarea[data-testid="reply-body-input"])>div:last-child{
- background:transparent!important;border-top:1px solid var(--border-line)!important;padding:7px 10px!important;
-}
-#comments [data-testid="comment-emoji-trigger"],#comments [data-testid="reply-emoji-trigger"]{
- background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px!important;
- padding-inline:6px!important;
-}
-#comments [data-testid="comment-emoji-trigger"] svg,#comments [data-testid="reply-emoji-trigger"] svg{color:var(--text-muted)}
-#comments [data-testid="comment-emoji-trigger"]:hover svg,#comments [data-testid="reply-emoji-trigger"]:hover svg{color:var(--accent)}
-#comments [data-testid="comment-submit-btn"],#comments [data-testid="reply-submit-btn"]{min-height:36px;box-shadow:none!important}
-#comments #visitor-comment-body{height:108px!important}
-#comments #visitor-comment-body:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:42px!important}
-#comments [data-testid="reply-composer-form"]{padding-top:8px}
-@media(max-width:640px){
- #comments .comments-liquid-glass-frame:has(>.liquid-glass-chrome)>.liquid-glass-chrome>h3{font-size:15px}
- #comments [data-testid="comments-summary-bar"]{padding:12px 0!important}
- #comments #visitor-comment-body:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:31px!important}
-}
-
 /* All rendered replies share one straight left edge; target attribution still links to the parent. */
 .ea-public-replies [data-testid^="comment-replies-group"]{
  --reply-inset:0px!important;padding-inline-start:0!important;
 }
 .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{
  --reply-extra:0px!important;margin-inline-start:0!important;width:100%!important;max-width:100%!important;
+}
+
+/* One refined glass card, with TikTok-style collapsible replies inside. */
+.ea-public-comments-wrap{
+ background:linear-gradient(160deg,var(--bg-surface),var(--bg-page))!important;
+ border:1px solid var(--border-line)!important;border-radius:24px!important;
+ box-shadow:0 14px 34px -26px #0006,inset 0 1px 0 #fff4!important;
+ padding:18px 22px!important;
+}
+.ea-public-comments-wrap[data-admin-card="true"]{
+ background:linear-gradient(145deg,#f8fbff,#f0f7fd)!important;border-color:#c6dced!important;
+}
+.dark .ea-public-comments-wrap[data-admin-card="true"],[data-theme="dark"] .ea-public-comments-wrap[data-admin-card="true"]{
+ background:linear-gradient(145deg,#243246,#202b39)!important;border-color:#3e556d!important;
+}
+.ea-public-comment-card:not([data-testid^="comment-reply-"]){
+ padding:10px 8px 13px;border-bottom:1px solid var(--border-line)!important;
+}
+.ea-public-replies{margin:0 0 0 8px}
+.ea-public-replies [data-testid^="comment-replies-group"]{padding-inline-start:12px!important}
+.ea-replies-toggle{
+ display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 6px;
+ color:var(--text-muted);background:transparent;border:0;font-size:12.5px;font-weight:600;line-height:1.4;
+ text-decoration:none;cursor:pointer;max-width:100%;text-align:left;
+}
+.ea-replies-toggle:hover{color:var(--text-ink)}
+.ea-replies-toggle:focus-visible{outline:2px solid #168af4;outline-offset:2px;border-radius:6px}
+.ea-replies-dash{width:23px;height:1px;flex:0 0 23px;background:var(--border-line)}
+.ea-replies-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:4px 0 0 8px}
+.ea-public-replies>.ea-replies-toggle{margin:3px 0 0 8px}
+.ea-reply-viewport[data-scrollable="true"]{scroll-behavior:smooth!important}
+@media(prefers-reduced-motion:reduce){.ea-reply-viewport[data-scrollable="true"]{scroll-behavior:auto!important}}
+@media(max-width:640px){
+ .ea-public-comments-wrap{padding:12px 13px!important;border-radius:20px!important}
+ .ea-public-comment-card:not([data-testid^="comment-reply-"]){padding:8px 3px 11px}
+ .ea-public-replies{margin-inline-start:1px}
+ .ea-public-replies [data-testid^="comment-replies-group"]{padding-inline-start:7px!important}
+ .ea-replies-controls,.ea-public-replies>.ea-replies-toggle{margin-inline-start:1px}
 }
