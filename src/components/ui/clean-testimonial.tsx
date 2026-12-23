@@ -1,3 +1,4 @@
+import {orderPublicReplyTree} from "@/src/utils/commentReplyTree";
 import './public-comment-cards.css';
 "use client";
 import "./moderator-identity.css";
@@ -1009,7 +1010,7 @@ export function CleanTestimonial({
                   data-testid={`comment-replies-group-${currentRoot.id}`}
                   className="space-y-3"
                 >
-                  {currentReplies.map((reply) => {
+                  {orderPublicReplyTree(currentRoot,currentReplies).map(({reply,depth}) => {
                     const replyTimestamp = formatCommentTimestamp(
                       reply.createdAt,
                       locale,
@@ -1027,6 +1028,8 @@ export function CleanTestimonial({
                         key={reply.id}
                         data-testid={`comment-reply-${reply.id}`}
                         data-admin-reply={reply.isAdmin ? "true" : "false"}
+                        data-reply-depth={depth}
+                        style={{"--reply-depth":Math.min(depth,3)} as React.CSSProperties}
                         className="ea-public-comment-card" data-comment-role={reply.isDeleted?"visitor":reply.isAdmin?"admin":reply.isModerator?"moderator":"visitor"}
                       >
                         <div className="flex items-start justify-between gap-2.5">

@@ -186,7 +186,7 @@ export async function fetchVisitorComments(): Promise<VisitorComment[]> {
   }
 
   if(!moderatorColumnMissing){
-    const {rows,error}=await fetchAllCommentPages((from,to)=>client.from(COMMENTS_TABLE).select('id, parent_id, reply_to_author, is_deleted, is_admin, is_moderator, is_pinned, pinned_at, author_name, message, avatar_url, reactions, created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to));
+    const {rows,error}=await fetchAllCommentPages((from,to)=>client.from(COMMENTS_TABLE).select('id, parent_id, reply_to_author, reply_target_id, is_deleted, is_admin, is_moderator, is_pinned, pinned_at, author_name, message, avatar_url, reactions, created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to));
     if(!error)return rows.map(row=>normalizeCommentRecord(row as CommentRow));
     if(!isMissingColumnError(error))throw new Error(error.message??'Failed to fetch comments');
     moderatorColumnMissing=true;

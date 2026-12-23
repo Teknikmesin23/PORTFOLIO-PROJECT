@@ -130,3 +130,18 @@
  font-size:12.5px!important;font-weight:550;white-space:nowrap;
 }
 .ea-public-actions button.ea-public-reply-icon>span{line-height:1.2}
+
+/* Replies to replies become a visible branch at the correct depth. */
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{
+ margin-inline-start:calc(var(--reply-depth,0) * 28px)!important;
+ min-width:0;
+}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not([data-reply-depth="0"])::before{
+ inset-inline-start:-24px;width:18px;top:-13px;height:41px;
+}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not([data-reply-depth="0"])::after{inset-inline-start:-13px}
+@media(max-width:640px){
+ .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{margin-inline-start:calc(var(--reply-depth,0) * 12px)!important}
+ .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not([data-reply-depth="0"])::before{inset-inline-start:-17px;width:12px;height:35px;top:-11px}
+ .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not([data-reply-depth="0"])::after{inset-inline-start:-11px;top:20px}
+}

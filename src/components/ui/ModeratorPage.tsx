@@ -99,7 +99,7 @@ type PublicCommentRow = CommentRow & { is_moderator?: boolean | null };
 type ModeratorIdentity = { displayName: string; avatarUrl: string | null; userId: string };
 type MessageKey = 'loginFailed' | 'unauthorized' | 'loadFailed' | 'replyFailed';
 
-const PUBLIC_COLUMNS = 'id,parent_id,reply_to_author,is_deleted,is_admin,is_moderator,is_pinned,pinned_at,author_name,message,avatar_url,created_at';
+const PUBLIC_COLUMNS = 'id,parent_id,reply_to_author,reply_target_id,is_deleted,is_admin,is_moderator,is_pinned,pinned_at,author_name,message,avatar_url,created_at';
 
 function createModeratorClient(): SupabaseClient | null {
   const url = String(import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');

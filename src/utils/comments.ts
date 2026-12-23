@@ -25,6 +25,7 @@ export interface VisitorComment {
   id: string;
   parentId: string | null;
   replyToAuthor: string | null;
+  replyTargetId?: string | null;
   isDeleted: boolean;
   isAdmin: boolean;
   isModerator?: boolean;
@@ -41,6 +42,7 @@ export interface CommentRow {
   id: string;
   parent_id?: string | null;
   reply_to_author?: string | null;
+  reply_target_id?: string | null;
   is_deleted?: boolean | null;
   is_admin?: boolean | null;
   is_moderator?: boolean | null;
@@ -444,6 +446,7 @@ export function normalizeCommentRecord(row: CommentRow): VisitorComment {
   return {
     id: String(row.id),
     parentId: row.parent_id ? String(row.parent_id) : null,
+    replyTargetId: row.reply_target_id ? String(row.reply_target_id) : null,
     replyToAuthor: row.reply_to_author ? String(row.reply_to_author).trim() || null : null,
     isDeleted,
     isAdmin,
