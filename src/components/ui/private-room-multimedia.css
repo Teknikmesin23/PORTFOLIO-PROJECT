@@ -92,3 +92,111 @@
 .pr-history-notice{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 12px 0;padding:8px 10px;border:1px solid #0d948833;border-radius:10px;background:#0d94880b;color:var(--text-ink);font-size:11px;line-height:1.4}
 .pr-history-notice .pr-history{padding:5px 9px}
 @media(max-width:900px){.pr-clear-trigger span{display:none}.pr-clear-trigger{width:30px!important;padding:0!important}}
+
+/* Refined, shared Liquid Glass messenger chrome. */
+.pr-multimedia.private-studio-room{
+ border-radius:20px;isolation:isolate;
+ background:var(--bg-page);box-shadow:0 12px 40px -30px #0005,inset 0 1px 0 #fff7;
+}
+.pr-multimedia .pr-header{
+ min-height:64px;padding:10px 15px;gap:11px;
+ background:linear-gradient(150deg,color-mix(in srgb,var(--bg-surface) 93%,white),var(--bg-muted));
+ border-bottom:1px solid color-mix(in srgb,var(--border-line) 76%,transparent);
+}
+.pr-multimedia .pr-header>.pr-peer{flex:1;min-width:0;display:grid;gap:2px}
+.pr-multimedia .pr-header>.pr-header-actions{display:flex;flex:0 0 auto;align-items:center;gap:5px;min-width:0}
+.pr-header>.pr-avatar{width:42px;height:42px;flex-basis:42px;box-shadow:0 2px 8px -5px #0005}
+.pr-multimedia .pr-header strong{font-size:15px!important;letter-spacing:-.025em}
+.pr-multimedia .pr-header small{font-size:10.5px!important;margin-top:0;opacity:.86}
+.pr-multimedia .private-room-active{background:none!important;border:0!important;box-shadow:none!important;padding:4px 6px;margin-right:3px;font-size:10px;letter-spacing:.01em}
+.pr-multimedia .private-room-active>span{width:6px;height:6px;box-shadow:0 0 0 3px #0d948815}
+.pr-multimedia .pr-header-actions .pr-icon-btn,.pr-multimedia .pr-clear-trigger{
+ width:34px!important;height:34px!important;min-width:34px;padding:0!important;border-radius:12px;
+ border:1px solid var(--border-line);background:var(--pa-glass-control,var(--bg-surface));
+ box-shadow:0 2px 7px -5px #0005,inset 0 1px 0 #fff5;
+}
+.pr-multimedia .pr-clear-trigger{color:#c73532!important;margin-left:2px}
+.pr-multimedia .pr-clear-trigger:hover:not(:disabled){background:#dc262610;border-color:#dc262650}
+.pr-multimedia .pr-feed{
+ padding:18px clamp(16px,3vw,42px);gap:13px;
+ background:radial-gradient(ellipse at 10% 0%,#93c5fd0b,transparent 47%),radial-gradient(ellipse at 100% 100%,#a5b4fc0b,transparent 55%),var(--bg-page);
+}
+.pr-multimedia .pr-date{font-size:10px;letter-spacing:.015em;margin:8px 0 4px}
+.pr-multimedia .pr-date span{padding:5px 11px;border:0;box-shadow:none;background:color-mix(in srgb,var(--bg-muted) 82%,transparent)}
+.pr-multimedia .pr-message{max-width:min(84%,740px);gap:9px}
+.pr-multimedia .pr-message .pr-avatar{width:34px;height:34px;flex:0 0 34px}
+.pr-multimedia .pr-message-content{max-width:calc(100% - 43px)}
+.pr-multimedia .private-room-author{gap:5px;margin:0 2px 5px}
+.pr-multimedia .private-room-author>strong{font-size:12.5px;letter-spacing:-.01em}
+.pr-multimedia .private-room-author time{font-size:10.5px;opacity:.8}
+.pr-multimedia .pr-message .pr-bubble{
+ background:linear-gradient(155deg,var(--bg-surface),color-mix(in srgb,var(--bg-muted) 52%,var(--bg-surface)));
+ border:1px solid var(--border-line);border-radius:17px 17px 17px 6px;
+ padding:10px 14px;box-shadow:0 4px 12px -10px #0006,inset 0 1px 0 #fff5;
+}
+.pr-multimedia .pr-message.is-mine .pr-bubble{
+ background:linear-gradient(145deg,#edf6ff,#dcecff);
+ border-color:#98c6f2;border-radius:17px 17px 6px 17px;
+}
+.dark .pr-multimedia .pr-message.is-mine .pr-bubble,[data-theme="dark"] .pr-multimedia .pr-message.is-mine .pr-bubble{
+ background:linear-gradient(145deg,#253b58,#1e3049);border-color:#42668c;
+}
+.pr-multimedia .pr-bubble>p{font-size:13.5px;line-height:1.55}
+.pr-multimedia .pr-attachment{gap:9px}
+.pr-multimedia .pr-file-icon{border-radius:12px;background:color-mix(in srgb,var(--bg-surface) 80%,transparent)}
+.pr-multimedia .pr-photo,.pr-multimedia .pr-video{border-radius:13px}
+.pr-multimedia .pr-composer{
+ padding:10px 13px 12px;gap:8px;background:linear-gradient(160deg,var(--bg-surface),var(--bg-muted));
+ border-top:1px solid var(--border-line);box-shadow:0 -9px 24px -24px #0008;
+}
+.pr-multimedia .pr-composer-row{gap:8px;align-items:flex-end}
+.pr-multimedia .pr-attachment-tools{
+ display:flex;align-items:center;gap:2px;flex:none;padding:3px;border:1px solid var(--border-line);
+ border-radius:16px;background:var(--pa-glass-control,var(--bg-surface));
+}
+.pr-multimedia .pr-attachment-tools .pr-icon-btn{width:31px!important;height:31px!important;margin:0;border-radius:12px}
+.pr-multimedia .pr-input-wrap{
+ min-height:40px;padding:4px 5px 4px 12px;border-radius:19px;
+ background:var(--bg-surface);box-shadow:inset 0 1px 4px #0000000a;
+}
+.pr-multimedia .pr-input-wrap:focus-within{border-color:#65a8f0;box-shadow:0 0 0 3px #168af412}
+.pr-multimedia .pr-input-wrap textarea{font-size:13.5px;min-height:30px!important;max-height:120px;}
+.pr-multimedia .pr-mic{width:36px!important;height:36px!important;margin:0 0 2px;border-radius:13px;border:1px solid var(--border-line);background:var(--pa-glass-control,var(--bg-surface))}
+.pr-multimedia .pr-send.private-room-send{width:40px;height:40px;flex-basis:40px;background:linear-gradient(155deg,#369cff,#0b73dc);border-color:#0876dd;box-shadow:inset 0 1px 0 #fff5,0 5px 12px -6px #168af488}
+.pr-multimedia .pr-send:disabled{opacity:.37;box-shadow:none}
+.pr-multimedia .pr-history-notice{align-self:center;max-width:calc(100% - 28px);margin:9px 14px 0;padding:6px 12px;border-radius:13px;gap:8px;box-shadow:none;min-height:0}
+.pr-multimedia .pr-history-notice>span{overflow-wrap:anywhere}
+.pr-multimedia .pr-history-notice:empty{display:none}
+.pr-multimedia .pr-search{margin:9px 14px 0;border-radius:14px;min-height:36px}
+.pr-multimedia .pr-clear-confirm{margin:10px 14px 0}
+.dark .pr-multimedia .pr-header,[data-theme="dark"] .pr-multimedia .pr-header{background:linear-gradient(150deg,var(--bg-surface),var(--bg-muted))}
+.dark .pr-multimedia .pr-clear-trigger,[data-theme="dark"] .pr-multimedia .pr-clear-trigger{color:#ff9288!important}
+@media(max-width:900px){
+ .pr-multimedia .pr-header{padding:9px 10px;gap:8px}
+ .pr-multimedia .pr-header-actions{gap:3px}
+ .pr-multimedia .pr-header-actions .pr-icon-btn,.pr-multimedia .pr-clear-trigger{width:30px!important;height:30px!important;min-width:30px}
+ .pr-multimedia .pr-composer{padding:8px 9px 10px}
+ .pr-multimedia .pr-composer-row{gap:5px}
+ .pr-multimedia .pr-attachment-tools{gap:0;padding:2px}
+ .pr-multimedia .pr-attachment-tools .pr-icon-btn{width:29px!important;height:29px!important}
+}
+@media(max-width:540px){.pr-multimedia .pr-message .pr-avatar{width:28px;height:28px;flex-basis:28px}.pr-multimedia .pr-message-content{max-width:calc(100% - 37px)}.pr-multimedia .pr-feed{padding:12px}.pr-multimedia .pr-message{max-width:94%}}
+/* Premium segmented control for the two owner comment workspaces. */
+.owner-comment-workspace .private-room-tabs{
+ display:inline-grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;padding:4px;
+ border-radius:16px;background:linear-gradient(160deg,var(--bg-muted),var(--bg-page));
+ border:1px solid var(--border-line);box-shadow:inset 0 1px 2px #00000008;margin-bottom:11px;
+}
+.owner-comment-workspace .private-room-tabs button{
+ min-width:142px;justify-content:center;gap:7px;padding:9px 13px;border-radius:12px;
+ font:650 12.5px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+ border:1px solid transparent;white-space:nowrap;
+}
+.owner-comment-workspace .private-room-tabs button[aria-pressed=true]{
+ background:linear-gradient(150deg,var(--bg-surface),color-mix(in srgb,var(--bg-surface) 94%,#93c5fd));
+ color:var(--text-ink);border-color:color-mix(in srgb,var(--border-line) 75%,#93c5fd);
+ box-shadow:0 3px 9px -6px #2563eb66,inset 0 1px 0 #fff5;
+}
+.owner-comment-workspace .private-room-tabs button[aria-pressed=true] svg{color:#168af4}
+.owner-comment-workspace .private-room-tabs button:hover:not([aria-pressed=true]){background:color-mix(in srgb,var(--bg-surface) 65%,transparent)}
+@media(max-width:540px){.owner-comment-workspace .private-room-tabs{max-width:100%}.owner-comment-workspace .private-room-tabs button{min-width:0;padding:8px 10px;font-size:12px}}
