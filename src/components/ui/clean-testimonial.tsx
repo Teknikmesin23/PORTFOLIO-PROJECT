@@ -1081,6 +1081,7 @@ export function CleanTestimonial({
                         data-testid={`comment-reply-${reply.id}`}
                         data-admin-reply={reply.isAdmin ? "true" : "false"}
                         data-reply-depth={depth}
+                        data-reply-direct={targetId===currentRoot.id?"true":"false"}
                         style={{"--reply-depth":Math.min(depth,3),"--reply-chars":Math.min(76,Math.max(1,...reply.message.split(/\r?\n/).map(line=>Array.from(line.trim()).length)))} as React.CSSProperties}
                         className="ea-public-comment-card" data-comment-role={reply.isDeleted?"visitor":reply.isAdmin?"admin":reply.isModerator?"moderator":"visitor"}
                       >

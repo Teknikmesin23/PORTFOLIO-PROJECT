@@ -374,3 +374,15 @@
 .ea-reply-viewport[data-maxed="true"]::-webkit-scrollbar{display:none;width:0;height:0}
 .ea-reply-viewport[data-maxed="true"]:focus-visible{outline:2px solid #168af4;outline-offset:3px;border-radius:12px}
 @media(max-width:640px){.ea-reply-viewport[data-maxed="true"]{max-height:min(var(--ea-reply-window-height,390px),460px)}}
+
+/* A vertical line identifies direct replies to the main comment only. */
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="false"]::before,
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="false"]::after{
+ display:none!important;content:none!important;
+}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="true"]::before{
+ display:block!important;content:""!important;position:absolute;inset-inline-start:28px;
+ top:45px;bottom:3px;width:1px;height:auto;border:0!important;border-radius:0;
+ background:color-mix(in srgb,var(--border-line) 82%,var(--text-muted));opacity:.68;pointer-events:none;transform:none;
+}
+@media(max-width:640px){.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="true"]::before{inset-inline-start:24px;top:43px;bottom:3px}}
