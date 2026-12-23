@@ -363,3 +363,14 @@
 .ea-carousel-nav:focus-visible{outline:2px solid #168af4;outline-offset:2px}
 .ea-carousel-navigation [data-testid="testimonial-counter"]{padding:5px 9px}
 @media(max-width:640px){.ea-carousel-navigation{gap:2px}.ea-carousel-nav{width:27px;height:27px}.ea-carousel-navigation [data-testid="testimonial-counter"]{padding:4px 7px}}
+
+/* Maintain the same reply viewport height before and after View More. */
+.ea-reply-viewport[data-maxed="true"]{
+ max-height:min(var(--ea-reply-window-height,430px),540px);
+ overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;
+ box-sizing:border-box;padding:0 1px 0 0!important;scroll-padding-top:0!important;
+ overscroll-behavior-y:contain;overflow-anchor:none;scroll-behavior:auto!important;
+}
+.ea-reply-viewport[data-maxed="true"]::-webkit-scrollbar{display:none;width:0;height:0}
+.ea-reply-viewport[data-maxed="true"]:focus-visible{outline:2px solid #168af4;outline-offset:3px;border-radius:12px}
+@media(max-width:640px){.ea-reply-viewport[data-maxed="true"]{max-height:min(var(--ea-reply-window-height,390px),460px)}}
