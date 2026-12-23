@@ -11,6 +11,8 @@ import {
   BadgeCheck,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
   MoreVertical,
   Pin,
@@ -253,6 +255,9 @@ export function CleanTestimonial({
   const [brokenUrls, setBrokenUrls] = useState<Record<string, boolean>>({});
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isReactionOpen, setIsReactionOpen] = useState(false);
+  const [expandedReplyRoot,setExpandedReplyRoot]=useState<string|null>(null);
+  const [showAllReplies,setShowAllReplies]=useState(false);
+  const wheelGestureRef=useRef({lastAt:0,sum:0,locked:false});
 
   const [isTouchActive, setIsTouchActive] = useState(false);
   const [isPointerInside, setIsPointerInside] = useState(false);
@@ -343,6 +348,10 @@ export function CleanTestimonial({
       setOpenMenuId(null);
       setIsReactionOpen(false);
       if (isManual) {
+        setExpandedReplyRoot(null);
+        setShowAllReplies(false);
+        setIsPauseLocked(false);
+        setIsTouchActive(false);
         setTimerResetKey((prev) => prev + 1);
       }
       onActiveIdChange?.(threads[bounded].root.id);
@@ -365,8 +374,6 @@ export function CleanTestimonial({
   const currentThread = threads[resolvedIndex] ?? threads[0];
   const currentRoot = currentThread?.root;
   const currentReplies = currentThread?.replies ?? [];
-  const [expandedReplyRoot,setExpandedReplyRoot]=useState<string|null>(null);
-  const [showAllReplies,setShowAllReplies]=useState(false);
   const repliesExpanded=Boolean(currentRoot&&expandedReplyRoot===currentRoot.id&&currentReplies.length>0);
   const orderedReplies=currentRoot&&repliesExpanded?orderPublicReplyTree(currentRoot,currentReplies):[];
   const replyLimit=showAllReplies?orderedReplies.length:MAX_VISIBLE_REPLIES;
@@ -548,13 +555,42 @@ export function CleanTestimonial({
     swipeRef.current = { id: null, startX: 0, startY: 0, ignored: true };
   };
 
+  // A horizontal trackpad gesture advances one main comment; vertical scroll is never intercepted.
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>)=>{
+    if(threads.length<=1||isTargetInteractiveForSwipe(e.target))return;
+    const dx=e.shiftKey&&Math.abs(e.deltaX)<Math.abs(e.deltaY)?e.deltaY:e.deltaX;
+    const dy=e.shiftKey?0:e.deltaY;
+    if(Math.abs(dx)<Math.abs(dy)*1.3||Math.abs(dx)<1)return;
+    const now=performance.now(),gesture=wheelGestureRef.current;
+    if(now-gesture.lastAt>240){gesture.sum=0;gesture.locked=false;}
+    gesture.lastAt=now;
+    if(gesture.locked)return;
+    gesture.sum+=dx*(e.deltaMode===1?16:e.deltaMode===2?Math.max(280,cardRef.current?.clientWidth||280):1);
+    if(Math.abs(gesture.sum)>=52){gesture.locked=true;const direction=gesture.sum>0?1:-1;gesture.sum=0;navigateStep(direction,true);}
+  };
+
+  // Shortcuts also work from the page when the comment card is visible, without stealing inputs.
+  useEffect(()=>{
+    const onPageKey=(event:KeyboardEvent)=>{
+      if(threads.length<=1||event.repeat||event.defaultPrevented||isTargetEditableForKeys(event.target))return;
+      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight'&&event.key!=='<'&&event.key!=='>')return;
+      const card=cardRef.current;
+      if(!card||event.target instanceof Node&&card.contains(event.target))return;
+      if(document.activeElement!==document.body&&document.activeElement!==document.documentElement)return;
+      const rect=card.getBoundingClientRect();
+      if(Math.min(window.innerHeight,rect.bottom)-Math.max(0,rect.top)<100)return;
+      event.preventDefault();navigateStep(event.key==='ArrowLeft'||event.key==='<'?-1:1,true);
+    };
+    window.addEventListener('keydown',onPageKey);return()=>window.removeEventListener('keydown',onPageKey);
+  },[threads.length,navigateStep]);
+
   // Keyboard ArrowLeft / ArrowRight navigation + Space pause-lock toggle
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (threads.length <= 1 || isTargetEditableForKeys(e.target)) return;
-    if (e.key === "ArrowLeft") {
+    if (e.key === "ArrowLeft" || e.key === "<") {
       e.preventDefault();
       handlePrev();
-    } else if (e.key === "ArrowRight") {
+    } else if (e.key === "ArrowRight" || e.key === ">") {
       e.preventDefault();
       handleNext();
     } else if (e.key === " " || e.code === "Space") {
@@ -638,9 +674,10 @@ export function CleanTestimonial({
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
+      onWheel={handleWheel}
       onKeyDown={handleKeyDown}
       className={`comments-liquid-glass-frame relative w-full overflow-hidden rounded-[26px] px-4 py-5 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 sm:rounded-[28px] sm:px-5 sm:py-5 ${rootCardToneClass}`}
-      style={{ touchAction: "pan-y" }}
+      style={{ touchAction: "pan-y", overscrollBehaviorX:"contain" }}
     >
       {/* Top Selector Bar: Windowed clickable avatar strip + Pinned pill + 01 / 0N counter + Admin Menu */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)]/70 pb-3">
@@ -721,6 +758,8 @@ export function CleanTestimonial({
             </span>
           )}
 
+          <div className="ea-carousel-navigation" data-no-swipe="true">
+            {threads.length>1&&<button type="button" className="ea-carousel-nav" data-testid="comment-prev-button" onClick={handlePrev} aria-label={locale.startsWith('id')?'Komentar sebelumnya':'Previous comment'} title={locale.startsWith('id')?'Komentar sebelumnya (←)':'Previous comment (←)'}><ChevronLeft size={17} aria-hidden="true"/></button>}
           <div
             data-testid="testimonial-counter"
             className="liquid-glass-well font-ea-mono inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[11.5px] tracking-[0.12em] whitespace-nowrap text-[var(--text-muted)] tabular-nums"
@@ -730,6 +769,8 @@ export function CleanTestimonial({
             </span>
             <span className="mx-1 text-[var(--text-muted)]/55">/</span>
             <span>{String(threads.length).padStart(2, "0")}</span>
+          </div>
+            {threads.length>1&&<button type="button" className="ea-carousel-nav" data-testid="comment-next-button" onClick={handleNext} aria-label={locale.startsWith('id')?'Komentar berikutnya':'Next comment'} title={locale.startsWith('id')?'Komentar berikutnya (→)':'Next comment (→)'}><ChevronRight size={17} aria-hidden="true"/></button>}
           </div>
 
           {isAdminVerified && !currentRoot.isDeleted && (

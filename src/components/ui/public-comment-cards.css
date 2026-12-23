@@ -352,16 +352,14 @@
  .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not(:last-child)::before{inset-inline-start:24px;top:43px;bottom:3px}
 }
 
-/* A bounded sliding avatar strip follows the active main comment. */
-.ea-public-comments-wrap>div:first-child>div.ea-public-avatar-strip{
- display:flex;flex:0 1 auto;flex-wrap:nowrap!important;max-width:min(100%,340px);
- overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-ms-overflow-style:none;
- scroll-behavior:smooth;overscroll-behavior-x:contain;position:relative;
- padding:4px!important;gap:8px!important;
+/* Visible navigation for manual reading, even while replies are open. */
+.ea-carousel-navigation{display:inline-flex;gap:4px;align-items:center;flex:none}
+.ea-carousel-nav{
+ display:inline-grid;place-items:center;flex:none;width:29px;height:29px;border:1px solid transparent;
+ border-radius:50%;background:transparent;color:var(--text-muted);padding:0;cursor:pointer;
+ transition:background .18s,color .18s,border-color .18s;
 }
-.ea-public-avatar-strip::-webkit-scrollbar{display:none;width:0;height:0}
-.ea-public-avatar-strip>button,.ea-public-avatar-strip>[data-testid="avatar-strip-overflow"]{flex-shrink:0}
-@media(max-width:640px){
- .ea-public-comments-wrap>div:first-child>div.ea-public-avatar-strip{max-width:min(100%,212px);gap:6px!important}
-}
-@media(prefers-reduced-motion:reduce){.ea-public-avatar-strip{scroll-behavior:auto!important}}
+.ea-carousel-nav:hover{color:#168af4;border-color:#168af42a;background:#168af410}
+.ea-carousel-nav:focus-visible{outline:2px solid #168af4;outline-offset:2px}
+.ea-carousel-navigation [data-testid="testimonial-counter"]{padding:5px 9px}
+@media(max-width:640px){.ea-carousel-navigation{gap:2px}.ea-carousel-nav{width:27px;height:27px}.ea-carousel-navigation [data-testid="testimonial-counter"]{padding:4px 7px}}
