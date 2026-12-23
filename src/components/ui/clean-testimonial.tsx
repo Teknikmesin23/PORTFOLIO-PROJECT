@@ -9,7 +9,6 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { motion, AnimatePresence } from "motion/react";
 import {
   BadgeCheck,
-  CornerDownRight,
   Loader2,
   MessageCircle,
   MoreVertical,
@@ -806,7 +805,7 @@ export function CleanTestimonial({
             }
             className="min-w-0 will-change-transform"
           >
-            <article className="ea-public-comment-card" data-comment-role={currentRoot.isDeleted?"visitor":currentRoot.isAdmin?"admin":currentRoot.isModerator?"moderator":"visitor"}>
+            <article id={`public-comment-${currentRoot.id}`} data-public-comment-id={currentRoot.id} tabIndex={-1} className="ea-public-comment-card" data-comment-role={currentRoot.isDeleted?"visitor":currentRoot.isAdmin?"admin":currentRoot.isModerator?"moderator":"visitor"}>
               <div className="ea-public-identity flex min-w-0 items-center gap-3">
                 {currentRoot.isAdmin && !currentRoot.isDeleted ? (
                   <AdminAvatar
@@ -1015,7 +1014,7 @@ export function CleanTestimonial({
                   data-testid={`comment-replies-group-${currentRoot.id}`}
                   className="space-y-3"
                 >
-                  {orderPublicReplyTree(currentRoot,currentReplies).map(({reply,depth}) => {
+                  {orderPublicReplyTree(currentRoot,currentReplies).map(({reply,depth,targetId}) => {
                     const replyTimestamp = formatCommentTimestamp(
                       reply.createdAt,
                       locale,
@@ -1031,6 +1030,9 @@ export function CleanTestimonial({
                     return (
                       <article
                         key={reply.id}
+                        id={`public-comment-${reply.id}`}
+                        data-public-comment-id={reply.id}
+                        tabIndex={-1}
                         data-testid={`comment-reply-${reply.id}`}
                         data-admin-reply={reply.isAdmin ? "true" : "false"}
                         data-reply-depth={depth}
@@ -1077,15 +1079,22 @@ export function CleanTestimonial({
                                   </span>
                                 )}
 
-                                {reply.replyToAuthor && (
-                                  <span className="font-ea-mono inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--accent)]">
-                                    <CornerDownRight
-                                      className="h-3 w-3 shrink-0"
-                                      aria-hidden="true"
-                                    />
-                                    @{reply.replyToAuthor}
-                                  </span>
-                                )}
+                                {reply.replyToAuthor && (targetId ? (
+                                  <a
+                                    className="ea-reply-mention font-ea-mono text-[10.5px] font-medium"
+                                    href={`#public-comment-${targetId}`}
+                                    onClick={(event)=>{
+                                      event.preventDefault();
+                                      const target=Array.from(cardRef.current?.querySelectorAll<HTMLElement>('[data-public-comment-id]')??[]).find(item=>item.dataset.publicCommentId===targetId);
+                                      if(!target)return;
+                                      setTimerResetKey(k=>k+1);
+                                      target.focus({preventScroll:true});
+                                      target.scrollIntoView({behavior:prefersReducedMotion?'auto':'smooth',block:targetId===currentRoot.id?'start':'nearest'});
+                                    }}
+                                  >@{reply.replyToAuthor}</a>
+                                ) : (
+                                  <span className="ea-reply-mention-unlinked font-ea-mono text-[10.5px] font-medium">@{reply.replyToAuthor}</span>
+                                ))}
                               </div>
 
                               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">

@@ -238,3 +238,27 @@
  .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{padding:7px 8px 6px}
  .ea-public-replies .ea-public-comment-card>.ea-public-body,.ea-public-replies .ea-public-comment-card>.ea-public-actions{margin-inline-start:0}
 }
+
+/* Flat editorial discussion: no bubble or card framing, only hierarchy. */
+.ea-public-comments-wrap{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ border-radius:0!important;padding:0!important;
+}
+.ea-public-comment-card:not([data-testid^="comment-reply-"]){
+ background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+ padding:10px 12px 15px;border-bottom:1px solid var(--border-line)!important;
+}
+.ea-public-replies [data-testid^="comment-replies-group"]{--reply-inset:24px}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card::before,
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card::after{display:none!important;content:none!important}
+.ea-public-comment-card[data-public-comment-id]{scroll-margin-top:96px}
+.ea-public-comment-card[data-public-comment-id]:focus{
+ outline:2px solid color-mix(in srgb,#168af4 65%,var(--border-line));outline-offset:2px;border-radius:8px!important;
+}
+.ea-reply-mention{color:var(--accent);text-decoration:none;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
+.ea-reply-mention:hover,.ea-reply-mention:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.ea-reply-mention-unlinked{color:var(--text-muted);overflow-wrap:anywhere}
+@media(max-width:640px){
+ .ea-public-replies [data-testid^="comment-replies-group"]{--reply-inset:12px}
+ .ea-public-comment-card:not([data-testid^="comment-reply-"]){padding:8px 2px 12px}
+}
