@@ -120,7 +120,7 @@ export interface CommentsLocalePack {
 
 export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack> = {
   id: {
-    eyebrow: 'BUKU TAMU PENGUNJUNG',
+    eyebrow: '09 · BUKU TAMU PENGUNJUNG',
     heading: 'Catatan & Komentar',
     lead: 'Tinggalkan kesan, kritik membangun, atau balas pesan pengunjung lain secara langsung dengan emoji.',
     liveSyncBadge: 'Tersinkron Langsung',
@@ -254,7 +254,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorAvatarProcess: 'Foto gagal diproses. Silakan pilih gambar lain.',
   },
   en: {
-    eyebrow: 'VISITOR GUESTBOOK',
+    eyebrow: '09 · VISITOR GUESTBOOK',
     heading: 'Notes & Comments',
     lead: 'Leave an impression, feedback, or reply directly in the thread using emojis.',
     liveSyncBadge: 'Live Sync',
@@ -388,7 +388,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorAvatarProcess: 'Could not process this photo. Please try another image.',
   },
   'zh-CN': {
-    eyebrow: '访客留言簿',
+    eyebrow: '09 · 访客留言簿',
     heading: '留言与评价',
     lead: '欢迎留下您的感想或建议，也可以直接使用表情回复其他访客的留言。',
     liveSyncBadge: '实时同步',
@@ -519,7 +519,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorAvatarProcess: '无法处理此图片，请选择其他图片。',
   },
   ja: {
-    eyebrow: 'ビジターゲストブック',
+    eyebrow: '09 · ビジターゲストブック',
     heading: 'コメント・ご感想',
     lead: 'ポートフォリオへのご感想を残したり、絵文字を使ってコメントに直接返信できます。',
     liveSyncBadge: 'リアルタイム同期',
@@ -650,7 +650,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorAvatarProcess: '画像を処理できませんでした。別の画像をお選びください。',
   },
   ko: {
-    eyebrow: '방문자 방명록',
+    eyebrow: '09 · 방문자 방명록',
     heading: '방명록 & 댓글',
     lead: '포트폴리오에 대한 소감을 남기거나 이모지로 다른 방문자의 글에 바로 답글을 달아보세요.',
     liveSyncBadge: '실시간 동기화',
@@ -781,7 +781,7 @@ export const COMMENTS_TRANSLATIONS: Record<SupportedLanguage, CommentsLocalePack
     errorAvatarProcess: '이미지를 처리하지 못했습니다. 다른 이미지를 선택해주세요.',
   },
   ru: {
-    eyebrow: 'ГОСТЕВАЯ КНИГА',
+    eyebrow: '09 · ГОСТЕВАЯ КНИГА',
     heading: 'Отзывы и комментарии',
     lead: 'Оставьте впечатление или отвечайте другим посетителям в реальном времени с помощью эмодзи.',
     liveSyncBadge: 'В реальном времени',
