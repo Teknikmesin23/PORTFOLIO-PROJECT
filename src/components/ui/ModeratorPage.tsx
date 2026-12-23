@@ -1,3 +1,4 @@
+import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import {AdminAvatar} from './AdminIdentityBadge';
 import './portfolio-admin.css';
 import './moderator-studio.css';
@@ -267,6 +268,7 @@ export default function ModeratorPage() {
   const selected = visibleThreads.find((thread) => thread.root.id === selectedId) ?? visibleThreads[0] ?? null;
   const selectedComments = selected ? [selected.root, ...selected.replies] : [];
   const replyTarget = selected?.root.isDeleted ? null : (selectedComments.find((comment) => comment.id === targetId && !comment.isDeleted) ?? selectedComments.find((comment) => !comment.isDeleted) ?? null);
+  useTypewriterPlaceholder(replyInputRef,copy.comment,Boolean(identity&&wideEnough&&view==='comments'&&replyTarget&&!draft&&!busy));
 
   useEffect(() => {
     // Never carry a draft to a different reply target after a public comment is removed or reordered.

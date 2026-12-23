@@ -1,3 +1,4 @@
+import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Loader2, Send, Smile, X } from 'lucide-react';
@@ -54,6 +55,7 @@ export default function ReplyComposerPanel({
   const [errors, setErrors] = useState<CommentValidationErrors>({});
   const [emojiOpen, setEmojiOpen] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+  useTypewriterPlaceholder(bodyRef,copy.replyPlaceholder,!body&&!isSubmitting);
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
 
   const syncSelection = () => {

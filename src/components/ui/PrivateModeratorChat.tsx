@@ -1,3 +1,4 @@
+import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import {lazy,Suspense,useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import * as Popover from '@radix-ui/react-popover';
@@ -112,6 +113,7 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
  const [fullScreen,setFullScreen]=useState<HTMLElement|undefined>(document.fullscreenElement instanceof HTMLElement?document.fullscreenElement:undefined);
  const authUserRef=useRef<string|null>(null),alive=useRef(true);
  const sequence=useRef(0),roomRef=useRef<Room|null>(null),sendLock=useRef(false),feedRef=useRef<HTMLDivElement|null>(null),roomElement=useRef<HTMLElement|null>(null),textRef=useRef<HTMLTextAreaElement|null>(null);
+ useTypewriterPlaceholder(textRef,copy.placeholder,Boolean(ready&&room&&!loading&&!draft&&!busy&&recording==='idle'));
  const photoRef=useRef<HTMLInputElement|null>(null),fileRef=useRef<HTMLInputElement|null>(null);
  const streamRef=useRef<MediaStream|null>(null),recorderRef=useRef<MediaRecorder|null>(null),recordEpoch=useRef(0),recordTimer=useRef<number|null>(null),recordStart=useRef(0),keepRecording=useRef(false);
  const releaseMic=useCallback(()=>{streamRef.current?.getTracks().forEach(track=>track.stop());streamRef.current=null;if(recordTimer.current!==null)window.clearInterval(recordTimer.current);recordTimer.current=null;},[]);

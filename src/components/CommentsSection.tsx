@@ -1,3 +1,4 @@
+import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import React, {
   lazy,
   Suspense,
@@ -158,6 +159,7 @@ export default function CommentsSection({
   const [emojiOpen, setEmojiOpen] = useState(false);
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  useTypewriterPlaceholder(textareaRef,copy.commentPlaceholder,!isAdminVerified&&!message);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const successTimerRef = useRef<number | null>(null);
 
