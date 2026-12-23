@@ -1,0 +1,78 @@
+/* Studio profile identity: reuse the public ring recipe, never alter bubble colors or navigation. */
+@property --ea-public-ring-angle {
+ syntax: "<angle>";
+ inherits: false;
+ initial-value: 0deg;
+}
+@keyframes ea-public-ring-sweep {
+ from { --ea-public-ring-angle: 0deg; }
+ to { --ea-public-ring-angle: 360deg; }
+}
+
+#root :is(.pa-shell .pa-dashboard-avatar,
+ .pa-shell .ea-admin-avatar,
+ .moderator-studio .ea-admin-avatar,
+ .pr-header>.pr-avatar[data-avatar-role='owner'],
+ .pr-message.role-owner .pr-avatar,
+ .moderator-studio .ms-dashboard-avatar,
+ .moderator-studio .moderator-studio-verified-avatar,
+ .moderator-studio .ms-moderator-avatar,
+ .moderator-studio .ea-moderator-avatar,
+ .pa-shell .ea-moderator-avatar,
+ .studio-account-active>div:first-child,
+ .studio-avatar-editor .studio-avatar-preview,
+ .pr-header>.pr-avatar[data-avatar-role='moderator'],
+ .pr-message.role-moderator .pr-avatar,
+ .pa-shell .pc-comment.pc-guest .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar),
+ .pa-shell .pc-thread-item .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar),
+ .pa-shell .pc-conversation-header .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar):has(.ea-avatar-fallback),
+ .moderator-studio .moderator-studio-avatar-sm:not(.ea-admin-avatar,.ea-moderator-avatar,.ms-moderator-avatar)){
+ --ea-ring-base:#a49b8e;--ea-ring-mid:#c8c1b5;--ea-ring-light:#e8dfce;
+ --ea-ring-glow:transparent;--ea-ring-width:1px;
+ border:var(--ea-ring-width) solid transparent!important;
+ border-radius:50%!important;
+ background:linear-gradient(var(--bg-surface),var(--bg-surface)) padding-box,
+ conic-gradient(from var(--ea-public-ring-angle),var(--ea-ring-base) 0deg,var(--ea-ring-mid) 70deg,var(--ea-ring-base) 155deg,var(--ea-ring-mid) 225deg,var(--ea-ring-light) 265deg,var(--ea-ring-mid) 305deg,var(--ea-ring-base) 360deg) border-box!important;
+ box-shadow:0 0 0 1px var(--bg-surface),0 0 7px -2px var(--ea-ring-glow)!important;
+ animation:ea-public-ring-sweep 8.5s linear infinite!important;
+}
+#root :is(.pa-shell .pa-dashboard-avatar,
+ .pa-shell .ea-admin-avatar,
+ .moderator-studio .ea-admin-avatar,
+ .pr-header>.pr-avatar[data-avatar-role='owner'],
+ .pr-message.role-owner .pr-avatar){--ea-ring-base:#0877e8;--ea-ring-mid:#42b9ff;--ea-ring-light:#e4f7ff;--ea-ring-glow:#168af44d;--ea-ring-width:2.5px}
+#root :is(.moderator-studio .ms-dashboard-avatar,
+ .moderator-studio .moderator-studio-verified-avatar,
+ .moderator-studio .ms-moderator-avatar,
+ .moderator-studio .ea-moderator-avatar,
+ .pa-shell .ea-moderator-avatar,
+ .studio-account-active>div:first-child,
+ .studio-avatar-editor .studio-avatar-preview,
+ .pr-header>.pr-avatar[data-avatar-role='moderator'],
+ .pr-message.role-moderator .pr-avatar){--ea-ring-base:#d9162e;--ea-ring-mid:#ff5870;--ea-ring-light:#ffe7e9;--ea-ring-glow:#ef24354d;--ea-ring-width:2.5px}
+:is(.dark,[data-theme="dark"]) #root :is(.pa-shell .pc-comment.pc-guest .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar),
+ .pa-shell .pc-thread-item .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar),
+ .pa-shell .pc-conversation-header .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar):has(.ea-avatar-fallback),
+ .moderator-studio .moderator-studio-avatar-sm:not(.ea-admin-avatar,.ea-moderator-avatar,.ms-moderator-avatar)){--ea-ring-base:#7d756a;--ea-ring-mid:#a49b8e;--ea-ring-light:#d4c7ae}
+#root :is(.pa-shell,.moderator-studio,.pr-multimedia) .ea-admin-shimmer-text{--ea-shimmer-edge:#df132e;--ea-shimmer-light:#ff6574}
+#root :is(.pa-shell,.moderator-studio,.pr-multimedia) :is(.ea-moderator-name,.ms-moderator-name){--ea-shimmer-edge:#0868d7;--ea-shimmer-light:#49b7ff}
+:is(.dark,[data-theme="dark"]) #root :is(.pa-shell,.moderator-studio,.pr-multimedia) .ea-admin-shimmer-text{--ea-shimmer-edge:#ff6174;--ea-shimmer-light:#ffb4bd}
+:is(.dark,[data-theme="dark"]) #root :is(.pa-shell,.moderator-studio,.pr-multimedia) :is(.ea-moderator-name,.ms-moderator-name){--ea-shimmer-edge:#68b7ff;--ea-shimmer-light:#b9e6ff}
+@media(prefers-reduced-motion:reduce){#root :is(.pa-shell .pa-dashboard-avatar,
+ .pa-shell .ea-admin-avatar,
+ .moderator-studio .ea-admin-avatar,
+ .pr-header>.pr-avatar[data-avatar-role='owner'],
+ .pr-message.role-owner .pr-avatar,
+ .moderator-studio .ms-dashboard-avatar,
+ .moderator-studio .moderator-studio-verified-avatar,
+ .moderator-studio .ms-moderator-avatar,
+ .moderator-studio .ea-moderator-avatar,
+ .pa-shell .ea-moderator-avatar,
+ .studio-account-active>div:first-child,
+ .studio-avatar-editor .studio-avatar-preview,
+ .pr-header>.pr-avatar[data-avatar-role='moderator'],
+ .pr-message.role-moderator .pr-avatar,
+ .pa-shell .pc-comment.pc-guest .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar),
+ .pa-shell .pc-thread-item .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar),
+ .pa-shell .pc-conversation-header .pc-avatar:not(.ea-admin-avatar,.ea-moderator-avatar):has(.ea-avatar-fallback),
+ .moderator-studio .moderator-studio-avatar-sm:not(.ea-admin-avatar,.ea-moderator-avatar,.ms-moderator-avatar)){animation:none!important}}

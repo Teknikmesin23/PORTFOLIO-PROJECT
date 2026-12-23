@@ -1,0 +1,126 @@
+import type { SupportedLanguage } from '@/src/utils/portfolio';
+export interface PortfolioLegalSection { heading: string; body: string }
+interface PortfolioLegalCopy { privacyTitle: string; privacySections: PortfolioLegalSection[]; termsTitle: string; termsSections: PortfolioLegalSection[]; legalUpdated: string; legalContact: string }
+const LEGAL: Record<SupportedLanguage, PortfolioLegalCopy> = {
+  "en": {
+      privacyTitle: "Privacy Policy",
+      privacySections: [
+        { heading: "Browser data & statistics", body: "Language, theme, a random browser identifier, avatar preferences, reactions and comment ownership information may be stored locally. Visitor statistics use that identifier and visit/activity events to estimate visits and active users; the statistics code does not request precise location. Clearing browser storage may remove preferences or the ability to manage your own comments." },
+        { heading: "Public comments", body: "Your chosen display name, optional profile photo, comment, replies, reactions and posting time may be visible to anyone. Supabase supports comment storage and related moderation; a browser ownership token enables the limited self-delete window. Do not post sensitive or confidential information." },
+        { heading: "Correspondence & newsletter", body: "The contact form prepares a draft in your browser; you can open your email or WhatsApp service to review and send it yourself. Correspondence is handled for academic, engineering and collaboration enquiries. The current newsletter field is a local interface; it does not register a mailing-list subscription." },
+        { heading: "External services", body: "Hosting, database, image and mapping providers (including Netlify, Supabase and Cloudinary) may receive technical request data when their resources load. Spotify connection is optional: authorized playback and account permissions are handled by Spotify, and session tokens are stored in your browser. Disconnect or revoke access through Spotify. External services have their own policies." },
+        { heading: "Retention, rights & contact", body: "Public posts and correspondence may be retained for their intended purpose, moderation and applicable obligations; no fixed retention schedule is currently published. Where applicable, you may request access, correction, deletion or restrictions on processing. Contact the portfolio owner using the address below; do not send passwords or other sensitive credentials." },
+      ],
+      termsTitle: "Terms of Use",
+      termsSections: [
+        { heading: "Purpose of this portfolio", body: "This site presents academic work, projects, experience, notes and selected media for information. Content is not a substitute for qualified engineering, financial, legal or other professional advice. Verify important information before relying on it." },
+        { heading: "Copyright & attribution", body: "Original materials are credited to Ananda Nur Daffa Zain. Publications, photographs, logos, music and other third-party materials remain subject to their respective owners’ rights and licences. Cite the original author and source; obtain permission where required." },
+        { heading: "Community conduct", body: "Post only content you are entitled to share. Do not publish personal information without permission, spam, threats, harassment, illegal material or misleading impersonation. Public visitor comments are limited to 150 characters; authorized staff have a 300-character limit. Moderators may remove inappropriate content, and visitor self-deletion is available for a limited time." },
+        { heading: "External links & services", body: "External publications, maps, tools and Spotify operate under the relevant providers’ terms. Access, account requirements and availability may change. Do not attempt unauthorized access, disrupt the service or bypass safeguards." },
+        { heading: "Changes & responsibility", body: "The portfolio and these terms may change as the site evolves. Reasonable care is taken, but information and availability are not guaranteed. Nothing here removes rights that cannot lawfully be excluded; applicable law remains in effect. For questions, contact the owner." },
+      ],
+      legalUpdated: "Last updated",
+      legalContact: "Privacy & enquiries",
+  },
+  "id": {
+      privacyTitle: "Kebijakan Privasi",
+      privacySections: [
+        { heading: "Data browser & statistik", body: "Pilihan bahasa, tema, identitas browser acak, preferensi foto profil, reaksi, dan informasi kepemilikan komentar dapat tersimpan secara lokal. Statistik menggunakan identitas tersebut serta aktivitas kunjungan untuk menghitung pengunjung dan pengguna aktif; kode statistik tidak meminta lokasi presisi. Menghapus penyimpanan browser dapat menghilangkan preferensi atau akses untuk mengelola komentar sendiri." },
+        { heading: "Komentar publik", body: "Nama tampilan, foto profil opsional, isi komentar, balasan, reaksi, dan waktu pengiriman dapat dilihat publik. Supabase mendukung penyimpanan serta moderasi komentar, dan token kepemilikan browser memungkinkan penghapusan sendiri dalam waktu terbatas. Jangan mengunggah informasi sensitif atau rahasia." },
+        { heading: "Korespondensi & newsletter", body: "Formulir kontak menyiapkan draf di browser; Anda dapat membuka layanan email atau WhatsApp untuk meninjau dan mengirim pesan sendiri. Korespondensi digunakan untuk keperluan akademik, teknik, dan kolaborasi. Kolom newsletter saat ini hanya antarmuka lokal dan belum mendaftarkan email ke daftar langganan." },
+        { heading: "Layanan eksternal", body: "Penyedia hosting, database, gambar dan peta (termasuk Netlify, Supabase, serta Cloudinary) dapat menerima data teknis permintaan ketika aset dimuat. Koneksi Spotify bersifat opsional: izin akun dan pemutaran dikelola Spotify, sementara token sesi disimpan di browser. Putuskan koneksi atau cabut akses melalui Spotify. Masing-masing layanan memiliki kebijakan sendiri." },
+        { heading: "Penyimpanan, hak & kontak", body: "Komentar publik dan korespondensi dapat disimpan sesuai tujuan, kebutuhan moderasi, serta kewajiban yang berlaku; jangka waktu retensi tetap belum dipublikasikan. Sesuai ketentuan yang berlaku, Anda dapat meminta akses, perbaikan, penghapusan, atau pembatasan pemrosesan data. Hubungi pemilik portofolio melalui email di bawah; jangan mengirim kata sandi atau kredensial sensitif." },
+      ],
+      termsTitle: "Ketentuan Penggunaan",
+      termsSections: [
+        { heading: "Tujuan portofolio", body: "Situs ini menyajikan karya akademik, proyek, pengalaman, catatan, dan media pilihan untuk informasi. Konten bukan pengganti saran teknik, keuangan, hukum, atau profesional lain yang berkualifikasi. Verifikasi informasi penting sebelum menggunakannya." },
+        { heading: "Hak cipta & atribusi", body: "Materi orisinal dikreditkan kepada Ananda Nur Daffa Zain. Publikasi, foto, logo, musik, serta materi pihak ketiga tetap tunduk pada hak dan lisensi pemilik masing-masing. Cantumkan penulis dan sumber asli; mintalah izin bila diperlukan." },
+        { heading: "Etika komunitas", body: "Bagikan hanya konten yang berhak Anda sebarkan. Dilarang memublikasikan data pribadi tanpa izin, spam, ancaman, pelecehan, materi ilegal, atau penyamaran identitas yang menyesatkan. Komentar Visitor dibatasi 150 karakter; petugas berwenang 300 karakter. Moderator dapat menghapus konten yang tidak sesuai, dan Visitor dapat menghapus komentar sendiri dalam waktu terbatas." },
+        { heading: "Tautan & layanan eksternal", body: "Publikasi, peta, alat, dan Spotify mengikuti ketentuan masing-masing penyedia. Akses, persyaratan akun, dan ketersediaannya dapat berubah. Jangan mengakses sistem tanpa izin, mengganggu layanan, atau melewati perlindungannya." },
+        { heading: "Perubahan & tanggung jawab", body: "Portofolio dan ketentuan ini dapat diperbarui seiring perkembangan situs. Informasi disusun dengan itikad baik, tetapi akurasi dan ketersediaannya tidak dijamin. Hak yang wajib dilindungi tidak dikesampingkan; hukum yang berlaku tetap berlaku. Untuk pertanyaan, hubungi pemilik." },
+      ],
+      legalUpdated: "Terakhir diperbarui",
+      legalContact: "Privasi & pertanyaan",
+  },
+  "zh-CN": {
+      privacyTitle: "隐私政策",
+      privacySections: [
+        { heading: "浏览器数据与统计", body: "语言、主题、随机浏览器标识、头像偏好、互动和评论归属信息可能保存在本地。访客统计利用该标识和访问活动估算访问量与活跃人数，不请求精确位置。清除浏览器存储可能丢失偏好或评论管理权限。" },
+        { heading: "公开评论", body: "您选择的显示名称、可选头像、评论、回复、互动及发布时间可能向公众展示。Supabase 支持评论存储与管理，浏览器归属令牌用于有限时间内自行删除。请勿发布敏感或保密信息。" },
+        { heading: "联系与订阅", body: "联系表单在浏览器中生成草稿，您可打开电子邮件或 WhatsApp，审核后自行发送。来信用于学术、工程及合作咨询。当前订阅栏仅为本地界面，尚未注册邮件订阅。" },
+        { heading: "外部服务", body: "托管、数据库、图片及地图提供商（包括 Netlify、Supabase 和 Cloudinary）在加载资源时可能收到技术请求数据。Spotify 连接为可选功能，账户与播放权限由 Spotify 管理，会话令牌保存在浏览器中；可断开连接或在 Spotify 撤销授权。外部服务有各自的政策。" },
+        { heading: "保留、权利与联系", body: "公开评论和通信可能因原定用途、管理及适用义务而保留，尚未公布固定保留期限。在适用法律允许的范围内，您可请求访问、更正、删除或限制处理。请通过下方邮箱联系作品集所有者，切勿发送密码或敏感凭据。" },
+      ],
+      termsTitle: "使用条款",
+      termsSections: [
+        { heading: "作品集用途", body: "本网站展示学术成果、项目、经历、笔记及精选媒体，仅供参考。内容不能替代合格的工程、财务、法律或其他专业建议；使用前请核实重要信息。" },
+        { heading: "版权与署名", body: "原创材料署名 Ananda Nur Daffa Zain。出版物、照片、标识、音乐及第三方材料受各权利人及许可条款约束。引用请注明原作者和来源，必要时取得许可。" },
+        { heading: "社区规范", body: "仅发布您有权分享的内容。禁止未经许可公开个人信息、垃圾信息、威胁、骚扰、违法内容或冒充。访客评论上限为 150 字符，授权工作人员为 300 字符；管理员可删除不当内容，访客可在有限时间内自行删除。" },
+        { heading: "外部链接与服务", body: "外部出版物、地图、工具与 Spotify 适用各提供方条款。访问、账户要求及可用性可能变化。禁止未经授权访问、干扰服务或绕过保护措施。" },
+        { heading: "更新与责任", body: "网站及条款可能随发展更新。内容以合理谨慎方式编制，但不保证准确性或可用性，不排除依法不得排除的权利。有关问题请联系所有者。" },
+      ],
+      legalUpdated: "最后更新",
+      legalContact: "隐私与咨询",
+  },
+  "ja": {
+      privacyTitle: "プライバシーポリシー",
+      privacySections: [
+        { heading: "ブラウザデータと統計", body: "言語、テーマ、ランダムなブラウザ識別子、アバター設定、リアクション、コメント所有情報が端末に保存される場合があります。訪問統計は識別子とアクセス・活動情報から集計し、正確な位置情報は要求しません。保存データを削除すると設定やコメント管理権限が失われることがあります。" },
+        { heading: "公開コメント", body: "表示名、任意のプロフィール画像、コメント、返信、リアクション、投稿日時は公開される場合があります。Supabase がコメントの保存と管理を支え、所有トークンで一定時間内の自己削除が可能です。機密情報やセンシティブな情報を投稿しないでください。" },
+        { heading: "連絡・ニュースレター", body: "お問い合わせフォームはブラウザで下書きを作成し、メールまたは WhatsApp を開き、ご自身で確認して送信できます。連絡は学術・技術・共同活動のために扱います。現在のニュースレター欄はローカルの画面のみで、購読登録は行われません。" },
+        { heading: "外部サービス", body: "Netlify、Supabase、Cloudinary などのホスティング、データベース、画像、地図サービスは、読み込み時に技術的なリクエスト情報を受け取る場合があります。Spotify 接続は任意で、再生・アカウント権限は Spotify が管理し、トークンはブラウザに保存されます。接続解除や Spotify での許可取消しが可能です。外部サービスには独自の方針があります。" },
+        { heading: "保存・権利・問い合わせ", body: "公開投稿や連絡は目的、管理上の必要性、適用される義務に応じて保存される場合があり、固定の保持期間は現在公表していません。適用法に従い、開示、訂正、削除、処理制限を求めることができます。下記メールで所有者へお問い合わせください。パスワード等は送らないでください。" },
+      ],
+      termsTitle: "利用規約",
+      termsSections: [
+        { heading: "サイトの目的", body: "学術成果、プロジェクト、経験、ノート、メディアを情報提供目的で掲載しています。専門的な技術・金融・法律その他の助言の代わりにはなりません。重要な情報は利用前に確認してください。" },
+        { heading: "著作権・出典", body: "オリジナル資料は Ananda Nur Daffa Zain に帰属します。論文、写真、ロゴ、音楽、第三者資料は各権利者の権利・ライセンスに従います。原著者と出典を明示し、必要な許可を得てください。" },
+        { heading: "コミュニティ規範", body: "共有する権利のある内容のみ投稿してください。無断の個人情報公開、スパム、脅迫、嫌がらせ、違法内容、なりすましは禁止です。訪問者は150文字、権限のある担当者は300文字まで投稿できます。不適切な内容は管理者が削除でき、訪問者の自己削除は時間制限があります。" },
+        { heading: "外部リンク・サービス", body: "外部論文、地図、ツール、Spotify は各提供者の規約に従います。利用条件や可用性は変わる場合があります。不正アクセス、サービス妨害、保護機能の回避は禁止です。" },
+        { heading: "変更・責任", body: "サイトと規約は更新される場合があります。情報は合理的な注意を払って作成しますが、正確性や可用性を保証しません。法律上除外できない権利は制限しません。お問い合わせは所有者へご連絡ください。" },
+      ],
+      legalUpdated: "最終更新",
+      legalContact: "プライバシー・お問い合わせ",
+  },
+  "ko": {
+      privacyTitle: "개인정보 처리 안내",
+      privacySections: [
+        { heading: "브라우저 데이터 및 통계", body: "언어, 테마, 무작위 브라우저 식별자, 아바타 설정, 반응 및 댓글 소유 정보가 로컬에 저장될 수 있습니다. 방문 통계는 식별자와 방문·활동 이벤트로 집계하며 정확한 위치 정보는 요청하지 않습니다. 브라우저 저장소를 지우면 설정이나 댓글 관리 권한을 잃을 수 있습니다." },
+        { heading: "공개 댓글", body: "표시 이름, 선택적 프로필 사진, 댓글, 답글, 반응 및 작성 시간이 공개될 수 있습니다. Supabase는 댓글 저장과 관리를 지원하며 소유권 토큰으로 제한된 시간에 직접 삭제할 수 있습니다. 민감하거나 기밀인 정보를 게시하지 마세요." },
+        { heading: "연락 및 뉴스레터", body: "연락 양식은 브라우저에서 초안을 만들며 이메일 또는 WhatsApp을 열어 검토한 뒤 직접 전송할 수 있습니다. 문의는 학술, 엔지니어링, 협업을 위해 처리됩니다. 현재 뉴스레터 입력란은 로컬 인터페이스이며 실제 구독을 등록하지 않습니다." },
+        { heading: "외부 서비스", body: "Netlify, Supabase, Cloudinary 등 호스팅·데이터베이스·이미지·지도 서비스는 리소스 로딩 시 기술적 요청 데이터를 받을 수 있습니다. Spotify 연결은 선택 사항이며 계정 및 재생 권한은 Spotify가 처리하고 세션 토큰은 브라우저에 저장됩니다. 연결 해제 또는 Spotify에서 권한을 취소할 수 있습니다. 각 서비스의 정책이 적용됩니다." },
+        { heading: "보관, 권리 및 문의", body: "공개 게시물과 서신은 목적, 관리 및 적용되는 의무에 따라 보관될 수 있으며 고정 보관 기간은 아직 공표되지 않았습니다. 관련 법률에 따라 열람, 정정, 삭제 또는 처리 제한을 요청할 수 있습니다. 아래 이메일로 소유자에게 문의하고 암호나 민감한 인증 정보는 보내지 마세요." },
+      ],
+      termsTitle: "이용 약관",
+      termsSections: [
+        { heading: "포트폴리오 목적", body: "학술 성과, 프로젝트, 경험, 노트 및 미디어를 정보 제공 목적으로 전시합니다. 전문적인 공학·금융·법률 등의 조언을 대체하지 않습니다. 중요한 정보는 사용 전 확인하세요." },
+        { heading: "저작권 및 출처", body: "원본 자료의 저작자는 Ananda Nur Daffa Zain입니다. 출판물, 사진, 로고, 음악 및 제3자 자료는 각 권리자의 권리와 라이선스를 따릅니다. 원저자와 출처를 명시하고 필요한 허가를 받으세요." },
+        { heading: "커뮤니티 규칙", body: "공유할 권리가 있는 콘텐츠만 게시하세요. 무단 개인정보 공개, 스팸, 위협, 괴롭힘, 불법 콘텐츠 또는 사칭은 금지됩니다. 방문자는 150자, 권한 있는 운영자는 300자로 제한됩니다. 운영자는 부적절한 콘텐츠를 삭제할 수 있으며 방문자의 직접 삭제는 시간 제한이 있습니다." },
+        { heading: "외부 링크 및 서비스", body: "외부 출판물, 지도, 도구 및 Spotify는 해당 제공자의 약관을 따릅니다. 접근, 계정 요건 및 가용성은 변경될 수 있습니다. 무단 접근, 서비스 방해 또는 보호 조치 우회는 금지됩니다." },
+        { heading: "변경 및 책임", body: "사이트와 약관은 변경될 수 있습니다. 정보는 합리적인 주의를 기울여 작성하지만 정확성이나 가용성을 보장하지 않습니다. 법적으로 배제할 수 없는 권리는 제한하지 않습니다. 문의는 소유자에게 연락하세요." },
+      ],
+      legalUpdated: "최종 업데이트",
+      legalContact: "개인정보 및 문의",
+  },
+  "ru": {
+      privacyTitle: "Политика конфиденциальности",
+      privacySections: [
+        { heading: "Данные браузера и статистика", body: "Язык, тема, случайный идентификатор браузера, настройки аватара, реакции и сведения о владении комментариями могут храниться локально. Статистика использует идентификатор и события посещений и активности, не запрашивая точное местоположение. Очистка хранилища может удалить настройки или возможность управлять своими комментариями." },
+        { heading: "Публичные комментарии", body: "Выбранное имя, необязательное фото, комментарии, ответы, реакции и время публикации могут быть видны всем. Supabase поддерживает хранение и модерацию, а токен владения позволяет удалить собственный комментарий в течение ограниченного времени. Не публикуйте чувствительные и конфиденциальные сведения." },
+        { heading: "Переписка и рассылка", body: "Форма создаёт черновик в браузере; вы можете открыть почту или WhatsApp, проверить черновик и отправить его самостоятельно. Переписка используется для академических, инженерных и совместных проектов. Поле рассылки сейчас работает локально и не регистрирует подписку." },
+        { heading: "Внешние сервисы", body: "Провайдеры хостинга, базы данных, изображений и карт (включая Netlify, Supabase и Cloudinary) могут получать технические данные запросов при загрузке. Подключение Spotify необязательно: разрешения аккаунта и воспроизведения обрабатывает Spotify, а токены сессии сохраняются в браузере. Доступ можно отозвать в Spotify. У внешних сервисов свои политики." },
+        { heading: "Хранение, права и контакт", body: "Публичные сообщения и переписка могут храниться для заявленных целей, модерации и выполнения применимых обязательств; фиксированный срок пока не опубликован. В пределах применимого права можно запросить доступ, исправление, удаление или ограничение обработки. Свяжитесь с владельцем по адресу ниже; не отправляйте пароли и другие конфиденциальные данные." },
+      ],
+      termsTitle: "Условия использования",
+      termsSections: [
+        { heading: "Назначение портфолио", body: "Сайт представляет академические работы, проекты, опыт, заметки и медиа в информационных целях. Материалы не заменяют квалифицированную инженерную, финансовую, юридическую или иную профессиональную консультацию. Проверяйте важную информацию перед использованием." },
+        { heading: "Авторские права и ссылки", body: "Оригинальные материалы принадлежат Ananda Nur Daffa Zain. Публикации, фотографии, логотипы, музыка и материалы третьих лиц регулируются правами и лицензиями соответствующих владельцев. Указывайте автора и первоисточник, получайте разрешение при необходимости." },
+        { heading: "Правила сообщества", body: "Размещайте только материалы, которыми вправе делиться. Запрещены разглашение личных данных без разрешения, спам, угрозы, преследование, незаконный контент и выдача себя за другого. Лимит посетителя — 150 символов, уполномоченного сотрудника — 300. Модераторы могут удалять нарушения, а самостоятельное удаление ограничено по времени." },
+        { heading: "Внешние ссылки и сервисы", body: "Внешние публикации, карты, инструменты и Spotify действуют по условиям их поставщиков. Доступ, требования к аккаунту и доступность могут меняться. Запрещён несанкционированный доступ, нарушение работы сервиса и обход защиты." },
+        { heading: "Изменения и ответственность", body: "Сайт и условия могут обновляться. Информация подготовлена с разумной тщательностью, но её точность и доступность не гарантируются. Права, которые нельзя ограничить законом, сохраняются. Вопросы направляйте владельцу." },
+      ],
+      legalUpdated: "Последнее обновление",
+      legalContact: "Конфиденциальность и вопросы",
+  },
+};
+export const getPortfolioLegal = (language: SupportedLanguage) => LEGAL[language] ?? LEGAL.en;

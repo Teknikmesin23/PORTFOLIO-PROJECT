@@ -33,10 +33,10 @@ import {
   extractBerkshireFileName,
   formatBerkshireFormatLabel,
   formatBerkshireTitle,
-  getArchiveStrings,
-  type PortfolioLegalSection
+  getArchiveStrings
 } from '@/src/data/readingArchive';
 import type { BerkshireLetterEntry } from '@/src/utils/berkshire';
+import { getPortfolioLegal } from '@/src/data/portfolioLegal';
 import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 import {
   formatCounter,
@@ -57,7 +57,7 @@ export type ModalState =
   | { type: 'credential'; certificate: CertificateItem }
   | { type: 'education'; milestone: EducationMilestone }
   | { type: 'gallery'; index: number; artworks: GalleryPlateItem[] }
-  | { type: 'info'; kind: 'privacy' | 'terms'; title: string; subtitle: string; sections: PortfolioLegalSection[]; updatedLabel: string; contactLabel: string; contactEmail: string }
+  | { type: 'info'; kind: 'privacy' | 'terms'; contactEmail: string }
   | null;
 
 type PreviewViewport = 'desktop' | 'tablet' | 'mobile';
@@ -83,6 +83,7 @@ export default function ReaderModal({
   onNavigateProject
 }: ReaderModalProps) {
   const { language, t } = useLocale();
+  const legalCopy = getPortfolioLegal(language);
   const management = usePortfolioManagement();
   // Resolve the same public catalog used by the cards so arrow navigation cannot reveal hidden items.
   const projects = management.entries('projects', PROJECT_DEVELOPMENTS.map((project) => ({
@@ -1261,15 +1262,15 @@ export default function ReaderModal({
                   <img src={modal.kind === 'privacy' ? '/icons/studio/privacy-shield.svg' : '/icons/studio/legacy-contract.svg'} alt="" aria-hidden="true" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
                 </div>
                 <div className="min-w-0">
-                  <h2 id="reader-modal-title" className="font-ea-display text-[24px] leading-[1.1] font-black tracking-[-.035em] text-[var(--text-ink)] break-words sm:text-[30px]">{modal.title}</h2>
+                  <h2 id="reader-modal-title" className="font-ea-display text-[24px] leading-[1.1] font-black tracking-[-.035em] text-[var(--text-ink)] break-words sm:text-[30px]">{modal.kind === 'privacy' ? legalCopy.privacyTitle : legalCopy.termsTitle}</h2>
                   <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12px] leading-normal font-medium text-[var(--text-muted)] sm:text-[13px]">
-                    <span>{modal.updatedLabel}</span><time dateTime="2026-12-23" className="font-semibold tabular-nums text-[var(--text-ink)]">23/12/2026</time>
+                    <span>{legalCopy.legalUpdated}</span><time dateTime="2026-12-23" className="font-semibold tabular-nums text-[var(--text-ink)]">23/12/2026</time>
                   </p>
                 </div>
               </div>
             </header>
-            <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-2 sm:px-8 sm:py-3" data-testid="portfolio-legal-scroll" tabIndex={0} role="region" aria-label={modal.title}>
-              {modal.sections.map((section, index) => (
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-2 sm:px-8 sm:py-3" data-testid="portfolio-legal-scroll" tabIndex={0} role="region" aria-label={modal.kind === 'privacy' ? legalCopy.privacyTitle : legalCopy.termsTitle}>
+              {(modal.kind === 'privacy' ? legalCopy.privacySections : legalCopy.termsSections).map((section, index) => (
                 <section key={section.heading} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 border-b border-[var(--border-line)] py-4 last:border-b-0 sm:gap-4 sm:py-5">
                   <span className="font-ea-mono mt-0.5 text-[11px] font-semibold tracking-[.06em] text-[var(--accent-text)]" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   <div className="min-w-0">
@@ -1283,7 +1284,7 @@ export default function ReaderModal({
               <a href={`mailto:${modal.contactEmail}`} className="group flex min-w-0 items-center gap-3 rounded-[12px] text-[var(--text-ink)] focus-visible:outline-[var(--accent)]">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--accent-text)]"><img src="/icons/studio/legal-mail.svg" alt="" aria-hidden="true" className="h-6 w-6 object-contain" /></span>
                 <span className="min-w-0">
-                  <span className="block text-[11px] font-medium text-[var(--text-muted)]">{modal.contactLabel}</span>
+                  <span className="block text-[11px] font-medium text-[var(--text-muted)]">{legalCopy.legalContact}</span>
                   <span className="block text-[13px] font-semibold break-all group-hover:text-[var(--accent-text)]">{modal.contactEmail}</span>
                 </span>
                 <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />

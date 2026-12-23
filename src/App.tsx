@@ -1,9 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useEffect } from 'react';
 import AboutSection from '@/src/components/AboutSection';
 import BooksSection from '@/src/components/BooksSection';
-import CertificatesSection from '@/src/components/CertificatesSection';
-import ContactSection from '@/src/components/ContactSection';
-import EducationSection from '@/src/components/EducationSection';
 import type { ModalState } from '@/src/components/ReaderModal';
 import DeferredSection from '@/src/components/ui/DeferredSection';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
@@ -37,12 +34,15 @@ import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBook
 import type { WorkItem } from '@/src/utils/portfolio';
 
 const OwnerCommentWorkspace = lazy(() => import('@/src/components/ui/OwnerCommentWorkspace'));
-const ModeratorPage = lazy(() => import('@/src/components/ui/ModeratorPage'));
+const ModeratorPage = lazy(async () => { await import('@/src/components/ui/studio-profile-rings.css'); return import('@/src/components/ui/ModeratorPage'); });
 const OwnerAccountSettings = lazy(() => import('@/src/components/ui/OwnerAccountSettings'));
-const PortfolioAdminPanel = lazy(() => import('@/src/components/ui/PortfolioAdminPanel'));
+const PortfolioAdminPanel = lazy(async () => { await import('@/src/components/ui/studio-profile-rings.css'); return import('@/src/components/ui/PortfolioAdminPanel'); });
 const JournalSection = lazy(() => import('@/src/components/JournalSection'));
 const CvPage = lazy(() => import('@/src/components/CvPage'));
 const BookReaderPage = lazy(() => import('@/src/components/BookReaderPage'));
+const EducationSection = lazy(() => import('@/src/components/EducationSection'));
+const CertificatesSection = lazy(() => import('@/src/components/CertificatesSection'));
+const ContactSection = lazy(() => import('@/src/components/ContactSection'));
 const GallerySection = lazy(() => import('@/src/components/GallerySection'));
 const LocationMapSection = lazy(() => import('@/src/components/LocationMapSection'));
 const CommentsSection = lazy(() => import('@/src/components/CommentsSection'));
@@ -262,6 +262,16 @@ export default function App() {
 
   const openAdminPage=()=>{if(!isAdminRoute())window.history.pushState({view:'admin'},'','/admin');setShowAdminPage(true);setShowCvPage(false);setShowBookPage(false);setShowNotFound(false);setMenuOpen(false);setModal(null);window.scrollTo(0,0);};
   const returnFromAdmin=(section?:string)=>{window.history.pushState({view:'portfolio'},'','/'+(section?'#'+section:''));setShowAdminPage(false);setAdminLoginOpen(false);requestAnimationFrame(()=>{if(section)document.getElementById(section)?.scrollIntoView({block:'start'});else window.scrollTo(0,0);});};
+  // Canonical production URLs for public SPA routes. Preview/admin indexing rules remain untouched.
+  useEffect(() => {
+    if (showAdminPage || showNotFound || isStudioFrame() || /^\/moderator\/?$/i.test(window.location.pathname)) return;
+    const path = showBookPage ? CERITAKU_BOOK_ROUTE : showCvPage ? '/cv' : '/';
+    const link = document.createElement('link');
+    link.rel = 'canonical';
+    link.href = 'https://myzainportfolio.netlify.app' + path;
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [showAdminPage, showNotFound, showBookPage, showCvPage]);
   useEffect(()=>{if(!showAdminPage)return;const meta=document.createElement('meta');meta.name='robots';meta.content='noindex, nofollow';document.head.appendChild(meta);const title=document.title;document.title='Content studio | DAFFA ZAIN';return()=>{meta.remove();document.title=title;};},[showAdminPage]);
   const handleAdminSignOut = useCallback(() => {
     setIsAdminVerified(false);
@@ -327,12 +337,7 @@ export default function App() {
     if (key === t.footer.privacy.toLowerCase() || key === 'privacy') {
       setModal({
         type: 'info',
-        title: archive.footer.privacyTitle,
-        subtitle: archive.footer.privacySubtitle,
-        sections: archive.footer.privacySections,
         kind: 'privacy',
-        updatedLabel: archive.footer.legalUpdated,
-        contactLabel: archive.footer.legalContact,
         contactEmail: profile.email,
       });
       return;
@@ -340,12 +345,7 @@ export default function App() {
     if (key === t.footer.terms.toLowerCase() || key === 'terms') {
       setModal({
         type: 'info',
-        title: archive.footer.termsTitle,
-        subtitle: archive.footer.termsSubtitle,
-        sections: archive.footer.termsSections,
         kind: 'terms',
-        updatedLabel: archive.footer.legalUpdated,
-        contactLabel: archive.footer.legalContact,
         contactEmail: profile.email,
       });
       return;
@@ -511,7 +511,7 @@ export default function App() {
         />
 
         {managed.enabled('about') && <AboutSection onViewCv={handleViewCv} />}
-        {managed.enabled('education') && <EducationSection onSelectMilestone={(milestone) => setModal({ type: 'education', milestone })} />}
+        {managed.enabled('education') && <DeferredSection anchorId="education" minHeightClass="min-h-[620px]" rootMargin="220px 0px" forceMount={capture}><Suspense fallback={<div id="education" className="min-h-[620px] border-t border-[var(--border-line)]" />}><EducationSection onSelectMilestone={(milestone) => setModal({ type: 'education', milestone })} /></Suspense></DeferredSection>}
         {(managed.enabled('books')) && <BooksSection
           onSelectWork={(work) => setModal({ type: 'work', work })}
           onSelectProject={(project) => setModal({ type: 'project', project })}
@@ -520,9 +520,7 @@ export default function App() {
           isAdminVerified={false}
 
         />}
-        {managed.enabled('certificates') && <CertificatesSection
-          onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })}
-        />}
+        {managed.enabled('certificates') && <DeferredSection anchorId="certificates" minHeightClass="min-h-[620px]" rootMargin="220px 0px" forceMount={capture}><Suspense fallback={<div id="certificates" className="min-h-[620px] border-t border-[var(--border-line)]" />}><CertificatesSection onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })} /></Suspense></DeferredSection>}
         {managed.enabled('gallery') && <DeferredSection anchorId="gallery" minHeightClass="min-h-[380px]">
           <Suspense fallback={<div className="min-h-[380px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <GallerySection
@@ -546,11 +544,7 @@ export default function App() {
             <LocationMapSection />
           </Suspense>
         </DeferredSection>}
-        {managed.enabled('contact') && <ContactSection
-          email={profile.email}
-          phone={profile.phone}
-          onViewCv={handleViewCv}
-        />}
+        {managed.enabled('contact') && <DeferredSection anchorId="contact" minHeightClass="min-h-[580px]" rootMargin="220px 0px" forceMount={capture}><Suspense fallback={<div id="contact" className="min-h-[580px] border-t border-[var(--border-line)]" />}><ContactSection email={profile.email} phone={profile.phone} onViewCv={handleViewCv} /></Suspense></DeferredSection>}
         {(managed.enabled('comments')) && <DeferredSection anchorId="comments" minHeightClass="min-h-[280px]">
           <Suspense fallback={<div className="min-h-[280px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <CommentsSection

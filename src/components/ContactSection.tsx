@@ -28,13 +28,8 @@ interface ContactSectionProps {
 
 type DirectChannel = 'email' | 'phone';
 
-// Bundle the country flags with the site (no external image service or emoji font required).
-const COUNTRY_FLAG_URLS = import.meta.glob<string>('/node_modules/flag-icons/flags/4x3/*.svg', {
-  eager: true, query: '?url&no-inline', import: 'default',
-});
-
-function CountryFlag({ code, lazy = true }: { code: string; lazy?: boolean }) {
-  const src = COUNTRY_FLAG_URLS[`/node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`];
+function CountryFlag({ code, sources, lazy = true }: { code: string; sources: Record<string, string> | null; lazy?: boolean }) {
+  const src = sources?.[`/node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`];
   if (!src) return <Globe aria-hidden="true" className="ea-country-flag text-[var(--text-muted)]" />;
   return <img src={src} alt="" aria-hidden="true" loading={lazy ? 'lazy' : 'eager'} decoding="async" className="ea-country-flag" />;
 }
@@ -66,6 +61,13 @@ export default function ContactSection({
   const [countryCode, setCountryCode] = useState('');
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
+  const [countryFlags, setCountryFlags] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    if ((!countryDropdownOpen && !countryCode) || countryFlags) return;
+    let active = true;
+    void import('@/src/components/ui/countryFlagAssets').then(({ COUNTRY_FLAG_URLS }) => { if (active) setCountryFlags(COUNTRY_FLAG_URLS); }).catch(() => {});
+    return () => { active = false; };
+  }, [countryDropdownOpen, countryCode, countryFlags]);
   const [highlightedCountryIdx, setHighlightedCountryIdx] = useState(0);
   const [topicIndex, setTopicIndex] = useState(0);
   const [activeTrackId, setActiveTrackId] = useState(t.contact.collabTracks[0].id);
@@ -827,7 +829,7 @@ export default function ContactSection({
                                 : 'text-[var(--text-muted)]/60'
                             }`}
                           >
-                            {selectedCountryName && <CountryFlag code={countryCode} lazy={false} />}
+                            {selectedCountryName && <CountryFlag code={countryCode} sources={countryFlags} lazy={false} />}
                             <span className="truncate">{selectedCountryName
                               ? `${selectedCountryName} (${countryCode})`
                               : t.contact.countryPlaceholder}</span>
@@ -914,7 +916,7 @@ export default function ContactSection({
                                               : 'text-[var(--text-ink)]/88 hover:bg-[var(--text-ink)]/6'
                                         }`}
                                       >
-                                        <span className="flex min-w-0 items-center gap-2.5"><CountryFlag code={country.code} /><span className="min-w-0 truncate">{country.name}</span></span>
+                                        <span className="flex min-w-0 items-center gap-2.5"><CountryFlag code={country.code} sources={countryFlags} /><span className="min-w-0 truncate">{country.name}</span></span>
                                         <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
                                           {country.code}
                                         </span>
