@@ -235,3 +235,53 @@
 .pr-multimedia .pr-composer-row .pr-attachment-tools .pr-icon-btn,
 .pr-multimedia .pr-composer-row .pr-input-wrap .pr-icon-btn{border-color:transparent}
 @media(max-width:900px){.pr-multimedia .pr-composer-row{--pr-control:36px;--pr-glyph:18px;gap:5px}.pr-multimedia .pr-composer-row .pr-input-wrap textarea{padding:7px 1px!important}}
+
+/* One shared composer standard for Private Room, public comments and public replies. */
+.pa-shell .pc-inbox .pc-dock-row,.moderator-studio .ms-composer-row{
+ --pr-control:42px;--pr-glyph:19px;
+ display:flex;align-items:center!important;gap:8px;
+ min-height:var(--pr-control);padding:0 0 0 13px!important;box-sizing:border-box;
+ border:0!important;border-radius:calc(var(--pr-control) / 2)!important;background:var(--bg-surface)!important;
+ box-shadow:inset 0 0 0 1px var(--border-line)!important;
+}
+.pa-shell .pc-inbox .pc-dock-row:focus-within,.moderator-studio .ms-composer-row:focus-within{
+ box-shadow:inset 0 0 0 1px #65a8f0,0 0 0 3px #168af412!important;
+}
+.pa-shell .pc-inbox .pc-dock-row textarea,.moderator-studio .ms-composer-row textarea.ms-reply-input{
+ min-width:0;flex:1;min-height:var(--pr-control)!important;max-height:120px;
+ box-sizing:border-box;padding:10px 2px!important;font-size:13.5px!important;line-height:22px!important;
+ align-self:center!important;border:0!important;box-shadow:none!important;background:transparent!important;
+ color:var(--text-ink)!important;resize:none!important;
+}
+.pa-shell .pc-inbox .pc-dock-row .pc-compose-tools{align-items:center!important;gap:4px;flex:none;flex-wrap:nowrap;margin:0!important}
+.pa-shell .pc-inbox .pc-dock-row :is(.pc-icon,.pc-send),
+.moderator-studio .ms-composer-row :is(.ms-emoji-trigger,.ms-send){
+ display:inline-grid!important;place-items:center!important;width:var(--pr-control)!important;height:var(--pr-control)!important;
+ min-width:var(--pr-control)!important;flex:0 0 var(--pr-control)!important;align-self:center!important;
+ margin:0!important;padding:0!important;border-radius:50%!important;box-sizing:border-box;
+}
+.pa-shell .pc-inbox .pc-dock-row :is(.pc-icon,.pc-send) svg,
+.moderator-studio .ms-composer-row :is(.ms-emoji-trigger,.ms-send) svg{
+ display:block;width:var(--pr-glyph)!important;height:var(--pr-glyph)!important;flex:none;stroke-width:1.8!important;
+}
+.pa-shell .pc-inbox .pc-dock-row .pc-icon,.moderator-studio .ms-composer-row .ms-emoji-trigger{
+ background:transparent!important;color:var(--text-muted)!important;border-color:transparent!important;box-shadow:none!important;
+}
+.pa-shell .pc-inbox .pc-dock-row .pc-icon:hover:not(:disabled),.moderator-studio .ms-composer-row .ms-emoji-trigger:hover:not(:disabled){
+ background:var(--bg-muted)!important;color:var(--text-ink)!important;
+}
+.pa-shell .pc-inbox .pc-dock-row .pc-send,.moderator-studio .ms-composer-row .ms-send{
+ color:#fff!important;background:linear-gradient(155deg,#369cff,#0b73dc)!important;
+ border:1px solid #0876dd!important;box-shadow:inset 0 1px 0 #fff5,0 5px 12px -6px #168af488!important;
+}
+.pa-shell .pc-inbox .pc-dock-row .pc-send:disabled,.moderator-studio .ms-composer-row .ms-send:disabled{opacity:.37;box-shadow:none!important}
+.pa-shell .pc-inbox .pc-dock,.moderator-studio .moderator-studio-composer{
+ background:linear-gradient(160deg,var(--bg-surface),var(--bg-muted))!important;
+ border-top:1px solid var(--border-line)!important;padding:10px 13px 12px!important;
+}
+.moderator-studio .ms-composer-row .ms-draft-count{color:var(--text-muted);font-size:10px;white-space:nowrap;align-self:center!important}
+@media(max-width:900px){
+ .pa-shell .pc-inbox .pc-dock-row,.moderator-studio .ms-composer-row{--pr-control:36px;--pr-glyph:18px;gap:5px}
+ .pa-shell .pc-inbox .pc-dock-row textarea,.moderator-studio .ms-composer-row textarea.ms-reply-input{padding:7px 1px!important}
+ .pa-shell .pc-inbox .pc-dock,.moderator-studio .moderator-studio-composer{padding:8px 9px 10px!important}
+}
