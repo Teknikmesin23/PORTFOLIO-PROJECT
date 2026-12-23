@@ -1184,3 +1184,36 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, body *::-webkit-scrollbar {
  display: inline-block; width: 23px; height: 17px; flex: 0 0 23px;
  object-fit: contain; border-radius: 3px; box-shadow: 0 0 0 1px var(--border-line);
 }
+
+/* Decorative fuzzy critters only: the existing navigation and footer remain entirely unchanged. */
+.ea-footer-critter-slot{
+ position:relative;width:100%;height:clamp(135px,17vw,245px);overflow:hidden;
+ background:var(--footer-paper);isolation:isolate;contain:layout paint;
+}
+.ea-footer-critter-interactive{touch-action:pan-y}
+.ea-footer-critter-slot .fcf-stage{
+ position:absolute;inset:0;max-width:var(--ea-max-w,1400px);margin-inline:auto;
+ pointer-events:none;opacity:0;transition:opacity .4s ease;
+}
+.ea-footer-critter-slot .fcf-ready{opacity:1}
+.ea-footer-critter-slot .fcf-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(hover:hover) and (pointer:fine){.ea-footer-critter-interactive.fcf-over{cursor:grab}}
+.ea-footer-critter-interactive.fcf-grab,.ea-footer-critter-interactive.fcf-grab *{cursor:grabbing!important;user-select:none}
+.fcf-fallback{
+ position:absolute;inset:0;max-width:var(--ea-max-w,1400px);margin-inline:auto;
+ display:flex;align-items:flex-end;justify-content:space-evenly;gap:2px;padding:12px 3% 22px;pointer-events:none;
+}
+.fcf-plush{
+ display:flex;align-items:center;justify-content:center;gap:10%;width:min(13vw,130px);aspect-ratio:1.05;
+ background:
+  repeating-radial-gradient(ellipse at 37% 31%,transparent 0 1.4px,#ffffff38 1.6px 2px,transparent 2.3px 4px),
+  radial-gradient(ellipse at 28% 18%,var(--fur-tip),var(--fur-root) 75%);
+ border-radius:45% 48% 43% 50%;box-shadow:inset 0 -4px 10px #0002,0 4px 8px -5px #0006;
+}
+.fcf-plush b{display:block;width:8%;height:17%;background:#fff;border-radius:999px}
+.fcf-flower{border-radius:37% 49% 43% 43%;width:min(11vw,110px)}
+.fcf-cube{border-radius:27%;width:min(15vw,145px)}
+.fcf-triangle{clip-path:polygon(50% 0,99% 90%,85% 100%,15% 100%,1% 90%);border-radius:33%}
+.fcf-bean{aspect-ratio:1.5;border-radius:40% 49% 43% 50%}
+.fcf-puff{aspect-ratio:1.25;border-radius:39% 42% 37% 45%}
+@media(prefers-reduced-motion:reduce){.ea-footer-critter-slot .fcf-stage{transition:none}}

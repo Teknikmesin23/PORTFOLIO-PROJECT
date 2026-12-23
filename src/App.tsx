@@ -49,6 +49,7 @@ const CommentsSection = lazy(() => import('@/src/components/CommentsSection'));
 const PlaylistSection = lazy(() => import('@/src/components/PlaylistSection'));
 const ReaderModal = lazy(() => import('@/src/components/ReaderModal'));
 const VisitorStatsPanel = lazy(() => import('@/src/components/VisitorStatsPanel'));
+const FooterCritters = lazy(() => import('@/src/components/ui/FooterCritters'));
 const AdminLoginDialog = lazy(() => import('@/src/components/ui/AdminLoginDialog'));
 const PhosphorCrt404 = lazy(() => import('@/src/components/ui/phosphor-crt-404'));
 
@@ -662,6 +663,11 @@ export default function App() {
         }}
         onLinkAction={handleFooterAction}
       />
+      {!capture && !isStudioFrame() && <DeferredSection anchorId="footer-critters" minHeightClass="" className="ea-footer-critter-slot" rootMargin="180px 0px">
+        <Suspense fallback={<div className="ea-footer-critter-slot" aria-hidden="true" />}>
+          <FooterCritters />
+        </Suspense>
+      </DeferredSection>}
 
       {statsOpen && (
         <Suspense fallback={null}>

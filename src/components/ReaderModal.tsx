@@ -12,9 +12,6 @@ import {
   MapPin,
   Monitor,
   RotateCcw,
-  ShieldCheck,
-  Scale,
-  Mail,
   Smartphone,
   Tablet,
   Tag,
@@ -265,7 +262,7 @@ export default function ReaderModal({
                   ? 'flex max-h-[90svh] max-w-3xl flex-col overflow-hidden p-0'
                   : 'max-h-[90svh] max-w-2xl overflow-y-auto p-6 sm:p-10'
         }`}
-        style={isLegalModal ? { background: 'linear-gradient(155deg,var(--bg-elevated),var(--bg-surface) 65%,var(--bg-page))' } : undefined}
+        style={isLegalModal ? { backdropFilter: 'blur(24px) saturate(150%)', WebkitBackdropFilter: 'blur(24px) saturate(150%)' } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         {!hasCustomHeaderClose && (
@@ -1260,8 +1257,8 @@ export default function ReaderModal({
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
               <div className="flex min-w-0 items-start gap-3 pr-12 sm:gap-4">
-                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border border-[var(--border-line)] bg-[var(--accent-soft)] text-[var(--accent-text)] sm:h-12 sm:w-12">
-                  {modal.kind === 'privacy' ? <ShieldCheck className="h-5 w-5" aria-hidden="true" /> : <Scale className="h-5 w-5" aria-hidden="true" />}
+                <div className="liquid-glass-well grid h-12 w-12 shrink-0 place-items-center rounded-[16px] sm:h-14 sm:w-14">
+                  <img src={modal.kind === 'privacy' ? '/icons/studio/privacy-shield.svg' : '/icons/studio/legacy-contract.svg'} alt="" aria-hidden="true" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
                 </div>
                 <div className="min-w-0">
                   <p className="font-ea-mono text-[10px] font-medium tracking-[.12em] text-[var(--accent-text)] uppercase">{modal.subtitle}</p>
@@ -1283,9 +1280,9 @@ export default function ReaderModal({
                 </section>
               ))}
             </div>
-            <footer className="shrink-0 border-t border-[var(--border-line)] bg-[var(--bg-surface)] px-5 py-3 sm:px-8 sm:py-4">
+            <footer className="shrink-0 border-t border-[var(--border-line)] bg-[var(--bg-surface)]/35 px-5 py-3 sm:px-8 sm:py-4">
               <a href={`mailto:${modal.contactEmail}`} className="group flex min-w-0 items-center gap-3 rounded-[12px] text-[var(--text-ink)] focus-visible:outline-[var(--accent)]">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--accent-text)]"><Mail className="h-4 w-4" aria-hidden="true" /></span>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--accent-text)]"><img src="/icons/studio/legal-mail.svg" alt="" aria-hidden="true" className="h-6 w-6 object-contain" /></span>
                 <span className="min-w-0">
                   <span className="block text-[11px] font-medium text-[var(--text-muted)]">{modal.contactLabel}</span>
                   <span className="block text-[13px] font-semibold break-all group-hover:text-[var(--accent-text)]">{modal.contactEmail}</span>
