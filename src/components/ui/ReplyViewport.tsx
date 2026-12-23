@@ -1,6 +1,6 @@
 import {useEffect,useRef,type ReactNode} from 'react';
 
-const MAX_VISIBLE_REPLIES=5;
+export const MAX_VISIBLE_REPLIES=3;
 const ROLL_SPEED=28; // CSS pixels per second, never jump between cards
 export default function ReplyViewport({count,paused,assistLabel,onCycleComplete,children}:{count:number;paused:boolean;assistLabel:string;onCycleComplete:()=>void;children:ReactNode}){
  const ref=useRef<HTMLDivElement>(null);

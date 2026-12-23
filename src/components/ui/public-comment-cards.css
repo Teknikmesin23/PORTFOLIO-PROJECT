@@ -335,12 +335,12 @@
  .ea-replies-controls,.ea-public-replies>.ea-replies-toggle{margin-inline-start:1px}
 }
 
-/* View up to five replies before activating the bounded, continuously rolling list. */
+/* View up to three replies before activating the bounded, continuously rolling list. */
 .ea-reply-viewport[data-scrollable="true"]{
- max-height:min(var(--ea-reply-window-height,630px),740px);
+ max-height:min(var(--ea-reply-window-height,430px),540px);
  scroll-behavior:auto!important;
 }
-@media(max-width:640px){.ea-reply-viewport[data-scrollable="true"]{max-height:min(var(--ea-reply-window-height,520px),600px)}}
+@media(max-width:640px){.ea-reply-viewport[data-scrollable="true"]{max-height:min(var(--ea-reply-window-height,390px),460px)}}
 /* Subtle TikTok-style vertical continuity below each avatar. */
 .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not(:last-child)::before{
  display:block!important;content:""!important;position:absolute;

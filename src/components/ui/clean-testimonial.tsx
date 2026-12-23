@@ -1,4 +1,4 @@
-import ReplyViewport from "./ReplyViewport";
+import ReplyViewport,{MAX_VISIBLE_REPLIES} from "./ReplyViewport";
 import {orderPublicReplyTree} from "@/src/utils/commentReplyTree";
 import './public-comment-cards.css';
 "use client";
@@ -360,7 +360,7 @@ export function CleanTestimonial({
   const [showAllReplies,setShowAllReplies]=useState(false);
   const repliesExpanded=Boolean(currentRoot&&expandedReplyRoot===currentRoot.id&&currentReplies.length>0);
   const orderedReplies=currentRoot&&repliesExpanded?orderPublicReplyTree(currentRoot,currentReplies):[];
-  const replyLimit=showAllReplies?orderedReplies.length:5;
+  const replyLimit=showAllReplies?orderedReplies.length:MAX_VISIBLE_REPLIES;
   const shownReplies=orderedReplies.slice(0,replyLimit);
   const replyLang=(locale||'en').split('-')[0] as 'en'|'id'|'zh'|'ja'|'ko'|'ru';
   const viewReplyLabel=(n:number)=>({id:`Lihat ${n} balasan`,zh:`查看 ${n} 条回复`,ja:`${n} 件の返信を見る`,ko:`답글 ${n}개 보기`,ru:`Показать ответы (${n})`,en:`View ${n} ${n===1?'reply':'replies'}`}[replyLang]||`View ${n} ${n===1?'reply':'replies'}`);
