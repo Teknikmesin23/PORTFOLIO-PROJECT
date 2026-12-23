@@ -1,3 +1,4 @@
+import { FAMILY_GALLERY_ARTWORKS } from './familyGallery';
 import type { EliasBook } from '@/src/components/ui/elias-author-hero';
 import type { GlassImage } from '@/src/components/ui/hanging-glass-gallery';
 import type {
@@ -457,7 +458,8 @@ export const GALLERY_ARTWORKS: GalleryPlateItem[] = [
       'A view inside the Polymer Laboratory at Chang Gung University. Workbenches, reagent bottles, and instruments illustrate the research setting I worked in during the student exchange programme.',
     focalX: 0.5,
     focalY: 0.5
-  }
+  },
+  ...FAMILY_GALLERY_ARTWORKS
 ];
 
 export const JOURNAL_ESSAYS: EssayItem[] = [

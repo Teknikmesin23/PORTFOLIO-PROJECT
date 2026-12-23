@@ -10,6 +10,9 @@ import { area, clipRect, rng, shatter, strike, type Pt } from "@/src/utils/glass
 
 export { area, clipRect, rng, shatter, strike, type Pt };
 
+// Use compact 3:4 WebP derivatives in frames; clicking opens the original full photo.
+const galleryThumbnail = (src: string, width: number) => /^\/assets\/gallery\/family-0[1-6]\.webp$/.test(src) ? src.replace(/\.webp$/, "-preview.webp") : optimizeCloudinaryImage(src,width);
+
 export type GlassImage = {
   src: string;
   alt?: string;
@@ -666,7 +669,7 @@ export default function HangingGlassGallery({
 
     list.forEach((im, idx) => {
       loader.load(
-        optimizeCloudinaryImage(im.src, 960),
+        galleryThumbnail(im.src, 960),
         (loaded) => {
           if (disposed) {
             loaded.dispose();
@@ -1152,7 +1155,7 @@ export default function HangingGlassGallery({
               className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-white/15 bg-black/15 text-left transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4829]"
             >
               <img
-                src={optimizeCloudinaryImage(im.src, 480)}
+                src={galleryThumbnail(im.src, 480)}
                 alt={im.alt ?? `Gallery plate ${idx + 1}`}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-105"
