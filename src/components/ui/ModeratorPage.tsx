@@ -1,3 +1,4 @@
+import {getCommentUi} from '@/src/data/commentUiTranslations';
 import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import {AdminAvatar} from './AdminIdentityBadge';
 import './portfolio-admin.css';
@@ -154,6 +155,7 @@ async function readPublicComments(client: SupabaseClient): Promise<PublicComment
 
 export default function ModeratorPage() {
   const { language } = useLocale();
+  const ui=getCommentUi(language);
   const [studioTheme,setStudioTheme]=useState<'light'|'dark'>(()=>{try{const v=localStorage.getItem('daffa_studio_theme');if(v==='dark'||v==='light')return v;}catch{}return document.documentElement.dataset.theme==='dark'?'dark':'light';});
   useEffect(()=>{const root=document.documentElement;const previous={theme:root.dataset.theme,dark:root.classList.contains('dark'),light:root.classList.contains('light'),scheme:root.style.colorScheme};root.dataset.theme=studioTheme;root.classList.toggle('dark',studioTheme==='dark');root.classList.toggle('light',studioTheme==='light');root.style.colorScheme=studioTheme;try{localStorage.setItem('daffa_studio_theme',studioTheme);}catch{}return()=>{if(previous.theme===undefined)delete root.dataset.theme;else root.dataset.theme=previous.theme;root.classList.toggle('dark',previous.dark);root.classList.toggle('light',previous.light);root.style.colorScheme=previous.scheme;};},[studioTheme]);
   const [compactNav,setCompactNav]=useState(true);
@@ -627,7 +629,7 @@ export default function ModeratorPage() {
     }catch{if(mounted.current&&version===sequence.current)setModerationStatus({kind:'error',text:manageCopy[11]});}
     finally{locked.current=false;if(mounted.current)setBusy(false);}
   };
-  const verifiedBadge=(isAdmin:boolean)=> <span className="pc-verified-check ms-exact-verified" role="img" title={isAdmin?'Verified admin':'Verified moderator'} aria-label={isAdmin?'Verified admin':'Verified moderator'}><BadgeCheck size={16} aria-hidden="true" fill={isAdmin?"#168af4":"#dc2626"} stroke="#fff" strokeWidth={2}/></span>;
+  const verifiedBadge=(isAdmin:boolean)=> <span className="pc-verified-check ms-exact-verified" data-verified-role={isAdmin?"admin":"moderator"} role="img" title={isAdmin?ui.t('verifiedAdmin'):ui.t('verifiedModerator')} aria-label={isAdmin?ui.t('verifiedAdmin'):ui.t('verifiedModerator')}><BadgeCheck size={16} aria-hidden="true" fill={isAdmin?"#168af4":"#dc2626"} stroke="#fff" strokeWidth={2}/></span>;
   const selectDiscussion = (rootId: string) => {
     setSelectedId(rootId);
     setActionMenu(null);setConfirmDelete(null);setEditTarget(null);setEditDraft('');setModerationStatus(null);
@@ -716,11 +718,11 @@ export default function ModeratorPage() {
         <header className="pa-header liquid-glass-chrome ms-header">
           <div className="pa-brand">
             <span className="pa-logo"><img src="https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png" width="44" height="44" alt="DAFFA ZAIN" /></span>
-            <h1 className="ms-brand-title">MODERATOR STUDIO</h1>
+            <h1 className="ms-brand-title">{ui.t('moderatorStudio').toUpperCase()}</h1>
           </div>
           <div className="pa-header-actions">
-            {identity&&wideEnough&&document.fullscreenEnabled&&<button type="button" className="pa-button ms-fullscreen-toggle" title={fullScreen?'Exit full screen':'Full screen'} aria-label={fullScreen?'Exit full screen':'Full screen'} onClick={toggleFullscreen}>{fullScreen?<Minimize size={17}/>:<Maximize size={17}/>}</button>}
-            <button type="button" className="pa-button pa-theme-toggle" aria-label={studioTheme==='dark'?'Switch to light mode':'Switch to dark mode'} title={studioTheme==='dark'?'Light mode':'Dark mode'} onClick={()=>setStudioTheme(v=>v==='dark'?'light':'dark')}>{studioTheme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>
+            {identity&&wideEnough&&document.fullscreenEnabled&&<button type="button" className="pa-button ms-fullscreen-toggle" title={fullScreen?ui.t('exitFullScreen'):ui.t('fullScreen')} aria-label={fullScreen?ui.t('exitFullScreen'):ui.t('fullScreen')} onClick={toggleFullscreen}>{fullScreen?<Minimize size={17}/>:<Maximize size={17}/>}</button>}
+            <button type="button" className="pa-button pa-theme-toggle" aria-label={studioTheme==='dark'?ui.t('switchLight'):ui.t('switchDark')} title={studioTheme==='dark'?ui.t('lightMode'):ui.t('darkMode')} onClick={()=>setStudioTheme(v=>v==='dark'?'light':'dark')}>{studioTheme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>
             {identity&&wideEnough&&<span className="pa-verified">{verifiedBadge(false)}{studioCopy.verified}</span>}
             <a href="/" className="pa-button ms-header-back"><ArrowLeft size={14}/><span>{copy.back}</span></a>
             {identity && wideEnough && <button type="button" disabled={busy} onClick={() => void endSession()} className="pa-button">{copy.signOut}</button>}
@@ -737,7 +739,7 @@ export default function ModeratorPage() {
         ) : !identity || loginVerified ? (
           <section className="av-overlay ms-login-overlay" data-testid="moderator-login-panel"><div className="av-backdrop" aria-hidden="true"/>
             <div className="av-card liquid-glass-card ms-login-card" aria-busy={busy} aria-labelledby="moderator-login-title">
-              <div className="av-chrome liquid-glass-chrome"><span className="av-window-dots" aria-hidden="true"><i/><i/><i/></span><span className="av-chrome-label"><Lock size={12}/> MODERATOR STUDIO</span><button type="button" className="av-close" aria-label={loginCopy[5]} title={loginCopy[5]} disabled={busy||loginVerified} onClick={()=>{window.location.assign('/');}}><X size={17}/></button></div>
+              <div className="av-chrome liquid-glass-chrome"><span className="av-window-dots" aria-hidden="true"><i/><i/><i/></span><span className="av-chrome-label"><Lock size={12}/> {ui.t('moderatorStudio').toUpperCase()}</span><button type="button" className="av-close" aria-label={loginCopy[5]} title={loginCopy[5]} disabled={busy||loginVerified} onClick={()=>{window.location.assign('/');}}><X size={17}/></button></div>
               {loginVerified?<div className="av-success" role="status" aria-live="polite"><div className="av-success-icon"><Check size={43} strokeWidth={2.5}/></div><h2 id="moderator-login-title">{loginCopy[1]}</h2><p>{loginCopy[2]}</p><div className="av-success-progress" aria-hidden="true"><i/></div></div>:
               <form onSubmit={handleSignIn} className="av-body" noValidate>
                 <div className="av-mark"><img src="https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png" width="60" height="60" alt="DAFFA ZAIN"/><span aria-hidden="true"><ShieldCheck size={16}/></span></div>
@@ -763,9 +765,9 @@ export default function ModeratorPage() {
           <div className={"moderator-studio-workspace"+(compactNav?" ms-compact":"")}>
             <aside className="moderator-studio-sidebar moderator-studio-panel">
               <div className="ms-sidebar-heading">
-                <button type="button" className="ms-dashboard-toggle" aria-label={compactNav?'Expand sidebar':'Collapse sidebar to icons'} title={compactNav?'Expand sidebar':'Collapse sidebar to icons'} aria-expanded={!compactNav} onClick={()=>setCompactNav(v=>!v)}>
+                <button type="button" className="ms-dashboard-toggle" aria-label={compactNav?ui.t('expandSidebar'):ui.t('collapseSidebar')} title={compactNav?ui.t('expandSidebar'):ui.t('collapseSidebar')} aria-expanded={!compactNav} onClick={()=>setCompactNav(v=>!v)}>
                   <div className="ms-dashboard-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl}/></div>
-                  <span>Dashboard</span>{compactNav?<PanelLeftOpen size={14}/>:<PanelLeftClose size={14}/>}
+                  <span>{ui.t('dashboard')}</span>{compactNav?<PanelLeftOpen size={14}/>:<PanelLeftClose size={14}/>}
                 </button>
               </div>
               <nav aria-label={studioCopy.dashboard} className="moderator-studio-nav pa-quicknav pa-unified-nav">
@@ -790,7 +792,7 @@ export default function ModeratorPage() {
               {view === 'comments' && (
                 <div ref={splitRef} className={"moderator-studio-discussions"+(resizing?" ms-resizing":"")} style={{"--ms-list-width":listWidth+"%"} as CSSProperties}>
                   <section aria-labelledby="moderator-discussions-title" className="moderator-studio-thread-list">
-                    <header id="moderator-discussions-title" className="moderator-studio-panel-label ms-list-heading"><div><strong>{language==='id'?'Komentar':language==='en'?'Comments':copy.threads}</strong><small>{visibleThreads.length} {copy.threads.toLowerCase()}</small></div></header>
+                    <header id="moderator-discussions-title" className="moderator-studio-panel-label ms-list-heading"><div><strong>{ui.t('comments')}</strong><small>{visibleThreads.length} {copy.threads.toLowerCase()}</small></div></header>
                     <div className="moderator-studio-filters"><label className="ms-search"><Search size={14} aria-hidden="true"/><input type="search" aria-label={filters[0]} placeholder={filters[0]} value={threadSearch} onChange={event=>setThreadSearch(event.target.value)} className="moderator-studio-input"/></label><select title={filters[1]} aria-label={filters[1]} value={threadFilter} onChange={event=>setThreadFilter(event.target.value as typeof threadFilter)} className="moderator-studio-input">{(['all','admin','visitor','needs'] as const).map((v,i)=><option key={v} value={v}>{filters[i+1]}</option>)}</select></div>
                     <div className="moderator-studio-scroll moderator-studio-thread-scroll">
                       {visibleThreads.length === 0 && <p className="py-5 text-sm text-[var(--text-muted)]">{busy ? copy.loading : threads.length?filters[5]:copy.empty}</p>}
@@ -801,15 +803,15 @@ export default function ModeratorPage() {
                           <span className="min-w-0 flex-1">
                             <span className="ms-thread-name"><span className={'truncate font-bold '+(thread.root.isAdmin&&!thread.root.isDeleted?'ea-admin-shimmer-text ms-owner-name':thread.root.isModerator&&!thread.root.isDeleted?'ea-moderator-name':'')}>{thread.root.authorName}</span>{!thread.root.isDeleted&&(thread.root.isAdmin||thread.root.isModerator)&&verifiedBadge(thread.root.isAdmin)}</span>
                             <span className="ms-thread-preview">{thread.root.isDeleted ? copy.deleted : thread.root.message}</span>
-                            <span className="ms-thread-meta">{thread.replies.length} {copy.replies} <span>·</span> {formatDate(thread.root.createdAt)}</span>
+                            <span className="ms-thread-meta">{ui.count('replyCount',thread.replies.length)} <span>·</span> {formatDate(thread.root.createdAt)}</span>
                           </span>
                         </button>
                       ))}
                     </div>
                   </section>
-                  <div className="ms-list-splitter" role="separator" aria-label="Resize discussion list" aria-orientation="vertical" aria-valuemin={21} aria-valuemax={55} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(21,Math.min(55,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?21:55);}}} onDoubleClick={()=>setListWidth(29)}><span/></div>
+                  <div className="ms-list-splitter" role="separator" aria-label={ui.t('resizeDiscussion')} aria-orientation="vertical" aria-valuemin={21} aria-valuemax={55} aria-valuenow={Math.round(listWidth)} tabIndex={0} onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setResizing(true);moveSplit(e.clientX);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveSplit(e.clientX);}} onPointerUp={()=>setResizing(false)} onPointerCancel={()=>setResizing(false)} onLostPointerCapture={()=>setResizing(false)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setListWidth(v=>Math.max(21,Math.min(55,v+(e.key==='ArrowLeft'?-3:3))));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setListWidth(e.key==='Home'?21:55);}}} onDoubleClick={()=>setListWidth(29)}><span/></div>
                   <section ref={conversationRef} aria-label={studioCopy.conversation} className="moderator-studio-conversation">
-                    <div className="ms-conversation-heading">{selected?<>{selected.root.isAdmin&&!selected.root.isDeleted?<AdminAvatar sizeClass="moderator-studio-avatar-sm" alt={selected.root.authorName}/>:<StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className={'moderator-studio-avatar-sm'+(selected.root.isModerator&&!selected.root.isDeleted?' ea-moderator-avatar':'')}/>}<div className="min-w-0"><strong className="ms-thread-name"><span className={!selected.root.isDeleted?(selected.root.isAdmin?'ea-admin-shimmer-text ms-owner-name':selected.root.isModerator?'ea-moderator-name':undefined):undefined}>{selected.root.authorName}</span>{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{language==='id'?'Komentar publik':language==='en'?'Public comment':studioCopy.workspace} · {selected.replies.length} {copy.replies.toLowerCase()}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
+                    <div className="ms-conversation-heading">{selected?<>{selected.root.isAdmin&&!selected.root.isDeleted?<AdminAvatar sizeClass="moderator-studio-avatar-sm" alt={selected.root.authorName}/>:<StudioAvatar name={selected.root.authorName} url={selected.root.avatarUrl} className={'moderator-studio-avatar-sm'+(selected.root.isModerator&&!selected.root.isDeleted?' ea-moderator-avatar':'')}/>}<div className="min-w-0"><strong className="ms-thread-name"><span className={!selected.root.isDeleted?(selected.root.isAdmin?'ea-admin-shimmer-text ms-owner-name':selected.root.isModerator?'ea-moderator-name':undefined):undefined}>{selected.root.authorName}</span>{!selected.root.isDeleted&&(selected.root.isAdmin||selected.root.isModerator)&&verifiedBadge(selected.root.isAdmin)}</strong><small>{ui.t('publicThread')} · {ui.count('replyCount',selected.replies.length)}</small></div></>:<strong>{studioCopy.conversation}</strong>}</div>
                     {!selected ? <p className="px-4 py-5 text-sm text-[var(--text-muted)]">{copy.noSelection}</p> : (
                       <>
                         <div className="moderator-studio-scroll moderator-studio-message-scroll">
@@ -822,7 +824,7 @@ export default function ModeratorPage() {
                             <div className="ms-composer-row">
                               <textarea ref={replyInputRef} id="moderator-reply-input" value={draft} onChange={(event)=>setDraft(event.target.value)} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={1} disabled={busy} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.keyCode!==229){event.preventDefault();if(draft.trim()&&!busy)event.currentTarget.form?.requestSubmit();}}} className="ms-reply-input"/>
                               <span className="ms-draft-count">{draft.length>0?draft.length+'/'+COMMENT_MAX_LENGTH:''}</span>
-                              <Popover.Root open={emojiOpen} onOpenChange={v=>{setEmojiOpen(v);if(v)setActionMenu(null);}}><Popover.Trigger asChild><button type="button" disabled={busy} className="ms-emoji-trigger" title="Emoji" aria-label="Emoji"><Smile size={18}/></button></Popover.Trigger><Popover.Portal container={fullScreen?studioRoot.current??undefined:undefined}><Popover.Content className="pc-emoji-popover" side="top" align="end" sideOffset={10} collisionBoundary={conversationRef.current??undefined} collisionPadding={12} avoidCollisions sticky="always"><Suspense fallback={<Loader2 size={16} className="animate-spin"/>}><EmojiPicker onSelectEmoji={addEmoji} searchPlaceholder={reactionCopy.emojiSearchPlaceholder} height={320} themeOverride={studioTheme}/></Suspense></Popover.Content></Popover.Portal></Popover.Root>
+                              <Popover.Root open={emojiOpen} onOpenChange={v=>{setEmojiOpen(v);if(v)setActionMenu(null);}}><Popover.Trigger asChild><button type="button" disabled={busy} className="ms-emoji-trigger" title={ui.t('emoji')} aria-label={ui.t('emoji')}><Smile size={18}/></button></Popover.Trigger><Popover.Portal container={fullScreen?studioRoot.current??undefined:undefined}><Popover.Content className="pc-emoji-popover" side="top" align="end" sideOffset={10} collisionBoundary={conversationRef.current??undefined} collisionPadding={12} avoidCollisions sticky="always"><Suspense fallback={<Loader2 size={16} className="animate-spin"/>}><EmojiPicker onSelectEmoji={addEmoji} searchPlaceholder={reactionCopy.emojiSearchPlaceholder} height={320} themeOverride={studioTheme}/></Suspense></Popover.Content></Popover.Portal></Popover.Root>
                               <button type="submit" disabled={busy||!draft.trim()} className="ms-send" aria-label={copy.send} title={copy.send}>{busy?<Loader2 size={17} className="animate-spin"/>:<ArrowUp size={18} aria-hidden="true"/>}</button>
                             </div>
                           </form>

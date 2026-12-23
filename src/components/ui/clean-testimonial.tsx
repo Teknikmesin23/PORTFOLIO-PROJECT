@@ -1,3 +1,4 @@
+import {getCommentUi} from '@/src/data/commentUiTranslations';
 import ReplyViewport,{MAX_VISIBLE_REPLIES} from "./ReplyViewport";
 import {orderPublicReplyTree} from "@/src/utils/commentReplyTree";
 import './public-comment-cards.css';
@@ -131,8 +132,8 @@ function AvatarThumb({
   );
 }
 
-function PublicCommentRoleBadge({item,labels}:{item:VisitorComment;labels:CleanTestimonialLabels}) {
-  return <CommentRoleBadge {...item} adminLabel={labels.adminRoleLabel} visitorLabel={labels.visitorRoleLabel}/>;
+function PublicCommentRoleBadge({item,labels,locale}:{item:VisitorComment;labels:CleanTestimonialLabels;locale:string}) {
+  return <CommentRoleBadge {...item} adminLabel={labels.adminRoleLabel} visitorLabel={labels.visitorRoleLabel} moderatorLabel={getCommentUi(locale).t('moderator')}/>;
 }
 
 function formatCommentTimestamp(
@@ -378,10 +379,10 @@ export function CleanTestimonial({
   const orderedReplies=currentRoot&&repliesExpanded?orderPublicReplyTree(currentRoot,currentReplies):[];
   const replyLimit=showAllReplies?orderedReplies.length:MAX_VISIBLE_REPLIES;
   const shownReplies=orderedReplies.slice(0,replyLimit);
-  const replyLang=(locale||'en').split('-')[0] as 'en'|'id'|'zh'|'ja'|'ko'|'ru';
-  const viewReplyLabel=(n:number)=>({id:`Lihat ${n} balasan`,zh:`查看 ${n} 条回复`,ja:`${n} 件の返信を見る`,ko:`답글 ${n}개 보기`,ru:`Показать ответы (${n})`,en:`View ${n} ${n===1?'reply':'replies'}`}[replyLang]||`View ${n} ${n===1?'reply':'replies'}`);
-  const moreReplyLabel=(n:number)=>({id:`Lihat ${n} balasan lainnya`,zh:`查看其他 ${n} 条回复`,ja:`さらに ${n} 件の返信を見る`,ko:`답글 ${n}개 더 보기`,ru:`Показать ещё (${n})`,en:`View ${n} more ${n===1?'reply':'replies'}`}[replyLang]||`View ${n} more ${n===1?'reply':'replies'}`);
-  const hideReplyLabel=({id:'Sembunyikan balasan',zh:'隐藏回复',ja:'返信を非表示',ko:'답글 숨기기',ru:'Скрыть ответы',en:'Hide replies'}[replyLang]||'Hide replies');
+  const ui=getCommentUi(locale);
+  const viewReplyLabel=(n:number)=>ui.count('viewReplies',n);
+  const moreReplyLabel=(n:number)=>ui.count('viewMore',n);
+  const hideReplyLabel=ui.t('hideReplies');
   useEffect(()=>{setExpandedReplyRoot(null);setShowAllReplies(false);},[currentRoot?.id]);
 
   const readDurationMs = useMemo(
@@ -760,7 +761,7 @@ export function CleanTestimonial({
           )}
 
           <div className="ea-carousel-navigation" data-no-swipe="true">
-            {threads.length>1&&<button type="button" className="ea-carousel-nav" data-testid="comment-prev-button" onClick={handlePrev} aria-label={locale.startsWith('id')?'Komentar sebelumnya':'Previous comment'} title={locale.startsWith('id')?'Komentar sebelumnya (←)':'Previous comment (←)'}><ChevronLeft size={17} aria-hidden="true"/></button>}
+            {threads.length>1&&<button type="button" className="ea-carousel-nav" data-testid="comment-prev-button" onClick={handlePrev} aria-label={ui.t('previous')} title={ui.t('previous')+' (←)'}><ChevronLeft size={17} aria-hidden="true"/></button>}
           <div
             data-testid="testimonial-counter"
             className="liquid-glass-well font-ea-mono inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[11.5px] tracking-[0.12em] whitespace-nowrap text-[var(--text-muted)] tabular-nums"
@@ -771,7 +772,7 @@ export function CleanTestimonial({
             <span className="mx-1 text-[var(--text-muted)]/55">/</span>
             <span>{String(threads.length).padStart(2, "0")}</span>
           </div>
-            {threads.length>1&&<button type="button" className="ea-carousel-nav" data-testid="comment-next-button" onClick={handleNext} aria-label={locale.startsWith('id')?'Komentar berikutnya':'Next comment'} title={locale.startsWith('id')?'Komentar berikutnya (→)':'Next comment (→)'}><ChevronRight size={17} aria-hidden="true"/></button>}
+            {threads.length>1&&<button type="button" className="ea-carousel-nav" data-testid="comment-next-button" onClick={handleNext} aria-label={ui.t('next')} title={ui.t('next')+' (→)'}><ChevronRight size={17} aria-hidden="true"/></button>}
           </div>
 
           {isAdminVerified && !currentRoot.isDeleted && (
@@ -906,9 +907,9 @@ export function CleanTestimonial({
                         {labels.deletedTombstone}
                       </span>
                     ) : currentRoot.isAdmin ? (
-                      <><AdminAuthorName name={currentRoot.authorName} className="min-w-0 truncate text-[15.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0,verticalAlign:'middle'}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></>
+                      <><AdminAuthorName name={currentRoot.authorName} className="min-w-0 truncate text-[15.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={ui.t('verifiedAdmin')} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0,verticalAlign:'middle'}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></>
                     ) : (
-                      <><span className={"min-w-0 truncate"+(currentRoot.isModerator?" ea-moderator-name":"")}>{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label="Verified moderator" title="Verified moderator" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}</>
+                      <><span className={"min-w-0 truncate"+(currentRoot.isModerator?" ea-moderator-name":"")}>{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label={ui.t('verifiedModerator')} title={ui.t('verifiedModerator')} style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}</>
                     )}
                   </div>
 
@@ -917,7 +918,7 @@ export function CleanTestimonial({
 
               {!currentRoot.isDeleted && (
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <PublicCommentRoleBadge item={currentRoot} labels={labels}/>
+                      <PublicCommentRoleBadge item={currentRoot} labels={labels} locale={locale}/>
 
                       {timestampText && (
                         <time
@@ -1119,10 +1120,10 @@ export function CleanTestimonial({
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                                 {reply.isAdmin ? (
-                                  <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[15px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
+                                  <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[15px]"/><span role="img" title={labels.adminRoleLabel} aria-label={ui.t('verifiedAdmin')} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 truncate text-[15px] font-bold text-[var(--text-ink)]">
-                                    <span className={reply.isModerator?"ea-moderator-name":undefined}>{reply.authorName}</span>{reply.isModerator&&<span role="img" title="Verified moderator" aria-label="Verified moderator"><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
+                                    <span className={reply.isModerator?"ea-moderator-name":undefined}>{reply.authorName}</span>{reply.isModerator&&<span role="img" title={ui.t('verifiedModerator')} aria-label={ui.t('verifiedModerator')}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
                                   </span>
                                 )}
 
@@ -1145,7 +1146,7 @@ export function CleanTestimonial({
                               </div>
 
                               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <PublicCommentRoleBadge item={reply} labels={labels}/>
+                                <PublicCommentRoleBadge item={reply} labels={labels} locale={locale}/>
 
                                 {replyTimestamp && (
                                   <time

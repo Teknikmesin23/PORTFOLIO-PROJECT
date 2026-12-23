@@ -1,3 +1,4 @@
+import {getCommentUi} from '@/src/data/commentUiTranslations';
 import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import React, {
   lazy,
@@ -109,6 +110,7 @@ export default function CommentsSection({
   onAdminSignOut,onAdminChange,
 }: CommentsSectionProps) {
   const { language } = useLocale();
+  const ui=getCommentUi(language);
   const copy = useMemo(() => getCommentsLocalePack(language), [language]);
   const localeTag = SITE_LOCALES[language] ?? 'en-US';
   const configured = isSupabaseConfigured();
@@ -992,7 +994,7 @@ export default function CommentsSection({
                               className="liquid-glass-pill-btn inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-medium text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                             >
                               <Smile className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                              <span>Emoji</span>
+                              <span>{ui.t('emoji')}</span>
                             </button>
                           </PopoverPrimitive.Trigger>
                           <PopoverPrimitive.Portal>

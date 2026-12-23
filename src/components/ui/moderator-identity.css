@@ -26,7 +26,7 @@
 
 /* Verified moderator is red; admin remains blue. */
 .studio-account-name>svg[fill="#0d9488"]{fill:#dc2626!important;stroke:#fff!important}
-.pc-verified-check[aria-label="Verified moderator"] svg,.ms-exact-verified[aria-label="Verified moderator"] svg{fill:#dc2626!important;stroke:#fff!important;filter:drop-shadow(0 1px 2px #dc26264a)!important}
+.pc-verified-check[data-verified-role="moderator"] svg,.ms-exact-verified[data-verified-role="moderator"] svg{fill:#dc2626!important;stroke:#fff!important;filter:drop-shadow(0 1px 2px #dc26264a)!important}
 .moderator-studio .pa-verified,.moderator-studio .moderator-studio-badge{color:#b91c1c!important;background:#dc262612!important;border-color:#dc262635!important}
 .dark .moderator-studio .pa-verified,.dark .moderator-studio .moderator-studio-badge{color:#fca5a5!important;background:#dc262620!important}
 .moderator-studio .moderator-studio-verified-avatar,.studio-account-active>div:first-child,.pr-message.role-moderator .pr-avatar{border-color:var(--ea-profile-moderator)!important;box-shadow:0 0 0 1px #dc262630!important}

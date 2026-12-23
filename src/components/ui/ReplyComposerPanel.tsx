@@ -1,3 +1,5 @@
+import {getCommentUi} from '@/src/data/commentUiTranslations';
+import {useLocale} from '@/src/context/PreferencesContext';
 import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
@@ -50,6 +52,8 @@ export default function ReplyComposerPanel({
   onCancel,
   onSubmit,
 }: ReplyComposerPanelProps) {
+  const {language}=useLocale();
+  const ui=getCommentUi(language);
   const [name, setName] = useState(initialName);
   const [body, setBody] = useState('');
   const [errors, setErrors] = useState<CommentValidationErrors>({});
@@ -238,7 +242,7 @@ export default function ReplyComposerPanel({
                   className="liquid-glass-pill-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-[var(--text-ink)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <Smile className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                  <span>Emoji</span>
+                  <span>{ui.t('emoji')}</span>
                 </button>
               </PopoverPrimitive.Trigger>
               <PopoverPrimitive.Portal>

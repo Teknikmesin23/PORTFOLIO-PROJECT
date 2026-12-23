@@ -1,3 +1,4 @@
+import {getCommentUi} from '@/src/data/commentUiTranslations';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {AlertCircle,ArrowRight,Check,Eye,EyeOff,Loader2,Lock,ShieldCheck,X} from 'lucide-react';
 import type {CommentsLocalePack} from '@/src/data/commentsTranslations';
@@ -9,7 +10,7 @@ interface AdminLoginDialogProps {isOpen:boolean;copy:CommentsLocalePack;onClose:
 const successCopy={en:['Identity verified','Opening Content Studio…'],id:['Identitas terverifikasi','Membuka Content Studio…'],'zh-CN':['身份已验证','正在打开内容工作室…'],ja:['本人確認が完了しました','コンテンツスタジオを開いています…'],ko:['본인 확인 완료','콘텐츠 스튜디오를 여는 중…'],ru:['Личность подтверждена','Открываем Content Studio…']} as const;
 const siteLogo='https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png';
 export default function AdminLoginDialog({isOpen,copy,onClose,onSuccess}:AdminLoginDialogProps){
- const {language}=useLocale();const [successTitle,successText]=successCopy[language]||successCopy.en;
+ const {language}=useLocale();const ui=getCommentUi(language);const [successTitle,successText]=successCopy[language]||successCopy.en;
  const [password,setPassword]=useState(''),[showPassword,setShowPassword]=useState(false),[submitting,setSubmitting]=useState(false),[verified,setVerified]=useState(false),[errorText,setErrorText]=useState<string|null>(null);
  const inputRef=useRef<HTMLInputElement>(null),panelRef=useRef<HTMLDivElement>(null),timerRef=useRef<number|null>(null),activeRef=useRef(false),lockRef=useRef(false);
  const callbacks=useRef({onClose,onSuccess});callbacks.current={onClose,onSuccess};
@@ -35,7 +36,7 @@ export default function AdminLoginDialog({isOpen,copy,onClose,onSuccess}:AdminLo
  return <div role="dialog" aria-modal="true" aria-labelledby="admin-login-dialog-title" data-testid="admin-login-dialog" className="av-overlay">
   <div aria-hidden="true" className="av-backdrop" onClick={close}/>
   <div ref={panelRef} className="av-card liquid-glass-card" aria-busy={submitting}>
-   <div className="av-chrome liquid-glass-chrome"><span className="av-window-dots" aria-hidden="true"><i/><i/><i/></span><span className="av-chrome-label"><Lock size={12}/> CONTENT STUDIO</span><button type="button" data-testid="admin-dialog-close-btn" className="av-close" aria-label={copy.adminCloseBtn} title={copy.adminCloseBtn} disabled={submitting||verified} onClick={close}><X size={17}/></button></div>
+   <div className="av-chrome liquid-glass-chrome"><span className="av-window-dots" aria-hidden="true"><i/><i/><i/></span><span className="av-chrome-label"><Lock size={12}/> {ui.t('contentStudio').toUpperCase()}</span><button type="button" data-testid="admin-dialog-close-btn" className="av-close" aria-label={copy.adminCloseBtn} title={copy.adminCloseBtn} disabled={submitting||verified} onClick={close}><X size={17}/></button></div>
    {verified?<div className="av-success" role="status" aria-live="polite"><div className="av-success-icon"><Check size={43} strokeWidth={2.5}/></div><h2 id="admin-login-dialog-title">{successTitle}</h2><p>{successText}</p><div className="av-success-progress" aria-hidden="true"><i/></div></div>:
    <form onSubmit={handleSubmit} className="av-body" noValidate><div className="av-mark"><img src={siteLogo} width="60" height="60" alt="DAFFA ZAIN"/><span aria-hidden="true"><ShieldCheck size={16}/></span></div><h2 id="admin-login-dialog-title">{copy.adminDialogTitle}</h2><p className="av-description">{copy.adminDialogSubtitle}</p>
     <label className="av-label" htmlFor="admin-password-input">{copy.adminPasswordLabel}</label>
