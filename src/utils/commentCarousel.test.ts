@@ -45,15 +45,15 @@ function makeComment(overrides: Partial<VisitorComment> & { id: string }): Visit
   };
 }
 
-test('computeCommentReadDurationMs returns exactly 5s for Admin and 3s for Visitor', () => {
-  assert.equal(AUTOPLAY_ADMIN_MS, 5000);
+test('computeCommentReadDurationMs returns exactly 3s for Admin and Visitor', () => {
+  assert.equal(AUTOPLAY_ADMIN_MS, 3000);
   assert.equal(AUTOPLAY_VISITOR_MS, 3000);
-  assert.equal(computeCommentReadDurationMs({ isAdmin: true }), 5000);
+  assert.equal(computeCommentReadDurationMs({ isAdmin: true }), 3000);
   assert.equal(computeCommentReadDurationMs({ isAdmin: false }), 3000);
   assert.equal(computeCommentReadDurationMs({}), 3000);
 });
 
-test('3 Admin comments (oldest to newest) always precede 2 Visitor comments with 5-5-5-3-3s wrap', () => {
+test('3 Admin comments (oldest to newest) always precede 2 Visitor comments with 3-3-3-3-3s wrap', () => {
   const admin1 = makeComment({
     id: 'c-admin-1',
     isAdmin: true,
@@ -138,7 +138,7 @@ test('3 Admin comments (oldest to newest) always precede 2 Visitor comments with
     'c-v1',
     'c-v2',
   ]);
-  assert.deepEqual(durations, [5000, 5000, 5000, 3000, 3000, 5000, 5000, 5000, 3000, 3000]);
+  assert.deepEqual(durations, [3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000]);
   assert.equal(idx, 0);
 });
 

@@ -26,7 +26,6 @@ import {
 import {
   canAutoplayRun,
   computeCommentReadDurationMs,
-  computeEffectiveHoverPause,
   computeRemainingMs,
   computeWrappedIndex,
   getVisibleAvatarStripIndices,
@@ -240,6 +239,7 @@ export function CleanTestimonial({
   pauseAutoAdvance = false,
 }: CleanTestimonialProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const avatarStripRef=useRef<HTMLDivElement|null>(null);
   const swipeRef = useRef<{
     id: number | null;
     startX: number;
@@ -256,7 +256,6 @@ export function CleanTestimonial({
 
   const [isTouchActive, setIsTouchActive] = useState(false);
   const [isPointerInside, setIsPointerInside] = useState(false);
-  const [hoverSuppressedUntilLeave, setHoverSuppressedUntilLeave] = useState(false);
   const [isPauseLocked, setIsPauseLocked] = useState(false);
   const [isPageVisible, setIsPageVisible] = useState(() =>
     typeof document === "undefined"
@@ -272,7 +271,7 @@ export function CleanTestimonial({
     getInitialReducedMotion
   );
 
-  // Respect prefers-reduced-motion by simplifying animations while keeping rotation order & 5s/3s timing
+  // Respect prefers-reduced-motion by simplifying animations while keeping rotation order & 3s timing
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -309,6 +308,16 @@ export function CleanTestimonial({
     }
     return Math.min(internalIndex, threads.length - 1);
   }, [threads, activeId, internalIndex]);
+
+  // Keep the selected avatar in view, without moving the main page vertically.
+  useEffect(()=>{
+    const strip=avatarStripRef.current;
+    if(!strip)return;
+    const selected=strip.querySelector<HTMLElement>('button[aria-current="true"]');
+    if(!selected)return;
+    const left=selected.getBoundingClientRect().left-strip.getBoundingClientRect().left+strip.scrollLeft+(selected.offsetWidth-strip.clientWidth)/2;
+    strip.scrollTo({left:Math.max(0,left),behavior:prefersReducedMotion?'auto':'smooth'});
+  },[resolvedIndex,threads.length,prefersReducedMotion]);
 
   // Keep internalIndex aligned when activeId changes externally (e.g., Supabase Realtime inserts)
   useEffect(() => {
@@ -373,10 +382,7 @@ export function CleanTestimonial({
     [currentRoot]
   );
 
-  const isHoverPaused = computeEffectiveHoverPause(
-    isPointerInside,
-    hoverSuppressedUntilLeave
-  );
+  const isHoverPaused=false; // A stationary pointer does not interrupt continuous rotation.
 
   const isAutoplayActive = canAutoplayRun({
     count: threads.length,
@@ -472,15 +478,14 @@ export function CleanTestimonial({
   // Toggle shared pause lock (used by both double-click on empty card space and Space key)
   const toggleSharedPauseLock = useCallback(() => {
     if (threads.length <= 1) return;
-    const { nextLocked, nextHoverSuppressedUntilLeave } = togglePauseLockState(
+    const { nextLocked } = togglePauseLockState(
       isPauseLocked,
       isPointerInside
     );
     setIsPauseLocked(nextLocked);
-    setHoverSuppressedUntilLeave(nextHoverSuppressedUntilLeave);
   }, [isPauseLocked, isPointerInside, threads.length]);
 
-  // Desktop mouse hover pause (temporarily pauses; resuming from inside suppresses hover until leave)
+  // Track pointer position for manual pause-lock gesture without hover-pausing rotation.
   const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
     setIsPointerInside(true);
@@ -489,7 +494,6 @@ export function CleanTestimonial({
   const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
     setIsPointerInside(false);
-    setHoverSuppressedUntilLeave(false);
   };
 
   // Double-click empty non-interactive card area toggles pause lock while preserving clicks & text selection
@@ -595,7 +599,7 @@ export function CleanTestimonial({
   const rootPinning = pinningId === currentRoot.id;
 
   const { indices: avatarIndices, overflowCount: avatarOverflow } =
-    getVisibleAvatarStripIndices(threads.length, resolvedIndex, 7);
+    getVisibleAvatarStripIndices(threads.length, resolvedIndex, 9);
 
   const rootCardToneClass = "liquid-glass-card ea-public-comments-wrap";
 
@@ -603,12 +607,12 @@ export function CleanTestimonial({
     enter: (dir: 1 | -1) =>
       prefersReducedMotion
         ? { opacity: 0 }
-        : { opacity: 0, x: dir * 28 },
+        : { opacity: 0, x: dir * 44 },
     center: { opacity: 1, x: 0 },
     exit: (dir: 1 | -1) =>
       prefersReducedMotion
         ? { opacity: 0 }
-        : { opacity: 0, x: dir * -28 },
+        : { opacity: 0, x: dir * -44 },
   };
 
   return (
@@ -627,7 +631,7 @@ export function CleanTestimonial({
       data-autoplay-state={isAutoplayActive ? "running" : "paused"}
       data-pause-locked={isPauseLocked ? "true" : "false"}
       data-hover-paused={isHoverPaused ? "true" : "false"}
-      data-hover-suppressed={hoverSuppressedUntilLeave ? "true" : "false"}
+      data-hover-suppressed="false"
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onDoubleClick={handleDoubleClick}
@@ -641,7 +645,7 @@ export function CleanTestimonial({
       {/* Top Selector Bar: Windowed clickable avatar strip + Pinned pill + 01 / 0N counter + Admin Menu */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)]/70 pb-3">
         <div
-          className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-0"
+          ref={avatarStripRef} className="ea-public-avatar-strip flex min-w-0 items-center gap-2"
           data-no-swipe="true"
         >
           {avatarIndices.map((idx, pos) => {
@@ -1263,7 +1267,7 @@ export function CleanTestimonial({
                 </ReplyViewport>
                 <div className="ea-replies-controls" data-no-swipe="true">
                   {replyLimit<orderedReplies.length&&<button type="button" className="ea-replies-toggle" data-testid="view-more-replies-button" onClick={()=>{setShowAllReplies(true);}}><span className="ea-replies-dash" aria-hidden="true"/>{moreReplyLabel(orderedReplies.length-replyLimit)}<ChevronDown size={15} aria-hidden="true"/></button>}
-                  <button type="button" className="ea-replies-toggle" data-testid="hide-replies-button" aria-expanded={true} onClick={()=>{setExpandedReplyRoot(null);setShowAllReplies(false);}}><span className="ea-replies-dash" aria-hidden="true"/>{hideReplyLabel}<ChevronUp size={15} aria-hidden="true"/></button>
+                  <button type="button" className="ea-replies-toggle" data-testid="hide-replies-button" aria-expanded={true} onClick={()=>{setExpandedReplyRoot(null);setShowAllReplies(false);setTimerResetKey(k=>k+1);}}><span className="ea-replies-dash" aria-hidden="true"/>{hideReplyLabel}<ChevronUp size={15} aria-hidden="true"/></button>
                 </div>
                 </>
               )}

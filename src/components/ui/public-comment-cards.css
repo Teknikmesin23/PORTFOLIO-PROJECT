@@ -351,3 +351,17 @@
 @media(max-width:640px){
  .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not(:last-child)::before{inset-inline-start:24px;top:43px;bottom:3px}
 }
+
+/* A bounded sliding avatar strip follows the active main comment. */
+.ea-public-comments-wrap>div:first-child>div.ea-public-avatar-strip{
+ display:flex;flex:0 1 auto;flex-wrap:nowrap!important;max-width:min(100%,340px);
+ overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-ms-overflow-style:none;
+ scroll-behavior:smooth;overscroll-behavior-x:contain;position:relative;
+ padding:4px!important;gap:8px!important;
+}
+.ea-public-avatar-strip::-webkit-scrollbar{display:none;width:0;height:0}
+.ea-public-avatar-strip>button,.ea-public-avatar-strip>[data-testid="avatar-strip-overflow"]{flex-shrink:0}
+@media(max-width:640px){
+ .ea-public-comments-wrap>div:first-child>div.ea-public-avatar-strip{max-width:min(100%,212px);gap:6px!important}
+}
+@media(prefers-reduced-motion:reduce){.ea-public-avatar-strip{scroll-behavior:auto!important}}
