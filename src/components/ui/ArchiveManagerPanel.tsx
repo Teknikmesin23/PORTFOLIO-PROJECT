@@ -1,9 +1,12 @@
+import FlagIcon from '@/src/components/ui/FlagIcon';
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { ARCHIVE_LANGUAGES, localValue, safeArchiveUrl, type ArchiveCatalogEntry, type ArchiveConfigRow, type ArchiveMetadata, type ManagedCategory, type SortMode, type useManagedArchive } from '@/src/utils/managedArchive';
 import type { SupportedLanguage } from '@/src/utils/portfolio';
 
-type Props={catalog:ArchiveCatalogEntry[]; manager:ReturnType<typeof useManagedArchive>; language:SupportedLanguage; originalFor:(id:string,locale:SupportedLanguage)=>(ArchiveCatalogEntry & {body?:string})|undefined};
+type Props={startOpen?:boolean;onChange?:()=>void;catalog:ArchiveCatalogEntry[]; manager:ReturnType<typeof useManagedArchive>; language:SupportedLanguage; originalFor:(id:string,locale:SupportedLanguage)=>(ArchiveCatalogEntry & {body?:string})|undefined};
+const countryCodes:Record<SupportedLanguage,string>={en:'UK',id:'ID','zh-CN':'CN',ja:'JP',ko:'KR',ru:'RU'};
+const languageNames:Record<SupportedLanguage,string>={en:'English',id:'Bahasa Indonesia','zh-CN':'中文',ja:'日本語',ko:'한국어',ru:'Русский'};
 const categories:ManagedCategory[]=['books','journal','berkshire','notes'];
 const labels={books:'Books / E-books',journal:'Journal articles',berkshire:'Berkshire letters',notes:'Personal notes'};
 const modes:Record<SortMode,string>={default:'Original order',manual:'Manual order',newest:'Date / time · newest first',oldest:'Date / time · oldest first',title:'Title A–Z'};
@@ -12,8 +15,8 @@ const field='w-full rounded-xl border border-[var(--border-line)] bg-transparent
 function toRow(entry:ArchiveCatalogEntry, existing?:ArchiveConfigRow):ArchiveConfigRow {
   return existing || {entry_id:entry.id,category:entry.category,status:'visible',sort_order:null,sort_date:null,metadata:{}};
 }
-export default function ArchiveManagerPanel({catalog,manager,language,originalFor}:Props) {
-  const [open,setOpen]=useState(false);
+export default function ArchiveManagerPanel({catalog,manager,language,originalFor,startOpen=false,onChange}:Props) {
+  const [open,setOpen]=useState(startOpen);
   const [category,setCategory]=useState<ManagedCategory>('books');
   const [status,setStatus]=useState<'all'|'visible'|'hidden'|'deleted'>('all');
   const [query,setQuery]=useState('');
@@ -31,7 +34,7 @@ export default function ArchiveManagerPanel({catalog,manager,language,originalFo
   const rows=sorted.filter(e=>(status==='all'||(manager.map.get(e.id)?.status||'visible')===status)&&(!query||manager.text(e.id,'title',e.title).toLowerCase().includes(query.toLowerCase())));
   async function apply(changes:ArchiveConfigRow[], message:string) {
     setBusy(true);setNotice('');setError('');
-    try { await manager.save(changes);setNotice(message);return true; }
+    try { await manager.save(changes);onChange?.();setNotice(message);return true; }
     catch(e){setError(e instanceof Error?e.message:'Unable to save archive.');return false;}
     finally{setBusy(false);}
   }
@@ -72,13 +75,13 @@ export default function ArchiveManagerPanel({catalog,manager,language,originalFo
     </button>
     {open&&<div className="mt-5 space-y-4">
       {!manager.ready&&<p role="alert" className="rounded-xl border border-amber-500/50 p-3 text-sm">Archive database unavailable: {manager.error||'Loading…'} <button className={button} onClick={()=>void manager.reload()}>Retry</button></p>}
-      <div className="flex flex-wrap gap-2">{categories.map(c=><button key={c} type="button" className={button+(category===c?' bg-[var(--accent-btn)] text-white':'')} onClick={()=>{setCategory(c);setEditing(null);setDraft(null);}}>{labels[c]}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} className={button+(category===c?' bg-[var(--accent-btn)] text-white':'')} onClick={()=>{setCategory(c);setEditing(null);setDraft(null);}}>{labels[c]}</button>)}</div>
       <div className="grid gap-2 sm:grid-cols-3"><input className={field} aria-label="Search archive entries" placeholder={'Search '+labels[category].toLowerCase()+'…'} value={query} onChange={e=>setQuery(e.target.value)}/><select className={field} aria-label="Visibility filter" value={status} onChange={e=>setStatus(e.target.value as typeof status)}><option value="all">All statuses</option><option value="visible">Visible</option><option value="hidden">Hidden</option><option value="deleted">Trash</option></select><select aria-label="Display sort order" className={field} value={manager.map.get('sort:'+category)?.metadata.mode||'default'} disabled={busy||!manager.ready} onChange={e=>void setMode(e.target.value as SortMode)}>{Object.entries(modes).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></div>
       <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[var(--text-muted)]">{rows.length} / {sorted.length} entries</span><button type="button" className={button} disabled={busy||!manager.ready} onClick={add}><Plus size={14}/> Add entry</button></div>
       {(notice||error)&&<p role={error?'alert':'status'} className={'rounded-xl border p-3 text-sm '+(error?'border-red-500/40 text-red-600':'border-emerald-500/40 text-emerald-600')}>{error||notice}</p>}
       {draft&&editing&&<div className="rounded-2xl border border-[var(--border-line)] p-4 space-y-3">
         <div className="flex items-center justify-between"><h4 className="font-bold">{editing.title||'New entry'}</h4><button className={button} onClick={()=>{setEditing(null);setDraft(null);}}><X size={15}/> Cancel</button></div>
-        <div className="flex flex-wrap gap-2">{ARCHIVE_LANGUAGES.map(l=><button key={l} className={button+(locale===l?' bg-[var(--accent-btn)] text-white':'')} onClick={()=>setLocale(l)}>{l}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{ARCHIVE_LANGUAGES.map(l=><button key={l} className={button+(locale===l?' bg-[var(--accent-btn)] text-white':'')} aria-label={languageNames[l]} title={languageNames[l]} aria-pressed={locale===l} onClick={()=>setLocale(l)}><FlagIcon code={l}/>{countryCodes[l]}</button>)}</div>
         <p className="text-xs text-[var(--text-muted)]">Original content is shown in the fields as a placeholder. Leave an override empty to keep the original text for that language.</p>
         <label className="block text-xs">Display title ({locale})<input className={field} value={draft.metadata.title?.[locale]||''} placeholder={original?.title||example.title} onChange={e=>localized('title',e.target.value)}/></label>
         <label className="block text-xs">Description ({locale})<textarea rows={3} className={field} value={draft.metadata.description?.[locale]||''} placeholder={original?.description||example.description} onChange={e=>localized('description',e.target.value)}/></label>

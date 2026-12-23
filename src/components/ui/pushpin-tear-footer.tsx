@@ -1,7 +1,10 @@
 "use client"
 
 import * as React from "react"
+import type { PaperContour } from "@/src/components/ui/FooterCritters"
+const FooterCritters = React.lazy(() => import("@/src/components/ui/FooterCritters"))
 import { ADMIN_LONG_PRESS_MS, hasLongPressMoved } from "@/src/utils/adminTriggers"
+import { getFooterLocalTime } from "@/src/utils/footerLocalTime"
 
 /**
  * Pushpin Tear Footer — a site footer made as a torn poster. An electric-blue
@@ -211,7 +214,11 @@ export type PushpinTearFooterProps = {
   status?: { label: string; href?: string } | null
   /** Small mark left of the newsletter. */
   mark?: string
-  /** IANA zone for the live clock right of the newsletter. */
+  /** Display a live numeric calendar instead of the mark. */
+  showCalendar?: boolean
+  /** Optional decorative, clipped critters on the original cream paper only. */
+  showCritters?: boolean
+  /** IANA zone or "device" for the visitor’s live local clock. */
   timeZone?: string
   timeLabel?: string
   columns?: FooterColumn[]
@@ -301,35 +308,40 @@ function KMark() {
   )
 }
 
-/** Live local time with a blinking colon; empty until mounted so SSR never mismatches. */
-function Clock({ zone, label }: { zone: string; label: string }) {
-  const [t, setT] = React.useState(["--", "--"])
+/** The two flanks share one clock and calendar, refreshed on the next minute boundary. */
+function FooterTimeFlanks({ zone, label, mark, showCalendar, style }: {
+  zone: string; label: string; mark?: string; showCalendar: boolean; style: React.CSSProperties
+}) {
+  const [value, setValue] = React.useState<ReturnType<typeof getFooterLocalTime> | null>(null)
   React.useEffect(() => {
-    let f: Intl.DateTimeFormat
-    try {
-      f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone })
-    } catch {
-      f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    }
+    let timer: number | undefined
     const tick = () => {
-      if (typeof document !== "undefined" && document.hidden) return
-      setT(f.format(new Date()).split(":"))
+      if (timer !== undefined) window.clearTimeout(timer)
+      if (document.hidden) return
+      const next = getFooterLocalTime(new Date(), zone, label)
+      setValue(prev => prev && prev.zone === next.zone && prev.label === next.label &&
+        prev.hour === next.hour && prev.minute === next.minute && prev.date === next.date ? prev : next)
+      timer = window.setTimeout(tick, 60000 - Date.now() % 60000 + 30)
     }
     tick()
-    const id = window.setInterval(tick, 10000)
     document.addEventListener("visibilitychange", tick)
+    window.addEventListener("focus", tick)
     return () => {
-      clearInterval(id)
+      if (timer !== undefined) window.clearTimeout(timer)
       document.removeEventListener("visibilitychange", tick)
+      window.removeEventListener("focus", tick)
     }
-  }, [zone])
-  return (
-    <span className="tpf-clock">
-      {label} {t[0]}
-      <i aria-hidden="true">:</i>
-      {t[1]}
-    </span>
-  )
+  }, [zone, label])
+  return <>
+    {(showCalendar || mark) && <span className="tpf-z tpf-flank tpf-h" style={{ ...style, left: "24%" }}>
+      {showCalendar ? <time className="tpf-clock" data-testid="footer-local-date" dateTime={value?.isoDate}>{value?.date ?? "--/--/----"}</time> : mark}
+    </span>}
+    {zone && <span className="tpf-z tpf-flank tpf-h" style={{ ...style, left: "76%" }} title={value?.zone}>
+      <time className="tpf-clock" data-testid="footer-local-time" dateTime={value ? value.hour + ":" + value.minute : undefined}>
+        {value?.label ?? (zone === "device" ? "" : label)} {value?.hour ?? "--"}<i>:</i>{value?.minute ?? "--"}
+      </time>
+    </span>}
+  </>
 }
 
 /** The pushpin: glossy domed cap, waisted neck, flange, steel needle. Shaded from `base`. */
@@ -457,7 +469,7 @@ const CSS =
   ".tpf a.tpf-status:hover span{text-decoration:underline;text-underline-offset:.2em}" +
   ".tpf-badge{left:50%;top:35.4%;transform:translate(-50%,-50%);width:max(15px,2.3cqmin);height:max(15px,2.3cqmin)}" +
   // link columns
-  ".tpf-col{top:27.5%;display:grid;gap:max(5px,.9cqmin);font-size:var(--fs)}" +
+  ".tpf-col{top:27.5%;display:grid;gap:max(5px,.9cqmin);font-size:var(--fs);max-width:28%;overflow-wrap:anywhere}" +
   ".tpf-col.l{left:max(var(--ea-gutter,clamp(20px,3.4vw,52px)),calc((100% - var(--ea-max-w,1400px))/2));justify-items:start}.tpf-col.r{right:max(var(--ea-gutter,clamp(20px,3.4vw,52px)),calc((100% - var(--ea-max-w,1400px))/2));justify-items:end;text-align:right}" +
   ".tpf-col h3{all:unset;display:flex;align-items:center;gap:1em;margin-bottom:max(4px,.6cqmin);opacity:.75}" +
   ".tpf-col.r h3{flex-direction:row-reverse}" +
@@ -525,12 +537,12 @@ const CSS =
   ".tpf-row{justify-self:start;gap:.22em}.tpf-row-gap{display:none}.tpf-ib{width:1.58em;height:1.58em;margin:-.12em}" +
   ".tpf-logo{position:static;left:auto;top:auto;transform:none;justify-self:center;display:grid;place-items:center;font-size:clamp(11.5px,3.5cqw,14px);line-height:1;min-width:0;text-align:center}" +
   ".tpf-logo>*{display:block;line-height:1}" +
-  ".tpf-mail-wrap{justify-self:end}.tpf-mail{font-size:13px;padding:.25em}.tpf-flank,.tpf-mail span{display:none}" +
+  ".tpf-mail-wrap{justify-self:end}.tpf-mail{font-size:13px;padding:.25em}.tpf-mail span{display:none}.tpf-flank{display:block;top:21%;font-size:12px;letter-spacing:.02em}" +
   ".tpf-news{top:12%;gap:8px;font-size:12.5px}.tpf-pill{width:min(84cqw,310px);height:42px}.tpf-pill input,.tpf-sent{font-size:13.5px}" +
   ".tpf-status{top:25.4%;display:block;width:min(88cqw,330px);font-size:clamp(11.5px,3.2cqw,13px);line-height:1.4;white-space:normal;text-align:center}" +
   ".tpf-live{display:inline-block;vertical-align:middle;margin-right:.45em;width:.5em;height:.5em}" +
   ".tpf-badge{top:31.2%}" +
-  ".tpf-col{top:34.6%;gap:4px;font-size:clamp(11.5px,3.25cqw,12.5px)}.tpf-col ul{gap:3px}.tpf-col.l{left:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col.r{right:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col li:nth-child(n+3){display:none}" +
+  ".tpf-col{top:34.6%;gap:4px;font-size:clamp(11.5px,3.25cqw,12.5px);max-width:calc(50% - var(--ea-gutter,20px) - 8px);line-height:1.3}.tpf-col ul{gap:3px}.tpf-col.l{left:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col.r{right:var(--ea-gutter,clamp(20px,3.4vw,52px))}" +
   ".tpf-big{font-size:clamp(20px,5.2cqw,26px);margin-top:3px}" +
   ".tpf-pin{top:63.5%}" +
   ".tpf-brand{top:66.2%;gap:.22em}.tpf-eye{font-size:clamp(12.5px,3.4cqw,15px)}.tpf-word{font-size:clamp(26px,7.8cqw,40px)}" +
@@ -630,6 +642,8 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   newsletter = { label: "new components, once a month", placeholder: "your@email" },
   status = { label: "open for collaborations" },
   mark = "KS / 2026",
+  showCalendar = false,
+  showCritters = false,
   timeZone = "Asia/Kolkata",
   timeLabel = "IST",
   columns = DEFAULT_COLUMNS,
@@ -656,6 +670,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
 }: PushpinTearFooterProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const rootRef = React.useRef<HTMLElement>(null)
+  const paperCritterRef = React.useRef<HTMLDivElement>(null)
   const svgRef = React.useRef<SVGSVGElement>(null)
   const sheetRef = React.useRef<SVGPathElement>(null)
   const sheetShadowRef = React.useRef<SVGPathElement>(null)
@@ -705,6 +720,9 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
     seed,
   }).current
   s.still = still
+  const getPaperContour = React.useCallback((): PaperContour => ({
+    xs: XS, ys: s.ys.length ? s.ys : s.tear.ys, plannedYs: s.tear.ys, ready: s.mode === "rest",
+  }), [s])
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms))
@@ -742,6 +760,11 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       else busy = true
     } else ys = tear.ys
     s.ys = ys
+    if (paperCritterRef.current) {
+      // Identical ridge coordinates to the SVG: a hard mask prevents any strand entering the orange sheet.
+      const points = ys.map((y, i) => `${(XS[i] * 100).toFixed(3)}% ${(y * 100).toFixed(3)}%`)
+      paperCritterRef.current.style.clipPath = `polygon(${points.join(",")}, 102% 100%, -2% 100%)`
+    }
 
     // flaps lift towards a nearby pointer
     tear.flaps.forEach((f, k) => {
@@ -1118,7 +1141,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   const cls = ["tpf", stage >= 1 && "s1", stage >= 2 && "s2", stage >= 3 && "s3", hit && "is-hit", className].filter(Boolean).join(" ")
 
   return (
-    <footer ref={rootRef} className={cls} style={vars} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+    <footer id="footer" ref={rootRef} className={cls} style={vars} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
 
       <svg ref={svgRef} className="tpf-stage" aria-hidden="true">
         <defs>
@@ -1165,6 +1188,10 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
           ))}
         </g>
       </svg>
+
+      {showCritters && <div ref={paperCritterRef} className="ea-footer-paper-critters" data-testid="footer-paper-critters" style={{clipPath:"polygon(0 100%,100% 100%,100% 100%,0 100%)"}} aria-hidden="true">
+        {stage >= 3 && <React.Suspense fallback={null}><FooterCritters getPaperContour={getPaperContour} /></React.Suspense>}
+      </div>}
 
       {/* ---- on the sheet ---- */}
       <div className="tpf-z tpf-top">
@@ -1216,12 +1243,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
         </form>
       )}
 
-      {mark && <span className="tpf-z tpf-flank tpf-h" style={{ ...H(4), left: "24%" }}>{mark}</span>}
-      {timeZone && (
-        <span className="tpf-z tpf-flank tpf-h" style={{ ...H(4), left: "76%" }} title={"Local time · " + timeZone}>
-          <Clock zone={timeZone} label={timeLabel} />
-        </span>
-      )}
+      <FooterTimeFlanks zone={timeZone} label={timeLabel} mark={mark} showCalendar={showCalendar} style={H(4)} />
 
       {status && (
         <>

@@ -9,6 +9,10 @@ import { PortfolioManagementProvider } from '@/src/context/PortfolioManagementCo
 import { PreferencesProvider } from '@/src/context/PreferencesContext';
 import App from './App.tsx';
 import './index.css';
+import './components/ui/moderator-identity.css';
+import { syncProfileShimmers } from './utils/profileShimmer';
+
+syncProfileShimmers();
 
 createRoot(document.getElementById('root')!).render(
   <PortfolioManagementProvider>

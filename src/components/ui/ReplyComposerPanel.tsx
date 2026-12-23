@@ -1,3 +1,6 @@
+import {getCommentUi} from '@/src/data/commentUiTranslations';
+import {useLocale} from '@/src/context/PreferencesContext';
+import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Loader2, Send, Smile, X } from 'lucide-react';
@@ -13,6 +16,10 @@ import type { CommentsLocalePack } from '@/src/data/commentsTranslations';
 import {
   ADMIN_DISPLAY_NAME,
   COMMENT_MAX_LENGTH,
+  COMMENT_MAX_CHARACTERS,
+  STAFF_COMMENT_MAX_CHARACTERS,
+  countCommentCharacters,
+  limitCommentCharacters,
   insertEmojiAtCursor,
   validateCommentInput,
   type CommentValidationErrors,
@@ -49,11 +56,15 @@ export default function ReplyComposerPanel({
   onCancel,
   onSubmit,
 }: ReplyComposerPanelProps) {
+  const {language}=useLocale();
+  const ui=getCommentUi(language);
+  const characterLimit=isAdminVerified?STAFF_COMMENT_MAX_CHARACTERS:COMMENT_MAX_CHARACTERS;
   const [name, setName] = useState(initialName);
   const [body, setBody] = useState('');
   const [errors, setErrors] = useState<CommentValidationErrors>({});
   const [emojiOpen, setEmojiOpen] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+  useTypewriterPlaceholder(bodyRef,copy.replyPlaceholder,!body&&!isSubmitting);
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
 
   const syncSelection = () => {
@@ -77,18 +88,19 @@ export default function ReplyComposerPanel({
       return;
     }
 
-    setBody(result.value);
+    const limited=limitCommentCharacters(result.value,body,characterLimit);
+    setBody(limited);
     if (errors.message) {
       setErrors((prev) => ({ ...prev, message: undefined }));
     }
-    selectionRef.current = { start: result.caretPos, end: result.caretPos };
+    selectionRef.current = { start: Math.min(result.caretPos,limited.length), end: Math.min(result.caretPos,limited.length) };
     setEmojiOpen(false);
 
     window.requestAnimationFrame(() => {
       const target = bodyRef.current;
       if (!target) return;
       target.focus();
-      target.setSelectionRange(result.caretPos, result.caretPos);
+      target.setSelectionRange(Math.min(result.caretPos,limited.length), Math.min(result.caretPos,limited.length));
     });
   };
 
@@ -96,7 +108,7 @@ export default function ReplyComposerPanel({
     e.preventDefault();
     if (isSubmitting) return;
     const effectiveName = isAdminVerified ? ADMIN_DISPLAY_NAME : name;
-    const validation = validateCommentInput(effectiveName, body, COMMENT_MAX_LENGTH);
+    const validation = validateCommentInput(effectiveName, body, COMMENT_MAX_LENGTH,characterLimit);
     setErrors(validation);
     if (Object.keys(validation).length > 0) return;
     const ok = await onSubmit(effectiveName, body);
@@ -207,15 +219,17 @@ export default function ReplyComposerPanel({
             onKeyUp={syncSelection}
             onClick={syncSelection}
             onChange={(e) => {
-              setBody(e.target.value);
+              const value=(e.nativeEvent as InputEvent).isComposing?e.target.value:limitCommentCharacters(e.target.value,body,characterLimit);
+              setBody(value);
               selectionRef.current = {
-                start: e.target.selectionStart ?? e.target.value.length,
-                end: e.target.selectionEnd ?? e.target.value.length,
+                start: Math.min(e.target.selectionStart ?? value.length,value.length),
+                end: Math.min(e.target.selectionEnd ?? value.length,value.length),
               };
               if (errors.message) {
                 setErrors((prev) => ({ ...prev, message: undefined }));
               }
             }}
+            onCompositionEnd={e=>setBody(limitCommentCharacters(e.currentTarget.value,'',characterLimit))}
             placeholder={copy.replyPlaceholder}
             aria-label={copy.replyPlaceholder}
             className="font-ea-sans w-full resize-none bg-transparent px-3.5 pt-2.5 pb-1.5 text-[14px] leading-[1.55] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:outline-none"
@@ -236,7 +250,7 @@ export default function ReplyComposerPanel({
                   className="liquid-glass-pill-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-[var(--text-ink)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <Smile className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                  <span>Emoji</span>
+                  <span>{ui.t('emoji')}</span>
                 </button>
               </PopoverPrimitive.Trigger>
               <PopoverPrimitive.Portal>
@@ -258,7 +272,8 @@ export default function ReplyComposerPanel({
               </PopoverPrimitive.Portal>
             </PopoverPrimitive.Root>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <span data-testid="reply-char-counter" className={`font-ea-mono text-[11px] tabular-nums ${countCommentCharacters(body)>characterLimit?'text-[var(--accent)]':'text-[var(--text-muted)]'}`}>{countCommentCharacters(body)} / {characterLimit} {ui.t('characters')}</span>
               <button
                 type="button"
                 onClick={onCancel}
@@ -269,7 +284,7 @@ export default function ReplyComposerPanel({
               <button
                 type="submit"
                 data-testid="reply-submit-btn"
-                disabled={isSubmitting}
+                disabled={isSubmitting || countCommentCharacters(body)>characterLimit}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-ink)] px-4 py-1.5 text-[11.5px] font-semibold text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:opacity-60"
               >
                 {isSubmitting ? (
@@ -285,7 +300,9 @@ export default function ReplyComposerPanel({
 
         {errors.message && (
           <p role="alert" className="text-[11.5px] font-medium text-[var(--accent)]">
-            {errors.message === 'too_long'
+            {errors.message==='too_many_characters'||countCommentCharacters(body)>characterLimit
+              ? ui.count('characterLimitError',characterLimit)
+              : errors.message === 'too_long'
               ? copy.errorMessageTooLong
               : copy.errorMessageRequired}
           </p>

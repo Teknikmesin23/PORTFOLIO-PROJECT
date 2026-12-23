@@ -53,7 +53,7 @@ export interface PersonalNoteEntry {
   attribution: string;
 }
 
-export const CERITAKU_BOOK_ROUTE = '/books/ceritaku-belum-selesai';
+export { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from './ceritakuBookRoute';
 export const CERITAKU_SIGNATURE_URL =
   'https://res.cloudinary.com/df0razmlr/image/upload/v1797846338/TTD_DIGITAL_DAFFA_ZAIN_meptuk.png';
 
@@ -1135,6 +1135,3 @@ export function findBookChapterBySlug(slug: string | null | undefined): BookChap
   return CERITAKU_CHAPTERS.find((c) => c.slug === normalized) ?? null;
 }
 
-export function isCeritakuBookPath(pathname: string): boolean {
-  return /^\/books\/ceritaku-belum-selesai\/?$/i.test(pathname);
-}

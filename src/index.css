@@ -321,47 +321,35 @@ body {
   animation: ea-scan-x 4.5s ease-in-out infinite;
 }
 
+/* A padded sweep: the first and last frames are solid text, so the loop never flashes. */
 @keyframes ea-admin-shimmer {
-  0% {
-    background-position: 180% 50%;
-  }
-  100% {
-    background-position: -80% 50%;
-  }
+  0%, 12% { background-position: 125% 50%; }
+  12% { animation-timing-function: cubic-bezier(.33,0,.67,1); }
+  79%, 100% { background-position: -25% 50%; }
 }
-
 .ea-admin-shimmer-text {
-  background-image: linear-gradient(
-    110deg,
-    var(--text-ink) 0%,
-    var(--text-ink) 36%,
-    #ff5a2f 46%,
-    #eab308 50%,
-    #ff7a45 54%,
-    var(--text-ink) 64%,
-    var(--text-ink) 100%
-  );
+  --ea-shimmer-edge:#d90b22;
+  --ea-shimmer-light:#ff3546;
+  background-image: linear-gradient(110deg,
+    var(--ea-profile-text,var(--text-ink)) 0%,
+    var(--ea-profile-text,var(--text-ink)) 26%,
+    color-mix(in srgb,var(--ea-shimmer-edge) 38%,var(--ea-profile-text,var(--text-ink))) 35%,
+    var(--ea-shimmer-edge) 44%,var(--ea-shimmer-light) 50%,var(--ea-shimmer-edge) 56%,
+    color-mix(in srgb,var(--ea-shimmer-edge) 38%,var(--ea-profile-text,var(--text-ink))) 65%,
+    var(--ea-profile-text,var(--text-ink)) 74%,var(--ea-profile-text,var(--text-ink)) 100%);
   background-size: 260% 100%;
-  background-position: 180% 50%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: ea-admin-shimmer 7s ease-in-out infinite;
+  background-position: 125% 50%;
+  background-repeat:no-repeat;
+  background-color:var(--ea-profile-text,var(--text-ink));
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  animation:ea-admin-shimmer 8.5s linear infinite;
 }
-
-[data-theme="dark"] .ea-admin-shimmer-text,
-.dark .ea-admin-shimmer-text {
-  background-image: linear-gradient(
-    110deg,
-    var(--text-ink) 0%,
-    var(--text-ink) 36%,
-    #ff7a52 46%,
-    #fde047 50%,
-    #fb923c 54%,
-    var(--text-ink) 64%,
-    var(--text-ink) 100%
-  );
+[data-theme="dark"] .ea-admin-shimmer-text,.dark .ea-admin-shimmer-text {
+  --ea-shimmer-edge:#ff6472;
+  --ea-shimmer-light:#ff989e;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -375,8 +363,8 @@ body {
   .ea-admin-shimmer-text {
     animation: none;
     background-image: none;
-    color: var(--text-ink);
-    -webkit-text-fill-color: var(--text-ink);
+    color: var(--ea-profile-text,var(--text-ink));
+    -webkit-text-fill-color: var(--ea-profile-text,var(--text-ink));
   }
 }
 
@@ -1126,3 +1114,98 @@ body {
 
 
 
+
+
+/* Native chat placeholders type, hold and gently fade without affecting content. */
+@property --ea-chat-placeholder-alpha {
+ syntax: "<number>";
+ inherits: true;
+ initial-value: 1;
+}
+:is(#comments textarea[placeholder],textarea[data-testid="reply-body-input"],#pc-owner-message,#moderator-reply-input,.pr-multimedia .pr-input-wrap textarea){
+ --ea-chat-placeholder-alpha:1;
+ transition:--ea-chat-placeholder-alpha .55s ease;
+}
+textarea[data-ea-chat-placeholder="fade"]{--ea-chat-placeholder-alpha:0!important}
+:is(#comments textarea[placeholder],textarea[data-testid="reply-body-input"],#pc-owner-message,#moderator-reply-input,.pr-multimedia .pr-input-wrap textarea)::placeholder{
+ color:var(--text-muted)!important;
+ opacity:var(--ea-chat-placeholder-alpha,1)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ textarea[data-ea-chat-placeholder]{--ea-chat-placeholder-alpha:1!important;transition:none!important}
+}
+
+/* Center one-line studio hints on the same baseline as the action icons. */
+.pa-shell .pc-inbox .pc-dock-row textarea,
+.moderator-studio .ms-composer-row textarea.ms-reply-input,
+.pr-multimedia .pr-composer-row .pr-input-wrap textarea{
+ text-align:left!important;
+ line-height:22px!important;
+ padding-block:calc((var(--pr-control,42px) - 22px) / 2)!important;
+}
+#comments textarea[placeholder],textarea[data-testid="reply-body-input"]{text-align:left!important}
+/* Empty public fields stay balanced without moving their outer frame. */
+#visitor-comment-body{height:124px;box-sizing:border-box;line-height:24px}
+#visitor-comment-body:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:50px!important}
+textarea[data-testid="reply-body-input"]{height:68px;box-sizing:border-box;line-height:24px}
+textarea[data-testid="reply-body-input"]:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:22px!important}
+@media(max-width:540px){#visitor-comment-body:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:38px!important}textarea[data-testid="reply-body-input"]:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:10px!important}}
+
+/* Shared profile identity colors, independent of page and message styles. */
+:root{--ea-profile-text:#171717;--ea-profile-admin:#168af4;--ea-profile-moderator:#ef2435}
+.dark,[data-theme="dark"]{--ea-profile-text:#f4f4f5}
+.ea-admin-avatar,.pa-shell .pc-mail .pc-owner .pc-avatar.ea-admin-avatar,.pa-shell .pc-mail .pc-owner-thread .pc-avatar.ea-admin-avatar,.pa-shell .pc-avatar.ea-admin-avatar,.pa-shell .pc-avatar.ea-admin-avatar:has(img){
+ border:1.5px solid var(--ea-profile-admin)!important;background:var(--bg-surface)!important;
+ box-shadow:0 0 0 1px #168af42b,0 1px 8px -4px #168af47a!important;
+}
+.ea-public-avatar-strip>button .ea-admin-avatar,.ea-public-avatar-strip>button .ea-moderator-avatar{
+ border:0!important;box-shadow:none!important;
+}
+.pa-shell .pa-dashboard-avatar{border:1.5px solid var(--ea-profile-admin)!important}
+
+/* Hide only the scrollbar chrome everywhere; do not modify any overflow or scroll behavior. */
+html, body, body * {
+ scrollbar-width: none !important;
+ -ms-overflow-style: none !important;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar, body *::-webkit-scrollbar {
+ display: none !important;
+ width: 0 !important;
+ height: 0 !important;
+}
+.ea-country-dropdown.liquid-glass-card {
+ background: linear-gradient(155deg,var(--bg-elevated) 0%,var(--bg-surface) 66%,var(--bg-page) 100%) !important;
+ border: 1px solid var(--border-line) !important;
+ box-shadow: inset 0 1px 0 color-mix(in srgb,var(--bg-elevated) 85%,transparent),0 18px 42px -16px #0005 !important;
+ isolation: isolate;
+}
+.ea-country-dropdown .ea-country-list { overscroll-behavior-y: contain; }
+.ea-country-flag {
+ display: inline-block; width: 23px; height: 17px; flex: 0 0 23px;
+ object-fit: contain; border-radius: 3px; box-shadow: 0 0 0 1px var(--border-line);
+}
+
+/* Critters are inside the original cream paper, above the SVG and below the links/brand. */
+.ea-footer-paper-critters{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;contain:paint}
+.ea-footer-paper-critters .ea-footer-critter-stage{position:absolute;inset:0;overflow:hidden;pointer-events:auto;touch-action:pan-y}
+.ea-footer-critter-stage .fcf-stage{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease}
+.ea-footer-critter-stage .fcf-ready{opacity:1}
+.ea-footer-critter-stage .fcf-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(hover:hover) and (pointer:fine){.ea-footer-critter-interactive.fcf-over{cursor:grab}}
+.ea-footer-critter-interactive.fcf-grab,.ea-footer-critter-interactive.fcf-grab *{cursor:grabbing!important;user-select:none}
+.ea-footer-critter-stage .fcf-fallback{
+ position:absolute;inset:auto 0 8.5%;display:flex;align-items:flex-end;justify-content:space-evenly;gap:2px;
+ padding:0 3% 8px;pointer-events:none;
+}
+.fcf-plush{display:flex;align-items:center;justify-content:center;gap:10%;width:min(10vw,78px);aspect-ratio:1.05;background:repeating-radial-gradient(ellipse at 37% 31%,transparent 0 1.4px,#ffffff38 1.6px 2px,transparent 2.3px 4px),radial-gradient(ellipse at 28% 18%,var(--fur-tip),var(--fur-root) 75%);border-radius:45% 48% 43% 50%;box-shadow:inset 0 -4px 10px #0002,0 4px 8px -5px #0006}
+.fcf-plush b{display:block;width:8%;height:17%;background:#fff;border-radius:999px}
+.fcf-flower{border-radius:37% 49% 43% 43%;width:min(9vw,68px)}
+.fcf-cube{border-radius:27%;width:min(11vw,88px)}
+.fcf-triangle{clip-path:polygon(50% 0,99% 90%,85% 100%,15% 100%,1% 90%);border-radius:33%}
+.fcf-bean{aspect-ratio:1.5;border-radius:40% 49% 43% 50%}
+.fcf-puff{aspect-ratio:1.25;border-radius:39% 42% 37% 45%}
+@media(prefers-reduced-motion:reduce){.ea-footer-critter-stage .fcf-stage{transition:none}}
+
+/* Footer is reserved at its exact final responsive size while the heavy interactive code loads. */
+.ea-footer-reserved{height:clamp(660px,88svh,820px);width:100%}
+@media(max-width:639px){.ea-footer-reserved{height:clamp(770px,96svh,860px);min-height:770px}}

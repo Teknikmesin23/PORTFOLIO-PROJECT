@@ -1696,12 +1696,13 @@ const HeroSection = () => {
   const spotStyle = { '--ea-spot-x': spotXVar, '--ea-spot-y': spotYVar, '--ea-spot-r': spotRadiusVar } as MotionStyle
 
   useEffect(() => {
-    if (!started) return
+    // No spotlight on touch-only or reduced-motion devices; avoid the idle re-render.
+    if (!started || !depthActive || !composition) return
 
     const timer = window.setTimeout(() => setSpotReady(true), spotlight.readyAfter * 1000)
 
     return () => window.clearTimeout(timer)
-  }, [started, spotlight.readyAfter])
+  }, [started, spotlight.readyAfter, depthActive, composition])
 
   // Tracks whether any of the hero is on screen while the tab is visible
   useEffect(() => {

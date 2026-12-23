@@ -1,4 +1,23 @@
-export const COMMENT_MAX_LENGTH = 1000;
+export const COMMENT_MAX_LENGTH = 4000;
+export const COMMENT_MAX_CHARACTERS = 150;
+export const STAFF_COMMENT_MAX_CHARACTERS = 300;
+/** Unicode code points: consistent with PostgreSQL char_length; spaces and line breaks count. */
+export function countCommentCharacters(value:string):number{return Array.from(value).length;}
+/** Truncate inserted or pasted text without splitting Unicode code points or deleting the existing suffix. */
+export function limitCommentCharacters(next:string,previous='',maxCharacters=COMMENT_MAX_CHARACTERS):string{
+  const chars=Array.from(next);
+  if(chars.length<=maxCharacters)return next;
+  const old=Array.from(previous);
+  if(old.length&&old.length<=maxCharacters){
+    let start=0;while(start<old.length&&start<chars.length&&old[start]===chars[start])start++;
+    let suffix=0;while(suffix<old.length-start&&suffix<chars.length-start&&old[old.length-1-suffix]===chars[chars.length-1-suffix])suffix++;
+    if(suffix>0){
+      const remaining=Math.max(0,maxCharacters-start-suffix);
+      return [...chars.slice(0,start),...chars.slice(start,start+remaining),...chars.slice(chars.length-suffix)].join('');
+    }
+  }
+  return chars.slice(0,maxCharacters).join('');
+}
 export const AUTHOR_NAME_MAX_LENGTH = 80;
 export const DELETE_WINDOW_MS = 30_000;
 export const AVATAR_MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -25,8 +44,10 @@ export interface VisitorComment {
   id: string;
   parentId: string | null;
   replyToAuthor: string | null;
+  replyTargetId?: string | null;
   isDeleted: boolean;
   isAdmin: boolean;
+  isModerator?: boolean;
   isPinned: boolean;
   pinnedAt: string | null;
   authorName: string;
@@ -40,8 +61,10 @@ export interface CommentRow {
   id: string;
   parent_id?: string | null;
   reply_to_author?: string | null;
+  reply_target_id?: string | null;
   is_deleted?: boolean | null;
   is_admin?: boolean | null;
+  is_moderator?: boolean | null;
   is_pinned?: boolean | null;
   pinned_at?: string | null;
   author_name: string;
@@ -58,7 +81,7 @@ export interface CommentThread {
 
 export interface CommentValidationErrors {
   authorName?: 'required' | 'too_long';
-  message?: 'required' | 'too_long';
+  message?: 'required' | 'too_long' | 'too_many_characters';
 }
 
 export interface CommentOwnershipRecord {
@@ -164,7 +187,8 @@ export function getInitialsHueClass(name: string): string {
 export function validateCommentInput(
   authorName: string,
   message: string,
-  maxLength = COMMENT_MAX_LENGTH
+  maxLength = COMMENT_MAX_LENGTH,
+  maxCharacters = COMMENT_MAX_CHARACTERS
 ): CommentValidationErrors {
   const errors: CommentValidationErrors = {};
   const trimmedName = authorName.trim();
@@ -176,6 +200,8 @@ export function validateCommentInput(
 
   if (!message.trim()) {
     errors.message = 'required';
+  } else if (countCommentCharacters(message) > maxCharacters) {
+    errors.message = 'too_many_characters';
   } else if (message.length > maxLength) {
     errors.message = 'too_long';
   }
@@ -442,9 +468,11 @@ export function normalizeCommentRecord(row: CommentRow): VisitorComment {
   return {
     id: String(row.id),
     parentId: row.parent_id ? String(row.parent_id) : null,
+    replyTargetId: row.reply_target_id ? String(row.reply_target_id) : null,
     replyToAuthor: row.reply_to_author ? String(row.reply_to_author).trim() || null : null,
     isDeleted,
     isAdmin,
+    isModerator: !isDeleted&&!isAdmin&&row.is_moderator===true,
     isPinned,
     pinnedAt: isPinned && row.pinned_at ? String(row.pinned_at) : null,
     authorName: String(row.author_name ?? '').trim(),

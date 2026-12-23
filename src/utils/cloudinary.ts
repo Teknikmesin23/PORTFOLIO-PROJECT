@@ -4,6 +4,12 @@
  */
 export function optimizeCloudinaryImage(url: string, maxWidth = 1280): string {
   if (!url || typeof url !== 'string') return url;
+  // The unchanged default portrait is served from the same site to avoid a second origin connection.
+  if (url === 'https://res.cloudinary.com/df0razmlr/image/upload/v1796963388/FOTO_DAFFA_ZAIN_PP_en2kxc.png') {
+    const widths = [80, 220, 480, 560, 640, 768, 960, 1280];
+    const w = widths.find(width => width >= maxWidth) ?? 1280;
+    return `/assets/portrait-v1796963388-${w}.webp`;
+  }
   if (!/^https:\/\/res\.cloudinary\.com\//i.test(url)) return url;
   const marker = '/image/upload/';
   const idx = url.indexOf(marker);

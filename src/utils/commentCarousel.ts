@@ -17,7 +17,7 @@ export interface AutoplayGateState {
   isConfirmingDelete: boolean;
 }
 
-export const AUTOPLAY_ADMIN_MS = 5000;
+export const AUTOPLAY_ADMIN_MS = 3000;
 export const AUTOPLAY_VISITOR_MS = 3000;
 export const SWIPE_THRESHOLD_PX = 44;
 export const SWIPE_AXIS_RATIO = 1.35;
@@ -25,7 +25,7 @@ export const SWIPE_AXIS_RATIO = 1.35;
 /**
  * Computes consistent autoplay display duration in milliseconds
  * strictly from the active comment author's role:
- * - Admin comment:   5000 ms (5 seconds)
+ * - Admin comment:   3000 ms (3 seconds)
  * - Visitor comment: 3000 ms (3 seconds)
  */
 export function computeCommentReadDurationMs(comment: {

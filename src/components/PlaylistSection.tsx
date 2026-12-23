@@ -187,7 +187,7 @@ const PLAYLIST_COPY: Record<
   }
 > = {
   en: {
-    eyebrow: '09 · Spotify Playlist',
+    eyebrow: '10 · Spotify Playlist',
     fallbackHeading: 'Spotify Playlist',
     descriptionEmbed:
       'Live playlist loaded directly from Spotify. Play tracks manually inside this single panel.',
@@ -237,7 +237,7 @@ const PLAYLIST_COPY: Record<
     spotifyProfileAria: 'Spotify profile',
   },
   id: {
-    eyebrow: '09 · Playlist Spotify',
+    eyebrow: '10 · Playlist Spotify',
     fallbackHeading: 'Playlist Spotify',
     descriptionEmbed:
       'Playlist langsung dari Spotify. Putar lagu secara manual di dalam panel ini.',
@@ -287,7 +287,7 @@ const PLAYLIST_COPY: Record<
     spotifyProfileAria: 'Profil Spotify',
   },
   'zh-CN': {
-    eyebrow: '09 · Spotify 播放列表',
+    eyebrow: '10 · Spotify 播放列表',
     fallbackHeading: 'Spotify 播放列表',
     descriptionEmbed:
       '直接来自 Spotify 的实时播放列表，可在此面板内手动播放。',
@@ -331,7 +331,7 @@ const PLAYLIST_COPY: Record<
     spotifyProfileAria: 'Spotify 个人资料',
   },
   ja: {
-    eyebrow: '09 · Spotify プレイリスト',
+    eyebrow: '10 · Spotify プレイリスト',
     fallbackHeading: 'Spotify プレイリスト',
     descriptionEmbed:
       'Spotify から直接読み込まれたプレイリストです。このパネル内で手動再生できます。',
@@ -375,7 +375,7 @@ const PLAYLIST_COPY: Record<
     spotifyProfileAria: 'Spotify プロフィール',
   },
   ko: {
-    eyebrow: '09 · Spotify 플레이리스트',
+    eyebrow: '10 · Spotify 플레이리스트',
     fallbackHeading: 'Spotify 플레이리스트',
     descriptionEmbed:
       'Spotify에서 직접 불러온 플레이리스트입니다. 이 패널 안에서 수동으로 재생하세요.',
@@ -419,7 +419,7 @@ const PLAYLIST_COPY: Record<
     spotifyProfileAria: 'Spotify 프로필',
   },
   ru: {
-    eyebrow: '09 · Плейлист Spotify',
+    eyebrow: '10 · Плейлист Spotify',
     fallbackHeading: 'Плейлист Spotify',
     descriptionEmbed:
       'Плейлист загружен напрямую из Spotify. Запускайте треки вручную в этой панели.',
@@ -673,9 +673,9 @@ function TrackArtworkThumb({
 }
 
 export default function PlaylistSection({
-  isAdminVerified = false,
+  isAdminVerified = false,adminOnly=false,onAdminChange,
 }: {
-  isAdminVerified?: boolean;
+  isAdminVerified?: boolean;adminOnly?:boolean;onAdminChange?:()=>void;
 } = {}) {
   const { language } = useLocale();
   const copy = PLAYLIST_COPY[language] ?? PLAYLIST_COPY.en;
@@ -1558,6 +1558,8 @@ export default function PlaylistSection({
                     ? copy.fullUnavailableNoApp
                     : null;
 
+  if(adminOnly)return isAdminVerified?<PlaylistManagerPanel playlists={managedPlaylists} tableReady={managedTableReady} coverCache={playlistCoverCache} onPlaylistsChanged={next=>{setManagedTableReady(true);setManagedPlaylists(next);onAdminChange?.();}} onSelectPreviewInPlayer={setSelectedPlaylistSpotifyId}/>:null;
+
   return (
     <section
       id="playlist"
@@ -1588,7 +1590,7 @@ export default function PlaylistSection({
                 data-testid="spotify-playlist-heading"
                 className="font-ea-display text-3xl leading-[0.98] font-black tracking-[-0.03em] sm:text-4xl lg:text-[42px]"
               >
-                {playlistTitle}
+                SPOTIFY
               </h2>
             </div>
             <p className="mt-3.5 text-[14.5px] leading-[1.68] text-[var(--text-muted)] sm:text-[15.5px]">
@@ -1653,12 +1655,6 @@ export default function PlaylistSection({
                     {owner?.displayName || copy.fallbackHeading}
                   </span>
                 </div>
-                <p
-                  data-testid="spotify-header-playlist-name-mobile"
-                  className="mt-0.5 text-[12.5px] leading-snug font-semibold text-[#15803d] text-balance dark:text-[#1ed760]"
-                >
-                  {playlistTitle}
-                </p>
               </div>
             </div>
 
@@ -1689,13 +1685,6 @@ export default function PlaylistSection({
                     {owner?.displayName || copy.fallbackHeading}
                   </h3>
                 )}
-                <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
-                <span
-                  data-testid="spotify-header-playlist-name"
-                  className="truncate text-[13.5px] font-semibold text-[#15803d] dark:text-[#1ed760]"
-                >
-                  {playlistTitle}
-                </span>
               </div>
 
               <p

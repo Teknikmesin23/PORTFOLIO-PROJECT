@@ -1,12 +1,20 @@
+import {getCommentUi} from '@/src/data/commentUiTranslations';
+import ReplyViewport,{MAX_VISIBLE_REPLIES} from "./ReplyViewport";
+import {orderPublicReplyTree} from "@/src/utils/commentReplyTree";
+import './public-comment-cards.css';
 "use client";
+import "./moderator-identity.css";
 
 import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  CornerDownRight,
+  BadgeCheck,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
-  MessageCircle,
   MoreVertical,
   Pin,
   PinOff,
@@ -16,12 +24,11 @@ import {
 import {
   AdminAuthorName,
   AdminAvatar,
-  AdminRoleBadge,
+  CommentRoleBadge,
 } from "@/src/components/ui/AdminIdentityBadge";
 import {
   canAutoplayRun,
   computeCommentReadDurationMs,
-  computeEffectiveHoverPause,
   computeRemainingMs,
   computeWrappedIndex,
   getVisibleAvatarStripIndices,
@@ -125,23 +132,8 @@ function AvatarThumb({
   );
 }
 
-function VisitorRoleChip({
-  label,
-  compact = false,
-}: {
-  label: string;
-  compact?: boolean;
-}) {
-  return (
-    <span
-      data-testid="visitor-role-badge"
-      className={`font-ea-mono inline-flex shrink-0 items-center rounded-full border border-[var(--border-line)] bg-[var(--bg-page)]/80 font-semibold tracking-[0.08em] text-[var(--text-muted)] uppercase ${
-        compact ? "px-2 py-0.5 text-[9.5px]" : "px-2.5 py-0.5 text-[10px]"
-      }`}
-    >
-      {label}
-    </span>
-  );
+function PublicCommentRoleBadge({item,labels,locale}:{item:VisitorComment;labels:CleanTestimonialLabels;locale:string}) {
+  return <CommentRoleBadge {...item} adminLabel={labels.adminRoleLabel} visitorLabel={labels.visitorRoleLabel} moderatorLabel={getCommentUi(locale).t('moderator')}/>;
 }
 
 function formatCommentTimestamp(
@@ -250,6 +242,7 @@ export function CleanTestimonial({
   pauseAutoAdvance = false,
 }: CleanTestimonialProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const avatarStripRef=useRef<HTMLDivElement|null>(null);
   const swipeRef = useRef<{
     id: number | null;
     startX: number;
@@ -263,10 +256,12 @@ export function CleanTestimonial({
   const [brokenUrls, setBrokenUrls] = useState<Record<string, boolean>>({});
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isReactionOpen, setIsReactionOpen] = useState(false);
+  const [expandedReplyRoot,setExpandedReplyRoot]=useState<string|null>(null);
+  const [showAllReplies,setShowAllReplies]=useState(false);
+  const wheelGestureRef=useRef({lastAt:0,sum:0,locked:false});
 
   const [isTouchActive, setIsTouchActive] = useState(false);
   const [isPointerInside, setIsPointerInside] = useState(false);
-  const [hoverSuppressedUntilLeave, setHoverSuppressedUntilLeave] = useState(false);
   const [isPauseLocked, setIsPauseLocked] = useState(false);
   const [isPageVisible, setIsPageVisible] = useState(() =>
     typeof document === "undefined"
@@ -282,7 +277,7 @@ export function CleanTestimonial({
     getInitialReducedMotion
   );
 
-  // Respect prefers-reduced-motion by simplifying animations while keeping rotation order & 5s/3s timing
+  // Respect prefers-reduced-motion by simplifying animations while keeping rotation order & 3s timing
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -320,6 +315,16 @@ export function CleanTestimonial({
     return Math.min(internalIndex, threads.length - 1);
   }, [threads, activeId, internalIndex]);
 
+  // Keep the selected avatar in view, without moving the main page vertically.
+  useEffect(()=>{
+    const strip=avatarStripRef.current;
+    if(!strip)return;
+    const selected=strip.querySelector<HTMLElement>('button[aria-current="true"]');
+    if(!selected)return;
+    const left=selected.getBoundingClientRect().left-strip.getBoundingClientRect().left+strip.scrollLeft+(selected.offsetWidth-strip.clientWidth)/2;
+    strip.scrollTo({left:Math.max(0,left),behavior:prefersReducedMotion?'auto':'smooth'});
+  },[resolvedIndex,threads.length,prefersReducedMotion]);
+
   // Keep internalIndex aligned when activeId changes externally (e.g., Supabase Realtime inserts)
   useEffect(() => {
     if (threads.length === 0) {
@@ -344,6 +349,10 @@ export function CleanTestimonial({
       setOpenMenuId(null);
       setIsReactionOpen(false);
       if (isManual) {
+        setExpandedReplyRoot(null);
+        setShowAllReplies(false);
+        setIsPauseLocked(false);
+        setIsTouchActive(false);
         setTimerResetKey((prev) => prev + 1);
       }
       onActiveIdChange?.(threads[bounded].root.id);
@@ -366,21 +375,27 @@ export function CleanTestimonial({
   const currentThread = threads[resolvedIndex] ?? threads[0];
   const currentRoot = currentThread?.root;
   const currentReplies = currentThread?.replies ?? [];
+  const repliesExpanded=Boolean(currentRoot&&expandedReplyRoot===currentRoot.id&&currentReplies.length>0);
+  const orderedReplies=currentRoot&&repliesExpanded?orderPublicReplyTree(currentRoot,currentReplies):[];
+  const replyLimit=showAllReplies?orderedReplies.length:MAX_VISIBLE_REPLIES;
+  const shownReplies=orderedReplies.slice(0,replyLimit);
+  const ui=getCommentUi(locale);
+  const viewReplyLabel=(n:number)=>ui.count('viewReplies',n);
+  const moreReplyLabel=(n:number)=>ui.count('viewMore',n);
+  const hideReplyLabel=ui.t('hideReplies');
+  useEffect(()=>{setExpandedReplyRoot(null);setShowAllReplies(false);},[currentRoot?.id]);
 
   const readDurationMs = useMemo(
     () => (currentRoot ? computeCommentReadDurationMs(currentRoot) : 3000),
     [currentRoot]
   );
 
-  const isHoverPaused = computeEffectiveHoverPause(
-    isPointerInside,
-    hoverSuppressedUntilLeave
-  );
+  const isHoverPaused=false; // A stationary pointer does not interrupt continuous rotation.
 
   const isAutoplayActive = canAutoplayRun({
     count: threads.length,
     isPageVisible,
-    isExternallyPaused: pauseAutoAdvance,
+    isExternallyPaused: pauseAutoAdvance || repliesExpanded,
     isTouchActive,
     isHoverPaused,
     isPauseLocked,
@@ -471,15 +486,14 @@ export function CleanTestimonial({
   // Toggle shared pause lock (used by both double-click on empty card space and Space key)
   const toggleSharedPauseLock = useCallback(() => {
     if (threads.length <= 1) return;
-    const { nextLocked, nextHoverSuppressedUntilLeave } = togglePauseLockState(
+    const { nextLocked } = togglePauseLockState(
       isPauseLocked,
       isPointerInside
     );
     setIsPauseLocked(nextLocked);
-    setHoverSuppressedUntilLeave(nextHoverSuppressedUntilLeave);
   }, [isPauseLocked, isPointerInside, threads.length]);
 
-  // Desktop mouse hover pause (temporarily pauses; resuming from inside suppresses hover until leave)
+  // Track pointer position for manual pause-lock gesture without hover-pausing rotation.
   const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
     setIsPointerInside(true);
@@ -488,7 +502,6 @@ export function CleanTestimonial({
   const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
     setIsPointerInside(false);
-    setHoverSuppressedUntilLeave(false);
   };
 
   // Double-click empty non-interactive card area toggles pause lock while preserving clicks & text selection
@@ -543,13 +556,42 @@ export function CleanTestimonial({
     swipeRef.current = { id: null, startX: 0, startY: 0, ignored: true };
   };
 
+  // A horizontal trackpad gesture advances one main comment; vertical scroll is never intercepted.
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>)=>{
+    if(threads.length<=1||isTargetInteractiveForSwipe(e.target))return;
+    const dx=e.shiftKey&&Math.abs(e.deltaX)<Math.abs(e.deltaY)?e.deltaY:e.deltaX;
+    const dy=e.shiftKey?0:e.deltaY;
+    if(Math.abs(dx)<Math.abs(dy)*1.3||Math.abs(dx)<1)return;
+    const now=performance.now(),gesture=wheelGestureRef.current;
+    if(now-gesture.lastAt>240){gesture.sum=0;gesture.locked=false;}
+    gesture.lastAt=now;
+    if(gesture.locked)return;
+    gesture.sum+=dx*(e.deltaMode===1?16:e.deltaMode===2?Math.max(280,cardRef.current?.clientWidth||280):1);
+    if(Math.abs(gesture.sum)>=52){gesture.locked=true;const direction=gesture.sum>0?1:-1;gesture.sum=0;navigateStep(direction,true);}
+  };
+
+  // Shortcuts also work from the page when the comment card is visible, without stealing inputs.
+  useEffect(()=>{
+    const onPageKey=(event:KeyboardEvent)=>{
+      if(threads.length<=1||event.repeat||event.defaultPrevented||isTargetEditableForKeys(event.target))return;
+      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight'&&event.key!=='<'&&event.key!=='>')return;
+      const card=cardRef.current;
+      if(!card||event.target instanceof Node&&card.contains(event.target))return;
+      if(document.activeElement!==document.body&&document.activeElement!==document.documentElement)return;
+      const rect=card.getBoundingClientRect();
+      if(Math.min(window.innerHeight,rect.bottom)-Math.max(0,rect.top)<100)return;
+      event.preventDefault();navigateStep(event.key==='ArrowLeft'||event.key==='<'?-1:1,true);
+    };
+    window.addEventListener('keydown',onPageKey);return()=>window.removeEventListener('keydown',onPageKey);
+  },[threads.length,navigateStep]);
+
   // Keyboard ArrowLeft / ArrowRight navigation + Space pause-lock toggle
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (threads.length <= 1 || isTargetEditableForKeys(e.target)) return;
-    if (e.key === "ArrowLeft") {
+    if (e.key === "ArrowLeft" || e.key === "<") {
       e.preventDefault();
       handlePrev();
-    } else if (e.key === "ArrowRight") {
+    } else if (e.key === "ArrowRight" || e.key === ">") {
       e.preventDefault();
       handleNext();
     } else if (e.key === " " || e.code === "Space") {
@@ -594,22 +636,20 @@ export function CleanTestimonial({
   const rootPinning = pinningId === currentRoot.id;
 
   const { indices: avatarIndices, overflowCount: avatarOverflow } =
-    getVisibleAvatarStripIndices(threads.length, resolvedIndex, 7);
+    getVisibleAvatarStripIndices(threads.length, resolvedIndex, 9);
 
-  const rootCardToneClass = currentRoot.isAdmin
-    ? "liquid-glass-card-accent"
-    : "liquid-glass-card";
+  const rootCardToneClass = "liquid-glass-card ea-public-comments-wrap";
 
   const slideVariants = {
     enter: (dir: 1 | -1) =>
       prefersReducedMotion
         ? { opacity: 0 }
-        : { opacity: 0, x: dir * 28 },
+        : { opacity: 0, x: dir * 44 },
     center: { opacity: 1, x: 0 },
     exit: (dir: 1 | -1) =>
       prefersReducedMotion
         ? { opacity: 0 }
-        : { opacity: 0, x: dir * -28 },
+        : { opacity: 0, x: dir * -44 },
   };
 
   return (
@@ -628,21 +668,22 @@ export function CleanTestimonial({
       data-autoplay-state={isAutoplayActive ? "running" : "paused"}
       data-pause-locked={isPauseLocked ? "true" : "false"}
       data-hover-paused={isHoverPaused ? "true" : "false"}
-      data-hover-suppressed={hoverSuppressedUntilLeave ? "true" : "false"}
+      data-hover-suppressed="false"
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onDoubleClick={handleDoubleClick}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
+      onWheel={handleWheel}
       onKeyDown={handleKeyDown}
-      className={`comments-liquid-glass-frame relative w-full overflow-hidden rounded-[26px] px-4 py-5 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 sm:rounded-[28px] sm:px-8 sm:py-7 ${rootCardToneClass}`}
-      style={{ touchAction: "pan-y" }}
+      className={`comments-liquid-glass-frame relative w-full overflow-hidden rounded-[26px] px-4 py-5 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 sm:rounded-[28px] sm:px-5 sm:py-5 ${rootCardToneClass}`}
+      style={{ touchAction: "pan-y", overscrollBehaviorX:"contain" }}
     >
       {/* Top Selector Bar: Windowed clickable avatar strip + Pinned pill + 01 / 0N counter + Admin Menu */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)]/70 pb-4 sm:mb-7 sm:pb-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)]/70 pb-3">
         <div
-          className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-0"
+          ref={avatarStripRef} className="ea-public-avatar-strip flex min-w-0 items-center gap-2"
           data-no-swipe="true"
         >
           {avatarIndices.map((idx, pos) => {
@@ -658,6 +699,7 @@ export function CleanTestimonial({
                 type="button"
                 aria-label={`${authorLabel} (${idx + 1}/${threads.length})`}
                 aria-current={isSelected ? "true" : undefined}
+                data-avatar-role={thread.root.isDeleted ? "visitor" : thread.root.isAdmin ? "admin" : thread.root.isModerator ? "moderator" : "visitor"}
                 onClick={() => selectIndex(idx, undefined, true)}
                 className={`relative h-10 w-10 shrink-0 rounded-full p-0.5 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   pos > 0 ? "sm:-ml-1.5" : ""
@@ -670,7 +712,7 @@ export function CleanTestimonial({
                 {thread.root.isAdmin && !thread.root.isDeleted ? (
                   <AdminAvatar sizeClass="h-full w-full" alt={authorLabel} />
                 ) : (
-                  <div className="h-full w-full overflow-hidden rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)]">
+                  <div className={"h-full w-full overflow-hidden rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)]"+(thread.root.isModerator&&!thread.root.isDeleted?" ea-moderator-avatar":"")}>
                     <AvatarThumb
                       authorName={authorLabel}
                       avatarUrl={
@@ -718,6 +760,8 @@ export function CleanTestimonial({
             </span>
           )}
 
+          <div className="ea-carousel-navigation" data-no-swipe="true">
+            {threads.length>1&&<button type="button" className="ea-carousel-nav" data-testid="comment-prev-button" onClick={handlePrev} aria-label={ui.t('previous')} title={ui.t('previous')+' (←)'}><ChevronLeft size={17} aria-hidden="true"/></button>}
           <div
             data-testid="testimonial-counter"
             className="liquid-glass-well font-ea-mono inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[11.5px] tracking-[0.12em] whitespace-nowrap text-[var(--text-muted)] tabular-nums"
@@ -727,6 +771,8 @@ export function CleanTestimonial({
             </span>
             <span className="mx-1 text-[var(--text-muted)]/55">/</span>
             <span>{String(threads.length).padStart(2, "0")}</span>
+          </div>
+            {threads.length>1&&<button type="button" className="ea-carousel-nav" data-testid="comment-next-button" onClick={handleNext} aria-label={ui.t('next')} title={ui.t('next')+' (→)'}><ChevronRight size={17} aria-hidden="true"/></button>}
           </div>
 
           {isAdminVerified && !currentRoot.isDeleted && (
@@ -799,7 +845,7 @@ export function CleanTestimonial({
       </div>
 
       {/* Animated Slide Body (strictly transform + opacity, zero blur animation, stable min-height) */}
-      <div className="min-h-[220px] sm:min-h-[232px]">
+      <div className="ea-public-slide-body min-w-0">
         <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
           <motion.div
             key={currentRoot.id}
@@ -815,42 +861,15 @@ export function CleanTestimonial({
             }
             className="min-w-0 will-change-transform"
           >
-            {/* Main Comment Text */}
-            <div className="min-h-[96px] sm:min-h-[108px]">
-              <blockquote
-                data-testid="active-comment-message"
-                className={`font-ea-sans min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] tracking-[-0.012em] ${
-                  currentRoot.isDeleted
-                    ? "text-[14.5px] leading-[1.6] text-[var(--text-muted)]"
-                    : "text-[17px] leading-[1.6] font-normal text-[var(--text-ink)] sm:text-[21px] sm:leading-[1.56]"
-                }`}
-              >
-                {currentRoot.isDeleted ? (
-                  <span
-                    data-testid="deleted-root-tombstone"
-                    className="font-ea-mono text-[13.5px] italic text-[var(--text-muted)]"
-                  >
-                    {labels.deletedTombstone} ·{" "}
-                    <span className="not-italic text-[12px] opacity-80">
-                      {labels.deletedReplyHint}
-                    </span>
-                  </span>
-                ) : (
-                  formatCleanCommentMessage(currentRoot.message)
-                )}
-              </blockquote>
-            </div>
-
-            {/* Author Signature + Vertical Accent + Role/Time + Reactions + Reply + Visitor 30s Delete */}
-            <div className="mt-7 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-3.5">
+            <article id={`public-comment-${currentRoot.id}`} data-public-comment-id={currentRoot.id} tabIndex={-1} className="ea-public-comment-card" data-comment-role={currentRoot.isDeleted?"visitor":currentRoot.isAdmin?"admin":currentRoot.isModerator?"moderator":"visitor"}>
+              <div className="ea-public-identity flex min-w-0 items-center gap-3">
                 {currentRoot.isAdmin && !currentRoot.isDeleted ? (
                   <AdminAvatar
-                    sizeClass="h-11 w-11 sm:h-12 sm:w-12"
+                    sizeClass="h-10 w-10"
                     alt={currentRoot.authorName}
                   />
                 ) : (
-                  <div className="h-11 w-11 shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--bg-surface)] p-0.5 sm:h-12 sm:w-12">
+                  <div className={"h-10 w-10 shrink-0 rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)] p-0.5"+(currentRoot.isModerator&&!currentRoot.isDeleted?" ea-moderator-avatar":"")}>
                     <div className="h-full w-full overflow-hidden rounded-full">
                       <AvatarThumb
                         authorName={
@@ -878,44 +897,28 @@ export function CleanTestimonial({
                   </div>
                 )}
 
-                <span
-                  aria-hidden="true"
-                  className={`h-8 w-[2px] shrink-0 rounded-full ${
-                    currentRoot.isAdmin && !currentRoot.isDeleted
-                      ? "bg-gradient-to-b from-[#ff4829] to-[#f59e0b]"
-                      : "bg-[var(--accent)]/80"
-                  }`}
-                />
-
                 <div className="min-w-0">
                   <div
                     data-testid="active-comment-author"
-                    className="truncate text-[15px] font-bold tracking-[-0.01em] text-[var(--text-ink)]"
+                    className="flex min-w-0 items-center gap-1.5 text-[15px] font-bold tracking-[-0.01em] text-[var(--text-ink)]"
                   >
                     {currentRoot.isDeleted ? (
                       <span className="font-ea-mono text-[13px] font-normal italic text-[var(--text-muted)]">
                         {labels.deletedTombstone}
                       </span>
                     ) : currentRoot.isAdmin ? (
-                      <AdminAuthorName
-                        name={currentRoot.authorName}
-                        className="text-[15.5px]"
-                      />
+                      <><AdminAuthorName name={currentRoot.authorName} className="min-w-0 truncate text-[15.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={ui.t('verifiedAdmin')} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0,verticalAlign:'middle'}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></>
                     ) : (
-                      currentRoot.authorName
+                      <><span className={"min-w-0 truncate"+(currentRoot.isModerator?" ea-moderator-name":" ea-visitor-shimmer-text")}>{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label={ui.t('verifiedModerator')} title={ui.t('verifiedModerator')} style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}</>
                     )}
                   </div>
 
-                  {!currentRoot.isDeleted && (
+    
+
+
+              {!currentRoot.isDeleted && (
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      {currentRoot.isAdmin ? (
-                        <AdminRoleBadge label={labels.adminRoleLabel} compact />
-                      ) : (
-                        <VisitorRoleChip
-                          label={labels.visitorRoleLabel}
-                          compact
-                        />
-                      )}
+                      <PublicCommentRoleBadge item={currentRoot} labels={labels} locale={locale}/>
 
                       {timestampText && (
                         <time
@@ -930,9 +933,36 @@ export function CleanTestimonial({
                 </div>
               </div>
 
+            {/* Main Comment Text */}
+            <div className="ea-public-body">
+              <blockquote
+                data-testid="active-comment-message"
+                className={`font-ea-sans min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] tracking-[-0.012em] ${
+                  currentRoot.isDeleted
+                    ? "text-[var(--text-muted)]"
+                    : "font-normal text-[var(--text-ink)]"
+                }`}
+              >
+                {currentRoot.isDeleted ? (
+                  <span
+                    data-testid="deleted-root-tombstone"
+                    className="font-ea-mono text-[13.5px] italic text-[var(--text-muted)]"
+                  >
+                    {labels.deletedTombstone} ·{" "}
+                    <span className="not-italic text-[12px] opacity-80">
+                      {labels.deletedReplyHint}
+                    </span>
+                  </span>
+                ) : (
+                  formatCleanCommentMessage(currentRoot.message)
+                )}
+              </blockquote>
+            </div>
+
+
               {!currentRoot.isDeleted && (
                 <div
-                  className="flex flex-wrap items-center gap-2.5"
+                  className="ea-public-actions flex flex-wrap items-center gap-2"
                   data-no-swipe="true"
                 >
                   <div className="min-w-0">
@@ -946,14 +976,14 @@ export function CleanTestimonial({
                     type="button"
                     data-testid={`comment-reply-btn-${currentRoot.id}`}
                     onClick={() => onToggleReply?.(currentRoot)}
-                    className="liquid-glass-pill-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-[12.5px] font-medium text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:min-h-[36px] sm:px-3.5 sm:text-[12px]"
+                    className="ea-public-reply-icon" aria-label={labels.replyBtn} title={labels.replyBtn}
                   >
                     <Reply
-                      className="h-3.5 w-3.5 text-[var(--accent)]"
+                      className="h-4 w-4"
                       aria-hidden="true"
                     />
-                    <span>{labels.replyBtn}</span>
-                  </button>
+                      <span>{labels.replyBtn}</span>
+                    </button>
 
                   {!isAdminVerified &&
                     rootCanDeleteVisitor &&
@@ -970,8 +1000,6 @@ export function CleanTestimonial({
                     )}
                 </div>
               )}
-            </div>
-
             {/* Inline Delete Confirmation Bar for Root Comment */}
             {rootCanShowDeleteConfirm && rootConfirmingDelete && (
               <div
@@ -1017,35 +1045,23 @@ export function CleanTestimonial({
               </div>
             )}
 
-            {/* Accent Hairline Divider */}
-            <div
-              className="mt-6 h-px w-full bg-gradient-to-r from-[var(--accent)]/75 via-[var(--accent)]/35 to-transparent sm:mt-7"
-              aria-hidden="true"
-            />
+            </article>
 
             {/* Replies Tray */}
-            <div className="mt-5">
-              {currentReplies.length === 0 ? (
-                <div
-                  data-testid="no-replies-placeholder"
-                  className="flex items-center gap-2.5 py-1 text-[12.5px] text-[var(--text-muted)]"
-                >
-                  <MessageCircle
-                    className="h-4 w-4 shrink-0 text-[var(--accent)]/75"
-                    aria-hidden="true"
-                  />
-                  <span className="font-ea-mono tracking-[0.01em]">
-                    {labels.noRepliesYetLabel}
-                  </span>
-                </div>
-              ) : null}
-
-              {currentReplies.length > 0 && (
+            <div className="ea-public-replies mt-3">
+              {currentReplies.length>0&&!repliesExpanded&&(
+                <button type="button" className="ea-replies-toggle" data-testid="view-replies-button" aria-expanded={false} data-no-swipe="true" onClick={()=>{setShowAllReplies(false);setExpandedReplyRoot(currentRoot.id);}}>
+                  <span className="ea-replies-dash" aria-hidden="true"/>{viewReplyLabel(currentReplies.length)}<ChevronDown size={15} aria-hidden="true"/>
+                </button>
+              )}
+              {repliesExpanded && (
+                <>
+                <ReplyViewport count={shownReplies.length} assistLabel={labels.replyBtn} paused={pauseAutoAdvance||isReactionOpen||openMenuId!==null||Boolean(confirmDeleteId)||isPauseLocked||prefersReducedMotion||!isPageVisible} onCycleComplete={()=>{}}>
                 <div
                   data-testid={`comment-replies-group-${currentRoot.id}`}
                   className="space-y-3"
                 >
-                  {currentReplies.map((reply) => {
+                  {shownReplies.map(({reply,depth,targetId}) => {
                     const replyTimestamp = formatCommentTimestamp(
                       reply.createdAt,
                       locale,
@@ -1061,23 +1077,25 @@ export function CleanTestimonial({
                     return (
                       <article
                         key={reply.id}
+                        id={`public-comment-${reply.id}`}
+                        data-public-comment-id={reply.id}
+                        tabIndex={-1}
                         data-testid={`comment-reply-${reply.id}`}
                         data-admin-reply={reply.isAdmin ? "true" : "false"}
-                        className={`rounded-[18px] px-3.5 py-3.5 sm:px-4 ${
-                          reply.isAdmin
-                            ? "liquid-glass-card-accent"
-                            : "liquid-glass-subcard"
-                        }`}
+                        data-reply-depth={depth}
+                        data-reply-direct={targetId===currentRoot.id?"true":"false"}
+                        style={{"--reply-depth":Math.min(depth,3),"--reply-chars":Math.min(76,Math.max(1,...reply.message.split(/\r?\n/).map(line=>Array.from(line.trim()).length)))} as React.CSSProperties}
+                        className="ea-public-comment-card" data-comment-role={reply.isDeleted?"visitor":reply.isAdmin?"admin":reply.isModerator?"moderator":"visitor"}
                       >
                         <div className="flex items-start justify-between gap-2.5">
-                          <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="ea-public-identity flex min-w-0 items-center gap-3">
                             {reply.isAdmin ? (
                               <AdminAvatar
-                                sizeClass="h-8 w-8"
+                                sizeClass="h-10 w-10"
                                 alt={reply.authorName}
                               />
                             ) : (
-                              <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)]">
+                              <div className={"h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--border-line)]"+(reply.isModerator&&!reply.isDeleted?" ea-moderator-avatar":"")}>
                                 <AvatarThumb
                                   authorName={reply.authorName}
                                   avatarUrl={reply.avatarUrl}
@@ -1102,44 +1120,38 @@ export function CleanTestimonial({
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                                 {reply.isAdmin ? (
-                                  <AdminAuthorName
-                                    name={reply.authorName}
-                                    className="text-[13.5px]"
-                                  />
+                                  <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[15px]"/><span role="img" title={labels.adminRoleLabel} aria-label={ui.t('verifiedAdmin')} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
                                 ) : (
-                                  <span className="truncate text-[13.5px] font-bold text-[var(--text-ink)]">
-                                    {reply.authorName}
+                                  <span className="inline-flex items-center gap-1 truncate text-[15px] font-bold text-[var(--text-ink)]">
+                                    <span className={reply.isModerator?"ea-moderator-name":"ea-visitor-shimmer-text"}>{reply.authorName}</span>{reply.isModerator&&<span role="img" title={ui.t('verifiedModerator')} aria-label={ui.t('verifiedModerator')}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
                                   </span>
                                 )}
 
-                                {reply.replyToAuthor && (
-                                  <span className="font-ea-mono inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--accent)]">
-                                    <CornerDownRight
-                                      className="h-3 w-3 shrink-0"
-                                      aria-hidden="true"
-                                    />
-                                    @{reply.replyToAuthor}
-                                  </span>
-                                )}
+                                {reply.replyToAuthor && (targetId ? (
+                                  <a
+                                    className="ea-reply-mention"
+                                    href={`#public-comment-${targetId}`}
+                                    onClick={(event)=>{
+                                      event.preventDefault();
+                                      const target=Array.from(cardRef.current?.querySelectorAll<HTMLElement>('[data-public-comment-id]')??[]).find(item=>item.dataset.publicCommentId===targetId);
+                                      if(!target)return;
+                                      setTimerResetKey(k=>k+1);
+                                      target.focus({preventScroll:true});
+                                      target.scrollIntoView({behavior:prefersReducedMotion?'auto':'smooth',block:targetId===currentRoot.id?'start':'nearest'});
+                                    }}
+                                  >@{reply.replyToAuthor}</a>
+                                ) : (
+                                  <span className="ea-reply-mention-unlinked">@{reply.replyToAuthor}</span>
+                                ))}
                               </div>
 
                               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                                {reply.isAdmin ? (
-                                  <AdminRoleBadge
-                                    label={labels.adminRoleLabel}
-                                    compact
-                                  />
-                                ) : (
-                                  <VisitorRoleChip
-                                    label={labels.visitorRoleLabel}
-                                    compact
-                                  />
-                                )}
+                                <PublicCommentRoleBadge item={reply} labels={labels} locale={locale}/>
 
                                 {replyTimestamp && (
                                   <time
                                     dateTime={reply.createdAt}
-                                    className="font-ea-mono text-[10px] tracking-[0.06em] text-[var(--text-muted)] uppercase"
+                                    className="font-ea-mono text-[10.5px] tracking-[0.06em] text-[var(--text-muted)] uppercase"
                                   >
                                     {replyTimestamp}
                                   </time>
@@ -1203,12 +1215,12 @@ export function CleanTestimonial({
                           )}
                         </div>
 
-                        <div className="mt-2.5 min-w-0 pl-0 text-[14px] leading-[1.6] text-[var(--text-ink)] whitespace-pre-wrap break-words [overflow-wrap:anywhere] sm:pl-[42px]">
+                        <div className="ea-public-body min-w-0 text-[var(--text-ink)] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                           {formatCleanCommentMessage(reply.message)}
                         </div>
 
                         <div
-                          className="mt-3 flex flex-wrap items-center justify-between gap-2 pl-0 sm:pl-[42px]"
+                          className="ea-public-actions flex flex-wrap items-center justify-between gap-2"
                           data-no-swipe="true"
                         >
                           <div className="flex flex-wrap items-center gap-2">
@@ -1221,14 +1233,14 @@ export function CleanTestimonial({
                               type="button"
                               data-testid={`comment-reply-btn-${reply.id}`}
                               onClick={() => onToggleReply?.(reply)}
-                              className="liquid-glass-pill-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-[11.5px] font-medium text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:min-h-[30px] sm:px-2.5 sm:text-[11px]"
+                              className="ea-public-reply-icon" aria-label={labels.replyBtn} title={labels.replyBtn}
                             >
                               <Reply
-                                className="h-3 w-3 text-[var(--accent)]"
+                                className="h-4 w-4"
                                 aria-hidden="true"
                               />
-                              <span>{labels.replyBtn}</span>
-                            </button>
+                      <span>{labels.replyBtn}</span>
+                    </button>
                           </div>
 
                           {!isAdminVerified &&
@@ -1296,6 +1308,12 @@ export function CleanTestimonial({
                     );
                   })}
                 </div>
+                </ReplyViewport>
+                <div className="ea-replies-controls" data-no-swipe="true">
+                  {replyLimit<orderedReplies.length&&<button type="button" className="ea-replies-toggle" data-testid="view-more-replies-button" onClick={()=>{setShowAllReplies(true);}}><span className="ea-replies-dash" aria-hidden="true"/>{moreReplyLabel(orderedReplies.length-replyLimit)}<ChevronDown size={15} aria-hidden="true"/></button>}
+                  <button type="button" className="ea-replies-toggle" data-testid="hide-replies-button" aria-expanded={true} onClick={()=>{setExpandedReplyRoot(null);setShowAllReplies(false);setTimerResetKey(k=>k+1);}}><span className="ea-replies-dash" aria-hidden="true"/>{hideReplyLabel}<ChevronUp size={15} aria-hidden="true"/></button>
+                </div>
+                </>
               )}
 
             </div>

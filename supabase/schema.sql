@@ -1286,3 +1286,734 @@ where c.status='visible' or not c.created;
 $$;
 revoke all on function public.get_portfolio_content_config() from public;
 grant execute on function public.get_portfolio_content_config() to anon,authenticated;
+
+
+-- Owner-authored comments and replies can only be edited by verified admin.
+create or replace function public.admin_edit_own_comment(p_comment_id uuid, p_message text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  updated_row public.comments;
+begin
+  if auth.uid() is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: admin verification required' using errcode = '42501';
+  end if;
+  if p_comment_id is null or p_message is null or char_length(btrim(p_message)) < 1 or char_length(p_message) > 1000 then
+    raise exception 'Invalid comment message' using errcode = '22023';
+  end if;
+  update public.comments
+     set message = p_message
+   where id = p_comment_id and is_admin is true and is_deleted is false
+   returning * into updated_row;
+  if not found then
+    raise exception 'Only owner-authored active comments can be edited' using errcode = '42501';
+  end if;
+  return jsonb_build_object('comment',to_jsonb(updated_row),'server_now',now());
+end;
+$function$;
+revoke all on function public.admin_edit_own_comment(uuid,text) from public,anon;
+grant execute on function public.admin_edit_own_comment(uuid,text) to authenticated;
+
+
+-- Comment moderators: owner-managed access for pre-existing, verified Auth users.
+-- Private roster; public comments contain display name and boolean badge only.
+alter table public.comments add column if not exists is_moderator boolean not null default false;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.comments'::regclass and conname = 'comments_moderator_reply_only'
+  ) then
+    alter table public.comments add constraint comments_moderator_reply_only check (
+      not is_moderator or (not is_admin and parent_id is not null and not is_pinned and pinned_at is null)
+    );
+  end if;
+end $$;
+
+-- Restrictive policy is ANDed with the existing permissive visitor insert policy;
+-- only the verified SECURITY DEFINER RPC below may mark an entry as moderator.
+drop policy if exists "Never allow client moderator badge" on public.comments;
+create policy "Never allow client moderator badge"
+  on public.comments as restrictive for insert to anon, authenticated
+  with check (is_moderator is false);
+-- Defensive even if a permissive client UPDATE policy is ever added.
+drop policy if exists "Never assign moderator badge by client update" on public.comments;
+create policy "Never assign moderator badge by client update"
+  on public.comments as restrictive for update to anon, authenticated
+  with check (is_moderator is false);
+
+create table if not exists public.comment_moderators (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null check (
+    char_length(btrim(display_name)) between 1 and 80
+    and lower(btrim(display_name)) not in ('developer project','admin','owner','moderator')
+  ),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.comment_moderators enable row level security;
+revoke all on public.comment_moderators from public, anon, authenticated;
+
+create or replace function public.owner_list_comment_moderators()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: owner verification required' using errcode = '42501';
+  end if;
+  return coalesce((
+    select jsonb_agg(
+      jsonb_build_object('user_id', m.user_id, 'email', u.email, 'display_name', m.display_name)
+      order by lower(m.display_name), m.user_id
+    )
+    from public.comment_moderators m
+    join auth.users u on u.id = m.user_id
+  ), '[]'::jsonb);
+end;
+$$;
+revoke all on function public.owner_list_comment_moderators() from public, anon;
+grant execute on function public.owner_list_comment_moderators() to authenticated;
+
+create or replace function public.owner_set_comment_moderator(p_email text, p_display_name text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  target_id uuid;
+  clean_email text := lower(btrim(coalesce(p_email,'')));
+  clean_name text := btrim(coalesce(p_display_name,''));
+begin
+  if auth.uid() is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: owner verification required' using errcode = '42501';
+  end if;
+  if char_length(clean_email) < 3 or char_length(clean_email) > 320
+     or char_length(clean_name) not between 1 and 80
+     or lower(clean_name) in ('developer project','admin','owner','moderator') then
+    raise exception 'Invalid moderator email or display name' using errcode = '22023';
+  end if;
+  -- Existing, email-confirmed Auth account only. No account creation/invitation.
+  begin
+    select u.id into strict target_id
+    from auth.users u
+    where lower(btrim(u.email)) = clean_email
+      and u.email_confirmed_at is not null;
+  exception
+    when no_data_found or too_many_rows then
+      raise exception 'Exactly one verified Auth user must match this email' using errcode = '22023';
+  end;
+  if exists (select 1 from public.admin_users a where a.user_id = target_id) then
+    raise exception 'An existing owner cannot be assigned as a moderator' using errcode = '22023';
+  end if;
+  insert into public.comment_moderators(user_id,display_name)
+  values(target_id,clean_name)
+  on conflict(user_id) do update set display_name=excluded.display_name, updated_at=now();
+  return jsonb_build_object('user_id',target_id,'email',clean_email,'display_name',clean_name);
+end;
+$$;
+revoke all on function public.owner_set_comment_moderator(text,text) from public, anon;
+grant execute on function public.owner_set_comment_moderator(text,text) to authenticated;
+
+create or replace function public.owner_revoke_comment_moderator(p_user_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare revoked_id uuid;
+begin
+  if auth.uid() is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: owner verification required' using errcode = '42501';
+  end if;
+  if p_user_id is null then
+    raise exception 'Missing moderator user ID' using errcode = '22023';
+  end if;
+  delete from public.comment_moderators where user_id = p_user_id returning user_id into revoked_id;
+  return jsonb_build_object('revoked', revoked_id is not null);
+end;
+$$;
+revoke all on function public.owner_revoke_comment_moderator(uuid) from public, anon;
+grant execute on function public.owner_revoke_comment_moderator(uuid) to authenticated;
+
+create or replace function public.verify_moderator_status()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare canonical_name text;
+begin
+  if auth.uid() is not null and not public.is_verified_admin() then
+    select m.display_name into canonical_name
+    from public.comment_moderators m
+    join auth.users u on u.id = m.user_id and u.email_confirmed_at is not null
+    where m.user_id = auth.uid();
+  end if;
+  return jsonb_build_object('is_moderator', canonical_name is not null, 'display_name', canonical_name);
+end;
+$$;
+revoke all on function public.verify_moderator_status() from public, anon;
+grant execute on function public.verify_moderator_status() to authenticated;
+
+create or replace function public.moderator_reply_comment(p_message text, p_parent_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  canonical_name text;
+  target_row public.comments;
+  root_id uuid;
+  inserted_row public.comments;
+begin
+  if auth.uid() is null or public.is_verified_admin() then
+    raise exception 'Forbidden: moderator verification required' using errcode = '42501';
+  end if;
+  -- Lock roster entry to serialize revocation and replies.
+  select m.display_name into canonical_name
+  from public.comment_moderators m
+  join auth.users u on u.id = m.user_id and u.email_confirmed_at is not null
+  where m.user_id = auth.uid()
+  for share of m;
+  if canonical_name is null then
+    raise exception 'Forbidden: moderator verification required' using errcode = '42501';
+  end if;
+  if p_parent_id is null or p_message is null or char_length(btrim(p_message)) < 1
+     or char_length(p_message) > 1000 then
+    raise exception 'Invalid reply or parent comment' using errcode = '22023';
+  end if;
+  select * into target_row from public.comments where id = p_parent_id for share;
+  if not found or target_row.is_deleted then
+    raise exception 'Target comment not available' using errcode = '22023';
+  end if;
+  root_id := coalesce(target_row.parent_id,target_row.id);
+  -- Keep the one-level threaded model and reject a deleted thread root.
+  if root_id <> target_row.id then
+    perform 1 from public.comments
+    where id = root_id and parent_id is null and not is_deleted
+    for share;
+    if not found then
+      raise exception 'Target comment thread not available' using errcode = '22023';
+    end if;
+  end if;
+  insert into public.comments(parent_id, reply_to_author, is_deleted, is_admin,
+    is_moderator, is_pinned, pinned_at, author_name, message, avatar_url)
+  values(root_id,target_row.author_name,false,false,true,false,null,canonical_name,p_message,null)
+  returning * into inserted_row;
+  return jsonb_build_object('comment',to_jsonb(inserted_row),'server_now',now());
+end;
+$$;
+revoke all on function public.moderator_reply_comment(text,uuid) from public, anon;
+grant execute on function public.moderator_reply_comment(text,uuid) to authenticated;
+
+
+-- One active moderator account and owner-only account-creation budget.
+-- Do not modify or delete historical roles if the preflight fails.
+do $$
+begin
+  if (select count(*) from public.comment_moderators) > 1 then
+    raise exception 'Cannot enforce one moderator: existing roster contains multiple entries; owner review required';
+  end if;
+end $$;
+create unique index if not exists comment_moderators_one_active_idx
+  on public.comment_moderators ((true));
+
+create table if not exists public.moderator_account_budget (
+  owner_id uuid primary key references auth.users(id) on delete cascade,
+  window_started_at timestamptz not null,
+  attempts integer not null check (attempts between 1 and 5)
+);
+alter table public.moderator_account_budget enable row level security;
+revoke all on public.moderator_account_budget from public, anon, authenticated;
+
+create or replace function public.owner_consume_moderator_account_budget()
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  attempt_time timestamptz := clock_timestamp();
+  accepted boolean;
+begin
+  if caller_id is null or not public.is_verified_admin() then
+    raise exception 'Forbidden: owner verification required' using errcode='42501';
+  end if;
+  -- INSERT ... ON CONFLICT is atomic and serializes concurrent attempts on owner_id.
+  insert into public.moderator_account_budget as budget(owner_id, window_started_at, attempts)
+    values(caller_id, attempt_time, 1)
+  on conflict(owner_id) do update
+    set window_started_at = case when budget.window_started_at <= attempt_time - interval '10 minutes'
+                                 then attempt_time else budget.window_started_at end,
+        attempts = case when budget.window_started_at <= attempt_time - interval '10 minutes'
+                        then 1 else budget.attempts + 1 end
+    where budget.window_started_at <= attempt_time - interval '10 minutes' or budget.attempts < 5
+  returning true into accepted;
+  return coalesce(accepted,false);
+end;
+$$;
+revoke all on function public.owner_consume_moderator_account_budget() from public, anon;
+grant execute on function public.owner_consume_moderator_account_budget() to authenticated;
+
+
+-- Password-only moderator login: canonical moderator profile and server-only budgets.
+alter table public.comment_moderators add column if not exists avatar_url text;
+
+create or replace function public.is_valid_moderator_avatar_url(p_url text)
+returns boolean language sql immutable set search_path = '' as $$
+  select p_url is null or (
+    char_length(p_url) between 9 and 2048
+    and p_url ~* '^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?([/?#].*)?$'
+    and p_url !~ '[[:space:][:cntrl:]<>"]'
+    and strpos(p_url,chr(39))=0
+    and strpos(p_url,chr(92))=0
+  );
+$$;
+revoke all on function public.is_valid_moderator_avatar_url(text) from public,anon,authenticated;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+    where conrelid='public.comment_moderators'::regclass and conname='comment_moderators_avatar_https') then
+    alter table public.comment_moderators add constraint comment_moderators_avatar_https
+      check (public.is_valid_moderator_avatar_url(avatar_url));
+  end if;
+end $$;
+
+create or replace function public.verify_moderator_status()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare canonical_name text; canonical_avatar text;
+begin
+  if auth.uid() is not null and not public.is_verified_admin() then
+    select m.display_name,m.avatar_url into canonical_name,canonical_avatar
+    from public.comment_moderators m
+    join auth.users u on u.id=m.user_id and u.email_confirmed_at is not null
+    where m.user_id=auth.uid();
+  end if;
+  return jsonb_build_object('is_moderator',canonical_name is not null,
+    'display_name',canonical_name,'avatar_url',canonical_avatar);
+end;
+$$;
+revoke all on function public.verify_moderator_status() from public,anon;
+grant execute on function public.verify_moderator_status() to authenticated;
+
+create or replace function public.moderator_update_own_profile(p_display_name text,p_avatar_url text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  clean_name text:=btrim(coalesce(p_display_name,''));
+  clean_avatar text:=nullif(btrim(coalesce(p_avatar_url,'')),'');
+  updated public.comment_moderators;
+begin
+  if auth.uid() is null or public.is_verified_admin() then
+    raise exception 'Forbidden: moderator verification required' using errcode='42501';
+  end if;
+  if char_length(clean_name) not between 1 and 80
+    or lower(clean_name) in ('developer project','admin','owner','moderator')
+    or not public.is_valid_moderator_avatar_url(clean_avatar) then
+    raise exception 'Invalid moderator display name or avatar URL' using errcode='22023';
+  end if;
+  update public.comment_moderators m
+  set display_name=clean_name,avatar_url=clean_avatar,updated_at=now()
+  where m.user_id=auth.uid() and exists (
+    select 1 from auth.users u where u.id=m.user_id and u.email_confirmed_at is not null
+  )
+  returning m.* into updated;
+  if not found then
+    raise exception 'Forbidden: moderator verification required' using errcode='42501';
+  end if;
+  return jsonb_build_object('is_moderator',true,'display_name',updated.display_name,'avatar_url',updated.avatar_url);
+end;
+$$;
+revoke all on function public.moderator_update_own_profile(text,text) from public,anon;
+grant execute on function public.moderator_update_own_profile(text,text) to authenticated;
+
+create or replace function public.moderator_reply_comment(p_message text,p_parent_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  canonical_name text;
+  canonical_avatar text;
+  target_row public.comments;
+  root_id uuid;
+  inserted_row public.comments;
+begin
+  if auth.uid() is null or public.is_verified_admin() then
+    raise exception 'Forbidden: moderator verification required' using errcode='42501';
+  end if;
+  select m.display_name,m.avatar_url into canonical_name,canonical_avatar
+  from public.comment_moderators m
+  join auth.users u on u.id=m.user_id and u.email_confirmed_at is not null
+  where m.user_id=auth.uid()
+  for share of m;
+  if canonical_name is null then
+    raise exception 'Forbidden: moderator verification required' using errcode='42501';
+  end if;
+  if p_parent_id is null or p_message is null or char_length(btrim(p_message))<1 or char_length(p_message)>1000 then
+    raise exception 'Invalid reply or parent comment' using errcode='22023';
+  end if;
+  select * into target_row from public.comments where id=p_parent_id for share;
+  if not found or target_row.is_deleted then
+    raise exception 'Target comment not available' using errcode='22023';
+  end if;
+  root_id:=coalesce(target_row.parent_id,target_row.id);
+  if root_id<>target_row.id then
+    perform 1 from public.comments where id=root_id and parent_id is null and not is_deleted for share;
+    if not found then raise exception 'Target comment thread not available' using errcode='22023'; end if;
+  end if;
+  insert into public.comments(parent_id,reply_to_author,is_deleted,is_admin,is_moderator,is_pinned,pinned_at,author_name,message,avatar_url)
+  values(root_id,target_row.author_name,false,false,true,false,null,canonical_name,p_message,canonical_avatar)
+  returning * into inserted_row;
+  return jsonb_build_object('comment',to_jsonb(inserted_row),'server_now',now());
+end;
+$$;
+revoke all on function public.moderator_reply_comment(text,uuid) from public,anon;
+grant execute on function public.moderator_reply_comment(text,uuid) to authenticated;
+
+-- This RPC is accessible only to the trusted server with a service-role credential.
+-- A null result means there is no exactly-one eligible confirmed moderator account.
+create or replace function public.moderator_login_target()
+returns text language sql stable security definer set search_path = '' as $$
+  select case when count(*)=1 then min(u.email) else null end
+  from public.comment_moderators m
+  join auth.users u on u.id=m.user_id
+  where u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+    and not exists(select 1 from public.admin_users a where a.user_id=m.user_id);
+$$;
+revoke all on function public.moderator_login_target() from public,anon,authenticated,service_role;
+grant execute on function public.moderator_login_target() to service_role;
+
+create table if not exists public.moderator_login_budget (
+  fingerprint text primary key check (fingerprint='global' or fingerprint ~ '^[a-f0-9]{64}$'),
+  window_started_at timestamptz not null,
+  attempts integer not null check(attempts between 0 and 30),
+  updated_at timestamptz not null
+);
+alter table public.moderator_login_budget enable row level security;
+revoke all on public.moderator_login_budget from public,anon,authenticated,service_role;
+create index if not exists moderator_login_budget_updated_idx on public.moderator_login_budget(updated_at);
+
+create or replace function public.consume_moderator_login_budget(p_fingerprint text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  attempt_time timestamptz:=clock_timestamp();
+  global_row public.moderator_login_budget;
+  fingerprint_row public.moderator_login_budget;
+  global_count integer;
+  fingerprint_count integer;
+  global_window timestamptz;
+  fingerprint_window timestamptz;
+begin
+  -- Accept only a server-generated SHA-256 lowercase hex fingerprint. No raw IP, email or password.
+  if p_fingerprint is null or p_fingerprint !~ '^[a-f0-9]{64}$' then return false; end if;
+  insert into public.moderator_login_budget(fingerprint,window_started_at,attempts,updated_at)
+    values('global',attempt_time,0,attempt_time) on conflict(fingerprint) do nothing;
+  -- Every call locks the global row first: no cross-fingerprint race or reversed lock order.
+  select * into global_row from public.moderator_login_budget where fingerprint='global' for update;
+  attempt_time:=clock_timestamp();
+  -- Bounded per-call cleanup; never delete or replace the global lock row.
+  delete from public.moderator_login_budget
+    where fingerprint in (select fingerprint from public.moderator_login_budget
+      where fingerprint<>'global' and updated_at<attempt_time-interval '24 hours'
+      order by updated_at limit 100);
+  global_window:=case when global_row.window_started_at<=attempt_time-interval '10 minutes'
+    then attempt_time else global_row.window_started_at end;
+  global_count:=case when global_window=attempt_time then 0 else global_row.attempts end;
+  if global_count>=30 then return false; end if;
+  insert into public.moderator_login_budget(fingerprint,window_started_at,attempts,updated_at)
+    values(p_fingerprint,attempt_time,0,attempt_time) on conflict(fingerprint) do nothing;
+  select * into fingerprint_row from public.moderator_login_budget where fingerprint=p_fingerprint for update;
+  fingerprint_window:=case when fingerprint_row.window_started_at<=attempt_time-interval '10 minutes'
+    then attempt_time else fingerprint_row.window_started_at end;
+  fingerprint_count:=case when fingerprint_window=attempt_time then 0 else fingerprint_row.attempts end;
+  if fingerprint_count>=5 then return false; end if;
+  update public.moderator_login_budget set window_started_at=global_window,
+    attempts=global_count+1,updated_at=attempt_time where fingerprint='global';
+  update public.moderator_login_budget set window_started_at=fingerprint_window,
+    attempts=fingerprint_count+1,updated_at=attempt_time where fingerprint=p_fingerprint;
+  return true;
+end;
+$$;
+revoke all on function public.consume_moderator_login_budget(text) from public,anon,authenticated,service_role;
+grant execute on function public.consume_moderator_login_budget(text) to service_role;
+
+
+-- Owner editing of canonical active moderator profile (no Auth account mutation).
+create or replace function public.owner_list_comment_moderators()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+ if auth.uid() is null or not public.is_verified_admin() then
+  raise exception 'Forbidden: owner verification required' using errcode='42501';
+ end if;
+ return coalesce((select jsonb_agg(jsonb_build_object(
+  'user_id',m.user_id,'email',u.email,'display_name',m.display_name,'avatar_url',m.avatar_url
+ ) order by lower(m.display_name),m.user_id) from public.comment_moderators m join auth.users u on u.id=m.user_id),'[]'::jsonb);
+end;
+$$;
+revoke all on function public.owner_list_comment_moderators() from public,anon;
+grant execute on function public.owner_list_comment_moderators() to authenticated;
+
+create or replace function public.owner_update_comment_moderator(p_user_id uuid,p_display_name text,p_avatar_url text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+ clean_name text:=btrim(coalesce(p_display_name,''));
+ clean_avatar text:=nullif(btrim(coalesce(p_avatar_url,'')),'');
+ updated public.comment_moderators;
+begin
+ if auth.uid() is null or not public.is_verified_admin() then
+   raise exception 'Forbidden: owner verification required' using errcode='42501';
+ end if;
+ if p_user_id is null or char_length(clean_name) not between 1 and 80
+   or lower(clean_name) in ('developer project','admin','owner','moderator')
+   or not public.is_valid_moderator_avatar_url(clean_avatar) then
+   raise exception 'Invalid moderator profile' using errcode='22023';
+ end if;
+ update public.comment_moderators m set display_name=clean_name,avatar_url=clean_avatar,updated_at=now()
+ where m.user_id=p_user_id and exists(select 1 from auth.users u where u.id=m.user_id and u.email_confirmed_at is not null)
+ returning m.* into updated;
+ if not found then raise exception 'Active moderator not found' using errcode='42501'; end if;
+ return jsonb_build_object('user_id',updated.user_id,'display_name',updated.display_name,'avatar_url',updated.avatar_url);
+end;
+$$;
+revoke all on function public.owner_update_comment_moderator(uuid,text,text) from public,anon;
+grant execute on function public.owner_update_comment_moderator(uuid,text,text) to authenticated;
+
+
+-- Optional server-mediated Studio PIN login (separate from primary Auth passwords).
+-- Assignment room column is shared with private_moderator_chat.sql; no existing room is rotated.
+alter table public.comment_moderators
+  add column if not exists private_chat_room_id uuid not null default gen_random_uuid();
+create unique index if not exists comment_moderators_private_chat_room_uniq
+  on public.comment_moderators(private_chat_room_id);
+
+create table if not exists public.studio_pin_verifiers (
+  role text primary key check(role in ('owner','moderator')),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  assignment_room_id uuid,
+  salt text not null check(salt ~ '^([a-f0-9]{32}|[a-f0-9]{64})$'),
+  verifier text not null check(verifier ~ '^[a-f0-9]{64}$'),
+  updated_at timestamptz not null default clock_timestamp(),
+  check((role='owner' and assignment_room_id is null)
+    or (role='moderator' and assignment_room_id is not null))
+);
+alter table public.studio_pin_verifiers enable row level security;
+revoke all on public.studio_pin_verifiers from public,anon,authenticated,service_role;
+
+-- No direct client/service table access. Only the service-only wrappers below use this helper.
+create or replace function public.studio_pin_current_target(p_role text)
+returns table(user_id uuid,email text,assignment_room_id uuid)
+language sql stable security definer set search_path='' as $$
+  select a.user_id,u.email::text,null::uuid
+  from public.admin_users a join auth.users u on u.id=a.user_id
+  where p_role='owner'
+    and (select count(*) from public.admin_users)=1
+    and not exists(select 1 from public.comment_moderators m where m.user_id=a.user_id)
+    and u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+    and (u.banned_until is null or u.banned_until<=statement_timestamp())
+    and not coalesce(u.is_anonymous,false)
+  union all
+  select m.user_id,u.email::text,m.private_chat_room_id
+  from public.comment_moderators m join auth.users u on u.id=m.user_id
+  where p_role='moderator'
+    and (select count(*) from public.comment_moderators)=1
+    and (select count(*) from public.admin_users)=1
+    and not exists(select 1 from public.admin_users a where a.user_id=m.user_id)
+    and u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+    and (u.banned_until is null or u.banned_until<=statement_timestamp())
+    and not coalesce(u.is_anonymous,false);
+$$;
+revoke all on function public.studio_pin_current_target(text) from public,anon,authenticated,service_role;
+
+create or replace function public.studio_pin_target(p_role text)
+returns jsonb language sql stable security definer set search_path='' as $$
+  select jsonb_build_object(
+    'user_id',t.user_id,'email',t.email,'assignment_room_id',t.assignment_room_id,
+    'salt',v.salt,'verifier',v.verifier,'enabled',v.role is not null
+  )
+  from public.studio_pin_current_target(p_role) t
+  left join public.studio_pin_verifiers v on v.role=p_role and v.user_id=t.user_id
+    and v.assignment_room_id is not distinct from t.assignment_room_id;
+$$;
+revoke all on function public.studio_pin_target(text) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_target(text) to service_role;
+
+-- Lock the exact active role + Auth row when setting or deleting a verifier.
+-- A moderator revocation/removal must wait until the write is complete, and then invalidates it.
+create or replace function public.studio_pin_lock_target(p_role text,p_user_id uuid)
+returns table(user_id uuid,email text,assignment_room_id uuid)
+language plpgsql security definer set search_path='' as $$
+declare live record;
+begin
+  if p_role='owner' then
+    select a.user_id,u.email::text as email,null::uuid as assignment_room_id into live
+    from public.admin_users a join auth.users u on u.id=a.user_id
+    where a.user_id=p_user_id and (select count(*) from public.admin_users)=1
+      and not exists(select 1 from public.comment_moderators m where m.user_id=a.user_id)
+      and u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+      and (u.banned_until is null or u.banned_until<=clock_timestamp())
+      and not coalesce(u.is_anonymous,false)
+    for share of a,u;
+  elsif p_role='moderator' then
+    select m.user_id,u.email::text as email,m.private_chat_room_id as assignment_room_id into live
+    from public.comment_moderators m join auth.users u on u.id=m.user_id
+    where m.user_id=p_user_id and (select count(*) from public.comment_moderators)=1
+      and (select count(*) from public.admin_users)=1
+      and not exists(select 1 from public.admin_users a where a.user_id=m.user_id)
+      and u.email_confirmed_at is not null and nullif(btrim(u.email),'') is not null
+      and (u.banned_until is null or u.banned_until<=clock_timestamp())
+      and not coalesce(u.is_anonymous,false)
+    for share of m,u;
+  else raise exception 'Invalid Studio role' using errcode='22023';
+  end if;
+  if not found then raise exception 'Studio role unavailable' using errcode='42501'; end if;
+  return query select t.user_id,t.email,t.assignment_room_id
+    from public.studio_pin_current_target(p_role) t
+    where t.user_id=live.user_id and t.assignment_room_id is not distinct from live.assignment_room_id;
+  if not found then raise exception 'Studio assignment changed' using errcode='42501'; end if;
+end;
+$$;
+revoke all on function public.studio_pin_lock_target(text,uuid) from public,anon,authenticated,service_role;
+
+create or replace function public.studio_pin_set(p_role text,p_user_id uuid,p_salt text,p_verifier text,p_expected_room_id uuid default null)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare target record;
+begin
+  if p_salt is null or p_salt !~ '^([a-f0-9]{32}|[a-f0-9]{64})$'
+    or p_verifier is null or p_verifier !~ '^[a-f0-9]{64}$' or p_user_id is null then
+    raise exception 'Invalid Studio PIN verifier' using errcode='22023';
+  end if;
+  select * into target from public.studio_pin_lock_target(p_role,p_user_id);
+  if target.assignment_room_id is distinct from p_expected_room_id then
+    raise exception 'Studio assignment changed' using errcode='42501';
+  end if;
+  insert into public.studio_pin_verifiers(role,user_id,assignment_room_id,salt,verifier)
+  values(p_role,target.user_id,target.assignment_room_id,p_salt,p_verifier)
+  on conflict(role) do update set user_id=excluded.user_id,assignment_room_id=excluded.assignment_room_id,
+    salt=excluded.salt,verifier=excluded.verifier,updated_at=clock_timestamp();
+  return true;
+end;
+$$;
+revoke all on function public.studio_pin_set(text,uuid,text,text,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_set(text,uuid,text,text,uuid) to service_role;
+
+create or replace function public.studio_pin_delete(p_role text,p_user_id uuid,p_expected_room_id uuid default null)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare target record;
+begin
+  select * into target from public.studio_pin_lock_target(p_role,p_user_id);
+  if target.assignment_room_id is distinct from p_expected_room_id then
+    raise exception 'Studio assignment changed' using errcode='42501';
+  end if;
+  delete from public.studio_pin_verifiers v where v.role=p_role and v.user_id=target.user_id
+    and v.assignment_room_id is not distinct from target.assignment_room_id;
+  return true;
+end;
+$$;
+revoke all on function public.studio_pin_delete(text,uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_delete(text,uuid,uuid) to service_role;
+
+-- Deleting/reassigning a roster entry permanently invalidates its PIN. In particular,
+-- re-administering the same Auth UID in a new moderator room cannot revive the old PIN.
+create or replace function public.studio_pin_invalidate_moderator_assignment()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  if tg_op='DELETE' then
+    delete from public.studio_pin_verifiers v where v.role='moderator' and v.user_id=old.user_id
+      and v.assignment_room_id=old.private_chat_room_id;
+    return old;
+  end if;
+  if old.user_id is distinct from new.user_id or old.private_chat_room_id is distinct from new.private_chat_room_id then
+    delete from public.studio_pin_verifiers v where v.role='moderator' and v.user_id=old.user_id
+      and v.assignment_room_id=old.private_chat_room_id;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.studio_pin_invalidate_moderator_assignment() from public,anon,authenticated,service_role;
+drop trigger if exists studio_pin_moderator_assignment_changed on public.comment_moderators;
+create trigger studio_pin_moderator_assignment_changed
+  after delete or update of user_id,private_chat_room_id on public.comment_moderators
+  for each row execute function public.studio_pin_invalidate_moderator_assignment();
+
+create or replace function public.studio_pin_invalidate_owner_assignment()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  if tg_op='DELETE' then
+    delete from public.studio_pin_verifiers v where v.role='owner' and v.user_id=old.user_id;
+    return old;
+  end if;
+  if old.user_id is distinct from new.user_id then
+    delete from public.studio_pin_verifiers v where v.role='owner' and v.user_id=old.user_id;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.studio_pin_invalidate_owner_assignment() from public,anon,authenticated,service_role;
+drop trigger if exists studio_pin_owner_assignment_changed on public.admin_users;
+create trigger studio_pin_owner_assignment_changed
+  after delete or update of user_id on public.admin_users
+  for each row execute function public.studio_pin_invalidate_owner_assignment();
+
+-- Dedicated role-separated PIN budget, independent of primary password sign-in.
+-- No raw IP, email, PIN, password or Auth credential is stored.
+create table if not exists public.studio_pin_attempt_budget (
+  role text not null check(role in ('owner','moderator')),
+  fingerprint text not null check(fingerprint='global' or fingerprint ~ '^[a-f0-9]{64}$'),
+  window_started_at timestamptz not null,
+  attempts integer not null check(attempts between 0 and 10),
+  locked_until timestamptz,
+  updated_at timestamptz not null,
+  primary key(role,fingerprint),
+  check(fingerprint='global' or (attempts<=5 and locked_until is null))
+);
+alter table public.studio_pin_attempt_budget enable row level security;
+revoke all on public.studio_pin_attempt_budget from public,anon,authenticated,service_role;
+create index if not exists studio_pin_attempt_budget_prune_idx on public.studio_pin_attempt_budget(role,updated_at);
+
+create or replace function public.studio_pin_consume(p_role text,p_fingerprint text)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare
+  now_at timestamptz:=clock_timestamp();
+  g public.studio_pin_attempt_budget;
+  f public.studio_pin_attempt_budget;
+  g_count integer;
+  f_count integer;
+  f_window timestamptz;
+begin
+  if p_role is null or p_role not in ('owner','moderator') or
+    p_fingerprint is null or p_fingerprint !~ '^[a-f0-9]{64}$' then return false; end if;
+  insert into public.studio_pin_attempt_budget(role,fingerprint,window_started_at,attempts,updated_at)
+    values(p_role,'global',now_at,0,now_at) on conflict(role,fingerprint) do nothing;
+  select * into g from public.studio_pin_attempt_budget
+    where role=p_role and fingerprint='global' for update;
+  now_at:=clock_timestamp();
+  delete from public.studio_pin_attempt_budget b
+    where b.role=p_role and b.fingerprint in (
+      select p.fingerprint from public.studio_pin_attempt_budget p
+      where p.role=p_role and p.fingerprint<>'global' and p.updated_at<now_at-interval '24 hours'
+      order by p.updated_at limit 100
+    );
+  if g.locked_until is not null and g.locked_until>now_at then return false; end if;
+  g_count:=case when g.locked_until is not null and g.locked_until<=now_at then 0 else g.attempts end;
+  if g_count>=10 then
+    update public.studio_pin_attempt_budget set locked_until=now_at+interval '15 minutes',updated_at=now_at
+      where role=p_role and fingerprint='global';
+    return false;
+  end if;
+  insert into public.studio_pin_attempt_budget(role,fingerprint,window_started_at,attempts,updated_at)
+    values(p_role,p_fingerprint,now_at,0,now_at) on conflict(role,fingerprint) do nothing;
+  select * into f from public.studio_pin_attempt_budget
+    where role=p_role and fingerprint=p_fingerprint for update;
+  f_window:=case when f.window_started_at<=now_at-interval '10 minutes' then now_at else f.window_started_at end;
+  f_count:=case when f_window=now_at then 0 else f.attempts end;
+  if f_count>=5 then return false; end if;
+  update public.studio_pin_attempt_budget
+    set attempts=g_count+1,locked_until=case when g_count+1>=10 then now_at+interval '15 minutes' else null end,
+      window_started_at=case when g_count=0 then now_at else g.window_started_at end,updated_at=now_at
+    where role=p_role and fingerprint='global';
+  update public.studio_pin_attempt_budget set attempts=f_count+1,window_started_at=f_window,updated_at=now_at
+    where role=p_role and fingerprint=p_fingerprint;
+  return true;
+end;
+$$;
+revoke all on function public.studio_pin_consume(text,text) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_consume(text,text) to service_role;
+
+-- The trusted server calls this only after a successful verified PIN sign-in.
+-- No reset of fingerprint counters, of the other role, or of primary Auth credentials.
+create or replace function public.studio_pin_success(p_role text)
+returns boolean language plpgsql security definer set search_path='' as $$
+begin
+  if p_role is null or p_role not in ('owner','moderator') then return false; end if;
+  update public.studio_pin_attempt_budget set attempts=0,locked_until=null,
+    window_started_at=clock_timestamp(),updated_at=clock_timestamp()
+    where role=p_role and fingerprint='global';
+  return true;
+end;
+$$;
+revoke all on function public.studio_pin_success(text) from public,anon,authenticated,service_role;
+grant execute on function public.studio_pin_success(text) to service_role;

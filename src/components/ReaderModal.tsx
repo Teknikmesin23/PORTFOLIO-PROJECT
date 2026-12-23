@@ -36,6 +36,7 @@ import {
   getArchiveStrings
 } from '@/src/data/readingArchive';
 import type { BerkshireLetterEntry } from '@/src/utils/berkshire';
+import { getPortfolioLegal } from '@/src/data/portfolioLegal';
 import { optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 import {
   formatCounter,
@@ -56,7 +57,7 @@ export type ModalState =
   | { type: 'credential'; certificate: CertificateItem }
   | { type: 'education'; milestone: EducationMilestone }
   | { type: 'gallery'; index: number; artworks: GalleryPlateItem[] }
-  | { type: 'info'; title: string; subtitle: string; paragraphs: string[] }
+  | { type: 'info'; kind: 'privacy' | 'terms'; contactEmail: string }
   | null;
 
 type PreviewViewport = 'desktop' | 'tablet' | 'mobile';
@@ -82,6 +83,7 @@ export default function ReaderModal({
   onNavigateProject
 }: ReaderModalProps) {
   const { language, t } = useLocale();
+  const legalCopy = getPortfolioLegal(language);
   const management = usePortfolioManagement();
   // Resolve the same public catalog used by the cards so arrow navigation cannot reveal hidden items.
   const projects = management.entries('projects', PROJECT_DEVELOPMENTS.map((project) => ({
@@ -238,7 +240,8 @@ export default function ReaderModal({
   const isBerkshireModal = modal.type === 'berkshire';
   const isCredentialModal = modal.type === 'credential';
   const isProjectModal = modal.type === 'project';
-  const hasCustomHeaderClose = isCredentialModal || isProjectModal;
+  const isLegalModal = modal.type === 'info';
+  const hasCustomHeaderClose = isCredentialModal || isProjectModal || isLegalModal;
 
   return (
     <div
@@ -256,8 +259,11 @@ export default function ReaderModal({
               ? 'flex max-h-[92svh] max-w-6xl flex-col overflow-hidden p-0'
               : isBerkshireModal
                 ? 'flex h-[90svh] max-h-[92svh] max-w-5xl flex-col overflow-hidden p-0'
-                : 'max-h-[90svh] max-w-2xl overflow-y-auto p-6 sm:p-10'
+                : isLegalModal
+                  ? 'flex max-h-[90svh] max-w-3xl flex-col overflow-hidden p-0'
+                  : 'max-h-[90svh] max-w-2xl overflow-y-auto p-6 sm:p-10'
         }`}
+        style={isLegalModal ? { backdropFilter: 'blur(24px) saturate(150%)', WebkitBackdropFilter: 'blur(24px) saturate(150%)' } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         {!hasCustomHeaderClose && (
@@ -1246,22 +1252,45 @@ export default function ReaderModal({
         })()}
 
         {modal.type === 'info' && (
-          <div>
-            <p className="font-ea-mono pr-12 text-[11px] font-medium tracking-[0.2em] text-[var(--accent)] uppercase">
-              {modal.subtitle}
-            </p>
-            <h2
-              id="reader-modal-title"
-              className="font-ea-display mt-3 pr-10 text-3xl leading-[1.02] font-black tracking-[-0.03em] uppercase"
-            >
-              {modal.title}
-            </h2>
-            <div className="mt-6 space-y-4 border-t border-[var(--border-line)] pt-6 text-[15px] leading-[1.7] font-light text-[var(--text-ink)]/85">
-              {modal.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
+          <>
+            <header className="relative shrink-0 border-b border-[var(--border-line)] px-5 py-5 sm:px-8 sm:py-6">
+              <button type="button" onClick={onClose} aria-label={t.nav.close} className="liquid-glass-pill-btn absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full text-[var(--text-ink)] transition-colors hover:text-[var(--accent)] sm:top-5 sm:right-6">
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <div className="flex min-w-0 items-center gap-3 pr-12 sm:gap-4">
+                <div className="liquid-glass-well grid h-12 w-12 shrink-0 place-items-center rounded-[16px] sm:h-14 sm:w-14">
+                  <img src={modal.kind === 'privacy' ? '/icons/studio/privacy-shield.svg' : '/icons/studio/legacy-contract.svg'} alt="" aria-hidden="true" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
+                </div>
+                <div className="min-w-0">
+                  <h2 id="reader-modal-title" className="font-ea-display text-[24px] leading-[1.1] font-black tracking-[-.035em] text-[var(--text-ink)] break-words sm:text-[30px]">{modal.kind === 'privacy' ? legalCopy.privacyTitle : legalCopy.termsTitle}</h2>
+                  <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12px] leading-normal font-medium text-[var(--text-muted)] sm:text-[13px]">
+                    <span>{legalCopy.legalUpdated}</span><time dateTime="2026-12-23" className="font-semibold tabular-nums text-[var(--text-ink)]">23/12/2026</time>
+                  </p>
+                </div>
+              </div>
+            </header>
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-2 sm:px-8 sm:py-3" data-testid="portfolio-legal-scroll" tabIndex={0} role="region" aria-label={modal.kind === 'privacy' ? legalCopy.privacyTitle : legalCopy.termsTitle}>
+              {(modal.kind === 'privacy' ? legalCopy.privacySections : legalCopy.termsSections).map((section, index) => (
+                <section key={section.heading} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 border-b border-[var(--border-line)] py-4 last:border-b-0 sm:gap-4 sm:py-5">
+                  <span className="font-ea-mono mt-0.5 text-[11px] font-semibold tracking-[.06em] text-[var(--accent-text)]" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-bold leading-snug text-[var(--text-ink)] sm:text-[16px]">{section.heading}</h3>
+                    <p className="mt-2 text-[13.5px] leading-[1.65] text-[var(--text-muted)] break-words sm:text-[15px]">{section.body}</p>
+                  </div>
+                </section>
               ))}
             </div>
-          </div>
+            <footer className="shrink-0 border-t border-[var(--border-line)] bg-[var(--bg-surface)]/35 px-5 py-3 sm:px-8 sm:py-4">
+              <a href={`mailto:${modal.contactEmail}`} className="group flex min-w-0 items-center gap-3 rounded-[12px] text-[var(--text-ink)] focus-visible:outline-[var(--accent)]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-[var(--border-line)] bg-[var(--bg-page)] text-[var(--accent-text)]"><img src="/icons/studio/legal-mail.svg" alt="" aria-hidden="true" className="h-6 w-6 object-contain" /></span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-medium text-[var(--text-muted)]">{legalCopy.legalContact}</span>
+                  <span className="block text-[13px] font-semibold break-all group-hover:text-[var(--accent-text)]">{modal.contactEmail}</span>
+                </span>
+                <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+              </a>
+            </footer>
+          </>
         )}
       </div>
     </div>

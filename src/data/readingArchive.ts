@@ -34,12 +34,6 @@ export interface FooterMicroLabels {
   subscribed: string;
   repinAria: string;
   newsletterPlaceholder: string;
-  privacyTitle: string;
-  privacySubtitle: string;
-  privacyParagraphs: [string, string];
-  termsTitle: string;
-  termsSubtitle: string;
-  termsParagraphs: [string, string];
 }
 
 export interface ProjectModalLabels {
@@ -209,18 +203,6 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
       subscribed: 'subscribed',
       repinAria: 'Re-pin to tear a new paper edge',
       newsletterPlaceholder: 'your@email.com',
-      privacyTitle: 'Privacy & Correspondence',
-      privacySubtitle: 'Colophon · Portfolio Record',
-      privacyParagraphs: [
-        'This portfolio runs statically in your browser and stores only your language and theme selection locally, with no tracking cookies or external accounts.',
-        'Messages sent to zaindaffa2005@gmail.com are used strictly for engineering opportunities, project collaborations, and academic correspondence.',
-      ],
-      termsTitle: 'Editorial & Academic Attribution',
-      termsSubtitle: 'Colophon · Portfolio Record',
-      termsParagraphs: [
-        'Portfolio layout, notes, and project documentation © 2026 Ananda Nur Daffa Zain.',
-        'Published papers and Berkshire Hathaway shareholder letters link directly to their original official hosts.',
-      ],
     },
     projectModal: {
       inspectLive: 'Inspect Live',
@@ -298,18 +280,6 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
       subscribed: 'terdaftar',
       repinAria: 'Pasang ulang pin untuk tepi kertas baru',
       newsletterPlaceholder: 'email@anda.com',
-      privacyTitle: 'Privasi & Korespondensi',
-      privacySubtitle: 'Kolofon · Catatan Portofolio',
-      privacyParagraphs: [
-        'Portofolio ini berjalan statis di browser dan hanya menyimpan pilihan bahasa serta tema secara lokal tanpa cookie pelacak.',
-        'Pesan yang dikirim ke zaindaffa2005@gmail.com digunakan khusus untuk peluang teknik, kolaborasi proyek, dan korespondensi akademik.',
-      ],
-      termsTitle: 'Atribusi Editorial & Akademik',
-      termsSubtitle: 'Kolofon · Catatan Portofolio',
-      termsParagraphs: [
-        'Konten portofolio, catatan, dan dokumentasi proyek © 2026 Ananda Nur Daffa Zain.',
-        'Artikel jurnal ilmiah dan surat pemegang saham Berkshire Hathaway merujuk langsung ke situs resmi penerbitnya.',
-      ],
     },
     projectModal: {
       inspectLive: 'Pratinjau Langsung',
@@ -387,18 +357,6 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
       subscribed: '已订阅',
       repinAria: '重新固定以生成新的纸边撕裂效果',
       newsletterPlaceholder: 'your@email.com',
-      privacyTitle: '隐私与通信说明',
-      privacySubtitle: '版权信息 · 作品集记录',
-      privacyParagraphs: [
-        '本作品集完全在浏览器端静态运行，仅在本地保存您的语言与主题偏好，不使用追踪 Cookie。',
-        '发送至 zaindaffa2005@gmail.com 的邮件仅用于工程机会、项目合作与学术交流。',
-      ],
-      termsTitle: '编辑与学术署名',
-      termsSubtitle: '版权信息 · 作品集记录',
-      termsParagraphs: [
-        '作品集内容、笔记与项目资料版权归 © 2026 Ananda Nur Daffa Zain 所有。',
-        '已发表论文与伯克希尔·哈撒韦致股东信均直接链接至原始官方站点。',
-      ],
     },
     projectModal: {
       inspectLive: '实时预览',
@@ -476,18 +434,6 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
       subscribed: '登録済み',
       repinAria: 'ピンを留め直して紙の縁を再生成',
       newsletterPlaceholder: 'your@email.com',
-      privacyTitle: 'プライバシーと連絡について',
-      privacySubtitle: '奥付 · ポートフォリオ記録',
-      privacyParagraphs: [
-        '本サイトはブラウザ上で静的に動作し、言語とテーマ設定のみをローカルに保存します。追跡 Cookie は使用しません。',
-        'zaindaffa2005@gmail.com 宛の連絡は、技術機会・共同プロジェクト・学術交流の目的にのみ使用されます。',
-      ],
-      termsTitle: '編集および学術クレジット',
-      termsSubtitle: '奥付 · ポートフォリオ記録',
-      termsParagraphs: [
-        'ポートフォリオの構成、記録、資料の著作権は © 2026 Ananda Nur Daffa Zain に帰属します。',
-        '学術論文およびバークシャー・ハサウェイ株主書簡は公式公開先へ直接リンクしています。',
-      ],
     },
     projectModal: {
       inspectLive: 'ライブプレビュー',
@@ -565,18 +511,6 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
       subscribed: '구독됨',
       repinAria: '핀을 다시 꽂아 새 종이 테두리 생성',
       newsletterPlaceholder: 'your@email.com',
-      privacyTitle: '개인정보 및 연락 안내',
-      privacySubtitle: '판권 · 포트폴리오 기록',
-      privacyParagraphs: [
-        '이 포트폴리오는 브라우저에서 정적으로 동작하며 추적 쿠키 없이 언어와 테마 설정만 로컬에 저장합니다.',
-        'zaindaffa2005@gmail.com 으로 보낸 메시지는 엔지니어링 기회, 프로젝트 협업, 학술 교류 목적으로만 사용됩니다.',
-      ],
-      termsTitle: '편집 및 학술 출처 표기',
-      termsSubtitle: '판권 · 포트폴리오 기록',
-      termsParagraphs: [
-        '포트폴리오 구성, 노트, 프로젝트 자료 저작권 © 2026 Ananda Nur Daffa Zain.',
-        '학술 논문과 버크셔 해서웨이 주주서한은 각 공식 호스트로 직접 연결됩니다.',
-      ],
     },
     projectModal: {
       inspectLive: '라이브 미리보기',
@@ -654,18 +588,6 @@ const ARCHIVE_STRINGS: Record<SupportedLanguage, ArchiveStrings> = {
       subscribed: 'готово',
       repinAria: 'Переколоть булавку для новой линии отрыва',
       newsletterPlaceholder: 'your@email.com',
-      privacyTitle: 'Конфиденциальность и переписка',
-      privacySubtitle: 'Колофон · Запись портфолио',
-      privacyParagraphs: [
-        'Портфолио работает статически в браузере и хранит локально только выбранный язык и тему, без отслеживающих cookie.',
-        'Сообщения на zaindaffa2005@gmail.com используются исключительно для инженерных возможностей, совместных проектов и научной переписки.',
-      ],
-      termsTitle: 'Авторство и ссылки',
-      termsSubtitle: 'Колофон · Запись портфолио',
-      termsParagraphs: [
-        'Оформление портфолио, заметки и документация проектов © 2026 Ananda Nur Daffa Zain.',
-        'Опубликованные статьи и письма акционерам Berkshire Hathaway ведут напрямую на официальные источники.',
-      ],
     },
     projectModal: {
       inspectLive: 'Живой просмотр',

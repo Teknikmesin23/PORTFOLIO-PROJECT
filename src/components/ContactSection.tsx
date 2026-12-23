@@ -28,6 +28,12 @@ interface ContactSectionProps {
 
 type DirectChannel = 'email' | 'phone';
 
+function CountryFlag({ code, sources, lazy = true }: { code: string; sources: Record<string, string> | null; lazy?: boolean }) {
+  const src = sources?.[`/node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`];
+  if (!src) return <Globe aria-hidden="true" className="ea-country-flag text-[var(--text-muted)]" />;
+  return <img src={src} alt="" aria-hidden="true" loading={lazy ? 'lazy' : 'eager'} decoding="async" className="ea-country-flag" />;
+}
+
 const LONG_PRESS_MS = 600;
 const MOVE_CANCEL_PX = 8;
 
@@ -55,6 +61,13 @@ export default function ContactSection({
   const [countryCode, setCountryCode] = useState('');
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
+  const [countryFlags, setCountryFlags] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    if ((!countryDropdownOpen && !countryCode) || countryFlags) return;
+    let active = true;
+    void import('@/src/components/ui/countryFlagAssets').then(({ COUNTRY_FLAG_URLS }) => { if (active) setCountryFlags(COUNTRY_FLAG_URLS); }).catch(() => {});
+    return () => { active = false; };
+  }, [countryDropdownOpen, countryCode, countryFlags]);
   const [highlightedCountryIdx, setHighlightedCountryIdx] = useState(0);
   const [topicIndex, setTopicIndex] = useState(0);
   const [activeTrackId, setActiveTrackId] = useState(t.contact.collabTracks[0].id);
@@ -77,6 +90,7 @@ export default function ContactSection({
   const countryContainerRef = useRef<HTMLDivElement | null>(null);
   const countrySearchInputRef = useRef<HTMLInputElement | null>(null);
   const countryTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const countryListRef = useRef<HTMLUListElement | null>(null);
 
   const topic = t.contact.topics[topicIndex] ?? t.contact.topics[0];
 
@@ -92,6 +106,7 @@ export default function ContactSection({
 
   useEffect(() => {
     setHighlightedCountryIdx(0);
+    if (countryListRef.current) countryListRef.current.scrollTop = 0;
   }, [countrySearch, countryDropdownOpen]);
 
   useEffect(() => {
@@ -327,6 +342,17 @@ export default function ContactSection({
     });
   };
 
+  const highlightCountry = (index: number) => {
+    setHighlightedCountryIdx(index);
+    const list = countryListRef.current;
+    const row = list?.children.item(index);
+    if (!list || !row) return;
+    const bounds = list.getBoundingClientRect();
+    const item = row.getBoundingClientRect();
+    if (item.top < bounds.top) list.scrollTop -= bounds.top - item.top;
+    else if (item.bottom > bounds.bottom) list.scrollTop += item.bottom - bounds.bottom;
+  };
+
   const handleCountryKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -336,14 +362,12 @@ export default function ContactSection({
     }
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setHighlightedCountryIdx((prev) =>
-        filteredCountries.length === 0 ? 0 : Math.min(prev + 1, filteredCountries.length - 1)
-      );
+      highlightCountry(filteredCountries.length === 0 ? 0 : Math.min(highlightedCountryIdx + 1, filteredCountries.length - 1));
       return;
     }
     if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setHighlightedCountryIdx((prev) => Math.max(prev - 1, 0));
+      highlightCountry(Math.max(highlightedCountryIdx - 1, 0));
       return;
     }
     if (event.key === 'Enter') {
@@ -799,15 +823,16 @@ export default function ContactSection({
                           }`}
                         >
                           <span
-                            className={`truncate ${
+                            className={`flex min-w-0 items-center gap-2 ${
                               selectedCountryName
                                 ? 'text-[var(--text-ink)]'
                                 : 'text-[var(--text-muted)]/60'
                             }`}
                           >
-                            {selectedCountryName
+                            {selectedCountryName && <CountryFlag code={countryCode} sources={countryFlags} lazy={false} />}
+                            <span className="truncate">{selectedCountryName
                               ? `${selectedCountryName} (${countryCode})`
-                              : t.contact.countryPlaceholder}
+                              : t.contact.countryPlaceholder}</span>
                           </span>
                           <span className="flex shrink-0 items-center gap-1.5 text-[var(--text-muted)]">
                             {countryCode && (
@@ -843,7 +868,7 @@ export default function ContactSection({
                         </button>
 
                         {countryDropdownOpen && (
-                          <div className="liquid-glass-card absolute right-0 left-0 z-30 mt-1.5 overflow-hidden rounded-[16px]">
+                          <div className="liquid-glass-card ea-country-dropdown absolute right-0 left-0 z-30 mt-1.5 overflow-hidden rounded-[16px]">
                             <div className="flex items-center gap-2 border-b border-[var(--border-line)] px-3 py-2">
                               <Search
                                 className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
@@ -862,10 +887,11 @@ export default function ContactSection({
                               />
                             </div>
                             <ul
+                              ref={countryListRef}
                               id="contact-country-listbox"
                               role="listbox"
                               aria-label={t.contact.countryLabel}
-                              className="max-h-56 overflow-y-auto py-1"
+                              className="max-h-56 overflow-y-auto py-1 ea-country-list"
                             >
                               {filteredCountries.length === 0 ? (
                                 <li className="font-ea-mono px-3 py-2.5 text-[12.5px] text-[var(--text-muted)]">
@@ -882,7 +908,7 @@ export default function ContactSection({
                                         data-testid={`contact-country-option-${country.code}`}
                                         onMouseEnter={() => setHighlightedCountryIdx(idx)}
                                         onClick={() => handleSelectCountry(country.code)}
-                                        className={`font-ea-mono flex w-full items-center justify-between px-3 py-2 text-left text-[13px] transition-colors ${
+                                        className={`font-ea-mono flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-[13px] transition-colors ${
                                           isSelected
                                             ? 'bg-[var(--accent)]/15 font-semibold text-[var(--accent)]'
                                             : isHighlighted
@@ -890,8 +916,8 @@ export default function ContactSection({
                                               : 'text-[var(--text-ink)]/88 hover:bg-[var(--text-ink)]/6'
                                         }`}
                                       >
-                                        <span>{country.name}</span>
-                                        <span className="text-[11px] text-[var(--text-muted)]">
+                                        <span className="flex min-w-0 items-center gap-2.5"><CountryFlag code={country.code} sources={countryFlags} /><span className="min-w-0 truncate">{country.name}</span></span>
+                                        <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
                                           {country.code}
                                         </span>
                                       </button>

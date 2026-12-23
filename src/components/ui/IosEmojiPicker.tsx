@@ -12,15 +12,16 @@ interface IosEmojiPickerProps {
   onSelectEmoji: (emoji: string) => void;
   searchPlaceholder: string;
   height?: number;
+  themeOverride?:'light'|'dark';
 }
 
 export default function IosEmojiPicker({
   onSelectEmoji,
   searchPlaceholder,
-  height = 380,
+  height = 380,themeOverride,
 }: IosEmojiPickerProps) {
   const { theme } = usePreferences();
-  const isDark = theme === 'dark';
+  const isDark = (themeOverride||theme) === 'dark';
 
   const cssVars = {
     '--epr-bg-color': 'var(--bg-elevated)',

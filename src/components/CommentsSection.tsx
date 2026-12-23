@@ -1,3 +1,5 @@
+import {getCommentUi} from '@/src/data/commentUiTranslations';
+import {useTypewriterPlaceholder} from '@/src/utils/useTypewriterPlaceholder';
 import React, {
   lazy,
   Suspense,
@@ -31,6 +33,7 @@ import {
 import CleanTestimonial from '@/src/components/ui/clean-testimonial';
 import ReplyComposerPanel from '@/src/components/ui/ReplyComposerPanel';
 
+const AdminCommentsView = lazy(() => import('@/src/components/ui/AdminCommentsView'));
 const IosEmojiPicker = lazy(() => import('@/src/components/ui/IosEmojiPicker'));
 import {
   AVATAR_ACCEPT_ATTRIBUTE,
@@ -46,6 +49,10 @@ import {
   ADMIN_AVATAR_URL,
   ADMIN_DISPLAY_NAME,
   COMMENT_MAX_LENGTH,
+  COMMENT_MAX_CHARACTERS,
+  STAFF_COMMENT_MAX_CHARACTERS,
+  countCommentCharacters,
+  limitCommentCharacters,
   REACTION_KEYS,
   applyReactionDelta,
   buildCommentThreads,
@@ -75,6 +82,7 @@ import {
   AdminSessionExpiredError,
   SchemaMigrationPendingError,
   adminDeleteCommentRemote,
+  adminEditOwnCommentRemote,
   adminTogglePinCommentRemote,
   deleteOwnCommentRemote,
   fetchVisitorComments,
@@ -97,14 +105,17 @@ interface CommentsSectionProps {
   isAdminVerified?: boolean;
   adminLoginOpen?: boolean;
   onAdminSignOut?: () => void;
+  onAdminChange?:()=>void;
 }
 
 export default function CommentsSection({
   isAdminVerified = false,
   adminLoginOpen = false,
-  onAdminSignOut,
+  onAdminSignOut,onAdminChange,
 }: CommentsSectionProps) {
   const { language } = useLocale();
+  const ui=getCommentUi(language);
+  const characterLimit=isAdminVerified?STAFF_COMMENT_MAX_CHARACTERS:COMMENT_MAX_CHARACTERS;
   const copy = useMemo(() => getCommentsLocalePack(language), [language]);
   const localeTag = SITE_LOCALES[language] ?? 'en-US';
   const configured = isSupabaseConfigured();
@@ -147,12 +158,15 @@ export default function CommentsSection({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pinningId, setPinningId] = useState<string | null>(null);
+  const [editError,setEditError]=useState<string|null>(null);
+  const [isEditingOwner,setIsEditingOwner]=useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // iOS Emoji picker + caret tracking + avatar input ref
   const [emojiOpen, setEmojiOpen] = useState(false);
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  useTypewriterPlaceholder(textareaRef,copy.commentPlaceholder,!isAdminVerified&&!message);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const successTimerRef = useRef<number | null>(null);
 
@@ -331,18 +345,19 @@ export default function CommentsSection({
       return;
     }
 
-    setMessage(result.value);
+    const limited=limitCommentCharacters(result.value,message,characterLimit);
+    setMessage(limited);
     if (formErrors.message) {
       setFormErrors((prev) => ({ ...prev, message: undefined }));
     }
-    selectionRef.current = { start: result.caretPos, end: result.caretPos };
+    selectionRef.current = { start: Math.min(result.caretPos,limited.length), end: Math.min(result.caretPos,limited.length) };
     setEmojiOpen(false);
 
     window.requestAnimationFrame(() => {
       const target = textareaRef.current;
       if (!target) return;
       target.focus();
-      target.setSelectionRange(result.caretPos, result.caretPos);
+      target.setSelectionRange(Math.min(result.caretPos,limited.length), Math.min(result.caretPos,limited.length));
     });
   };
 
@@ -397,7 +412,7 @@ export default function CommentsSection({
     setSubmitSuccess(false);
 
     const effectiveName = isAdminVerified ? ADMIN_DISPLAY_NAME : authorName;
-    const validation = validateCommentInput(effectiveName, message, COMMENT_MAX_LENGTH);
+    const validation = validateCommentInput(effectiveName, message, COMMENT_MAX_LENGTH,characterLimit);
     setFormErrors(validation);
     if (Object.keys(validation).length > 0) {
       return;
@@ -431,6 +446,7 @@ export default function CommentsSection({
       }
 
       setComments((prev) => upsertCommentSorted(prev, result.comment));
+      if(isAdminVerified)onAdminChange?.();
       setActiveThreadId(result.comment.id);
 
       setMessage('');
@@ -470,6 +486,7 @@ export default function CommentsSection({
     }
 
     const effectiveReplyName = isAdminVerified ? ADMIN_DISPLAY_NAME : replyAuthor;
+    if(countCommentCharacters(replyMessage)>characterLimit){setReplyError(ui.count('characterLimitError',characterLimit));return false;}
 
     setReplyError(null);
     setIsSubmittingReply(true);
@@ -495,6 +512,7 @@ export default function CommentsSection({
       }
 
       setComments((prev) => upsertCommentSorted(prev, result.comment));
+      if(isAdminVerified)onAdminChange?.();
       setReplyTarget(null);
       return true;
     } catch (err) {
@@ -548,6 +566,7 @@ export default function CommentsSection({
           removeCommentById(prev, result.deletedId, result.removedParentId)
         );
       }
+      if(isAdminVerified)onAdminChange?.();
     } catch {
       setDeleteError(
         isAdminVerified ? copy.adminErrorActionFailed : copy.errorDeleteFailed
@@ -569,6 +588,7 @@ export default function CommentsSection({
       const result = await adminTogglePinCommentRemote(comment.id, !comment.isPinned);
       updateClockOffsetFromServer(result.serverNow);
       setComments((prev) => upsertCommentSorted(prev, result.comment));
+      if(isAdminVerified)onAdminChange?.();
     } catch {
       setDeleteError(copy.adminErrorActionFailed);
     } finally {
@@ -685,6 +705,21 @@ export default function CommentsSection({
       ),
     [ownershipMap, profileId, serverClockOffsetMs, windowEpoch]
   );
+
+  // Owner-only moderation studio; the visitor experience below stays unchanged.
+  if(isAdminVerified)return <Suspense fallback={<p className="pc-state" role="status">{copy.loadingLabel}</p>}><AdminCommentsView
+    threads={threads} stats={summaryStats} configured={configured} loading={isLoading} loadError={loadError} actionError={deleteError||reactionError} 
+    onRefresh={async()=>{if(!configured)return;setIsLoading(true);setLoadError(null);try{setComments(await fetchVisitorComments());}catch{setLoadError(copy.errorLoadFailed);}finally{setIsLoading(false);}}}
+    onPin={item=>void handleAdminPinToggle(item)} pinningId={pinningId}
+    confirmDeleteId={confirmDeleteId} deletingId={deletingId} onDeleteRequest={item=>{setDeleteError(null);setConfirmDeleteId(item.id);}} onDeleteCancel={()=>setConfirmDeleteId(null)} onDeleteConfirm={item=>void handleConfirmDelete(item)}
+    onReply={item=>{setReplyError(null);setReplyTarget(prev=>prev?.id===item.id?null:item);}} replyId={replyTarget?.id||null}
+    replyTarget={replyTarget} replySubmitting={isSubmittingReply} replyError={replyError} onReplyCancel={()=>{setReplyTarget(null);setReplyError(null);}} onReplySubmit={(target,body)=>handleReplySubmit(target,ADMIN_DISPLAY_NAME,body)}
+    editing={isEditingOwner} editError={editError} onEdit={async(item,body)=>{if(!isAdminVerified||!item.isAdmin||item.isDeleted||isEditingOwner)return false;if(countCommentCharacters(body)>STAFF_COMMENT_MAX_CHARACTERS){setEditError(ui.count('characterLimitError',characterLimit));return false;}setEditError(null);setIsEditingOwner(true);try{const result=await adminEditOwnCommentRemote(item.id,body);updateClockOffsetFromServer(result.serverNow);setComments(prev=>upsertCommentSorted(prev,result.comment));onAdminChange?.();return true;}catch{setEditError(copy.adminErrorActionFailed);return false;}finally{setIsEditingOwner(false);}}}
+
+    message={message} onMessage={v=>{setMessage(v);if(formErrors.message)setFormErrors(prev=>({...prev,message:undefined}));}} onSubmit={handleSubmit} submitting={isSubmitting}
+    submitError={submitError||(formErrors.message?(formErrors.message==='too_many_characters'?ui.count('characterLimitError',characterLimit):formErrors.message==='too_long'?copy.errorMessageTooLong:copy.errorMessageRequired):null)} submitSuccess={submitSuccess} activeThreadId={activeThreadId}
+    renderReactions={renderReactionsForComment}
+  /></Suspense>;
 
   return (
     <section
@@ -936,15 +971,17 @@ export default function CommentsSection({
                       onKeyUp={syncSelection}
                       onClick={syncSelection}
                       onChange={(e) => {
-                        setMessage(e.target.value);
+                        const value=(e.nativeEvent as InputEvent).isComposing?e.target.value:limitCommentCharacters(e.target.value,message,characterLimit);
+                        setMessage(value);
                         selectionRef.current = {
-                          start: e.target.selectionStart ?? e.target.value.length,
-                          end: e.target.selectionEnd ?? e.target.value.length,
+                          start: Math.min(e.target.selectionStart ?? value.length,value.length),
+                          end: Math.min(e.target.selectionEnd ?? value.length,value.length),
                         };
                         if (formErrors.message) {
                           setFormErrors((prev) => ({ ...prev, message: undefined }));
                         }
                       }}
+                      onCompositionEnd={e=>setMessage(limitCommentCharacters(e.currentTarget.value,'',characterLimit))}
                       placeholder={copy.commentPlaceholder}
                       className="font-ea-sans w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-[15px] leading-[1.6] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:outline-none"
                     />
@@ -966,7 +1003,7 @@ export default function CommentsSection({
                               className="liquid-glass-pill-btn inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-medium text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                             >
                               <Smile className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                              <span>Emoji</span>
+                              <span>{ui.t('emoji')}</span>
                             </button>
                           </PopoverPrimitive.Trigger>
                           <PopoverPrimitive.Portal>
@@ -991,19 +1028,19 @@ export default function CommentsSection({
                         <span
                           data-testid="comment-char-counter"
                           className={`font-ea-mono text-[11.5px] tabular-nums ${
-                            message.length >= COMMENT_MAX_LENGTH
+                            countCommentCharacters(message) >= characterLimit || message.length >= COMMENT_MAX_LENGTH
                               ? 'font-semibold text-[var(--accent)]'
                               : 'text-[var(--text-muted)]'
                           }`}
                         >
-                          {message.length} / {COMMENT_MAX_LENGTH}
+                          {countCommentCharacters(message)} / {characterLimit} {ui.t('characters')}
                         </span>
                       </div>
 
                       <button
                         type="submit"
                         data-testid="comment-submit-btn"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || countCommentCharacters(message)>characterLimit}
                         className="inline-flex h-9.5 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-5 text-[12.5px] font-semibold tracking-[0.01em] text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         {isSubmitting ? (
@@ -1023,7 +1060,9 @@ export default function CommentsSection({
 
                   {formErrors.message && (
                     <p role="alert" data-testid="comment-body-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
-                      {formErrors.message === 'too_long'
+                      {countCommentCharacters(message)>characterLimit || formErrors.message==='too_many_characters'
+                        ? ui.count('characterLimitError',characterLimit)
+                        : formErrors.message === 'too_long'
                         ? copy.errorMessageTooLong
                         : copy.errorMessageRequired}
                     </p>
@@ -1259,6 +1298,7 @@ export default function CommentsSection({
                     );
                   }}
                   pauseAutoAdvance={
+                    Boolean(replyTarget) ||
                     adminLoginOpen ||
                     Boolean(deletingId) ||
                     Boolean(pinningId)

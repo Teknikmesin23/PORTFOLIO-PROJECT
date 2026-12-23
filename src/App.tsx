@@ -1,14 +1,10 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useEffect } from 'react';
 import AboutSection from '@/src/components/AboutSection';
 import BooksSection from '@/src/components/BooksSection';
-import CertificatesSection from '@/src/components/CertificatesSection';
-import ContactSection from '@/src/components/ContactSection';
-import EducationSection from '@/src/components/EducationSection';
 import type { ModalState } from '@/src/components/ReaderModal';
 import DeferredSection from '@/src/components/ui/DeferredSection';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
-import PushpinTearFooter from '@/src/components/ui/pushpin-tear-footer';
-import SterlingGateKineticNavigation from '@/src/components/ui/sterling-gate-kinetic-navigation';
+
 import { getSignalLostCopy, SignalLostErrorBoundary } from '@/src/components/SignalLostBoundary';
 import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
@@ -18,10 +14,11 @@ import { getArchiveStrings } from '@/src/data/readingArchive';
 import { PORTRAIT_DIMENSIONS, PORTRAIT_SRC } from '@/src/styles/editorialAssets';
 import {
   INITIAL_ADMIN_SHORTCUT_STATE,
-  advanceAdminShortcut,
   isEditableEventTarget,
   type AdminShortcutState,
 } from '@/src/utils/adminTriggers';
+import {advanceStudioShortcut,readStudioShortcut,matchesStudioModifiers,STUDIO_SHORTCUT_CHANGE_EVENT} from '@/src/utils/studioShortcuts';
+import {isModeratorScreenEligible} from '@/src/utils/studioDevice';
 import { buildCloudinarySrcSet, optimizeCloudinaryImage } from '@/src/utils/cloudinary';
 import {
   deleteExperienceRecordInSupabase,
@@ -32,13 +29,21 @@ import {
   upsertExperienceRecordInSupabase,
   type ExperienceRecordStore,
 } from '@/src/utils/experienceRecords';
-import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBook';
+import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBookRoute';
 import type { WorkItem } from '@/src/utils/portfolio';
 
-const PortfolioAdminPanel = lazy(() => import('@/src/components/ui/PortfolioAdminPanel'));
+const PushpinTearFooter = lazy(() => import('@/src/components/ui/pushpin-tear-footer'));
+const OwnerCommentWorkspace = lazy(() => import('@/src/components/ui/OwnerCommentWorkspace'));
+const ModeratorPage = lazy(async () => { await import('@/src/components/ui/studio-profile-rings.css'); return import('@/src/components/ui/ModeratorPage'); });
+const OwnerAccountSettings = lazy(() => import('@/src/components/ui/OwnerAccountSettings'));
+const PortfolioAdminPanel = lazy(async () => { await import('@/src/components/ui/studio-profile-rings.css'); return import('@/src/components/ui/PortfolioAdminPanel'); });
 const JournalSection = lazy(() => import('@/src/components/JournalSection'));
 const CvPage = lazy(() => import('@/src/components/CvPage'));
 const BookReaderPage = lazy(() => import('@/src/components/BookReaderPage'));
+const SterlingGateKineticNavigation = lazy(() => import('@/src/components/ui/sterling-gate-kinetic-navigation'));
+const EducationSection = lazy(() => import('@/src/components/EducationSection'));
+const CertificatesSection = lazy(() => import('@/src/components/CertificatesSection'));
+const ContactSection = lazy(() => import('@/src/components/ContactSection'));
 const GallerySection = lazy(() => import('@/src/components/GallerySection'));
 const LocationMapSection = lazy(() => import('@/src/components/LocationMapSection'));
 const CommentsSection = lazy(() => import('@/src/components/CommentsSection'));
@@ -54,8 +59,11 @@ const HERO_PORTRAIT_SIZES = '(max-width: 639px) 64vw, (max-width: 1023px) 58vw, 
 const isCaptureMode = () =>
   typeof window !== 'undefined' && /[?&]capture=1/.test(window.location.search);
 
+const isStudioFrame = () => typeof window !== 'undefined' && window.self!==window.top && new URLSearchParams(window.location.search).get('studioPreview')==='1';
 const isCvRoute = () =>
   typeof window !== 'undefined' && /^\/cv\/?$/i.test(window.location.pathname);
+
+const isAdminRoute = () => typeof window !== 'undefined' && /^\/admin\/?$/i.test(window.location.pathname);
 
 const isBookRoute = () =>
   typeof window !== 'undefined' && isCeritakuBookPath(window.location.pathname);
@@ -73,6 +81,7 @@ const isNotFoundRoute = () => {
     p === '/' ||
     /^\/index\.html$/i.test(p) ||
     /^\/cv\/?$/i.test(p) ||
+    /^\/admin\/?$/i.test(p) ||
     isCeritakuBookPath(p)
   );
 };
@@ -97,10 +106,12 @@ export default function App() {
   const [offlineDismissed, setOfflineDismissed] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
-  const [adminLoginOpen, setAdminLoginOpen] = useState(false);
+  const [showAdminPage,setShowAdminPage]=useState(isAdminRoute);
+  const [adminLoginOpen, setAdminLoginOpen] = useState(isAdminRoute);
   const [isAdminVerified, setIsAdminVerified] = useState(false);
-  useEffect(()=>{managed.setAdmin(isAdminVerified);},[isAdminVerified,managed.setAdmin]);
+  useEffect(()=>{managed.setAdmin(isAdminVerified&&showAdminPage);},[isAdminVerified,showAdminPage,managed.setAdmin]);
   const [experienceStore, setExperienceStore] = useState<ExperienceRecordStore>(() =>
     loadLocalExperienceStore()
   );
@@ -202,6 +213,7 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      setShowAdminPage(isAdminRoute());
       setShowCvPage(isCvRoute());
       setShowBookPage(isBookRoute());
       setBookChapterSlug(readInitialChapterHash());
@@ -228,55 +240,44 @@ export default function App() {
     };
   }, []);
 
-  // Hidden desktop admin trigger: hold Shift and press D -> Z within 3 seconds
+  // Studio shortcuts are local navigation preferences; the login gate still verifies identity.
+  useEffect(()=>{
+    if(showCvPage||showAdminPage||isStudioFrame()||/^\/moderator\/?$/i.test(window.location.pathname))return;
+    let state:AdminShortcutState={...INITIAL_ADMIN_SHORTCUT_STATE},modState:AdminShortcutState={...INITIAL_ADMIN_SHORTCUT_STATE};
+    const reset=()=>{state={...INITIAL_ADMIN_SHORTCUT_STATE};modState={...INITIAL_ADMIN_SHORTCUT_STATE};};
+    const onKeyDown=(event:KeyboardEvent)=>{
+      const editable=isEditableEventTarget(event.target)||isEditableEventTarget(document.activeElement);
+      const input={key:event.key,code:event.code,shiftKey:event.shiftKey,ctrlKey:event.ctrlKey,altKey:event.altKey,metaKey:event.metaKey,repeat:event.repeat,nowMs:Date.now(),isEditableTarget:editable};
+      const ownerConfig=readStudioShortcut('owner'),moderatorConfig=readStudioShortcut('moderator');
+      const owner=advanceStudioShortcut(state,input,ownerConfig),moderator=advanceStudioShortcut(modState,input,moderatorConfig);
+      state=owner.nextState;modState=moderator.nextState;
+      if(moderator.triggered&&!adminLoginOpen&&isModeratorScreenEligible()){event.preventDefault();reset();window.location.assign('/moderator');return;}
+      if(owner.triggered&&!adminLoginOpen){event.preventDefault();reset();if(isAdminVerified)openAdminPage();else setAdminLoginOpen(true);}
+    };
+    const onKeyUp=(event:KeyboardEvent)=>{
+      if(!matchesStudioModifiers(event,readStudioShortcut('owner')))state={...INITIAL_ADMIN_SHORTCUT_STATE};
+      if(!matchesStudioModifiers(event,readStudioShortcut('moderator')))modState={...INITIAL_ADMIN_SHORTCUT_STATE};
+    };
+    window.addEventListener('keydown',onKeyDown);window.addEventListener('keyup',onKeyUp);window.addEventListener('blur',reset);window.addEventListener(STUDIO_SHORTCUT_CHANGE_EVENT,reset);window.addEventListener('storage',reset);
+    return()=>{window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);window.removeEventListener('blur',reset);window.removeEventListener(STUDIO_SHORTCUT_CHANGE_EVENT,reset);window.removeEventListener('storage',reset);};
+  },[showCvPage,showAdminPage,adminLoginOpen,isAdminVerified]);
+
+  const openAdminPage=()=>{if(!isAdminRoute())window.history.pushState({view:'admin'},'','/admin');setShowAdminPage(true);setShowCvPage(false);setShowBookPage(false);setShowNotFound(false);setMenuOpen(false);setModal(null);window.scrollTo(0,0);};
+  const returnFromAdmin=(section?:string)=>{window.history.pushState({view:'portfolio'},'','/'+(section?'#'+section:''));setShowAdminPage(false);setAdminLoginOpen(false);requestAnimationFrame(()=>{if(section)document.getElementById(section)?.scrollIntoView({block:'start'});else window.scrollTo(0,0);});};
+  // Canonical production URLs for public SPA routes. Preview/admin indexing rules remain untouched.
   useEffect(() => {
-    if (showCvPage) return;
-    let state: AdminShortcutState = { ...INITIAL_ADMIN_SHORTCUT_STATE };
-
-    const reset = () => {
-      state = { ...INITIAL_ADMIN_SHORTCUT_STATE };
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      const editable =
-        isEditableEventTarget(event.target) || isEditableEventTarget(document.activeElement);
-
-      const result = advanceAdminShortcut(state, {
-        key: event.key,
-        shiftKey: event.shiftKey,
-        ctrlKey: event.ctrlKey,
-        altKey: event.altKey,
-        metaKey: event.metaKey,
-        repeat: event.repeat,
-        nowMs: Date.now(),
-        isEditableTarget: editable,
-      });
-      state = result.nextState;
-
-      if (result.triggered && !adminLoginOpen) {
-        event.preventDefault();
-        setAdminLoginOpen(true);
-      }
-    };
-
-    const onKeyUp = (event: KeyboardEvent) => {
-      if (event.key === 'Shift' || !event.shiftKey) {
-        reset();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', reset);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', reset);
-    };
-  }, [showCvPage, adminLoginOpen]);
-
+    if (showAdminPage || showNotFound || isStudioFrame() || /^\/moderator\/?$/i.test(window.location.pathname)) return;
+    const path = showBookPage ? CERITAKU_BOOK_ROUTE : showCvPage ? '/cv' : '/';
+    const link = document.createElement('link');
+    link.rel = 'canonical';
+    link.href = 'https://myzainportfolio.netlify.app' + path;
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [showAdminPage, showNotFound, showBookPage, showCvPage]);
+  useEffect(()=>{if(!showAdminPage)return;const meta=document.createElement('meta');meta.name='robots';meta.content='noindex, nofollow';document.head.appendChild(meta);const title=document.title;document.title='Content studio | DAFFA ZAIN';return()=>{meta.remove();document.title=title;};},[showAdminPage]);
   const handleAdminSignOut = useCallback(() => {
     setIsAdminVerified(false);
+    if(isAdminRoute()){window.history.replaceState({view:'portfolio'},'','/');setShowAdminPage(false);setAdminLoginOpen(false);}
     void import('@/src/utils/supabaseComments').then((m) => m.signOutAdmin());
   }, []);
 
@@ -338,18 +339,16 @@ export default function App() {
     if (key === t.footer.privacy.toLowerCase() || key === 'privacy') {
       setModal({
         type: 'info',
-        title: archive.footer.privacyTitle,
-        subtitle: archive.footer.privacySubtitle,
-        paragraphs: [...archive.footer.privacyParagraphs],
+        kind: 'privacy',
+        contactEmail: profile.email,
       });
       return;
     }
     if (key === t.footer.terms.toLowerCase() || key === 'terms') {
       setModal({
         type: 'info',
-        title: archive.footer.termsTitle,
-        subtitle: archive.footer.termsSubtitle,
-        paragraphs: [...archive.footer.termsParagraphs],
+        kind: 'terms',
+        contactEmail: profile.email,
       });
       return;
     }
@@ -396,6 +395,9 @@ export default function App() {
       </Suspense>
     </div>
   ) : null;
+
+  if(typeof window!=='undefined'&&/^\/moderator\/?$/i.test(window.location.pathname))return <Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]"/>}><ModeratorPage/></Suspense>;
+  if(showAdminPage){return <SignalLostErrorBoundary phosphor={phosphorColor}>{offlineOverlay}{isAdminVerified?<Suspense fallback={<div className="min-h-screen bg-[var(--bg-page)]"/>}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut} onReturn={()=>returnFromAdmin()} renderLegacy={(key,refresh)=><Suspense fallback={<div className="p-4 text-sm">Loading management tools…</div>}>{key==='legacy-settings'?<OwnerAccountSettings onSignOut={handleAdminSignOut}/>:key==='legacy-journal'?<JournalSection isAdminVerified adminOnly onAdminChange={refresh} onSelectBerkshire={()=>{}}/>:key==='legacy-comments'?<OwnerCommentWorkspace onSignOut={handleAdminSignOut} onAdminChange={refresh}/>:key==='legacy-playlist'?<PlaylistSection isAdminVerified adminOnly onAdminChange={refresh}/>:key==='legacy-experience'?<BooksSection isAdminVerified adminOnly onSelectWork={()=>{}} experienceWorks={experienceWorks} overriddenExperienceIds={overriddenExperienceIds} onSaveExperienceWork={async w=>{const result=await handleSaveExperienceWork(w);refresh();return result;}} onDeleteExperienceWork={async id=>{await handleDeleteExperienceWork(id);refresh();}}/>:null}</Suspense>}/></Suspense>:<div className="cv-studio-stage min-h-screen flex items-center justify-center text-[var(--text-ink)] p-5"><div className="liquid-glass-card rounded-[28px] px-6 py-8 sm:px-9 max-w-md w-full text-center"><div className="flex flex-col items-center gap-4"><span className="liquid-glass-pill-btn inline-flex items-center justify-center rounded-[16px] p-1"><img src="https://res.cloudinary.com/df0razmlr/image/upload/v1786723366/PORTFOLIO_LOGO_pn7hho.png" width="54" height="54" className="rounded-xl bg-[#f7f6f2]" alt="DAFFA ZAIN"/></span><h1 className="text-2xl font-bold tracking-wide leading-tight">CONTENT STUDIO</h1></div><p className="mt-3 mb-6 mx-auto max-w-[280px] text-[13px] leading-relaxed text-[var(--text-muted)]">This workspace is restricted to the verified owner.</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><button className="liquid-glass-pill-btn rounded-full min-h-[44px] w-full px-3 py-2 text-[13px] font-semibold inline-flex items-center justify-center" onClick={()=>setAdminLoginOpen(true)}>Verify identity</button><button className="liquid-glass-pill-btn rounded-full min-h-[44px] w-full px-3 py-2 text-[13px] font-semibold inline-flex items-center justify-center" onClick={()=>returnFromAdmin()}>Back to portfolio</button></div></div>{adminLoginOpen&&<Suspense fallback={null}><AdminLoginDialog isOpen copy={commentsLocale} onClose={()=>setAdminLoginOpen(false)} onSuccess={()=>{setIsAdminVerified(true);openAdminPage();}}/></Suspense>}</div>}</SignalLostErrorBoundary>;}
 
   if (showNotFound) {
     return (
@@ -448,22 +450,21 @@ export default function App() {
       {offlineOverlay}
 
       {/* Sterling Gate GSAP Kinetic Fullscreen Navigation Drawer */}
-      <SterlingGateKineticNavigation
+      {(menuMounted || menuOpen) && <Suspense fallback={null}><SterlingGateKineticNavigation
         isOpen={menuOpen}
         onOpenChange={setMenuOpen}
         email={profile.email}
         phone={profile.phone}
         fullName={profile.fullName}
         onViewCv={handleViewCv}
-      />
+      /></Suspense>}
 
       <main id="top">
-        {isAdminVerified && <Suspense fallback={null}><PortfolioAdminPanel experienceWorks={experienceWorks} onSignOut={handleAdminSignOut}/></Suspense>}
         <Elias
           reducedMotion={capture ? true : undefined}
           skipSplash={true}
           menuOpen={menuOpen}
-          onMenuOpen={() => setMenuOpen((prev) => !prev)}
+          onMenuOpen={() => { setMenuMounted(true); setMenuOpen((prev) => !prev); }}
           brand={{ name: profile.firstName, href: '#top' }}
           navLinks={{
             left: [
@@ -512,19 +513,16 @@ export default function App() {
         />
 
         {managed.enabled('about') && <AboutSection onViewCv={handleViewCv} />}
-        {managed.enabled('education') && <EducationSection onSelectMilestone={(milestone) => setModal({ type: 'education', milestone })} />}
-        {(managed.enabled('books') || isAdminVerified) && <BooksSection
+        {managed.enabled('education') && <DeferredSection anchorId="education" minHeightClass="min-h-[620px]" rootMargin="220px 0px" forceMount={capture}><Suspense fallback={<div id="education" className="min-h-[620px] border-t border-[var(--border-line)]" />}><EducationSection onSelectMilestone={(milestone) => setModal({ type: 'education', milestone })} /></Suspense></DeferredSection>}
+        {(managed.enabled('books')) && <BooksSection
           onSelectWork={(work) => setModal({ type: 'work', work })}
           onSelectProject={(project) => setModal({ type: 'project', project })}
           experienceWorks={experienceWorks}
           overriddenExperienceIds={overriddenExperienceIds}
-          isAdminVerified={isAdminVerified}
-          onSaveExperienceWork={handleSaveExperienceWork}
-          onDeleteExperienceWork={handleDeleteExperienceWork}
+          isAdminVerified={false}
+
         />}
-        {managed.enabled('certificates') && <CertificatesSection
-          onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })}
-        />}
+        {managed.enabled('certificates') && <DeferredSection anchorId="certificates" minHeightClass="min-h-[620px]" rootMargin="220px 0px" forceMount={capture}><Suspense fallback={<div id="certificates" className="min-h-[620px] border-t border-[var(--border-line)]" />}><CertificatesSection onSelectCertificate={(certificate) => setModal({ type: 'credential', certificate })} /></Suspense></DeferredSection>}
         {managed.enabled('gallery') && <DeferredSection anchorId="gallery" minHeightClass="min-h-[380px]">
           <Suspense fallback={<div className="min-h-[380px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <GallerySection
@@ -533,10 +531,10 @@ export default function App() {
             />
           </Suspense>
         </DeferredSection>}
-        {(managed.enabled('journal') || isAdminVerified) && <DeferredSection anchorId="journal" minHeightClass="min-h-[480px]" forceMount={isAdminVerified}>
+        {(managed.enabled('journal')) && <DeferredSection anchorId="journal" minHeightClass="min-h-[480px]" >
           <Suspense fallback={<div id="journal" className="min-h-[480px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <JournalSection
-              isAdminVerified={isAdminVerified}
+              isAdminVerified={false}
               onSelectEssay={(essay) => setModal({ type: 'essay', essay })}
               onSelectBerkshire={(letter) => setModal({ type: 'berkshire', letter })}
               onOpenBook={handleOpenBook}
@@ -548,21 +546,17 @@ export default function App() {
             <LocationMapSection />
           </Suspense>
         </DeferredSection>}
-        {managed.enabled('contact') && <ContactSection
-          email={profile.email}
-          phone={profile.phone}
-          onViewCv={handleViewCv}
-        />}
-        {(managed.enabled('comments') || isAdminVerified) && <DeferredSection anchorId="comments" minHeightClass="min-h-[280px]">
+        {managed.enabled('contact') && <DeferredSection anchorId="contact" minHeightClass="min-h-[580px]" rootMargin="220px 0px" forceMount={capture}><Suspense fallback={<div id="contact" className="min-h-[580px] border-t border-[var(--border-line)]" />}><ContactSection email={profile.email} phone={profile.phone} onViewCv={handleViewCv} /></Suspense></DeferredSection>}
+        {(managed.enabled('comments')) && <DeferredSection anchorId="comments" minHeightClass="min-h-[280px]">
           <Suspense fallback={<div className="min-h-[280px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
             <CommentsSection
-              isAdminVerified={isAdminVerified}
+              isAdminVerified={false}
               adminLoginOpen={adminLoginOpen}
-              onAdminSignOut={handleAdminSignOut}
+
             />
           </Suspense>
         </DeferredSection>}
-        {(managed.enabled('playlist') || isAdminVerified) && <DeferredSection
+        {(managed.enabled('playlist')) && <DeferredSection
           anchorId="playlist"
           minHeightClass="min-h-[420px]"
           forceMount={(() => {
@@ -578,11 +572,13 @@ export default function App() {
           })()}
         >
           <Suspense fallback={<div className="min-h-[420px] border-t border-[var(--border-line)] bg-[var(--bg-page)]" />}>
-            <PlaylistSection isAdminVerified={isAdminVerified} />
+            <PlaylistSection isAdminVerified={false} />
           </Suspense>
         </DeferredSection>}
       </main>
 
+      <DeferredSection anchorId="footer" minHeightClass="ea-footer-reserved" className="bg-[var(--bg-page)]" rootMargin="700px 0px" forceMount={capture||isStudioFrame()}>
+      <Suspense fallback={<div id="footer" className="ea-footer-reserved bg-[var(--bg-page)]" aria-hidden="true"/>}>
       <PushpinTearFooter
         brand="zainproject."
         name={profile.fullName.toLowerCase()}
@@ -611,9 +607,10 @@ export default function App() {
           placeholder: archive.footer.newsletterPlaceholder,
         }}
         status={{ label: t.footer.statusLabel, href: '#contact' }}
-        mark="DAFFA · ME"
-        timeZone="Asia/Jakarta"
-        timeLabel="WIB"
+        showCalendar
+        showCritters={!capture && !isStudioFrame()}
+        timeZone="device"
+        timeLabel=""
         socials={managed.entries('socials',[{id:'linkedin',icon:'linkedin' as const,label:'LinkedIn',href:profile.linkedinUrl,iconSrc:''},{id:'github',icon:'github' as const,label:'GitHub',href:profile.githubUrl,iconSrc:''},{id:'orcid',icon:'globe' as const,label:'ORCID',href:profile.orcidUrl,iconSrc:''}],v=>v.id).filter(v=>v.href).map(v=>({icon:v.icon==='linkedin'||v.icon==='github'?v.icon:'globe',label:v.label,href:v.href,iconSrc:v.iconSrc}))}
         columns={[
           {
@@ -622,6 +619,7 @@ export default function App() {
               { label: t.nav.about, href: '#about' },
               { label: t.nav.education, href: '#education' },
               { label: t.nav.works, href: '#books' },
+              { label: commentsLocale.heading, href: '#comments' },
             ],
             cta: { label: archive.footer.certsCta, href: '#certificates' },
           },
@@ -631,6 +629,7 @@ export default function App() {
               { label: t.nav.gallery, href: '#gallery' },
               { label: archive.menuLabel, href: '#journal' },
               { label: t.nav.location, href: '#location' },
+              { label: 'Spotify', href: '#playlist' },
             ],
             cta: { label: archive.footer.writeCta, href: '#contact' },
           },
@@ -657,10 +656,13 @@ export default function App() {
           onToggle: () => setStatsOpen((prev) => !prev),
         }}
         onAdminHoldTrigger={() => {
-          setAdminLoginOpen(true);
+          if(isStudioFrame())return;
+          if(isAdminVerified)openAdminPage();else setAdminLoginOpen(true);
         }}
         onLinkAction={handleFooterAction}
       />
+      </Suspense>
+      </DeferredSection>
 
       {statsOpen && (
         <Suspense fallback={null}>
@@ -677,7 +679,7 @@ export default function App() {
             isOpen={adminLoginOpen}
             copy={commentsLocale}
             onClose={() => setAdminLoginOpen(false)}
-            onSuccess={() => setIsAdminVerified(true)}
+            onSuccess={() => {setIsAdminVerified(true);openAdminPage();}}
           />
         </Suspense>
       )}

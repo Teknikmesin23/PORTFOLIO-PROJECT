@@ -471,6 +471,8 @@ function CustomArchiveCard({entry,language,categoryLabel}:{entry:ArchiveConfigRo
 
 interface JournalSectionProps {
   isAdminVerified?: boolean;
+  adminOnly?:boolean;
+  onAdminChange?:()=>void;
   onSelectEssay?: (essay: EssayItem) => void;
   onSelectBerkshire: (letter: BerkshireLetterEntry) => void;
   onOpenBook?: (chapterSlug?: string | null) => void;
@@ -479,7 +481,7 @@ interface JournalSectionProps {
 export default function JournalSection({
   onSelectBerkshire,
   onOpenBook,
-  isAdminVerified = false,
+  isAdminVerified = false,adminOnly=false,onAdminChange,
 }: JournalSectionProps) {
   const { language, t } = useLocale();
   const archive = useMemo(() => getArchiveStrings(language), [language]);
@@ -530,6 +532,7 @@ export default function JournalSection({
   const hasArchiveRows =
     visibleBerkshire.length > 0;
 
+  if(adminOnly)return isAdminVerified?<Suspense fallback={<p>Loading archive administration…</p>}><ArchiveManagerPanel catalog={catalog} manager={managed} language={language} originalFor={(id,locale)=>catalogFor(locale).find(entry=>entry.id===id)} startOpen onChange={onAdminChange}/></Suspense>:null;
   return (
     <section
       id="journal"

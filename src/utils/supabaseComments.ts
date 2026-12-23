@@ -50,6 +50,7 @@ export function isSupabaseConfigured(): boolean {
 let cachedClient: SupabaseClient | null = null;
 let cachedConfigKey = '';
 let v2CommentsSchemaMissing = false;
+let moderatorColumnMissing = false;
 let statsRpcUnavailable = false;
 
 function isMissingColumnError(err: { code?: string; message?: string } | null): boolean {
@@ -97,6 +98,7 @@ export function getSupabaseClient(): SupabaseClient | null {
     });
     cachedConfigKey = key;
     v2CommentsSchemaMissing = false;
+    moderatorColumnMissing = false;
     statsRpcUnavailable = false;
   }
   return cachedClient;
@@ -183,6 +185,12 @@ export async function fetchVisitorComments(): Promise<VisitorComment[]> {
     return [];
   }
 
+  if(!moderatorColumnMissing){
+    const {rows,error}=await fetchAllCommentPages((from,to)=>client.from(COMMENTS_TABLE).select('id, parent_id, reply_to_author, reply_target_id, is_deleted, is_admin, is_moderator, is_pinned, pinned_at, author_name, message, avatar_url, reactions, created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to));
+    if(!error)return rows.map(row=>normalizeCommentRecord(row as CommentRow));
+    if(!isMissingColumnError(error))throw new Error(error.message??'Failed to fetch comments');
+    moderatorColumnMissing=true;
+  }
   if (!v2CommentsSchemaMissing) {
     const { rows, error } = await fetchAllCommentPages((from, to) =>
       client
@@ -538,6 +546,15 @@ export async function adminDeleteCommentRemote(
   }
 
   return parseDeleteCommentPayload(data as Record<string, unknown>, commentId);
+}
+
+export async function adminEditOwnCommentRemote(commentId:string,message:string):Promise<{comment:VisitorComment;serverNow:string}>{
+ const client=getSupabaseClient();if(!client)throw new Error('Supabase is not configured');
+ const {data,error}=await client.rpc('admin_edit_own_comment',{p_comment_id:commentId,p_message:message});
+ if(error||!data||typeof data!=='object')throw new Error(error?.message||'Failed to edit owner message');
+ const payload=data as {comment?:CommentRow;server_now?:string};
+ if(!payload.comment||payload.comment.is_admin!==true)throw new Error('Invalid owner comment response');
+ return {comment:normalizeCommentRecord(payload.comment),serverNow:String(payload.server_now??new Date().toISOString())};
 }
 
 export async function adminTogglePinCommentRemote(
