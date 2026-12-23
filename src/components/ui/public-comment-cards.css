@@ -88,3 +88,37 @@
  .ea-public-comment-card{grid-template-columns:minmax(0,1fr);grid-template-areas:"body" "identity" "actions";row-gap:10px}
  .ea-public-comment-card>.ea-public-actions{justify-content:flex-start}
 }
+
+/* The original comment is editorial; responses are a smaller threaded conversation. */
+.ea-public-comment-card:not([data-testid^="comment-reply-"]){
+ padding:22px 25px;row-gap:17px;border-radius:20px;
+}
+.ea-public-comment-card:not([data-testid^="comment-reply-"])>.ea-public-body{font-size:15.5px;line-height:1.65}
+.ea-public-comment-card:not([data-testid^="comment-reply-"])>.ea-public-identity{
+ gap:13px;
+}
+.ea-public-comment-card:not([data-testid^="comment-reply-"])>.ea-public-identity>span:first-child,
+.ea-public-comment-card:not([data-testid^="comment-reply-"])>.ea-public-identity>div:first-child{width:44px;height:44px;flex-basis:44px}
+.ea-public-comment-card:not([data-testid^="comment-reply-"])>.ea-public-identity>div:last-child{
+ padding-inline-start:12px;border-inline-start:2px solid var(--comment-line);
+}
+.ea-public-replies .ea-public-comment-card{
+ grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"identity" "body" "actions";
+ padding:15px 17px;row-gap:9px;border-radius:16px;
+}
+.ea-public-replies .ea-public-comment-card .ea-public-identity{gap:10px}
+.ea-public-replies .ea-public-comment-card .ea-public-identity>span:first-child,
+.ea-public-replies .ea-public-comment-card .ea-public-identity>div:first-child{width:36px;height:36px;flex-basis:36px}
+.ea-public-replies .ea-public-comment-card>.ea-public-body{
+ margin-inline-start:46px;font-size:14.5px;line-height:1.6;
+}
+.ea-public-replies .ea-public-comment-card>.ea-public-actions{
+ margin-inline-start:46px;justify-content:flex-start;min-height:32px;
+}
+@media(max-width:640px){
+ .ea-public-comment-card:not([data-testid^="comment-reply-"]){padding:15px 14px;row-gap:12px;border-radius:17px}
+ .ea-public-comment-card:not([data-testid^="comment-reply-"])>.ea-public-body{font-size:14.5px}
+ .ea-public-replies .ea-public-comment-card{padding:12px 11px;row-gap:8px}
+ .ea-public-replies .ea-public-comment-card>.ea-public-body,.ea-public-replies .ea-public-comment-card>.ea-public-actions{margin-inline-start:0}
+}
