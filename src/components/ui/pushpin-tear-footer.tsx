@@ -1141,7 +1141,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   const cls = ["tpf", stage >= 1 && "s1", stage >= 2 && "s2", stage >= 3 && "s3", hit && "is-hit", className].filter(Boolean).join(" ")
 
   return (
-    <footer ref={rootRef} className={cls} style={vars} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+    <footer id="footer" ref={rootRef} className={cls} style={vars} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
 
       <svg ref={svgRef} className="tpf-stage" aria-hidden="true">
         <defs>

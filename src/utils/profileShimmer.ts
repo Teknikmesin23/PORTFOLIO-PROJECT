@@ -1,56 +1,76 @@
-/** Share one document-timeline phase across every visible identity shimmer. */
+/** Keep visible identity effects on one timeline, without animating off-screen rows. */
 const NAMES = new Set(['ea-admin-shimmer', 'ea-public-ring-sweep', 'ea-studio-card-edge']);
-const SELECTOR = '.ea-visitor-shimmer-text,.ea-public-comment-card .ea-public-identity>:first-child,.ea-public-avatar-strip>button[data-avatar-role],.ea-admin-shimmer-text,.ea-moderator-name,.ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong';
+type State = { visible: boolean; animations: Set<Animation> };
 
 export function syncProfileShimmers(): void {
   if (typeof document === 'undefined' || !document.body || !('getAnimations' in Element.prototype)) return;
-  const seen = new WeakSet<Animation>();
-  const pending = new Set<Element>();
-  let frame = 0;
+  const tracked = new Map<Element, State>();
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  const sync = () => {
-    frame = 0;
-    if (motion.matches) { pending.clear(); return; }
-    for (const element of pending) {
-      if (!element.isConnected) continue;
-      for (const animation of element.getAnimations()) {
-        if (!NAMES.has((animation as CSSAnimation).animationName) || seen.has(animation)) continue;
-        seen.add(animation);
-        // A dynamically mounted reply, header, or chat message joins the same clock.
-        // Do not run a JS animation loop; the browser interpolates CSS each frame.
-        const align = () => {
-          if (element.isConnected && animation.playState === 'running') animation.startTime = 0;
-        };
-        if (animation.startTime !== null) align();
-        else animation.ready.then(align).catch(() => {});
+  const hasObserver = typeof IntersectionObserver !== 'undefined';
+  const apply = (element: Element, state: State) => {
+    const active = state.visible && !document.hidden && !motion.matches;
+    for (const animation of state.animations) {
+      if (animation.playState === 'idle') { state.animations.delete(animation); continue; }
+      if (!active) {
+        if (animation.playState !== 'paused') animation.pause();
+        continue;
       }
+      if (animation.playState === 'paused') animation.play();
+      const align = () => {
+        if (element.isConnected && state.visible && !document.hidden && !motion.matches && animation.playState === 'running') {
+          animation.startTime = 0;
+        }
+      };
+      if (animation.pending || animation.startTime === null) animation.ready.then(align).catch(() => {});
+      else align();
     }
-    pending.clear();
   };
-  const collect = (node: Node) => {
-    if (!(node instanceof Element)) return;
-    if (node.matches(SELECTOR)) pending.add(node);
-    node.querySelectorAll(SELECTOR).forEach(el => pending.add(el));
-  };
-  const queue = () => {
-    if (pending.size && !frame) frame = requestAnimationFrame(sync);
-  };
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      if (record.type === 'childList') record.addedNodes.forEach(collect);
-      else if (record.target instanceof Element) {
-        // Only inspect the changed identity, not unrelated large layout subtrees.
-        if (record.target.matches(SELECTOR)) pending.add(record.target);
-      }
+  const observer = hasObserver ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const state = tracked.get(entry.target);
+      if (!state || state.visible === entry.isIntersecting) continue;
+      state.visible = entry.isIntersecting;
+      apply(entry.target,state);
     }
-    queue();
-  });
-  observer.observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  }, {rootMargin:'40px'}) : null;
+  const forget = (element: Element) => {
+    observer?.unobserve(element);
+    tracked.delete(element);
+  };
+  // CSS animationstart identifies the exact element. No full-page selector scans or JS frame loops.
   document.addEventListener('animationstart', event => {
     if (!NAMES.has(event.animationName) || !(event.target instanceof Element)) return;
-    pending.add(event.target); queue();
+    const element = event.target;
+    let state = tracked.get(element);
+    if (!state) {
+      state = {visible: !hasObserver, animations: new Set()};
+      tracked.set(element,state);
+      observer?.observe(element);
+    }
+    for (const animation of element.getAnimations()) {
+      if (NAMES.has((animation as CSSAnimation).animationName)) state.animations.add(animation);
+    }
+    apply(element,state);
   });
-  motion.addEventListener?.('change', () => { collect(document.body); queue(); });
-  collect(document.body); queue();
+  document.addEventListener('animationcancel', event => {
+    if (!NAMES.has(event.animationName) || !(event.target instanceof Element)) return;
+    const state = tracked.get(event.target);
+    if (!state) return;
+    for (const animation of state.animations) if (animation.playState === 'idle') state.animations.delete(animation);
+    if (!state.animations.size) forget(event.target);
+  });
+  // Removed reply rows are released without reading or traversing newly mounted page content.
+  const removalObserver = new MutationObserver(records => {
+    if (!tracked.size || !records.some(record => record.removedNodes.length)) return;
+    for (const [element] of tracked) if (!element.isConnected) forget(element);
+  });
+  removalObserver.observe(document.body,{childList:true,subtree:true});
+  const refresh = () => {
+    for (const [element,state] of tracked) {
+      if (element.isConnected) apply(element,state);
+      else forget(element);
+    }
+  };
+  document.addEventListener('visibilitychange',refresh);
+  motion.addEventListener?.('change',refresh);
 }

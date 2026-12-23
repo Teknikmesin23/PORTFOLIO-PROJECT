@@ -4,7 +4,7 @@ import BooksSection from '@/src/components/BooksSection';
 import type { ModalState } from '@/src/components/ReaderModal';
 import DeferredSection from '@/src/components/ui/DeferredSection';
 import Elias, { type EliasBook } from '@/src/components/ui/elias-author-hero';
-import PushpinTearFooter from '@/src/components/ui/pushpin-tear-footer';
+
 import { getSignalLostCopy, SignalLostErrorBoundary } from '@/src/components/SignalLostBoundary';
 import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
 import { useLocale, useThemeMode } from '@/src/context/PreferencesContext';
@@ -29,9 +29,10 @@ import {
   upsertExperienceRecordInSupabase,
   type ExperienceRecordStore,
 } from '@/src/utils/experienceRecords';
-import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBook';
+import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBookRoute';
 import type { WorkItem } from '@/src/utils/portfolio';
 
+const PushpinTearFooter = lazy(() => import('@/src/components/ui/pushpin-tear-footer'));
 const OwnerCommentWorkspace = lazy(() => import('@/src/components/ui/OwnerCommentWorkspace'));
 const ModeratorPage = lazy(async () => { await import('@/src/components/ui/studio-profile-rings.css'); return import('@/src/components/ui/ModeratorPage'); });
 const OwnerAccountSettings = lazy(() => import('@/src/components/ui/OwnerAccountSettings'));
@@ -576,6 +577,8 @@ export default function App() {
         </DeferredSection>}
       </main>
 
+      <DeferredSection anchorId="footer" minHeightClass="ea-footer-reserved" className="bg-[var(--bg-page)]" rootMargin="700px 0px" forceMount={capture||isStudioFrame()}>
+      <Suspense fallback={<div id="footer" className="ea-footer-reserved bg-[var(--bg-page)]" aria-hidden="true"/>}>
       <PushpinTearFooter
         brand="zainproject."
         name={profile.fullName.toLowerCase()}
@@ -658,6 +661,8 @@ export default function App() {
         }}
         onLinkAction={handleFooterAction}
       />
+      </Suspense>
+      </DeferredSection>
 
       {statsOpen && (
         <Suspense fallback={null}>

@@ -1205,3 +1205,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, body *::-webkit-scrollbar {
 .fcf-bean{aspect-ratio:1.5;border-radius:40% 49% 43% 50%}
 .fcf-puff{aspect-ratio:1.25;border-radius:39% 42% 37% 45%}
 @media(prefers-reduced-motion:reduce){.ea-footer-critter-stage .fcf-stage{transition:none}}
+
+/* Footer is reserved at its exact final responsive size while the heavy interactive code loads. */
+.ea-footer-reserved{height:clamp(660px,88svh,820px);width:100%}
+@media(max-width:639px){.ea-footer-reserved{height:clamp(770px,96svh,860px);min-height:770px}}

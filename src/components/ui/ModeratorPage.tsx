@@ -26,6 +26,7 @@ import {
   countCommentCharacters,
   limitCommentCharacters,
   getAuthorInitials,
+  getInitialsHueClass,
   normalizeCommentRecord,
   normalizeReactions,
   REACTION_KEYS,
@@ -95,7 +96,7 @@ function StudioAvatar({ name, url, className = '' }: { name: string; url: string
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [safeUrl]);
   return <span className={`moderator-studio-avatar ${className}`} aria-hidden="true">
-    {safeUrl && !failed ? <img src={safeUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : getAuthorInitials(name)}
+    {safeUrl && !failed ? <img src={safeUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span className={`ea-studio-initials ${getInitialsHueClass(name)}`}>{getAuthorInitials(name)}</span>}
   </span>;
 }
 

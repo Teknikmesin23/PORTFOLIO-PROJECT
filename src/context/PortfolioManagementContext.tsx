@@ -110,8 +110,15 @@ export function PortfolioManagementProvider({children}:{children:ReactNode}){
  },[isAdmin]);
  useEffect(()=>{
    if(isAdmin)setReady(false);
-   const timer=window.setTimeout(()=>void reload(),isAdmin||(window.self!==window.top&&new URLSearchParams(window.location.search).get('studioPreview')==='1')?0:1500);
-   return()=>{window.clearTimeout(timer);version.current++;};
+   const immediate=isAdmin||(window.self!==window.top&&new URLSearchParams(window.location.search).get('studioPreview')==='1');
+   // Keep the configured content authoritative, but avoid competing with the hero's first paint/input.
+   let idle:number|undefined;
+   const timer=window.setTimeout(()=>{
+     if(!immediate&&typeof window.requestIdleCallback==='function'){
+       idle=window.requestIdleCallback(()=>void reload(),{timeout:1800});
+     }else void reload();
+   },immediate?0:1500);
+   return()=>{window.clearTimeout(timer);if(idle!==undefined)window.cancelIdleCallback(idle);version.current++;};
  },[reload,isAdmin]);
  const save=useCallback(async(changes:PortfolioRow[])=>{
    if(!isAdmin)throw new Error('Verified administrator required.');
