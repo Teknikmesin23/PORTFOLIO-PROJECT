@@ -1128,7 +1128,7 @@ export function CleanTestimonial({
 
                                 {reply.replyToAuthor && (targetId ? (
                                   <a
-                                    className="ea-reply-mention font-ea-mono text-[10.5px] font-medium"
+                                    className="ea-reply-mention"
                                     href={`#public-comment-${targetId}`}
                                     onClick={(event)=>{
                                       event.preventDefault();
@@ -1140,7 +1140,7 @@ export function CleanTestimonial({
                                     }}
                                   >@{reply.replyToAuthor}</a>
                                 ) : (
-                                  <span className="ea-reply-mention-unlinked font-ea-mono text-[10.5px] font-medium">@{reply.replyToAuthor}</span>
+                                  <span className="ea-reply-mention-unlinked">@{reply.replyToAuthor}</span>
                                 ))}
                               </div>
 

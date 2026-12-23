@@ -255,9 +255,16 @@
 .ea-public-comment-card[data-public-comment-id]:focus{
  outline:2px solid color-mix(in srgb,#168af4 65%,var(--border-line));outline-offset:2px;border-radius:8px!important;
 }
-.ea-reply-mention{color:var(--accent);text-decoration:none;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
-.ea-reply-mention:hover,.ea-reply-mention:focus-visible{text-decoration:underline;text-underline-offset:3px}
-.ea-reply-mention-unlinked{color:var(--text-muted);overflow-wrap:anywhere}
+.ea-reply-mention,.ea-reply-mention-unlinked{
+ font-family:inherit;font-size:12px;font-weight:550;line-height:1.35;letter-spacing:0;
+ text-decoration:none;max-width:100%;min-width:0;overflow-wrap:anywhere;
+}
+.ea-reply-mention{color:color-mix(in srgb,var(--text-muted) 68%,#168af4);cursor:pointer;transition:color .18s ease}
+.ea-reply-mention:hover,.ea-reply-mention:focus-visible{color:#086cc8;text-decoration:underline;text-underline-offset:3px}
+.ea-reply-mention:focus-visible{outline:2px solid #168af4;outline-offset:3px;border-radius:3px}
+.ea-reply-mention-unlinked{color:var(--text-muted)}
+.dark .ea-reply-mention:hover,[data-theme="dark"] .ea-reply-mention:hover{color:#60a5fa}
+@media(max-width:640px){.ea-reply-mention,.ea-reply-mention-unlinked{font-size:11.5px}}
 @media(max-width:640px){
  .ea-public-replies [data-testid^="comment-replies-group"]{--reply-inset:12px}
  .ea-public-comment-card:not([data-testid^="comment-reply-"]){padding:8px 2px 12px}
