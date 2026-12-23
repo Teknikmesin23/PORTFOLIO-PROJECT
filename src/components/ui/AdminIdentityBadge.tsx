@@ -71,12 +71,12 @@ export function AdminRoleBadge({
   return (
     <span
       data-testid="admin-role-badge"
-      className={`font-ea-mono inline-flex shrink-0 items-center gap-1 rounded-full border border-[#f59e0b]/55 bg-gradient-to-r from-[#ff4829]/15 via-[#f59e0b]/14 to-[#ff4829]/12 font-bold tracking-[0.1em] text-[#c93318] uppercase shadow-[0_2px_10px_-4px_rgba(245,158,11,0.45)] dark:border-[#fbbf24]/50 dark:text-[#ffd27d] ${
+      className={`font-ea-mono inline-flex shrink-0 items-center gap-1 rounded-full border border-[#168af4]/55 bg-gradient-to-r from-[#168af4]/15 via-[#38bdf8]/15 to-[#168af4]/10 font-bold tracking-[0.1em] text-[#075eb9] uppercase shadow-[0_2px_10px_-4px_rgba(22,138,244,0.45)] dark:border-[#60a5fa]/55 dark:text-[#bfdbfe] ${
         compact ? 'px-2 py-0.5 text-[9.5px]' : 'px-2.5 py-0.5 text-[10px]'
       }`}
     >
       <BadgeCheck
-        className={compact ? 'h-2.5 w-2.5 text-[#ff4829] dark:text-[#fbbf24]' : 'h-3 w-3 text-[#ff4829] dark:text-[#fbbf24]'}
+        className={compact ? 'h-2.5 w-2.5 text-[#168af4] dark:text-[#60a5fa]' : 'h-3 w-3 text-[#168af4] dark:text-[#60a5fa]'}
         aria-hidden="true"
       />
       <span>{label}</span>
