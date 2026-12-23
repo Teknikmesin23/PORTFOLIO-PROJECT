@@ -216,3 +216,25 @@
  .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{padding:8px 9px 6px}
  .ea-public-replies .ea-public-comment-card>.ea-public-body,.ea-public-replies .ea-public-comment-card>.ea-public-actions{margin-inline-start:0}
 }
+
+/* Public replies are a flat conversation list, not individual tinted cards. */
+.ea-public-replies [data-testid^="comment-replies-group"]{
+ gap:6px;justify-items:stretch;
+}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{
+ width:calc(100% - var(--reply-extra))!important;max-width:calc(100% - var(--reply-extra))!important;
+ justify-self:stretch;padding:8px 12px 7px;row-gap:4px;
+ background:transparent!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--border-line) 65%,transparent)!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:last-child{border-bottom:0!important}
+.ea-public-replies .ea-public-comment-card .ea-public-identity{align-items:center;gap:9px}
+.ea-public-replies .ea-public-comment-card .ea-public-identity>span:first-child,
+.ea-public-replies .ea-public-comment-card .ea-public-identity>div:first-child{width:32px;height:32px;flex-basis:32px}
+.ea-public-replies .ea-public-comment-card>.ea-public-body,.ea-public-replies .ea-public-comment-card>.ea-public-actions{margin-inline-start:41px}
+.ea-public-replies .ea-public-comment-card>.ea-public-body{max-width:100%;font-size:14.5px}
+.ea-public-replies .ea-public-identity time{font-size:10.5px!important}
+@media(max-width:640px){
+ .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{padding:7px 8px 6px}
+ .ea-public-replies .ea-public-comment-card>.ea-public-body,.ea-public-replies .ea-public-comment-card>.ea-public-actions{margin-inline-start:0}
+}
