@@ -1,9 +1,20 @@
-/* Same exact sweep, timing and easing as the admin, with a distinct blue highlight. */
+/* Moderator uses the same synchronized sweep as the admin, but with blue light. */
 .ea-moderator-name,.moderator-studio .ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong{
- color:var(--ea-profile-text,var(--text-ink))!important;background-image:linear-gradient(110deg,var(--ea-profile-text,var(--text-ink)) 0%,var(--ea-profile-text,var(--text-ink)) 36%,#075acd 46%,#168af4 50%,#0964e9 54%,var(--ea-profile-text,var(--text-ink)) 64%,var(--ea-profile-text,var(--text-ink)) 100%)!important;background-size:260% 100%!important;background-position:180% 50%;background-repeat:repeat-x!important;background-color:var(--ea-profile-text,var(--text-ink))!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;font-weight:700;animation:ea-admin-shimmer 7s ease-in-out infinite!important
+ --ea-shimmer-edge:#075acd;--ea-shimmer-light:#168af4;
+ color:var(--ea-profile-text,var(--text-ink))!important;
+ background-image:linear-gradient(110deg,
+  var(--ea-profile-text,var(--text-ink)) 0%,var(--ea-profile-text,var(--text-ink)) 26%,
+  color-mix(in srgb,var(--ea-shimmer-edge) 38%,var(--ea-profile-text,var(--text-ink))) 35%,
+  var(--ea-shimmer-edge) 44%,var(--ea-shimmer-light) 50%,var(--ea-shimmer-edge) 56%,
+  color-mix(in srgb,var(--ea-shimmer-edge) 38%,var(--ea-profile-text,var(--text-ink))) 65%,
+  var(--ea-profile-text,var(--text-ink)) 74%,var(--ea-profile-text,var(--text-ink)) 100%)!important;
+ background-size:260% 100%!important;background-position:125% 50%;background-repeat:no-repeat!important;
+ background-color:var(--ea-profile-text,var(--text-ink))!important;background-clip:text!important;
+ -webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;font-weight:700;
+ animation:ea-admin-shimmer 8.5s linear infinite!important;
 }
 .dark .ea-moderator-name,[data-theme="dark"] .ea-moderator-name,.dark .moderator-studio .ms-moderator-name,[data-theme="dark"] .moderator-studio .ms-moderator-name,.dark .studio-account-name>span,[data-theme="dark"] .studio-account-name>span,.dark .pr-message.role-moderator .private-room-author strong,[data-theme="dark"] .pr-message.role-moderator .private-room-author strong{
- background-image:linear-gradient(110deg,var(--ea-profile-text,var(--text-ink)) 0%,var(--ea-profile-text,var(--text-ink)) 36%,#60a5fa 46%,#8dd7ff 50%,#3b82f6 54%,var(--ea-profile-text,var(--text-ink)) 64%,var(--ea-profile-text,var(--text-ink)) 100%)!important
+ --ea-shimmer-edge:#60a5fa;--ea-shimmer-light:#8dd7ff;
 }
 @media(prefers-reduced-motion:reduce){.ea-moderator-name,.moderator-studio .ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong{animation:none!important;background-image:none!important;background-color:transparent!important;-webkit-text-fill-color:currentColor!important;color:var(--ea-profile-text,var(--text-ink))!important}}
 .ea-moderator-avatar,.pa-shell .pc-avatar.ea-moderator-avatar,.moderator-studio .moderator-studio-avatar.ea-moderator-avatar{border:1.5px solid var(--ea-profile-moderator)!important;box-shadow:0 0 0 1px #dc262630,0 1px 8px -3px #dc262666!important;border-radius:50%!important;overflow:hidden}

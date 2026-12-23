@@ -321,47 +321,35 @@ body {
   animation: ea-scan-x 4.5s ease-in-out infinite;
 }
 
+/* A padded sweep: the first and last frames are solid text, so the loop never flashes. */
 @keyframes ea-admin-shimmer {
-  0% {
-    background-position: 180% 50%;
-  }
-  100% {
-    background-position: -80% 50%;
-  }
+  0%, 12% { background-position: 125% 50%; }
+  12% { animation-timing-function: cubic-bezier(.33,0,.67,1); }
+  79%, 100% { background-position: -25% 50%; }
 }
-
 .ea-admin-shimmer-text {
-  background-image: linear-gradient(
-    110deg,
+  --ea-shimmer-edge:#d90b22;
+  --ea-shimmer-light:#ff3546;
+  background-image: linear-gradient(110deg,
     var(--ea-profile-text,var(--text-ink)) 0%,
-    var(--ea-profile-text,var(--text-ink)) 36%,
-    #d90b22 46%,
-    #ff3546 50%,
-    #e91b31 54%,
-    var(--ea-profile-text,var(--text-ink)) 64%,
-    var(--ea-profile-text,var(--text-ink)) 100%
-  );
+    var(--ea-profile-text,var(--text-ink)) 26%,
+    color-mix(in srgb,var(--ea-shimmer-edge) 38%,var(--ea-profile-text,var(--text-ink))) 35%,
+    var(--ea-shimmer-edge) 44%,var(--ea-shimmer-light) 50%,var(--ea-shimmer-edge) 56%,
+    color-mix(in srgb,var(--ea-shimmer-edge) 38%,var(--ea-profile-text,var(--text-ink))) 65%,
+    var(--ea-profile-text,var(--text-ink)) 74%,var(--ea-profile-text,var(--text-ink)) 100%);
   background-size: 260% 100%;
-  background-position: 180% 50%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: ea-admin-shimmer 7s ease-in-out infinite;
+  background-position: 125% 50%;
+  background-repeat:no-repeat;
+  background-color:var(--ea-profile-text,var(--text-ink));
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  animation:ea-admin-shimmer 8.5s linear infinite;
 }
-
-[data-theme="dark"] .ea-admin-shimmer-text,
-.dark .ea-admin-shimmer-text {
-  background-image: linear-gradient(
-    110deg,
-    var(--ea-profile-text,var(--text-ink)) 0%,
-    var(--ea-profile-text,var(--text-ink)) 36%,
-    #ff6472 46%,
-    #ff989e 50%,
-    #ff4b61 54%,
-    var(--ea-profile-text,var(--text-ink)) 64%,
-    var(--ea-profile-text,var(--text-ink)) 100%
-  );
+[data-theme="dark"] .ea-admin-shimmer-text,.dark .ea-admin-shimmer-text {
+  --ea-shimmer-edge:#ff6472;
+  --ea-shimmer-light:#ff989e;
 }
 
 @media (prefers-reduced-motion: reduce) {
