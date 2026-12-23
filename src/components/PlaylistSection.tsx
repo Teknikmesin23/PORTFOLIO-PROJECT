@@ -1655,12 +1655,6 @@ export default function PlaylistSection({
                     {owner?.displayName || copy.fallbackHeading}
                   </span>
                 </div>
-                <p
-                  data-testid="spotify-header-playlist-name-mobile"
-                  className="mt-0.5 text-[12.5px] leading-snug font-semibold text-[#15803d] text-balance dark:text-[#1ed760]"
-                >
-                  {playlistTitle}
-                </p>
               </div>
             </div>
 
@@ -1691,13 +1685,6 @@ export default function PlaylistSection({
                     {owner?.displayName || copy.fallbackHeading}
                   </h3>
                 )}
-                <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
-                <span
-                  data-testid="spotify-header-playlist-name"
-                  className="truncate text-[13.5px] font-semibold text-[#15803d] dark:text-[#1ed760]"
-                >
-                  {playlistTitle}
-                </span>
               </div>
 
               <p
