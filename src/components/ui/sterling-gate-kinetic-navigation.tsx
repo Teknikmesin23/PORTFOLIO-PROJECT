@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/src/components/ui/theme-toggle";
 import { usePreferences } from "@/src/context/PreferencesContext";
 import { getArchiveStrings } from "@/src/data/readingArchive";
 import { LANGUAGE_OPTIONS } from "@/src/data/translations";
+import { getCommentsLocalePack } from "@/src/data/commentsTranslations";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(CustomEase);
@@ -38,6 +39,8 @@ const SECTION_IDS = [
   "journal",
   "location",
   "contact",
+  "comments",
+  "playlist",
 ] as const;
 
 export function SterlingGateKineticNavigation({
@@ -50,6 +53,7 @@ export function SterlingGateKineticNavigation({
   const langMenuRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const hasMountedRef = useRef(false);
+  const scrollRequestRef=useRef(0);
   const [langOpen, setLangOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string>("#about");
 
@@ -67,8 +71,10 @@ export function SterlingGateKineticNavigation({
       { index: "06", label: archive.menuLabel, href: "#journal" },
       { index: "07", label: t.nav.location, href: "#location" },
       { index: "08", label: t.nav.contact, href: "#contact" },
+      { index: "09", label: getCommentsLocalePack(language).heading, href: "#comments" },
+      { index: "10", label: "Spotify", href: "#playlist" },
     ],
-    [t, archive.menuLabel]
+    [t, archive.menuLabel, language]
   );
 
   useEffect(() => {
@@ -122,7 +128,10 @@ export function SterlingGateKineticNavigation({
     syncActive();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+    const resizeObserver=typeof ResizeObserver!=="undefined"?new ResizeObserver(onResize):null;
+    resizeObserver?.observe(document.body);
     return () => {
+      resizeObserver?.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
@@ -238,21 +247,28 @@ export function SterlingGateKineticNavigation({
     href: string
   ) => {
     e.preventDefault();
+    const request=++scrollRequestRef.current;
     setLangOpen(false);
     if (href !== "#top") {
       setActiveHref(href);
     }
     onOpenChange(false);
     window.setTimeout(() => {
+      if(request!==scrollRequestRef.current)return;
       if (href === "#top") {
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
       const targetId = href.replace(/^#/, "");
-      const target = document.getElementById(targetId);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      const deadline=performance.now()+4500;
+      const scrollToReadySection=()=>{
+        if(request!==scrollRequestRef.current)return;
+        const target=document.getElementById(targetId);
+        const ready=target&&target.getAttribute("aria-hidden")!=="true";
+        if(ready||performance.now()>=deadline){target?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+        window.requestAnimationFrame(scrollToReadySection);
+      };
+      scrollToReadySection();
     }, 220);
   };
 
@@ -464,17 +480,17 @@ export function SterlingGateKineticNavigation({
               </div>
             </header>
 
-            {/* Exactly 8 ordered links (01 – 08), identical on desktop and mobile */}
+            {/* Ten ordered section links (01–10); scroll only on shorter screens. */}
             <ul
               data-testid="drawer-nav-list"
-              className="menu-list relative z-10 mt-1 flex flex-1 flex-col overflow-hidden"
+              className="menu-list relative z-10 mt-1 flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {items.map((item) => {
                 const isActive = activeHref === item.href;
                 return (
                   <li
                     key={item.href}
-                    className={`menu-list-item flex flex-1 overflow-hidden border-b last:border-b-0 ${
+                    className={`menu-list-item flex min-h-[44px] flex-[1_0_44px] overflow-hidden border-b last:border-b-0 ${
                       isDark ? "border-white/10" : "border-black/10"
                     }`}
                   >
