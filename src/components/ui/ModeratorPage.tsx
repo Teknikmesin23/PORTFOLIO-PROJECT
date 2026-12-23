@@ -1,4 +1,4 @@
-import {CommentRoleBadge,AdminAvatar} from './AdminIdentityBadge';
+import {AdminAvatar} from './AdminIdentityBadge';
 import './portfolio-admin.css';
 import './moderator-studio.css';
 import './moderator-identity.css';
@@ -686,7 +686,7 @@ export default function ModeratorPage() {
             {!comment.isDeleted && (comment.isAdmin || moderator) && (
               verifiedBadge(comment.isAdmin)
             )}
-            <span className="ea-status-line"><CommentRoleBadge {...comment} adminLabel={reactionCopy.adminRoleLabel} visitorLabel={reactionCopy.visitorRoleLabel}/><time dateTime={comment.createdAt} className="ms-message-time">{formatDate(comment.createdAt)}</time></span>
+            <span className="ea-status-line"><time dateTime={comment.createdAt} className="ms-message-time">{formatDate(comment.createdAt)}</time></span>
           </div>
           {comment.replyToAuthor && !comment.isDeleted && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{copy.replyTo} {comment.replyToAuthor}</p>}
           {editTarget===comment.id&&isOwnModeratorComment?<div className="ms-message-edit"><textarea aria-label={manageCopy[1]} rows={3} maxLength={COMMENT_MAX_LENGTH} value={editDraft} onChange={e=>setEditDraft(e.target.value)} className="moderator-studio-input"/><div><button type="button" className="moderator-studio-chip" onClick={()=>{setEditTarget(null);setEditDraft('');}}>{manageCopy[6]}</button><button type="button" disabled={busy||!editDraft.trim()} className="moderator-studio-primary" onClick={()=>void handleManage(comment,'edit')}>{manageCopy[7]}</button></div></div>:<p className="ms-chat-bubble mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>}
