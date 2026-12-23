@@ -1,6 +1,6 @@
 /** Share one document-timeline phase across every visible identity shimmer. */
-const NAME = 'ea-admin-shimmer';
-const SELECTOR = '.ea-admin-shimmer-text,.ea-moderator-name,.ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong';
+const NAMES = new Set(['ea-admin-shimmer', 'ea-public-ring-sweep']);
+const SELECTOR = '.ea-visitor-shimmer-text,.ea-public-comment-card .ea-public-identity>:first-child,.ea-public-avatar-strip>button[data-avatar-role],.ea-admin-shimmer-text,.ea-moderator-name,.ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong';
 
 export function syncProfileShimmers(): void {
   if (typeof document === 'undefined' || !document.body || !('getAnimations' in Element.prototype)) return;
@@ -15,7 +15,7 @@ export function syncProfileShimmers(): void {
     for (const element of pending) {
       if (!element.isConnected) continue;
       for (const animation of element.getAnimations()) {
-        if ((animation as CSSAnimation).animationName !== NAME || seen.has(animation)) continue;
+        if (!NAMES.has((animation as CSSAnimation).animationName) || seen.has(animation)) continue;
         seen.add(animation);
         // A dynamically mounted reply, header, or chat message joins the same clock.
         // Do not run a JS animation loop; the browser interpolates CSS each frame.
@@ -48,7 +48,7 @@ export function syncProfileShimmers(): void {
   });
   observer.observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   document.addEventListener('animationstart', event => {
-    if (event.animationName !== NAME || !(event.target instanceof Element)) return;
+    if (!NAMES.has(event.animationName) || !(event.target instanceof Element)) return;
     pending.add(event.target); queue();
   });
   motion.addEventListener?.('change', () => { collect(document.body); queue(); });

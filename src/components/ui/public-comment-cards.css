@@ -413,21 +413,95 @@
 }
 .ea-reply-viewport[data-scrollable="true"]::-webkit-scrollbar{display:none;width:0;height:0}
 
-/* Public profiles keep role identity, while every public comment card shares the neutral theme. */
-.ea-public-comments-wrap .ea-public-identity .ea-admin-avatar,
-.ea-public-avatar-strip>button[data-avatar-role="admin"]{--ea-role-ring:var(--ea-profile-admin);--ea-role-halo:#168af450}
-.ea-public-comments-wrap .ea-public-identity .ea-moderator-avatar,
-.ea-public-avatar-strip>button[data-avatar-role="moderator"]{--ea-role-ring:var(--ea-profile-moderator);--ea-role-halo:#ef243550}
-.ea-public-comments-wrap .ea-public-identity :is(.ea-admin-avatar,.ea-moderator-avatar),
-.ea-public-avatar-strip>button:is([data-avatar-role="admin"],[data-avatar-role="moderator"]){
- border-width:2.5px!important;border-color:var(--ea-role-ring)!important;
- animation:ea-public-role-ring-breathe 4.8s ease-in-out infinite;
+/* Polished, concentric iOS-style identity rings. No transforms or changing dimensions. */
+@property --ea-public-ring-angle {
+ syntax: "<angle>";
+ inherits: false;
+ initial-value: 0deg;
 }
-@keyframes ea-public-role-ring-breathe{
- 0%,100%{filter:drop-shadow(0 0 0px transparent)}
- 50%{filter:drop-shadow(0 0 4px var(--ea-role-halo))}
+@keyframes ea-public-ring-sweep {
+ from { --ea-public-ring-angle: 0deg; }
+ to { --ea-public-ring-angle: 360deg; }
+}
+.ea-public-comment-card .ea-public-identity>:first-child,
+.ea-public-avatar-strip>button[data-avatar-role]{
+ --ea-ring-base:#a49b8e;
+ --ea-ring-mid:#c8c1b5;
+ --ea-ring-light:#e8dfce;
+ --ea-ring-glow:transparent;
+ --ea-ring-width:1px;
+ border:var(--ea-ring-width) solid transparent!important;
+ border-radius:50%!important;
+ background:linear-gradient(var(--bg-surface),var(--bg-surface)) padding-box,
+ conic-gradient(from var(--ea-public-ring-angle),var(--ea-ring-base) 0deg,var(--ea-ring-mid) 70deg,
+ var(--ea-ring-base) 155deg,var(--ea-ring-mid) 225deg,var(--ea-ring-light) 265deg,
+ var(--ea-ring-mid) 305deg,var(--ea-ring-base) 360deg) border-box!important;
+ animation:ea-public-ring-sweep 8.5s linear infinite!important;
+}
+.ea-public-comment-card[data-comment-role="admin"] .ea-public-identity>:first-child,
+.ea-public-avatar-strip>button[data-avatar-role="admin"]{
+ --ea-ring-base:#0877e8;--ea-ring-mid:#42b9ff;--ea-ring-light:#e4f7ff;
+ --ea-ring-glow:#168af44d;--ea-ring-width:2.5px;
+}
+.ea-public-comment-card[data-comment-role="moderator"] .ea-public-identity>:first-child,
+.ea-public-avatar-strip>button[data-avatar-role="moderator"]{
+ --ea-ring-base:#d9162e;--ea-ring-mid:#ff5870;--ea-ring-light:#ffe7e9;
+ --ea-ring-glow:#ef24354d;--ea-ring-width:2.5px;
+}
+.ea-public-comments-wrap .ea-public-comment-card .ea-public-identity>:first-child{
+ box-shadow:0 0 0 1px var(--bg-surface),0 0 7px -2px var(--ea-ring-glow)!important;
+}
+.ea-public-avatar-strip>button[data-avatar-role]{
+ box-shadow:0 0 0 2px var(--bg-surface),0 0 7px -2px var(--ea-ring-glow)!important;
+}
+.ea-public-avatar-strip>button[data-avatar-role][aria-current="true"],
+.ea-public-avatar-strip>button[data-avatar-role]:hover,
+.ea-public-avatar-strip>button[data-avatar-role]:focus-visible{
+ box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--avatar-halo)!important;
+}
+.dark .ea-public-comment-card[data-comment-role="visitor"] .ea-public-identity>:first-child,
+[data-theme="dark"] .ea-public-comment-card[data-comment-role="visitor"] .ea-public-identity>:first-child,
+.dark .ea-public-avatar-strip>button[data-avatar-role="visitor"],
+[data-theme="dark"] .ea-public-avatar-strip>button[data-avatar-role="visitor"]{
+ --ea-ring-base:#7d756a;--ea-ring-mid:#a49b8e;--ea-ring-light:#d4c7ae;
+}
+/* The same gentle light sweep is shared across all names, preserving rich black/white base text. */
+.ea-public-comments-wrap .ea-admin-shimmer-text{
+ --ea-shimmer-edge:#df132e;--ea-shimmer-light:#ff6574;
+}
+.ea-public-comments-wrap .ea-moderator-name{
+ --ea-shimmer-edge:#0868d7;--ea-shimmer-light:#49b7ff;
+}
+.ea-public-comments-wrap .ea-visitor-shimmer-text{
+ --ea-shimmer-edge:#766e61;--ea-shimmer-light:#968b7a;
+}
+.ea-public-comments-wrap :is(.ea-admin-shimmer-text,.ea-moderator-name,.ea-visitor-shimmer-text){
+ background-image:linear-gradient(110deg,
+ var(--ea-profile-text) 0%,var(--ea-profile-text) 25%,
+ color-mix(in srgb,var(--ea-shimmer-edge) 25%,var(--ea-profile-text)) 35%,
+ var(--ea-shimmer-edge) 44%,var(--ea-shimmer-light) 50%,var(--ea-shimmer-edge) 56%,
+ color-mix(in srgb,var(--ea-shimmer-edge) 25%,var(--ea-profile-text)) 65%,
+ var(--ea-profile-text) 75%,var(--ea-profile-text) 100%)!important;
+ background-size:260% 100%!important;background-position:125% 50%;
+ background-repeat:no-repeat;background-clip:text!important;-webkit-background-clip:text!important;
+ background-color:var(--ea-profile-text)!important;color:var(--ea-profile-text)!important;
+ -webkit-text-fill-color:transparent!important;
+ animation:ea-admin-shimmer 8.5s linear infinite!important;
+}
+:is(.dark,[data-theme="dark"]) .ea-public-comments-wrap .ea-admin-shimmer-text{
+ --ea-shimmer-edge:#ff6174;--ea-shimmer-light:#ffb4bd;
+}
+:is(.dark,[data-theme="dark"]) .ea-public-comments-wrap .ea-moderator-name{
+ --ea-shimmer-edge:#68b7ff;--ea-shimmer-light:#b9e6ff;
+}
+:is(.dark,[data-theme="dark"]) .ea-public-comments-wrap .ea-visitor-shimmer-text{
+ --ea-shimmer-edge:#b9b0a1;--ea-shimmer-light:#dcd1bd;
 }
 @media(prefers-reduced-motion:reduce){
- .ea-public-comments-wrap .ea-public-identity :is(.ea-admin-avatar,.ea-moderator-avatar),
- .ea-public-avatar-strip>button:is([data-avatar-role="admin"],[data-avatar-role="moderator"]){animation:none!important;filter:none!important}
+ .ea-public-comment-card .ea-public-identity>:first-child,
+ .ea-public-avatar-strip>button[data-avatar-role]{animation:none!important}
+ .ea-public-comments-wrap :is(.ea-admin-shimmer-text,.ea-moderator-name,.ea-visitor-shimmer-text){
+  animation:none!important;background-image:none!important;background-color:transparent!important;
+  -webkit-text-fill-color:var(--ea-profile-text)!important;
+ }
 }

@@ -909,7 +909,7 @@ export function CleanTestimonial({
                     ) : currentRoot.isAdmin ? (
                       <><AdminAuthorName name={currentRoot.authorName} className="min-w-0 truncate text-[15.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={ui.t('verifiedAdmin')} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0,verticalAlign:'middle'}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></>
                     ) : (
-                      <><span className={"min-w-0 truncate"+(currentRoot.isModerator?" ea-moderator-name":"")}>{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label={ui.t('verifiedModerator')} title={ui.t('verifiedModerator')} style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}</>
+                      <><span className={"min-w-0 truncate"+(currentRoot.isModerator?" ea-moderator-name":" ea-visitor-shimmer-text")}>{currentRoot.authorName}</span>{currentRoot.isModerator&&<span role="img" aria-label={ui.t('verifiedModerator')} title={ui.t('verifiedModerator')} style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}</>
                     )}
                   </div>
 
@@ -1123,7 +1123,7 @@ export function CleanTestimonial({
                                   <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[15px]"/><span role="img" title={labels.adminRoleLabel} aria-label={ui.t('verifiedAdmin')} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 truncate text-[15px] font-bold text-[var(--text-ink)]">
-                                    <span className={reply.isModerator?"ea-moderator-name":undefined}>{reply.authorName}</span>{reply.isModerator&&<span role="img" title={ui.t('verifiedModerator')} aria-label={ui.t('verifiedModerator')}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
+                                    <span className={reply.isModerator?"ea-moderator-name":"ea-visitor-shimmer-text"}>{reply.authorName}</span>{reply.isModerator&&<span role="img" title={ui.t('verifiedModerator')} aria-label={ui.t('verifiedModerator')}><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
                                   </span>
                                 )}
 
