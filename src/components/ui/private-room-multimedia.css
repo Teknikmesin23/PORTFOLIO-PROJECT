@@ -200,3 +200,38 @@
 .owner-comment-workspace .private-room-tabs button[aria-pressed=true] svg{color:#168af4}
 .owner-comment-workspace .private-room-tabs button:hover:not([aria-pressed=true]){background:color-mix(in srgb,var(--bg-surface) 65%,transparent)}
 @media(max-width:540px){.owner-comment-workspace .private-room-tabs{max-width:100%}.owner-comment-workspace .private-room-tabs button{min-width:0;padding:8px 10px;font-size:12px}}
+
+/* One optical baseline and identical hit areas for every composer action. */
+.pr-multimedia .pr-composer-row{
+ --pr-control:42px;--pr-glyph:19px;
+ display:flex;align-items:center!important;gap:8px;min-width:0;
+}
+.pr-multimedia .pr-composer-row .pr-attachment-tools,
+.pr-multimedia .pr-composer-row .pr-input-wrap{
+ min-height:var(--pr-control);box-sizing:border-box;align-items:center!important;
+ border:0!important;box-shadow:inset 0 0 0 1px var(--border-line);
+}
+.pr-multimedia .pr-composer-row .pr-attachment-tools{
+ height:var(--pr-control);padding:0;gap:0;border-radius:calc(var(--pr-control) / 2);overflow:hidden;
+}
+.pr-multimedia .pr-composer-row .pr-input-wrap{
+ padding:0 0 0 13px;gap:0;border-radius:calc(var(--pr-control) / 2);
+}
+.pr-multimedia .pr-composer-row .pr-input-wrap:focus-within{box-shadow:inset 0 0 0 1px #65a8f0,0 0 0 3px #168af412}
+.pr-multimedia .pr-composer-row .pr-input-wrap textarea{
+ box-sizing:border-box;min-height:var(--pr-control)!important;padding:10px 2px!important;line-height:22px;align-self:center;
+}
+.pr-multimedia .pr-composer-row .pr-icon-btn,
+.pr-multimedia .pr-composer-row .pr-send.private-room-send{
+ width:var(--pr-control)!important;height:var(--pr-control)!important;min-width:var(--pr-control)!important;
+ flex:0 0 var(--pr-control)!important;display:inline-grid!important;place-items:center!important;
+ align-self:center!important;margin:0!important;padding:0!important;border-radius:50%!important;
+ box-sizing:border-box;
+}
+.pr-multimedia .pr-composer-row .pr-icon-btn svg,
+.pr-multimedia .pr-composer-row .pr-send svg{
+ width:var(--pr-glyph)!important;height:var(--pr-glyph)!important;flex:none;display:block;stroke-width:1.8;
+}
+.pr-multimedia .pr-composer-row .pr-attachment-tools .pr-icon-btn,
+.pr-multimedia .pr-composer-row .pr-input-wrap .pr-icon-btn{border-color:transparent}
+@media(max-width:900px){.pr-multimedia .pr-composer-row{--pr-control:36px;--pr-glyph:18px;gap:5px}.pr-multimedia .pr-composer-row .pr-input-wrap textarea{padding:7px 1px!important}}
