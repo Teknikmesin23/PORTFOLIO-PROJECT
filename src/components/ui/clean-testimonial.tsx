@@ -698,6 +698,7 @@ export function CleanTestimonial({
                 type="button"
                 aria-label={`${authorLabel} (${idx + 1}/${threads.length})`}
                 aria-current={isSelected ? "true" : undefined}
+                data-avatar-role={thread.root.isDeleted ? "visitor" : thread.root.isAdmin ? "admin" : thread.root.isModerator ? "moderator" : "visitor"}
                 onClick={() => selectIndex(idx, undefined, true)}
                 className={`relative h-10 w-10 shrink-0 rounded-full p-0.5 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   pos > 0 ? "sm:-ml-1.5" : ""

@@ -263,30 +263,36 @@
  .ea-public-comment-card:not([data-testid^="comment-reply-"]){padding:8px 2px 12px}
 }
 
-/* Clean avatar selector: equal circular hit areas, a single selected ring and no overlap. */
+/* Compact overlapping avatar selector. Each role retains its own ring color. */
 .ea-public-comments-wrap>div:first-child{padding:4px 4px 11px!important;gap:12px}
-.ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]{gap:8px!important;padding:2px;align-items:center;min-width:0;overflow:visible}
-.ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button{
+.ea-public-avatar-strip{gap:0!important;padding:4px 4px 4px 2px;align-items:center;min-width:0;overflow:visible;isolation:isolate}
+.ea-public-avatar-strip>button{
+ --avatar-ring:#a9a39b;--avatar-halo:#a9a39b30;
  display:grid;place-items:center;width:40px!important;height:40px!important;flex:0 0 40px;
- margin:0!important;padding:3px!important;border:1px solid var(--border-line)!important;
- border-radius:50%!important;box-shadow:none!important;transform:none!important;
- background:var(--bg-surface)!important;opacity:1;transition:border-color .18s,box-shadow .18s;
+ margin:0!important;padding:3px!important;border:1.5px solid var(--avatar-ring)!important;
+ border-radius:50%!important;box-shadow:0 0 0 2px var(--bg-surface)!important;transform:none!important;
+ background:var(--bg-surface)!important;opacity:1!important;z-index:1;
+ transition:border-color .18s,box-shadow .18s;
 }
-.ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button[aria-current="true"]{
- border-color:#168af4!important;box-shadow:0 0 0 2px #168af420!important;
+.ea-public-avatar-strip>button+button{margin-inline-start:-10px!important}
+.ea-public-avatar-strip>button[data-avatar-role="admin"]{--avatar-ring:#168af4;--avatar-halo:#168af430}
+.ea-public-avatar-strip>button[data-avatar-role="moderator"]{--avatar-ring:#dc2626;--avatar-halo:#dc262630}
+.ea-public-avatar-strip>button[aria-current="true"]{
+ z-index:3;border-color:var(--avatar-ring)!important;box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--avatar-halo)!important;
 }
-.ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button:hover{border-color:#168af4!important}
-.ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button:focus-visible{outline:2px solid #168af4;outline-offset:2px}
-.ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button>span[data-testid="admin-verified-avatar"]{
+.ea-public-avatar-strip>button:hover,.ea-public-avatar-strip>button:focus-visible{
+ z-index:4;border-color:var(--avatar-ring)!important;box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--avatar-halo)!important;
+}
+.ea-public-avatar-strip>button:focus-visible{outline:2px solid var(--avatar-ring);outline-offset:3px}
+.ea-public-avatar-strip>button>span[data-testid="admin-verified-avatar"]{
  width:100%;height:100%;padding:0!important;background:var(--bg-surface)!important;box-shadow:none!important;
 }
-.ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button>span[data-testid="admin-verified-avatar"]>span>span{
- box-shadow:none!important;
-}
-.ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button .ea-moderator-avatar{box-shadow:none!important}
+.ea-public-avatar-strip>button>span[data-testid="admin-verified-avatar"]>span>span{box-shadow:none!important}
+.ea-public-avatar-strip>button .ea-moderator-avatar{box-shadow:none!important}
+.ea-public-avatar-strip>[data-testid="avatar-strip-overflow"]{margin-inline-start:7px}
 @media(max-width:640px){
- .ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]{gap:6px!important}
- .ea-public-comments-wrap>div:first-child>div[data-no-swipe="true"]>button{width:36px!important;height:36px!important;flex-basis:36px}
+ .ea-public-avatar-strip>button{width:36px!important;height:36px!important;flex-basis:36px}
+ .ea-public-avatar-strip>button+button{margin-inline-start:-9px!important}
 }
 
 /* All rendered replies share one straight left edge; target attribution still links to the parent. */
@@ -375,14 +381,24 @@
 .ea-reply-viewport[data-maxed="true"]:focus-visible{outline:2px solid #168af4;outline-offset:3px;border-radius:12px}
 @media(max-width:640px){.ea-reply-viewport[data-maxed="true"]{max-height:min(var(--ea-reply-window-height,390px),460px)}}
 
-/* A vertical line identifies direct replies to the main comment only. */
+/* Only direct replies have a rail, centered with the avatar on every screen. */
+.ea-public-replies [data-testid^="comment-replies-group"]{gap:8px}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{
+ --reply-avatar-size:32px;--reply-avatar-inset:12px;--reply-row-top:8px;
+}
+.ea-public-replies .ea-public-comment-card .ea-public-identity{align-items:flex-start}
 .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="false"]::before,
-.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="false"]::after{
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card::after{
  display:none!important;content:none!important;
 }
 .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="true"]::before{
- display:block!important;content:""!important;position:absolute;inset-inline-start:28px;
- top:45px;bottom:3px;width:1px;height:auto;border:0!important;border-radius:0;
- background:color-mix(in srgb,var(--border-line) 82%,var(--text-muted));opacity:.68;pointer-events:none;transform:none;
+ display:block!important;content:""!important;position:absolute;
+ inset-inline-start:calc(var(--reply-avatar-inset) + var(--reply-avatar-size) / 2 - .5px);
+ top:calc(var(--reply-row-top) + var(--reply-avatar-size) + 5px);
+ bottom:10px;width:1px;height:auto;border:0!important;border-radius:1px;
+ background:color-mix(in srgb,var(--border-line) 75%,var(--text-muted));opacity:.64;pointer-events:none;transform:none;
 }
-@media(max-width:640px){.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card[data-reply-direct="true"]::before{inset-inline-start:24px;top:43px;bottom:3px}}
+@media(max-width:640px){
+ .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{--reply-avatar-inset:8px;--reply-row-top:7px;}
+ .ea-public-replies .ea-public-comment-card>.ea-public-body,.ea-public-replies .ea-public-comment-card>.ea-public-actions{margin-inline-start:41px}
+}
