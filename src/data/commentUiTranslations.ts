@@ -744,8 +744,8 @@ const rows = {
     "독서 및 노트 보관함",
     "Архив чтения и заметок"
   ],
- "words":["words","kata","词","語","단어","слов"],
- "wordLimitError":["Maximum {n} words per comment or reply.","Maksimal {n} kata per komentar atau balasan.","每条评论或回复最多{n}词。","コメントまたは返信は{n}語までです。","댓글 또는 답글은 최대 {n}단어입니다.","Максимум {n} слов на комментарий или ответ."]
+ "characters":["characters","karakter","字符","文字","자","символов"],
+ "characterLimitError":["Maximum {n} characters per comment or reply.","Maksimal {n} karakter per komentar atau balasan.","每条评论或回复最多{n}个字符。","コメントまたは返信は{n}文字までです。","댓글 또는 답글은 최대 {n}자입니다.","Максимум {n} символов на комментарий или ответ."]
 } as const;
 type Key=keyof typeof rows;
 const supported = ['en','id','zh','ja','ko','ru'] as const;
@@ -753,7 +753,7 @@ export function getCommentUi(locale: string) {
   const lang=(locale||'en').split('-')[0];
   const index=Math.max(0,supported.indexOf(lang as typeof supported[number]));
   const t=(key:Key):string=>rows[key][index];
-  const count=(key:'publicThreads'|'newMessages'|'newCount'|'replyCount'|'viewReplies'|'viewMore'|'wordLimitError',n:number):string=>{
+  const count=(key:'publicThreads'|'newMessages'|'newCount'|'replyCount'|'viewReplies'|'viewMore'|'characterLimitError',n:number):string=>{
     const value=new Intl.NumberFormat(locale||'en').format(n);
     if(index===0&&n===1){
       if(key==='replyCount')return value+' reply';

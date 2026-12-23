@@ -49,10 +49,10 @@ import {
   ADMIN_AVATAR_URL,
   ADMIN_DISPLAY_NAME,
   COMMENT_MAX_LENGTH,
-  COMMENT_MAX_WORDS,
-  STAFF_COMMENT_MAX_WORDS,
-  countCommentWords,
-  limitCommentWords,
+  COMMENT_MAX_CHARACTERS,
+  STAFF_COMMENT_MAX_CHARACTERS,
+  countCommentCharacters,
+  limitCommentCharacters,
   REACTION_KEYS,
   applyReactionDelta,
   buildCommentThreads,
@@ -115,7 +115,7 @@ export default function CommentsSection({
 }: CommentsSectionProps) {
   const { language } = useLocale();
   const ui=getCommentUi(language);
-  const wordLimit=isAdminVerified?STAFF_COMMENT_MAX_WORDS:COMMENT_MAX_WORDS;
+  const characterLimit=isAdminVerified?STAFF_COMMENT_MAX_CHARACTERS:COMMENT_MAX_CHARACTERS;
   const copy = useMemo(() => getCommentsLocalePack(language), [language]);
   const localeTag = SITE_LOCALES[language] ?? 'en-US';
   const configured = isSupabaseConfigured();
@@ -345,7 +345,7 @@ export default function CommentsSection({
       return;
     }
 
-    const limited=limitCommentWords(result.value,message,wordLimit);
+    const limited=limitCommentCharacters(result.value,message,characterLimit);
     setMessage(limited);
     if (formErrors.message) {
       setFormErrors((prev) => ({ ...prev, message: undefined }));
@@ -412,7 +412,7 @@ export default function CommentsSection({
     setSubmitSuccess(false);
 
     const effectiveName = isAdminVerified ? ADMIN_DISPLAY_NAME : authorName;
-    const validation = validateCommentInput(effectiveName, message, COMMENT_MAX_LENGTH,wordLimit);
+    const validation = validateCommentInput(effectiveName, message, COMMENT_MAX_LENGTH,characterLimit);
     setFormErrors(validation);
     if (Object.keys(validation).length > 0) {
       return;
@@ -486,7 +486,7 @@ export default function CommentsSection({
     }
 
     const effectiveReplyName = isAdminVerified ? ADMIN_DISPLAY_NAME : replyAuthor;
-    if(countCommentWords(replyMessage)>wordLimit){setReplyError(ui.count('wordLimitError',wordLimit));return false;}
+    if(countCommentCharacters(replyMessage)>characterLimit){setReplyError(ui.count('characterLimitError',characterLimit));return false;}
 
     setReplyError(null);
     setIsSubmittingReply(true);
@@ -714,10 +714,10 @@ export default function CommentsSection({
     confirmDeleteId={confirmDeleteId} deletingId={deletingId} onDeleteRequest={item=>{setDeleteError(null);setConfirmDeleteId(item.id);}} onDeleteCancel={()=>setConfirmDeleteId(null)} onDeleteConfirm={item=>void handleConfirmDelete(item)}
     onReply={item=>{setReplyError(null);setReplyTarget(prev=>prev?.id===item.id?null:item);}} replyId={replyTarget?.id||null}
     replyTarget={replyTarget} replySubmitting={isSubmittingReply} replyError={replyError} onReplyCancel={()=>{setReplyTarget(null);setReplyError(null);}} onReplySubmit={(target,body)=>handleReplySubmit(target,ADMIN_DISPLAY_NAME,body)}
-    editing={isEditingOwner} editError={editError} onEdit={async(item,body)=>{if(!isAdminVerified||!item.isAdmin||item.isDeleted||isEditingOwner)return false;if(countCommentWords(body)>STAFF_COMMENT_MAX_WORDS){setEditError(ui.count('wordLimitError',wordLimit));return false;}setEditError(null);setIsEditingOwner(true);try{const result=await adminEditOwnCommentRemote(item.id,body);updateClockOffsetFromServer(result.serverNow);setComments(prev=>upsertCommentSorted(prev,result.comment));onAdminChange?.();return true;}catch{setEditError(copy.adminErrorActionFailed);return false;}finally{setIsEditingOwner(false);}}}
+    editing={isEditingOwner} editError={editError} onEdit={async(item,body)=>{if(!isAdminVerified||!item.isAdmin||item.isDeleted||isEditingOwner)return false;if(countCommentCharacters(body)>STAFF_COMMENT_MAX_CHARACTERS){setEditError(ui.count('characterLimitError',characterLimit));return false;}setEditError(null);setIsEditingOwner(true);try{const result=await adminEditOwnCommentRemote(item.id,body);updateClockOffsetFromServer(result.serverNow);setComments(prev=>upsertCommentSorted(prev,result.comment));onAdminChange?.();return true;}catch{setEditError(copy.adminErrorActionFailed);return false;}finally{setIsEditingOwner(false);}}}
 
     message={message} onMessage={v=>{setMessage(v);if(formErrors.message)setFormErrors(prev=>({...prev,message:undefined}));}} onSubmit={handleSubmit} submitting={isSubmitting}
-    submitError={submitError||(formErrors.message?(formErrors.message==='too_many_words'?ui.count('wordLimitError',wordLimit):formErrors.message==='too_long'?copy.errorMessageTooLong:copy.errorMessageRequired):null)} submitSuccess={submitSuccess} activeThreadId={activeThreadId}
+    submitError={submitError||(formErrors.message?(formErrors.message==='too_many_characters'?ui.count('characterLimitError',characterLimit):formErrors.message==='too_long'?copy.errorMessageTooLong:copy.errorMessageRequired):null)} submitSuccess={submitSuccess} activeThreadId={activeThreadId}
     renderReactions={renderReactionsForComment}
   /></Suspense>;
 
@@ -971,7 +971,7 @@ export default function CommentsSection({
                       onKeyUp={syncSelection}
                       onClick={syncSelection}
                       onChange={(e) => {
-                        const value=(e.nativeEvent as InputEvent).isComposing?e.target.value:limitCommentWords(e.target.value,message,wordLimit);
+                        const value=(e.nativeEvent as InputEvent).isComposing?e.target.value:limitCommentCharacters(e.target.value,message,characterLimit);
                         setMessage(value);
                         selectionRef.current = {
                           start: Math.min(e.target.selectionStart ?? value.length,value.length),
@@ -981,7 +981,7 @@ export default function CommentsSection({
                           setFormErrors((prev) => ({ ...prev, message: undefined }));
                         }
                       }}
-                      onCompositionEnd={e=>setMessage(limitCommentWords(e.currentTarget.value,'',wordLimit))}
+                      onCompositionEnd={e=>setMessage(limitCommentCharacters(e.currentTarget.value,'',characterLimit))}
                       placeholder={copy.commentPlaceholder}
                       className="font-ea-sans w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-[15px] leading-[1.6] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:outline-none"
                     />
@@ -1028,19 +1028,19 @@ export default function CommentsSection({
                         <span
                           data-testid="comment-char-counter"
                           className={`font-ea-mono text-[11.5px] tabular-nums ${
-                            countCommentWords(message) >= wordLimit || message.length >= COMMENT_MAX_LENGTH
+                            countCommentCharacters(message) >= characterLimit || message.length >= COMMENT_MAX_LENGTH
                               ? 'font-semibold text-[var(--accent)]'
                               : 'text-[var(--text-muted)]'
                           }`}
                         >
-                          {countCommentWords(message)} / {wordLimit} {ui.t('words')}
+                          {countCommentCharacters(message)} / {characterLimit} {ui.t('characters')}
                         </span>
                       </div>
 
                       <button
                         type="submit"
                         data-testid="comment-submit-btn"
-                        disabled={isSubmitting || countCommentWords(message)>wordLimit}
+                        disabled={isSubmitting || countCommentCharacters(message)>characterLimit}
                         className="inline-flex h-9.5 items-center justify-center gap-2 rounded-full bg-[var(--text-ink)] px-5 text-[12.5px] font-semibold tracking-[0.01em] text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         {isSubmitting ? (
@@ -1060,8 +1060,8 @@ export default function CommentsSection({
 
                   {formErrors.message && (
                     <p role="alert" data-testid="comment-body-error" className="mt-1.5 text-[12px] font-medium text-[var(--accent)]">
-                      {countCommentWords(message)>wordLimit || formErrors.message==='too_many_words'
-                        ? ui.count('wordLimitError',wordLimit)
+                      {countCommentCharacters(message)>characterLimit || formErrors.message==='too_many_characters'
+                        ? ui.count('characterLimitError',characterLimit)
                         : formErrors.message === 'too_long'
                         ? copy.errorMessageTooLong
                         : copy.errorMessageRequired}

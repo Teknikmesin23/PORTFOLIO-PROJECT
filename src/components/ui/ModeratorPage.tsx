@@ -22,9 +22,9 @@ import { useLocale } from '@/src/context/PreferencesContext';
 import {
   buildCommentThreads,
   COMMENT_MAX_LENGTH,
-  STAFF_COMMENT_MAX_WORDS,
-  countCommentWords,
-  limitCommentWords,
+  STAFF_COMMENT_MAX_CHARACTERS,
+  countCommentCharacters,
+  limitCommentCharacters,
   getAuthorInitials,
   normalizeCommentRecord,
   normalizeReactions,
@@ -575,7 +575,7 @@ export default function ModeratorPage() {
   const handleReply = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = draft.trim();
-    if (!client || !wideEnough || !identity || !replyTarget || replyTarget.isDeleted || !message || message.length > COMMENT_MAX_LENGTH || countCommentWords(message)>STAFF_COMMENT_MAX_WORDS || locked.current) return;
+    if (!client || !wideEnough || !identity || !replyTarget || replyTarget.isDeleted || !message || message.length > COMMENT_MAX_LENGTH || countCommentCharacters(message)>STAFF_COMMENT_MAX_CHARACTERS || locked.current) return;
     locked.current = true;
     const version = ++sequence.current;
     setBusy(true);
@@ -620,7 +620,7 @@ export default function ModeratorPage() {
     const own=comment.isModerator===true&&ownedCommentIds.has(comment.id);
     if(comment.isModerator===true&&!own||action==='edit'&&!own||action==='pin'&&comment.parentId)return;
     const newMessage=editDraft.trim();
-    if(action==='edit'&&(!newMessage||newMessage.length>COMMENT_MAX_LENGTH||countCommentWords(newMessage)>STAFF_COMMENT_MAX_WORDS))return;
+    if(action==='edit'&&(!newMessage||newMessage.length>COMMENT_MAX_LENGTH||countCommentCharacters(newMessage)>STAFF_COMMENT_MAX_CHARACTERS))return;
     locked.current=true;const version=++sequence.current;setBusy(true);setModerationStatus(null);setActionMenu(null);
     try{
       const {error}=await client.rpc('moderator_manage_comment',{p_comment_id:comment.id,p_action:action,p_message:action==='edit'?newMessage:null,p_pinned:action==='pin'?!comment.isPinned:null});
@@ -658,7 +658,7 @@ export default function ModeratorPage() {
     const result=insertEmojiAtCursor(draft,emoji,el?.selectionStart??draft.length,el?.selectionEnd??draft.length,COMMENT_MAX_LENGTH);
     setEmojiOpen(false);
     if(result.truncated){setModerationStatus({kind:'error',text:reactionCopy.errorMessageTooLong});return;}
-    const limited=limitCommentWords(result.value,draft,STAFF_COMMENT_MAX_WORDS);
+    const limited=limitCommentCharacters(result.value,draft,STAFF_COMMENT_MAX_CHARACTERS);
     setDraft(limited);
     window.requestAnimationFrame(()=>{const input=replyInputRef.current;if(input){input.focus();const caret=Math.min(result.caretPos,limited.length);input.setSelectionRange(caret,caret);}});
   };
@@ -697,7 +697,7 @@ export default function ModeratorPage() {
             <span className="ea-status-line"><time dateTime={comment.createdAt} className="ms-message-time">{formatDate(comment.createdAt)}</time></span>
           </div>
           {comment.replyToAuthor && !comment.isDeleted && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{copy.replyTo} {comment.replyToAuthor}</p>}
-          {editTarget===comment.id&&isOwnModeratorComment?<div className="ms-message-edit"><textarea aria-label={manageCopy[1]} rows={3} maxLength={COMMENT_MAX_LENGTH} value={editDraft} onChange={e=>setEditDraft((e.nativeEvent as InputEvent).isComposing?e.target.value:limitCommentWords(e.target.value,editDraft,STAFF_COMMENT_MAX_WORDS))} onCompositionEnd={e=>setEditDraft(limitCommentWords(e.currentTarget.value,'',STAFF_COMMENT_MAX_WORDS))} className="moderator-studio-input"/><div><button type="button" className="moderator-studio-chip" onClick={()=>{setEditTarget(null);setEditDraft('');}}>{manageCopy[6]}</button><button type="button" disabled={busy||!editDraft.trim()||countCommentWords(editDraft)>STAFF_COMMENT_MAX_WORDS} className="moderator-studio-primary" onClick={()=>void handleManage(comment,'edit')}>{manageCopy[7]}</button></div></div>:<p className="ms-chat-bubble mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>}
+          {editTarget===comment.id&&isOwnModeratorComment?<div className="ms-message-edit"><textarea aria-label={manageCopy[1]} rows={3} maxLength={COMMENT_MAX_LENGTH} value={editDraft} onChange={e=>setEditDraft((e.nativeEvent as InputEvent).isComposing?e.target.value:limitCommentCharacters(e.target.value,editDraft,STAFF_COMMENT_MAX_CHARACTERS))} onCompositionEnd={e=>setEditDraft(limitCommentCharacters(e.currentTarget.value,'',STAFF_COMMENT_MAX_CHARACTERS))} className="moderator-studio-input"/><div><button type="button" className="moderator-studio-chip" onClick={()=>{setEditTarget(null);setEditDraft('');}}>{manageCopy[6]}</button><button type="button" disabled={busy||!editDraft.trim()||countCommentCharacters(editDraft)>STAFF_COMMENT_MAX_CHARACTERS} className="moderator-studio-primary" onClick={()=>void handleManage(comment,'edit')}>{manageCopy[7]}</button></div></div>:<p className="ms-chat-bubble mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{comment.isDeleted ? copy.deleted : comment.message}</p>}
           <div className="ms-message-actions">
           {!comment.isDeleted && !selected?.root.isDeleted && (
             <button type="button" disabled={busy} aria-pressed={replyTarget?.id === comment.id} onClick={() => selectReply(comment)} className="ms-reply-action" title={copy.reply} aria-label={copy.reply+' '+comment.authorName}><Reply size={15} aria-hidden="true" /></button>
@@ -826,10 +826,10 @@ export default function ModeratorPage() {
                           <form onSubmit={handleReply} className="moderator-studio-composer">
                             <label className="ms-reply-label" htmlFor="moderator-reply-input">{copy.replyTo} <strong>{replyTarget.authorName}</strong></label>
                             <div className="ms-composer-row">
-                              <textarea ref={replyInputRef} id="moderator-reply-input" value={draft} onChange={(event)=>setDraft((event.nativeEvent as InputEvent).isComposing?event.target.value:limitCommentWords(event.target.value,draft,STAFF_COMMENT_MAX_WORDS))} onCompositionEnd={event=>setDraft(limitCommentWords(event.currentTarget.value,'',STAFF_COMMENT_MAX_WORDS))} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={1} disabled={busy} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.keyCode!==229){event.preventDefault();if(draft.trim()&&!busy)event.currentTarget.form?.requestSubmit();}}} className="ms-reply-input"/>
-                              <span className="ms-draft-count">{countCommentWords(draft)} / {STAFF_COMMENT_MAX_WORDS}</span>
+                              <textarea ref={replyInputRef} id="moderator-reply-input" value={draft} onChange={(event)=>setDraft((event.nativeEvent as InputEvent).isComposing?event.target.value:limitCommentCharacters(event.target.value,draft,STAFF_COMMENT_MAX_CHARACTERS))} onCompositionEnd={event=>setDraft(limitCommentCharacters(event.currentTarget.value,'',STAFF_COMMENT_MAX_CHARACTERS))} placeholder={copy.comment} maxLength={COMMENT_MAX_LENGTH} rows={1} disabled={busy} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.keyCode!==229){event.preventDefault();if(draft.trim()&&!busy)event.currentTarget.form?.requestSubmit();}}} className="ms-reply-input"/>
+                              <span className="ms-draft-count">{countCommentCharacters(draft)} / {STAFF_COMMENT_MAX_CHARACTERS}</span>
                               <Popover.Root open={emojiOpen} onOpenChange={v=>{setEmojiOpen(v);if(v)setActionMenu(null);}}><Popover.Trigger asChild><button type="button" disabled={busy} className="ms-emoji-trigger" title={ui.t('emoji')} aria-label={ui.t('emoji')}><Smile size={18}/></button></Popover.Trigger><Popover.Portal container={fullScreen?studioRoot.current??undefined:undefined}><Popover.Content className="pc-emoji-popover" side="top" align="end" sideOffset={10} collisionBoundary={conversationRef.current??undefined} collisionPadding={12} avoidCollisions sticky="always"><Suspense fallback={<Loader2 size={16} className="animate-spin"/>}><EmojiPicker onSelectEmoji={addEmoji} searchPlaceholder={reactionCopy.emojiSearchPlaceholder} height={320} themeOverride={studioTheme}/></Suspense></Popover.Content></Popover.Portal></Popover.Root>
-                              <button type="submit" disabled={busy||!draft.trim()||countCommentWords(draft)>STAFF_COMMENT_MAX_WORDS} className="ms-send" aria-label={copy.send} title={copy.send}>{busy?<Loader2 size={17} className="animate-spin"/>:<ArrowUp size={18} aria-hidden="true"/>}</button>
+                              <button type="submit" disabled={busy||!draft.trim()||countCommentCharacters(draft)>STAFF_COMMENT_MAX_CHARACTERS} className="ms-send" aria-label={copy.send} title={copy.send}>{busy?<Loader2 size={17} className="animate-spin"/>:<ArrowUp size={18} aria-hidden="true"/>}</button>
                             </div>
                           </form>
                         ) : <p className="moderator-studio-composer text-sm text-[var(--text-muted)]">{copy.noTarget}</p>}
