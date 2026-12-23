@@ -39,3 +39,27 @@
 .ea-public-actions button.ea-public-reply-icon svg{width:16px;height:16px;color:currentColor}
 .ea-public-actions button.ea-public-reply-icon:hover{color:var(--accent)}
 .ea-public-actions button.ea-public-reply-icon:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Threaded replies sit inside a clear, compact branch instead of another root card. */
+.ea-public-replies [data-testid^="comment-replies-group"]{
+ --reply-inset:42px;--reply-rail:color-mix(in srgb,var(--text-muted) 52%,var(--border-line));
+ position:relative;padding-inline-start:var(--reply-inset);
+}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{position:relative}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card::before{
+ content:"";pointer-events:none;position:absolute;inset-inline-start:calc(-1 * var(--reply-inset) + 14px);
+ top:-13px;width:22px;height:41px;box-sizing:border-box;border:0;
+ border-inline-start:1.5px solid var(--reply-rail);border-bottom:1.5px solid var(--reply-rail);
+ border-end-start-radius:11px;
+}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card::after{
+ content:"";pointer-events:none;position:absolute;inset-inline-start:-13px;top:24px;width:7px;height:7px;
+ border-top:1.5px solid var(--reply-rail);border-inline-end:1.5px solid var(--reply-rail);transform:rotate(45deg);
+}
+@media(max-width:640px){
+ .ea-public-replies [data-testid^="comment-replies-group"]{--reply-inset:24px;gap:10px}
+ .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card::before{
+  inset-inline-start:-19px;width:14px;height:35px;top:-11px;border-end-start-radius:8px;
+ }
+ .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card::after{inset-inline-start:-11px;top:20px;width:6px;height:6px}
+}
