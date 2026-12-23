@@ -362,40 +362,51 @@ export async function getValidSpotifySdkToken(clientId: string): Promise<string 
   return result.token;
 }
 
+// Only load the official SDK when a connected listener requires it. Share in-flight loads;
+// remove an unsuccessful script so a network/CSP interruption can be retried without a reload.
+let sdkLoadPromise: Promise<boolean> | null = null;
+
 export function loadSpotifyWebPlaybackSdk(): Promise<boolean> {
   if (typeof window === 'undefined') return Promise.resolve(false);
   if (window.Spotify?.Player) return Promise.resolve(true);
+  if (sdkLoadPromise) return sdkLoadPromise;
 
-  return new Promise((resolve) => {
+  sdkLoadPromise = new Promise<boolean>((resolve) => {
     let settled = false;
-    const finish = (ok: boolean) => {
-      if (settled) return;
-      settled = true;
-      resolve(ok);
-    };
-
-    const timer = window.setTimeout(() => finish(false), 10_000);
-    const prevReady = window.onSpotifyWebPlaybackSDKReady;
-    window.onSpotifyWebPlaybackSDKReady = () => {
-      if (typeof prevReady === 'function') prevReady();
-      window.clearTimeout(timer);
-      finish(Boolean(window.Spotify?.Player));
-    };
-
+    const previousReady = window.onSpotifyWebPlaybackSDKReady;
     const existing = document.querySelector<HTMLScriptElement>(
       `script[src="${SPOTIFY_WEB_PLAYBACK_SDK_URL}"]`
     );
+    const script = existing ?? document.createElement('script');
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      script.removeEventListener('error', onError);
+      script.removeEventListener('load', onLoad);
+      if (window.onSpotifyWebPlaybackSDKReady === onReady) {
+        window.onSpotifyWebPlaybackSDKReady = previousReady;
+      }
+      if (!ok) script.remove();
+      resolve(ok);
+    };
+    const onError = () => finish(false);
+    const onLoad = () => { if (window.Spotify?.Player) finish(true); };
+    const onReady = () => {
+      try { previousReady?.(); } finally { finish(Boolean(window.Spotify?.Player)); }
+    };
+    const timer = window.setTimeout(() => finish(false), 15_000);
+    window.onSpotifyWebPlaybackSDKReady = onReady;
+    script.addEventListener('error', onError);
+    script.addEventListener('load', onLoad);
     if (!existing) {
-      const script = document.createElement('script');
       script.src = SPOTIFY_WEB_PLAYBACK_SDK_URL;
       script.async = true;
-      script.onerror = () => {
-        window.clearTimeout(timer);
-        finish(false);
-      };
       document.head.appendChild(script);
     }
-  });
+  }).finally(() => { sdkLoadPromise = null; });
+
+  return sdkLoadPromise;
 }
 
 export async function startSdkPlaybackOnDevice(params: {
