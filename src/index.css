@@ -333,13 +333,13 @@ body {
 .ea-admin-shimmer-text {
   background-image: linear-gradient(
     110deg,
-    var(--text-ink) 0%,
-    var(--text-ink) 36%,
-    #ff5a2f 46%,
-    #eab308 50%,
-    #ff7a45 54%,
-    var(--text-ink) 64%,
-    var(--text-ink) 100%
+    var(--ea-profile-text,var(--text-ink)) 0%,
+    var(--ea-profile-text,var(--text-ink)) 36%,
+    #d90b22 46%,
+    #ff3546 50%,
+    #e91b31 54%,
+    var(--ea-profile-text,var(--text-ink)) 64%,
+    var(--ea-profile-text,var(--text-ink)) 100%
   );
   background-size: 260% 100%;
   background-position: 180% 50%;
@@ -354,13 +354,13 @@ body {
 .dark .ea-admin-shimmer-text {
   background-image: linear-gradient(
     110deg,
-    var(--text-ink) 0%,
-    var(--text-ink) 36%,
-    #ff7a52 46%,
-    #fde047 50%,
-    #fb923c 54%,
-    var(--text-ink) 64%,
-    var(--text-ink) 100%
+    var(--ea-profile-text,var(--text-ink)) 0%,
+    var(--ea-profile-text,var(--text-ink)) 36%,
+    #ff6472 46%,
+    #ff989e 50%,
+    #ff4b61 54%,
+    var(--ea-profile-text,var(--text-ink)) 64%,
+    var(--ea-profile-text,var(--text-ink)) 100%
   );
 }
 
@@ -375,8 +375,8 @@ body {
   .ea-admin-shimmer-text {
     animation: none;
     background-image: none;
-    color: var(--text-ink);
-    -webkit-text-fill-color: var(--text-ink);
+    color: var(--ea-profile-text,var(--text-ink));
+    -webkit-text-fill-color: var(--ea-profile-text,var(--text-ink));
   }
 }
 
@@ -1162,3 +1162,15 @@ textarea[data-ea-chat-placeholder="fade"]{--ea-chat-placeholder-alpha:0!importan
 textarea[data-testid="reply-body-input"]{height:68px;box-sizing:border-box;line-height:24px}
 textarea[data-testid="reply-body-input"]:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:22px!important}
 @media(max-width:540px){#visitor-comment-body:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:38px!important}textarea[data-testid="reply-body-input"]:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:10px!important}}
+
+/* Shared profile identity colors, independent of page and message styles. */
+:root{--ea-profile-text:#171717;--ea-profile-admin:#168af4;--ea-profile-moderator:#ef2435}
+.dark,[data-theme="dark"]{--ea-profile-text:#f4f4f5}
+.ea-admin-avatar,.pa-shell .pc-mail .pc-owner .pc-avatar.ea-admin-avatar,.pa-shell .pc-mail .pc-owner-thread .pc-avatar.ea-admin-avatar,.pa-shell .pc-avatar.ea-admin-avatar,.pa-shell .pc-avatar.ea-admin-avatar:has(img){
+ border:1.5px solid var(--ea-profile-admin)!important;background:var(--bg-surface)!important;
+ box-shadow:0 0 0 1px #168af42b,0 1px 8px -4px #168af47a!important;
+}
+.ea-public-avatar-strip>button .ea-admin-avatar,.ea-public-avatar-strip>button .ea-moderator-avatar{
+ border:0!important;box-shadow:none!important;
+}
+.pa-shell .pa-dashboard-avatar{border:1.5px solid var(--ea-profile-admin)!important}

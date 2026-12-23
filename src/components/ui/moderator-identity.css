@@ -1,12 +1,12 @@
 /* Same exact sweep, timing and easing as the admin, with a distinct blue highlight. */
 .ea-moderator-name,.moderator-studio .ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong{
- color:var(--text-ink)!important;background-image:linear-gradient(110deg,var(--text-ink) 0%,var(--text-ink) 36%,#2563eb 46%,#38bdf8 50%,#4f46e5 54%,var(--text-ink) 64%,var(--text-ink) 100%)!important;background-size:260% 100%!important;background-position:180% 50%;background-repeat:repeat-x!important;background-color:var(--text-ink)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;font-weight:700;animation:ea-admin-shimmer 7s ease-in-out infinite!important
+ color:var(--ea-profile-text,var(--text-ink))!important;background-image:linear-gradient(110deg,var(--ea-profile-text,var(--text-ink)) 0%,var(--ea-profile-text,var(--text-ink)) 36%,#075acd 46%,#168af4 50%,#0964e9 54%,var(--ea-profile-text,var(--text-ink)) 64%,var(--ea-profile-text,var(--text-ink)) 100%)!important;background-size:260% 100%!important;background-position:180% 50%;background-repeat:repeat-x!important;background-color:var(--ea-profile-text,var(--text-ink))!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;font-weight:700;animation:ea-admin-shimmer 7s ease-in-out infinite!important
 }
 .dark .ea-moderator-name,[data-theme="dark"] .ea-moderator-name,.dark .moderator-studio .ms-moderator-name,[data-theme="dark"] .moderator-studio .ms-moderator-name,.dark .studio-account-name>span,[data-theme="dark"] .studio-account-name>span,.dark .pr-message.role-moderator .private-room-author strong,[data-theme="dark"] .pr-message.role-moderator .private-room-author strong{
- background-image:linear-gradient(110deg,var(--text-ink) 0%,var(--text-ink) 36%,#60a5fa 46%,#bae6fd 50%,#818cf8 54%,var(--text-ink) 64%,var(--text-ink) 100%)!important
+ background-image:linear-gradient(110deg,var(--ea-profile-text,var(--text-ink)) 0%,var(--ea-profile-text,var(--text-ink)) 36%,#60a5fa 46%,#8dd7ff 50%,#3b82f6 54%,var(--ea-profile-text,var(--text-ink)) 64%,var(--ea-profile-text,var(--text-ink)) 100%)!important
 }
-@media(prefers-reduced-motion:reduce){.ea-moderator-name,.moderator-studio .ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong{animation:none!important;background-image:none!important;background-color:transparent!important;-webkit-text-fill-color:currentColor!important;color:var(--text-ink)!important}}
-.ea-moderator-avatar,.pa-shell .pc-avatar.ea-moderator-avatar,.moderator-studio .moderator-studio-avatar.ea-moderator-avatar{border:1.5px solid #dc2626!important;box-shadow:0 0 0 1px #dc262630,0 1px 8px -3px #dc262666!important;border-radius:50%!important;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.ea-moderator-name,.moderator-studio .ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong{animation:none!important;background-image:none!important;background-color:transparent!important;-webkit-text-fill-color:currentColor!important;color:var(--ea-profile-text,var(--text-ink))!important}}
+.ea-moderator-avatar,.pa-shell .pc-avatar.ea-moderator-avatar,.moderator-studio .moderator-studio-avatar.ea-moderator-avatar{border:1.5px solid var(--ea-profile-moderator)!important;box-shadow:0 0 0 1px #dc262630,0 1px 8px -3px #dc262666!important;border-radius:50%!important;overflow:hidden}
 .ea-moderator-avatar img,.pa-shell .pc-avatar.ea-moderator-avatar img,.moderator-studio .moderator-studio-avatar.ea-moderator-avatar img{width:100%;height:100%;object-fit:cover!important;padding:0!important;border-radius:50%}
 .ea-identity-line{display:flex!important;align-items:center;gap:3px;flex-wrap:wrap}
 .ea-status-line,.pa-shell .pc-comment-identity>.ea-status-line{display:flex!important;align-items:center;gap:7px;flex-wrap:wrap;margin-top:4px;line-height:1.2}
@@ -18,7 +18,7 @@
 .pc-verified-check[aria-label="Verified moderator"] svg,.ms-exact-verified[aria-label="Verified moderator"] svg{fill:#dc2626!important;stroke:#fff!important;filter:drop-shadow(0 1px 2px #dc26264a)!important}
 .moderator-studio .pa-verified,.moderator-studio .moderator-studio-badge{color:#b91c1c!important;background:#dc262612!important;border-color:#dc262635!important}
 .dark .moderator-studio .pa-verified,.dark .moderator-studio .moderator-studio-badge{color:#fca5a5!important;background:#dc262620!important}
-.moderator-studio .moderator-studio-verified-avatar,.studio-account-active>div:first-child,.pr-message.role-moderator .pr-avatar{border-color:#dc2626!important;box-shadow:0 0 0 1px #dc262630!important}
+.moderator-studio .moderator-studio-verified-avatar,.studio-account-active>div:first-child,.pr-message.role-moderator .pr-avatar{border-color:var(--ea-profile-moderator)!important;box-shadow:0 0 0 1px #dc262630!important}
 
 /* Matching account verification pills; blue owner, red moderator. */
 .pa-header .pa-verified.ea-owner-verified,.moderator-studio .pa-header .pa-verified{
@@ -36,3 +36,15 @@
 .moderator-studio .pa-header .pa-verified .ms-exact-verified{margin:0!important;line-height:1}
 .pa-header .pa-verified svg{width:16px;height:16px;flex:none}
 @media(max-width:500px){.pa-header .pa-verified.ea-owner-verified{display:none}}
+
+/* Every moderator profile uses a red edge; private chat peers use explicit role data. */
+.moderator-studio .ms-moderator-avatar,.moderator-studio .ms-dashboard-avatar,.moderator-studio .moderator-studio-verified-avatar,.studio-account-active>div:first-child,.studio-avatar-editor .studio-avatar-preview,.pa-shell .pc-avatar.ea-moderator-avatar:has(img){
+ border:1.5px solid var(--ea-profile-moderator)!important;box-shadow:0 0 0 1px #ef243530,0 1px 8px -4px #ef243566!important;
+}
+.pr-header>.pr-avatar[data-avatar-role="owner"],.pr-message.role-owner .pr-avatar{
+ border:1.5px solid var(--ea-profile-admin)!important;box-shadow:0 0 0 1px #168af430!important;
+}
+.pr-header>.pr-avatar[data-avatar-role="moderator"],.pr-message.role-moderator .pr-avatar{
+ border:1.5px solid var(--ea-profile-moderator)!important;box-shadow:0 0 0 1px #ef243530!important;
+}
+.pr-header>.pr-avatar[data-avatar-role="owner"] img{object-fit:contain;padding:1px}

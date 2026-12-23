@@ -18,14 +18,14 @@ export function AdminAvatar({
   return (
     <span
       data-testid="admin-verified-avatar"
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-full p-[1.5px] bg-gradient-to-br from-[#ff4829] via-[#f59e0b] to-[#fb7185] shadow-[0_0_16px_-3px_rgba(255,72,41,0.45),0_0_10px_-4px_rgba(245,158,11,0.38)] ${sizeClass}`}
+      className={`ea-admin-avatar relative inline-flex shrink-0 items-center justify-center rounded-full p-[1.5px] ${sizeClass}`}
     >
       <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--bg-surface)] p-[1.5px]">
-        <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full ring-1 ring-[#f59e0b]/45 bg-[#faf8f4]">
+        <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#faf8f4]">
           {imgFailed ? (
             <span
               aria-hidden="true"
-              className="font-ea-display text-[11px] font-black tracking-tight text-[#c93318] select-none"
+              className="font-ea-display text-[11px] font-black tracking-tight text-[var(--text-ink)] select-none"
             >
               DZ
             </span>

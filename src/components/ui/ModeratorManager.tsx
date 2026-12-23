@@ -147,7 +147,7 @@ export default function ModeratorManager() {
         <div aria-busy={busy==='list'} className="divide-y divide-[var(--border-line)] rounded-xl border border-[var(--border-line)]">
           {busy==='list'?<p role="status" className="flex items-center gap-2 p-3 text-xs text-[var(--text-muted)]"><Loader2 size={14} className="animate-spin" aria-hidden="true"/>{t.loading}</p>:loaded&&moderators.length===0?<p className="p-3 text-xs text-[var(--text-muted)]">{t.empty}</p>:moderators.map(m=>(
             <div key={m.user_id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 p-3">
-              <div className="min-w-0"><p className="break-words text-sm font-semibold">{m.display_name}</p><p className="break-all text-xs text-[var(--text-muted)]">{visibleEmail(m.email)}</p></div>
+              <div className="min-w-0"><p className="ea-moderator-name break-words text-sm font-semibold">{m.display_name}</p><p className="break-all text-xs text-[var(--text-muted)]">{visibleEmail(m.email)}</p></div>
               <button type="button" disabled={Boolean(busy||pending)} onClick={()=>{setError(null);setNotice(null);setPending({type:'revoke',moderator:m});}} className={button+' text-red-600 dark:text-red-400'}><UserRoundX size={14} aria-hidden="true"/>{t.revoke}</button>
             </div>
           ))}
