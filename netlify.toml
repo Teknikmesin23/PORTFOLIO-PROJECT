@@ -17,7 +17,7 @@
     Strict-Transport-Security = "max-age=31536000"
     Cross-Origin-Opener-Policy = "same-origin-allow-popups"
     Permissions-Policy = "camera=(), microphone=(), payment=()"
-    Content-Security-Policy = "script-src 'self' https://sdk.scdn.co/spotify-player.js https://open.spotify.com/embed/iframe-api/v1 'sha256-lUQS8cbpHs+9Jqh/ZX/5gye8oOGz+kuPrU39JhvvxD4=' 'sha256-iQFFHd7r7pjRjY+ENjzqjOJuC5/8rw+NcbDBZfeeHcg='; worker-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "script-src 'self' https://sdk.scdn.co/spotify-player.js https://open.spotify.com/embed/iframe-api/v1 https://embed-cdn.spotifycdn.com/_next/static/ 'sha256-lUQS8cbpHs+9Jqh/ZX/5gye8oOGz+kuPrU39JhvvxD4=' 'sha256-iQFFHd7r7pjRjY+ENjzqjOJuC5/8rw+NcbDBZfeeHcg='; worker-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"
 
 [[headers]]
   for = "/llms.txt"
