@@ -601,9 +601,9 @@ export default function App() {
           placeholder: archive.footer.newsletterPlaceholder,
         }}
         status={{ label: t.footer.statusLabel, href: '#contact' }}
-        mark="DAFFA · ME"
-        timeZone="Asia/Jakarta"
-        timeLabel="WIB"
+        showCalendar
+        timeZone="device"
+        timeLabel=""
         socials={managed.entries('socials',[{id:'linkedin',icon:'linkedin' as const,label:'LinkedIn',href:profile.linkedinUrl,iconSrc:''},{id:'github',icon:'github' as const,label:'GitHub',href:profile.githubUrl,iconSrc:''},{id:'orcid',icon:'globe' as const,label:'ORCID',href:profile.orcidUrl,iconSrc:''}],v=>v.id).filter(v=>v.href).map(v=>({icon:v.icon==='linkedin'||v.icon==='github'?v.icon:'globe',label:v.label,href:v.href,iconSrc:v.iconSrc}))}
         columns={[
           {

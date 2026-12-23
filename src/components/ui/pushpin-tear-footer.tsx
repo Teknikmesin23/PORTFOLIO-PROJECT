@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { ADMIN_LONG_PRESS_MS, hasLongPressMoved } from "@/src/utils/adminTriggers"
+import { getFooterLocalTime } from "@/src/utils/footerLocalTime"
 
 /**
  * Pushpin Tear Footer — a site footer made as a torn poster. An electric-blue
@@ -211,7 +212,9 @@ export type PushpinTearFooterProps = {
   status?: { label: string; href?: string } | null
   /** Small mark left of the newsletter. */
   mark?: string
-  /** IANA zone for the live clock right of the newsletter. */
+  /** Display a live numeric calendar instead of the mark. */
+  showCalendar?: boolean
+  /** IANA zone or "device" for the visitor’s live local clock. */
   timeZone?: string
   timeLabel?: string
   columns?: FooterColumn[]
@@ -301,35 +304,40 @@ function KMark() {
   )
 }
 
-/** Live local time with a blinking colon; empty until mounted so SSR never mismatches. */
-function Clock({ zone, label }: { zone: string; label: string }) {
-  const [t, setT] = React.useState(["--", "--"])
+/** The two flanks share one clock and calendar, refreshed on the next minute boundary. */
+function FooterTimeFlanks({ zone, label, mark, showCalendar, style }: {
+  zone: string; label: string; mark?: string; showCalendar: boolean; style: React.CSSProperties
+}) {
+  const [value, setValue] = React.useState<ReturnType<typeof getFooterLocalTime> | null>(null)
   React.useEffect(() => {
-    let f: Intl.DateTimeFormat
-    try {
-      f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone })
-    } catch {
-      f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    }
+    let timer: number | undefined
     const tick = () => {
-      if (typeof document !== "undefined" && document.hidden) return
-      setT(f.format(new Date()).split(":"))
+      if (timer !== undefined) window.clearTimeout(timer)
+      if (document.hidden) return
+      const next = getFooterLocalTime(new Date(), zone, label)
+      setValue(prev => prev && prev.zone === next.zone && prev.label === next.label &&
+        prev.hour === next.hour && prev.minute === next.minute && prev.date === next.date ? prev : next)
+      timer = window.setTimeout(tick, 60000 - Date.now() % 60000 + 30)
     }
     tick()
-    const id = window.setInterval(tick, 10000)
     document.addEventListener("visibilitychange", tick)
+    window.addEventListener("focus", tick)
     return () => {
-      clearInterval(id)
+      if (timer !== undefined) window.clearTimeout(timer)
       document.removeEventListener("visibilitychange", tick)
+      window.removeEventListener("focus", tick)
     }
-  }, [zone])
-  return (
-    <span className="tpf-clock">
-      {label} {t[0]}
-      <i aria-hidden="true">:</i>
-      {t[1]}
-    </span>
-  )
+  }, [zone, label])
+  return <>
+    {(showCalendar || mark) && <span className="tpf-z tpf-flank tpf-h" style={{ ...style, left: "24%" }}>
+      {showCalendar ? <time className="tpf-clock" data-testid="footer-local-date" dateTime={value?.isoDate}>{value?.date ?? "--/--/----"}</time> : mark}
+    </span>}
+    {zone && <span className="tpf-z tpf-flank tpf-h" style={{ ...style, left: "76%" }} title={value?.zone}>
+      <time className="tpf-clock" data-testid="footer-local-time" dateTime={value ? value.hour + ":" + value.minute : undefined}>
+        {value?.label ?? (zone === "device" ? "" : label)} {value?.hour ?? "--"}<i>:</i>{value?.minute ?? "--"}
+      </time>
+    </span>}
+  </>
 }
 
 /** The pushpin: glossy domed cap, waisted neck, flange, steel needle. Shaded from `base`. */
@@ -525,7 +533,7 @@ const CSS =
   ".tpf-row{justify-self:start;gap:.22em}.tpf-row-gap{display:none}.tpf-ib{width:1.58em;height:1.58em;margin:-.12em}" +
   ".tpf-logo{position:static;left:auto;top:auto;transform:none;justify-self:center;display:grid;place-items:center;font-size:clamp(11.5px,3.5cqw,14px);line-height:1;min-width:0;text-align:center}" +
   ".tpf-logo>*{display:block;line-height:1}" +
-  ".tpf-mail-wrap{justify-self:end}.tpf-mail{font-size:13px;padding:.25em}.tpf-flank,.tpf-mail span{display:none}" +
+  ".tpf-mail-wrap{justify-self:end}.tpf-mail{font-size:13px;padding:.25em}.tpf-mail span{display:none}.tpf-flank{display:block;top:21%;font-size:12px;letter-spacing:.02em}" +
   ".tpf-news{top:12%;gap:8px;font-size:12.5px}.tpf-pill{width:min(84cqw,310px);height:42px}.tpf-pill input,.tpf-sent{font-size:13.5px}" +
   ".tpf-status{top:25.4%;display:block;width:min(88cqw,330px);font-size:clamp(11.5px,3.2cqw,13px);line-height:1.4;white-space:normal;text-align:center}" +
   ".tpf-live{display:inline-block;vertical-align:middle;margin-right:.45em;width:.5em;height:.5em}" +
@@ -630,6 +638,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   newsletter = { label: "new components, once a month", placeholder: "your@email" },
   status = { label: "open for collaborations" },
   mark = "KS / 2026",
+  showCalendar = false,
   timeZone = "Asia/Kolkata",
   timeLabel = "IST",
   columns = DEFAULT_COLUMNS,
@@ -1216,12 +1225,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
         </form>
       )}
 
-      {mark && <span className="tpf-z tpf-flank tpf-h" style={{ ...H(4), left: "24%" }}>{mark}</span>}
-      {timeZone && (
-        <span className="tpf-z tpf-flank tpf-h" style={{ ...H(4), left: "76%" }} title={"Local time · " + timeZone}>
-          <Clock zone={timeZone} label={timeLabel} />
-        </span>
-      )}
+      <FooterTimeFlanks zone={timeZone} label={timeLabel} mark={mark} showCalendar={showCalendar} style={H(4)} />
 
       {status && (
         <>
