@@ -1,5 +1,5 @@
 /** Share one document-timeline phase across every visible identity shimmer. */
-const NAMES = new Set(['ea-admin-shimmer', 'ea-public-ring-sweep']);
+const NAMES = new Set(['ea-admin-shimmer', 'ea-public-ring-sweep', 'ea-studio-card-edge']);
 const SELECTOR = '.ea-visitor-shimmer-text,.ea-public-comment-card .ea-public-identity>:first-child,.ea-public-avatar-strip>button[data-avatar-role],.ea-admin-shimmer-text,.ea-moderator-name,.ms-moderator-name,.studio-account-name>span,.pr-message.role-moderator .private-room-author strong';
 
 export function syncProfileShimmers(): void {
