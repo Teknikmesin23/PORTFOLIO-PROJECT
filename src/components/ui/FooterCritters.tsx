@@ -33,7 +33,8 @@ const DEFAULT_CRITTERS: Critter[] = [
 
 /** r: round collision radius between bodies; wall: visual half-width, so wide shapes stop at the stage edge instead of poking past it */
 export type Body = { x: number; y: number; vx: number; vy: number; a: number; va: number; r: number; wall: number; live: boolean; held: boolean; onFloor: boolean }
-export type World = { w: number; h: number; floor: number; gravity: number; bounce: number }
+export type PaperContour = { xs: readonly number[]; ys: readonly number[]; plannedYs: readonly number[]; ready: boolean }
+export type World = { w: number; h: number; floor: number; gravity: number; bounce: number; paper?: PaperContour }
 export type Hand = { x: number; y: number }
 
 /** Creature unit size in px for a stage width: one creature is ~1.36 units across. Phones get a smaller unit so all six fit side by side instead of stacking into the haze. */
@@ -44,6 +45,37 @@ export function unitFor(w: number) {
 /** Floor line, px above the stage bottom */
 export function floorFor(unit: number) {
   return 10 + unit * 0.16
+}
+
+/** Piecewise-linear torn-paper roof. The widest part of each plush stays under it. */
+export function maxBodyY(b: Body, world: World, x = b.x) {
+  const extent = Math.max(b.wall, b.r * 1.15)
+  if (!world.paper || world.paper.ys.length < 2) return world.h - extent
+  const { xs, ys } = world.paper
+  const left = Math.max(0, x - extent) / world.w
+  const right = Math.min(world.w, x + extent) / world.w
+  const yAt = (at: number) => {
+    for (let i = 1; i < xs.length; i++) {
+      if (at <= xs[i]) {
+        const t = Math.max(0, Math.min(1, (at - xs[i - 1]) / Math.max(1e-6, xs[i] - xs[i - 1])))
+        return ys[i - 1] + (ys[i] - ys[i - 1]) * t
+      }
+    }
+    return ys[ys.length - 1]
+  }
+  let roof = Math.max(yAt(left), yAt(right))
+  for (let i = 0; i < xs.length; i++) if (xs[i] >= left && xs[i] <= right) roof = Math.max(roof, ys[i])
+  return Math.max(world.floor + b.r, world.h * (1 - roof) - extent - 5)
+}
+export function clampPaperBody(b: Body, world: World) {
+  if (!b.live) return
+  b.x = Math.min(world.w - b.wall, Math.max(b.wall, b.x))
+  const ceiling = maxBodyY(b, world)
+  if (b.y > ceiling) {
+    b.y = ceiling
+    if (b.vy > 0) b.vy = -b.vy * world.bounce
+  }
+  if (b.y - b.r < world.floor) { b.y = world.floor + b.r; if (b.vy < 0) b.vy = 0 }
 }
 
 export function makeBody(r: number, wall = r): Body {
@@ -57,10 +89,10 @@ export function dropStart(b: Body, i: number, n: number, world: World, rnd: () =
   b.held = false
   b.onFloor = false
   b.x = Math.min(world.w - b.wall, Math.max(b.wall, lane * world.w))
-  b.y = world.h + b.r + 40 + rnd() * 160
-  b.vx = (rnd() - 0.5) * 140
+  b.y = Math.max(world.floor + b.r, maxBodyY(b, world) - rnd() * 16)
+  b.vx = (rnd() - 0.5) * 95
   b.vy = -60 - rnd() * 120
-  b.a = (rnd() - 0.5) * 1.2
+  b.a = (rnd() - 0.5) * 0.5
   b.va = (rnd() - 0.5) * 3
 }
 
@@ -87,7 +119,7 @@ export function stepBodies(bodies: Body[], world: World, dt: number, hand: Hand 
     if (b.held && hand) {
       // a stiff spring to the hand, kept inside the stage
       const tx = Math.min(world.w - b.wall, Math.max(b.wall, hand.x))
-      const ty = Math.min(world.h - b.r * 0.6, Math.max(world.floor + b.r, hand.y))
+      const ty = Math.min(maxBodyY(b, world, tx), Math.max(world.floor + b.r, hand.y))
       b.vx = (tx - b.x) * 18
       b.vy = (ty - b.y) * 18
       b.va += (-b.vx * 0.00025 - b.va) * 4 * dt
@@ -144,7 +176,7 @@ export function stepBodies(bodies: Body[], world: World, dt: number, hand: Hand 
       if (b.vy < 0) b.vy = 0
     }
     // a held body can't be shoved up out of the stage by the crowd it's dragged into
-    if (b.held && hand && b.y > world.h - b.r * 0.6) b.y = world.h - b.r * 0.6
+    clampPaperBody(b, world)
   }
   return impacts
 }
@@ -325,7 +357,7 @@ type Rig = {
 }
 
 /** Six original fuzzy critters, isolated from the supplied demo footer. */
-export default function FooterCritters() {
+export default function FooterCritters({ getPaperContour }: { getPaperContour: () => PaperContour }) {
   const rootRef = React.useRef<HTMLElement | null>(null)
   const stageRef = React.useRef<HTMLDivElement | null>(null)
   const [ready, setReady] = React.useState(false)
@@ -350,7 +382,7 @@ export default function FooterCritters() {
     const scene = new THREE.Scene()
     const cam = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000)
     cam.position.z = 1000
-    const world: World = { w: 1, h: 1, floor: 10, gravity, bounce }
+    const world: World = { w: 1, h: 1, floor: 10, gravity, bounce, paper: getPaperContour() }
     let unit = 100
 
     const place = () => {
@@ -360,8 +392,12 @@ export default function FooterCritters() {
       cam.right = world.w
       cam.top = world.h
       cam.updateProjectionMatrix()
-      unit = Math.min(unitFor(world.w), Math.max(26, (world.h - 24) / 1.8))
-      world.floor = floorFor(unit)
+      world.paper = getPaperContour()
+      // Keep the copyright line clear and size the plushies to fit even the narrow outer corners.
+      world.floor = Math.max(14, world.h * .085)
+      const maxRidge = Math.min(.8, Math.max(...world.paper.plannedYs))
+      const depth = world.h * (1 - maxRidge)
+      unit = Math.min(unitFor(world.w), Math.max(20, (depth - world.floor - 10) / 1.9))
     }
     place()
 
@@ -481,7 +517,8 @@ export default function FooterCritters() {
       r.sq = r.sqV = 0
     }
     const watch = () => {
-      if (dropped || document.hidden) return
+      world.paper = getPaperContour()
+      if (dropped || document.hidden || !world.paper.ready) return
       const r = root.getBoundingClientRect()
       if (r.top < window.innerHeight - Math.min(r.height * 0.4, 80) && r.bottom > 0) {
         dropped = true
@@ -491,7 +528,7 @@ export default function FooterCritters() {
     }
     // Small, bounded hops: no unexpected jumps outside the compact stage.
     const hopSpeed = (b: Body, amount: number) => {
-      const headroom = Math.max(5, world.h - (b.y + b.r * 1.28) - 8)
+      const headroom = Math.max(0, maxBodyY(b, world) - b.y - 3)
       return Math.min(amount, Math.sqrt(2 * gravity * headroom))
     }
 
@@ -537,7 +574,7 @@ export default function FooterCritters() {
         b.va += (Math.random() - 0.5) * 9
         b.onFloor = false
       } else {
-        const v = Math.hypot(b.vx, b.vy), cap = 2600
+        const v = Math.hypot(b.vx, b.vy), cap = 1250
         if (v > cap) { b.vx *= cap / v; b.vy *= cap / v }
       }
     }
@@ -567,7 +604,7 @@ export default function FooterCritters() {
         b.r = unit * 0.68 * rigs[i].k
         b.wall = unit * rigs[i].reach * rigs[i].k
         b.x = Math.min(world.w - b.wall, Math.max(b.wall, b.x))
-        if (b.live && b.y - b.r < world.floor) b.y = world.floor + b.r
+        clampPaperBody(b, world)
       })
       if (reduced && dropped) { restInRow(bodies, world); if (onScreen && !raf) raf = requestAnimationFrame(frame) }
     })
@@ -579,6 +616,8 @@ export default function FooterCritters() {
     const frame = (now: number) => {
       raf = 0
       if (!onScreen || document.hidden) return
+      world.paper = getPaperContour()
+      if (!dropped) watch()
       const dt = Math.min(0.033, (now - last) / 1000)
       last = now
       time += dt
@@ -668,10 +707,10 @@ export default function FooterCritters() {
         nextHop = time + 5 + Math.random() * 4
         const resting = bodies.filter((b) => b.live && b.onFloor && !b.held)
         const b = resting[Math.floor(Math.random() * resting.length)]
-        if (b) { b.vy = hopSpeed(b, 410 + Math.random() * 100); b.va += (Math.random() - 0.5) * 2 }
+        if (b) { b.vy = hopSpeed(b, 410 + Math.random() * 100); b.vx += (Math.random() - 0.5) * 220; b.va += (Math.random() - 0.5) * 2 }
       }
       gl.render(scene, cam)
-      if (!reduced) raf = requestAnimationFrame(frame)
+      if (!reduced || !dropped) raf = requestAnimationFrame(frame)
     }
     let inView = false
     const syncVisibility = () => {
@@ -716,10 +755,10 @@ export default function FooterCritters() {
       gl.domElement.remove()
       setReady(false)
     }
-  }, [critters, gravity, bounce, wind, density, idleHops])
+  }, [critters, gravity, bounce, wind, density, idleHops, getPaperContour])
 
   return (
-    <section ref={rootRef} id="footer-critters" className="ea-footer-critter-slot ea-footer-critter-interactive" aria-hidden="true">
+    <section ref={rootRef} id="footer-critters" className="ea-footer-critter-stage ea-footer-critter-interactive" aria-hidden="true">
       <div ref={stageRef} className={`fcf-stage${ready ? " fcf-ready" : ""}`} />
       {!ready && <div className="fcf-fallback">{DEFAULT_CRITTERS.map((item) => (
         <i key={item.shape} className={`fcf-plush fcf-${item.shape}`} style={{"--fur-root":item.colors[0],"--fur-tip":item.colors[1]} as React.CSSProperties}><b/><b/></i>

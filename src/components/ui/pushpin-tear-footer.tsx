@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import type { PaperContour } from "@/src/components/ui/FooterCritters"
+const FooterCritters = React.lazy(() => import("@/src/components/ui/FooterCritters"))
 import { ADMIN_LONG_PRESS_MS, hasLongPressMoved } from "@/src/utils/adminTriggers"
 import { getFooterLocalTime } from "@/src/utils/footerLocalTime"
 
@@ -214,6 +216,8 @@ export type PushpinTearFooterProps = {
   mark?: string
   /** Display a live numeric calendar instead of the mark. */
   showCalendar?: boolean
+  /** Optional decorative, clipped critters on the original cream paper only. */
+  showCritters?: boolean
   /** IANA zone or "device" for the visitor’s live local clock. */
   timeZone?: string
   timeLabel?: string
@@ -639,6 +643,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   status = { label: "open for collaborations" },
   mark = "KS / 2026",
   showCalendar = false,
+  showCritters = false,
   timeZone = "Asia/Kolkata",
   timeLabel = "IST",
   columns = DEFAULT_COLUMNS,
@@ -665,6 +670,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
 }: PushpinTearFooterProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const rootRef = React.useRef<HTMLElement>(null)
+  const paperCritterRef = React.useRef<HTMLDivElement>(null)
   const svgRef = React.useRef<SVGSVGElement>(null)
   const sheetRef = React.useRef<SVGPathElement>(null)
   const sheetShadowRef = React.useRef<SVGPathElement>(null)
@@ -714,6 +720,9 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
     seed,
   }).current
   s.still = still
+  const getPaperContour = React.useCallback((): PaperContour => ({
+    xs: XS, ys: s.ys.length ? s.ys : s.tear.ys, plannedYs: s.tear.ys, ready: s.mode === "rest",
+  }), [s])
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms))
@@ -751,6 +760,11 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       else busy = true
     } else ys = tear.ys
     s.ys = ys
+    if (paperCritterRef.current) {
+      // Identical ridge coordinates to the SVG: a hard mask prevents any strand entering the orange sheet.
+      const points = ys.map((y, i) => `${(XS[i] * 100).toFixed(3)}% ${(y * 100).toFixed(3)}%`)
+      paperCritterRef.current.style.clipPath = `polygon(${points.join(",")}, 102% 100%, -2% 100%)`
+    }
 
     // flaps lift towards a nearby pointer
     tear.flaps.forEach((f, k) => {
@@ -1174,6 +1188,10 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
           ))}
         </g>
       </svg>
+
+      {showCritters && <div ref={paperCritterRef} className="ea-footer-paper-critters" data-testid="footer-paper-critters" style={{clipPath:"polygon(0 100%,100% 100%,100% 100%,0 100%)"}} aria-hidden="true">
+        {stage >= 3 && <React.Suspense fallback={null}><FooterCritters getPaperContour={getPaperContour} /></React.Suspense>}
+      </div>}
 
       {/* ---- on the sheet ---- */}
       <div className="tpf-z tpf-top">
