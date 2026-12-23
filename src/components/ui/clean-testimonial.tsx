@@ -1,3 +1,4 @@
+import './public-comment-cards.css';
 "use client";
 import "./moderator-identity.css";
 
@@ -583,9 +584,7 @@ export function CleanTestimonial({
   const { indices: avatarIndices, overflowCount: avatarOverflow } =
     getVisibleAvatarStripIndices(threads.length, resolvedIndex, 7);
 
-  const rootCardToneClass = currentRoot.isAdmin
-    ? "liquid-glass-card-accent"
-    : "liquid-glass-card";
+  const rootCardToneClass = "liquid-glass-card ea-public-comments-wrap";
 
   const slideVariants = {
     enter: (dir: 1 | -1) =>
@@ -623,11 +622,11 @@ export function CleanTestimonial({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
       onKeyDown={handleKeyDown}
-      className={`comments-liquid-glass-frame relative w-full overflow-hidden rounded-[26px] px-4 py-5 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 sm:rounded-[28px] sm:px-8 sm:py-7 ${rootCardToneClass}`}
+      className={`comments-liquid-glass-frame relative w-full overflow-hidden rounded-[26px] px-4 py-5 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 sm:rounded-[28px] sm:px-5 sm:py-5 ${rootCardToneClass}`}
       style={{ touchAction: "pan-y" }}
     >
       {/* Top Selector Bar: Windowed clickable avatar strip + Pinned pill + 01 / 0N counter + Admin Menu */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)]/70 pb-4 sm:mb-7 sm:pb-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)]/70 pb-3">
         <div
           className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-0"
           data-no-swipe="true"
@@ -786,7 +785,7 @@ export function CleanTestimonial({
       </div>
 
       {/* Animated Slide Body (strictly transform + opacity, zero blur animation, stable min-height) */}
-      <div className="min-h-[220px] sm:min-h-[232px]">
+      <div className="min-w-0">
         <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
           <motion.div
             key={currentRoot.id}
@@ -802,42 +801,15 @@ export function CleanTestimonial({
             }
             className="min-w-0 will-change-transform"
           >
-            {/* Main Comment Text */}
-            <div className="min-h-[96px] sm:min-h-[108px]">
-              <blockquote
-                data-testid="active-comment-message"
-                className={`font-ea-sans min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] tracking-[-0.012em] ${
-                  currentRoot.isDeleted
-                    ? "text-[14.5px] leading-[1.6] text-[var(--text-muted)]"
-                    : "text-[17px] leading-[1.6] font-normal text-[var(--text-ink)] sm:text-[21px] sm:leading-[1.56]"
-                }`}
-              >
-                {currentRoot.isDeleted ? (
-                  <span
-                    data-testid="deleted-root-tombstone"
-                    className="font-ea-mono text-[13.5px] italic text-[var(--text-muted)]"
-                  >
-                    {labels.deletedTombstone} ·{" "}
-                    <span className="not-italic text-[12px] opacity-80">
-                      {labels.deletedReplyHint}
-                    </span>
-                  </span>
-                ) : (
-                  formatCleanCommentMessage(currentRoot.message)
-                )}
-              </blockquote>
-            </div>
-
-            {/* Author Signature + Vertical Accent + Role/Time + Reactions + Reply + Visitor 30s Delete */}
-            <div className="mt-7 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-3.5">
+            <article className="ea-public-comment-card" data-comment-role={currentRoot.isDeleted?"visitor":currentRoot.isAdmin?"admin":currentRoot.isModerator?"moderator":"visitor"}>
+              <div className="ea-public-identity flex min-w-0 items-center gap-3">
                 {currentRoot.isAdmin && !currentRoot.isDeleted ? (
                   <AdminAvatar
-                    sizeClass="h-11 w-11 sm:h-12 sm:w-12"
+                    sizeClass="h-10 w-10"
                     alt={currentRoot.authorName}
                   />
                 ) : (
-                  <div className={"h-11 w-11 shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--bg-surface)] p-0.5 sm:h-12 sm:w-12"+(currentRoot.isModerator&&!currentRoot.isDeleted?" ea-moderator-avatar":"")}>
+                  <div className={"h-10 w-10 shrink-0 rounded-full border border-[var(--border-line)] bg-[var(--bg-surface)] p-0.5"+(currentRoot.isModerator&&!currentRoot.isDeleted?" ea-moderator-avatar":"")}>
                     <div className="h-full w-full overflow-hidden rounded-full">
                       <AvatarThumb
                         authorName={
@@ -865,15 +837,6 @@ export function CleanTestimonial({
                   </div>
                 )}
 
-                <span
-                  aria-hidden="true"
-                  className={`h-8 w-[2px] shrink-0 rounded-full ${
-                    currentRoot.isAdmin && !currentRoot.isDeleted
-                      ? "bg-gradient-to-b from-[#ff4829] to-[#f59e0b]"
-                      : "bg-[var(--accent)]/80"
-                  }`}
-                />
-
                 <div className="min-w-0">
                   <div
                     data-testid="active-comment-author"
@@ -890,7 +853,10 @@ export function CleanTestimonial({
                     )}
                   </div>
 
-                  {!currentRoot.isDeleted && (
+    
+
+
+              {!currentRoot.isDeleted && (
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
                       <PublicCommentRoleBadge item={currentRoot} labels={labels}/>
 
@@ -907,9 +873,36 @@ export function CleanTestimonial({
                 </div>
               </div>
 
+            {/* Main Comment Text */}
+            <div className="ea-public-body">
+              <blockquote
+                data-testid="active-comment-message"
+                className={`font-ea-sans min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] tracking-[-0.012em] ${
+                  currentRoot.isDeleted
+                    ? "text-[var(--text-muted)]"
+                    : "font-normal text-[var(--text-ink)]"
+                }`}
+              >
+                {currentRoot.isDeleted ? (
+                  <span
+                    data-testid="deleted-root-tombstone"
+                    className="font-ea-mono text-[13.5px] italic text-[var(--text-muted)]"
+                  >
+                    {labels.deletedTombstone} ·{" "}
+                    <span className="not-italic text-[12px] opacity-80">
+                      {labels.deletedReplyHint}
+                    </span>
+                  </span>
+                ) : (
+                  formatCleanCommentMessage(currentRoot.message)
+                )}
+              </blockquote>
+            </div>
+
+
               {!currentRoot.isDeleted && (
                 <div
-                  className="flex flex-wrap items-center gap-2.5"
+                  className="ea-public-actions flex flex-wrap items-center gap-2"
                   data-no-swipe="true"
                 >
                   <div className="min-w-0">
@@ -923,13 +916,13 @@ export function CleanTestimonial({
                     type="button"
                     data-testid={`comment-reply-btn-${currentRoot.id}`}
                     onClick={() => onToggleReply?.(currentRoot)}
-                    className="liquid-glass-pill-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-[12.5px] font-medium text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:min-h-[36px] sm:px-3.5 sm:text-[12px]"
+                    className="ea-public-reply-icon" aria-label={labels.replyBtn} title={labels.replyBtn}
                   >
                     <Reply
-                      className="h-3.5 w-3.5 text-[var(--accent)]"
+                      className="h-4 w-4"
                       aria-hidden="true"
                     />
-                    <span>{labels.replyBtn}</span>
+                    
                   </button>
 
                   {!isAdminVerified &&
@@ -947,8 +940,6 @@ export function CleanTestimonial({
                     )}
                 </div>
               )}
-            </div>
-
             {/* Inline Delete Confirmation Bar for Root Comment */}
             {rootCanShowDeleteConfirm && rootConfirmingDelete && (
               <div
@@ -994,14 +985,10 @@ export function CleanTestimonial({
               </div>
             )}
 
-            {/* Accent Hairline Divider */}
-            <div
-              className="mt-6 h-px w-full bg-gradient-to-r from-[var(--accent)]/75 via-[var(--accent)]/35 to-transparent sm:mt-7"
-              aria-hidden="true"
-            />
+            </article>
 
             {/* Replies Tray */}
-            <div className="mt-5">
+            <div className="ea-public-replies mt-3">
               {currentReplies.length === 0 ? (
                 <div
                   data-testid="no-replies-placeholder"
@@ -1040,21 +1027,17 @@ export function CleanTestimonial({
                         key={reply.id}
                         data-testid={`comment-reply-${reply.id}`}
                         data-admin-reply={reply.isAdmin ? "true" : "false"}
-                        className={`rounded-[18px] px-3.5 py-3.5 sm:px-4 ${
-                          reply.isAdmin
-                            ? "liquid-glass-card-accent"
-                            : "liquid-glass-subcard"
-                        }`}
+                        className="ea-public-comment-card" data-comment-role={reply.isDeleted?"visitor":reply.isAdmin?"admin":reply.isModerator?"moderator":"visitor"}
                       >
                         <div className="flex items-start justify-between gap-2.5">
-                          <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="ea-public-identity flex min-w-0 items-center gap-3">
                             {reply.isAdmin ? (
                               <AdminAvatar
-                                sizeClass="h-8 w-8"
+                                sizeClass="h-10 w-10"
                                 alt={reply.authorName}
                               />
                             ) : (
-                              <div className={"h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)]"+(reply.isModerator&&!reply.isDeleted?" ea-moderator-avatar":"")}>
+                              <div className={"h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--border-line)]"+(reply.isModerator&&!reply.isDeleted?" ea-moderator-avatar":"")}>
                                 <AvatarThumb
                                   authorName={reply.authorName}
                                   avatarUrl={reply.avatarUrl}
@@ -1079,9 +1062,9 @@ export function CleanTestimonial({
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                                 {reply.isAdmin ? (
-                                  <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[13.5px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
+                                  <span className="inline-flex min-w-0 items-center gap-1"><AdminAuthorName name={reply.authorName} className="min-w-0 truncate text-[15px]"/><span role="img" title={labels.adminRoleLabel} aria-label={labels.adminRoleLabel+' verified'} data-testid="public-admin-verified-badge" style={{display:'inline-flex',flexShrink:0}}><BadgeCheck size={15} fill="#168af4" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span></span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 truncate text-[13.5px] font-bold text-[var(--text-ink)]">
+                                  <span className="inline-flex items-center gap-1 truncate text-[15px] font-bold text-[var(--text-ink)]">
                                     <span className={reply.isModerator?"ea-moderator-name":undefined}>{reply.authorName}</span>{reply.isModerator&&<span role="img" title="Verified moderator" aria-label="Verified moderator"><BadgeCheck size={15} fill="#dc2626" stroke="#fff" strokeWidth={2} aria-hidden="true"/></span>}
                                   </span>
                                 )}
@@ -1103,7 +1086,7 @@ export function CleanTestimonial({
                                 {replyTimestamp && (
                                   <time
                                     dateTime={reply.createdAt}
-                                    className="font-ea-mono text-[10px] tracking-[0.06em] text-[var(--text-muted)] uppercase"
+                                    className="font-ea-mono text-[10.5px] tracking-[0.06em] text-[var(--text-muted)] uppercase"
                                   >
                                     {replyTimestamp}
                                   </time>
@@ -1167,12 +1150,12 @@ export function CleanTestimonial({
                           )}
                         </div>
 
-                        <div className="mt-2.5 min-w-0 pl-0 text-[14px] leading-[1.6] text-[var(--text-ink)] whitespace-pre-wrap break-words [overflow-wrap:anywhere] sm:pl-[42px]">
+                        <div className="ea-public-body min-w-0 text-[var(--text-ink)] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                           {formatCleanCommentMessage(reply.message)}
                         </div>
 
                         <div
-                          className="mt-3 flex flex-wrap items-center justify-between gap-2 pl-0 sm:pl-[42px]"
+                          className="ea-public-actions flex flex-wrap items-center justify-between gap-2"
                           data-no-swipe="true"
                         >
                           <div className="flex flex-wrap items-center gap-2">
@@ -1185,13 +1168,13 @@ export function CleanTestimonial({
                               type="button"
                               data-testid={`comment-reply-btn-${reply.id}`}
                               onClick={() => onToggleReply?.(reply)}
-                              className="liquid-glass-pill-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-[11.5px] font-medium text-[var(--text-ink)] transition-colors duration-150 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:min-h-[30px] sm:px-2.5 sm:text-[11px]"
+                              className="ea-public-reply-icon" aria-label={labels.replyBtn} title={labels.replyBtn}
                             >
                               <Reply
-                                className="h-3 w-3 text-[var(--accent)]"
+                                className="h-4 w-4"
                                 aria-hidden="true"
                               />
-                              <span>{labels.replyBtn}</span>
+                              
                             </button>
                           </div>
 
