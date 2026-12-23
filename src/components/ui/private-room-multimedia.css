@@ -285,3 +285,47 @@
  .pa-shell .pc-inbox .pc-dock-row textarea,.moderator-studio .ms-composer-row textarea.ms-reply-input{padding:7px 1px!important}
  .pa-shell .pc-inbox .pc-dock,.moderator-studio .moderator-studio-composer{padding:8px 9px 10px!important}
 }
+
+/* Harmonized glass chat palette: blue owner, rose moderator, neutral visitor. */
+.pa-shell,.moderator-studio,.pr-multimedia{
+ --chat-owner-face:linear-gradient(145deg,#f4f9ff,#e8f2fc);
+ --chat-owner-line:#bdd8ee;--chat-owner-shadow:#168af418;
+ --chat-moderator-face:linear-gradient(145deg,#fff8f9,#f9e9ed);
+ --chat-moderator-line:#e6c3cb;--chat-moderator-shadow:#dc262611;
+ --chat-visitor-face:linear-gradient(145deg,#fbfaf9,#f0efed);
+ --chat-visitor-line:#dedbd7;--chat-visitor-shadow:#0000000b;
+}
+.dark :is(.pa-shell,.moderator-studio,.pr-multimedia),[data-theme="dark"] :is(.pa-shell,.moderator-studio,.pr-multimedia){
+ --chat-owner-face:linear-gradient(145deg,#23354a,#202c3c);
+ --chat-owner-line:#435d79;--chat-owner-shadow:#00000033;
+ --chat-moderator-face:linear-gradient(145deg,#3c2d35,#32262e);
+ --chat-moderator-line:#6b4652;--chat-moderator-shadow:#00000033;
+ --chat-visitor-face:linear-gradient(145deg,#2c3037,#24272d);
+ --chat-visitor-line:#41464f;--chat-visitor-shadow:#00000033;
+}
+.pa-shell .pc-mail .pc-owner .pc-message:not(.pc-muted),
+.moderator-studio .ms-owner-message .ms-chat-bubble,
+.pr-multimedia .pr-message.role-owner .pr-bubble{
+ background:var(--chat-owner-face)!important;border:1px solid var(--chat-owner-line)!important;
+ box-shadow:inset 0 1px 0 #ffffff15,0 5px 14px -9px var(--chat-owner-shadow)!important;
+ color:var(--text-ink)!important;animation:none!important;
+}
+.pa-shell .pc-mail .pc-moderator .pc-message:not(.pc-muted),
+.moderator-studio .moderator-studio-message-verified .ms-chat-bubble,
+.pr-multimedia .pr-message.role-moderator .pr-bubble{
+ background:var(--chat-moderator-face)!important;border:1px solid var(--chat-moderator-line)!important;
+ box-shadow:inset 0 1px 0 #ffffff15,0 5px 14px -9px var(--chat-moderator-shadow)!important;
+ color:var(--text-ink)!important;
+}
+.pa-shell .pc-mail .pc-guest .pc-message:not(.pc-muted),
+.moderator-studio .moderator-studio-message:not(.ms-owner-message):not(.moderator-studio-message-verified) .ms-chat-bubble{
+ background:var(--chat-visitor-face)!important;border:1px solid var(--chat-visitor-line)!important;
+ box-shadow:inset 0 1px 0 #ffffff15,0 5px 14px -9px var(--chat-visitor-shadow)!important;
+ color:var(--text-ink)!important;
+}
+.pa-shell .pc-mail .pc-message:not(.pc-muted),.moderator-studio .ms-chat-bubble,.pr-multimedia .pr-bubble{
+ border-radius:17px 17px 17px 6px!important;
+}
+.pa-shell .pc-mail .pc-owner .pc-message:not(.pc-muted),.moderator-studio .ms-owner-message .ms-chat-bubble,.pr-multimedia .pr-message.is-mine .pr-bubble{
+ border-radius:17px 17px 6px 17px!important;
+}
