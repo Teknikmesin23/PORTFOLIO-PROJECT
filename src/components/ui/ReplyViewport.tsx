@@ -1,11 +1,12 @@
 import {useEffect,useRef,type ReactNode} from 'react';
 
+const MAX_VISIBLE_REPLIES=5;
 const ROLL_SPEED=28; // CSS pixels per second, never jump between cards
 export default function ReplyViewport({count,paused,assistLabel,onCycleComplete,children}:{count:number;paused:boolean;assistLabel:string;onCycleComplete:()=>void;children:ReactNode}){
  const ref=useRef<HTMLDivElement>(null);
  const callback=useRef(onCycleComplete);callback.current=onCycleComplete;
  const lastInteraction=useRef(0);
- const scrollable=count>2;
+ const scrollable=count>MAX_VISIBLE_REPLIES;
  useEffect(()=>{
   const node=ref.current;
   if(!node||!scrollable)return;
@@ -13,15 +14,15 @@ export default function ReplyViewport({count,paused,assistLabel,onCycleComplete,
   if(!group)return;
   const measure=()=>{
    const cards=Array.from(group.querySelectorAll<HTMLElement>(':scope > .ea-public-comment-card'));
-   if(cards.length<2)return;
+   if(cards.length<MAX_VISIBLE_REPLIES)return;
    const gap=parseFloat(getComputedStyle(group).rowGap)||12;
-   const height=cards[0].getBoundingClientRect().height+cards[1].getBoundingClientRect().height+gap+13;
+   const height=cards.slice(0,MAX_VISIBLE_REPLIES).reduce((sum,card)=>sum+card.getBoundingClientRect().height,0)+gap*(MAX_VISIBLE_REPLIES-1)+13;
    node.style.setProperty('--ea-reply-window-height',Math.ceil(height)+'px');
   };
   measure();
   const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(measure);
   observer?.observe(group);
-  for(const item of Array.from(group.children).slice(0,2))observer?.observe(item);
+  for(const item of Array.from(group.children).slice(0,MAX_VISIBLE_REPLIES))observer?.observe(item);
   window.addEventListener('resize',measure);
   return()=>{observer?.disconnect();window.removeEventListener('resize',measure);node.style.removeProperty('--ea-reply-window-height');};
  },[scrollable,count]);

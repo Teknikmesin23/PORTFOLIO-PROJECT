@@ -357,26 +357,16 @@ export function CleanTestimonial({
   const currentRoot = currentThread?.root;
   const currentReplies = currentThread?.replies ?? [];
   const [expandedReplyRoot,setExpandedReplyRoot]=useState<string|null>(null);
-  const [replyLimit,setReplyLimit]=useState(2);
-  const moreFrom=useRef<number|null>(null);
+  const [showAllReplies,setShowAllReplies]=useState(false);
   const repliesExpanded=Boolean(currentRoot&&expandedReplyRoot===currentRoot.id&&currentReplies.length>0);
   const orderedReplies=currentRoot&&repliesExpanded?orderPublicReplyTree(currentRoot,currentReplies):[];
+  const replyLimit=showAllReplies?orderedReplies.length:5;
   const shownReplies=orderedReplies.slice(0,replyLimit);
   const replyLang=(locale||'en').split('-')[0] as 'en'|'id'|'zh'|'ja'|'ko'|'ru';
   const viewReplyLabel=(n:number)=>({id:`Lihat ${n} balasan`,zh:`查看 ${n} 条回复`,ja:`${n} 件の返信を見る`,ko:`답글 ${n}개 보기`,ru:`Показать ответы (${n})`,en:`View ${n} ${n===1?'reply':'replies'}`}[replyLang]||`View ${n} ${n===1?'reply':'replies'}`);
   const moreReplyLabel=(n:number)=>({id:`Lihat ${n} balasan lainnya`,zh:`查看其他 ${n} 条回复`,ja:`さらに ${n} 件の返信を見る`,ko:`답글 ${n}개 더 보기`,ru:`Показать ещё (${n})`,en:`View ${n} more ${n===1?'reply':'replies'}`}[replyLang]||`View ${n} more ${n===1?'reply':'replies'}`);
   const hideReplyLabel=({id:'Sembunyikan balasan',zh:'隐藏回复',ja:'返信を非表示',ko:'답글 숨기기',ru:'Скрыть ответы',en:'Hide replies'}[replyLang]||'Hide replies');
-  useEffect(()=>{setExpandedReplyRoot(null);setReplyLimit(2);moreFrom.current=null;},[currentRoot?.id]);
-  useEffect(()=>{
-    if(moreFrom.current===null||!repliesExpanded)return;
-    const at=moreFrom.current;moreFrom.current=null;
-    const frame=window.requestAnimationFrame(()=>{
-      const viewport=cardRef.current?.querySelector<HTMLElement>('.ea-reply-viewport');
-      const entry=viewport?.querySelectorAll<HTMLElement>('[data-public-comment-id]')[at];
-      if(viewport&&entry){const top=entry.getBoundingClientRect().top-viewport.getBoundingClientRect().top+viewport.scrollTop-13;viewport.scrollTo({top,behavior:prefersReducedMotion?'auto':'smooth'});}
-    });
-    return()=>window.cancelAnimationFrame(frame);
-  },[replyLimit,repliesExpanded,prefersReducedMotion]);
+  useEffect(()=>{setExpandedReplyRoot(null);setShowAllReplies(false);},[currentRoot?.id]);
 
   const readDurationMs = useMemo(
     () => (currentRoot ? computeCommentReadDurationMs(currentRoot) : 3000),
@@ -1013,13 +1003,13 @@ export function CleanTestimonial({
             {/* Replies Tray */}
             <div className="ea-public-replies mt-3">
               {currentReplies.length>0&&!repliesExpanded&&(
-                <button type="button" className="ea-replies-toggle" data-testid="view-replies-button" aria-expanded={false} data-no-swipe="true" onClick={()=>{setReplyLimit(2);setExpandedReplyRoot(currentRoot.id);}}>
+                <button type="button" className="ea-replies-toggle" data-testid="view-replies-button" aria-expanded={false} data-no-swipe="true" onClick={()=>{setShowAllReplies(false);setExpandedReplyRoot(currentRoot.id);}}>
                   <span className="ea-replies-dash" aria-hidden="true"/>{viewReplyLabel(currentReplies.length)}<ChevronDown size={15} aria-hidden="true"/>
                 </button>
               )}
               {repliesExpanded && (
                 <>
-                <ReplyViewport count={shownReplies.length} assistLabel={labels.replyBtn} paused={true} onCycleComplete={()=>{}}>
+                <ReplyViewport count={shownReplies.length} assistLabel={labels.replyBtn} paused={pauseAutoAdvance||isReactionOpen||openMenuId!==null||Boolean(confirmDeleteId)||isPauseLocked||prefersReducedMotion||!isPageVisible} onCycleComplete={()=>{}}>
                 <div
                   data-testid={`comment-replies-group-${currentRoot.id}`}
                   className="space-y-3"
@@ -1272,8 +1262,8 @@ export function CleanTestimonial({
                 </div>
                 </ReplyViewport>
                 <div className="ea-replies-controls" data-no-swipe="true">
-                  {replyLimit<orderedReplies.length&&<button type="button" className="ea-replies-toggle" data-testid="view-more-replies-button" onClick={()=>{moreFrom.current=replyLimit;setReplyLimit(n=>n+2);}}><span className="ea-replies-dash" aria-hidden="true"/>{moreReplyLabel(orderedReplies.length-replyLimit)}<ChevronDown size={15} aria-hidden="true"/></button>}
-                  <button type="button" className="ea-replies-toggle" data-testid="hide-replies-button" aria-expanded={true} onClick={()=>{setExpandedReplyRoot(null);setReplyLimit(2);moreFrom.current=null;}}><span className="ea-replies-dash" aria-hidden="true"/>{hideReplyLabel}<ChevronUp size={15} aria-hidden="true"/></button>
+                  {replyLimit<orderedReplies.length&&<button type="button" className="ea-replies-toggle" data-testid="view-more-replies-button" onClick={()=>{setShowAllReplies(true);}}><span className="ea-replies-dash" aria-hidden="true"/>{moreReplyLabel(orderedReplies.length-replyLimit)}<ChevronDown size={15} aria-hidden="true"/></button>}
+                  <button type="button" className="ea-replies-toggle" data-testid="hide-replies-button" aria-expanded={true} onClick={()=>{setExpandedReplyRoot(null);setShowAllReplies(false);}}><span className="ea-replies-dash" aria-hidden="true"/>{hideReplyLabel}<ChevronUp size={15} aria-hidden="true"/></button>
                 </div>
                 </>
               )}
