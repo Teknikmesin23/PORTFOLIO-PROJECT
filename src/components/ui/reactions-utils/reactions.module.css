@@ -123,22 +123,20 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 9999px;
-  border: 1px dashed var(--border-strong);
-  background: var(--bg-page);
+  padding: 0;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-muted);
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  transition: color 150ms ease;
 }
-
 .add:hover,
 .add[data-state="open"] {
-  border-style: solid;
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--rx-active-ink, var(--accent));
 }
 
