@@ -122,3 +122,11 @@
  .ea-public-replies .ea-public-comment-card{padding:12px 11px;row-gap:8px}
  .ea-public-replies .ea-public-comment-card>.ea-public-body,.ea-public-replies .ea-public-comment-card>.ea-public-actions{margin-inline-start:0}
 }
+
+/* Reply is a text-labelled, borderless action next to the reaction icons. */
+.ea-public-actions button.ea-public-reply-icon{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:5px!important;
+ width:auto!important;height:32px;flex:0 0 auto;padding:0 6px!important;
+ font-size:12.5px!important;font-weight:550;white-space:nowrap;
+}
+.ea-public-actions button.ea-public-reply-icon>span{line-height:1.2}

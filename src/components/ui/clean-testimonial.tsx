@@ -922,8 +922,8 @@ export function CleanTestimonial({
                       className="h-4 w-4"
                       aria-hidden="true"
                     />
-                    
-                  </button>
+                      <span>{labels.replyBtn}</span>
+                    </button>
 
                   {!isAdminVerified &&
                     rootCanDeleteVisitor &&
@@ -1174,8 +1174,8 @@ export function CleanTestimonial({
                                 className="h-4 w-4"
                                 aria-hidden="true"
                               />
-                              
-                            </button>
+                      <span>{labels.replyBtn}</span>
+                    </button>
                           </div>
 
                           {!isAdminVerified &&
