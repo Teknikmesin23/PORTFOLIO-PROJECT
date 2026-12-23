@@ -549,7 +549,7 @@ export function removeCommentById(
 
 /**
  * Organizes flat DB rows into threaded root-first (pinned newest first, then newest unpinned)
- * + chronological reply lists. Soft-deleted parents remain visible while live replies exist.
+ * + chronological reply lists. A deleted root hides the entire conversation, including replies.
  */
 export function buildCommentThreads(comments: VisitorComment[]): CommentThread[] {
   const repliesByParent = new Map<string, VisitorComment[]>();
@@ -562,7 +562,7 @@ export function buildCommentThreads(comments: VisitorComment[]): CommentThread[]
       bucket.push(item);
       repliesByParent.set(item.parentId, bucket);
     } else {
-      roots.push(item);
+      if (!item.isDeleted) roots.push(item);
     }
   }
 
@@ -577,18 +577,15 @@ export function buildCommentThreads(comments: VisitorComment[]): CommentThread[]
       return a.id.localeCompare(b.id);
     });
 
-    if (root.isDeleted && replies.length === 0) {
-      continue;
-    }
-
-    threads.push({ root, replies });
+     threads.push({ root, replies });
   }
 
   return threads;
 }
 
 export function countActiveComments(comments: VisitorComment[]): number {
-  return comments.reduce((acc, item) => (item.isDeleted ? acc : acc + 1), 0);
+  const visibleRootIds = new Set(comments.filter((item) => !item.parentId && !item.isDeleted).map((item) => item.id));
+  return comments.reduce((acc, item) => !item.isDeleted && visibleRootIds.has(item.parentId ?? item.id) ? acc + 1 : acc, 0);
 }
 
 // ---------- Browser Profile Identity & 30-Second Self-Delete Ownership ----------

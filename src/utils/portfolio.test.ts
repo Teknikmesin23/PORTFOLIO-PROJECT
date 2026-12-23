@@ -996,15 +996,16 @@ test('visitor comments utilities validate inputs, parse stickers, organize threa
   assert.equal(threads[1].replies.length, 1);
   assert.equal(threads[1].replies[0].id, 'r-1');
 
-  // Soft-deleted parent remains visible as tombstone while live reply exists
+  // A deleted root hides the entire thread in every public and staff view
   const softThreads = buildCommentThreads([
     { ...c1, isDeleted: true, authorName: '[deleted]', message: '' },
     reply1
   ]);
-  assert.equal(softThreads.length, 1);
-  assert.equal(softThreads[0].root.isDeleted, true);
-  assert.equal(softThreads[0].replies.length, 1);
-  assert.equal(countActiveComments([{ ...c1, isDeleted: true, authorName: '[deleted]', message: '' }, reply1]), 1);
+  assert.equal(softThreads.length, 0);
+  assert.equal(countActiveComments([{ ...c1, isDeleted: true, authorName: '[deleted]', message: '' }, reply1]), 0);
+  assert.deepEqual(buildCommentThreads([{ ...c1, isDeleted: true }, reply1, c2]).map(t => t.root.id), ['c-2']);
+  assert.equal(countActiveComments([{ ...c1, isDeleted: true }, reply1, c2]), 1);
+  assert.equal(countActiveComments([reply1]), 0);
 
   // Removing leaf reply removes tombstone parent if parent_id passed
   assert.equal(removeCommentById([{ ...c1, isDeleted: true }, reply1], 'r-1', 'c-1').length, 0);

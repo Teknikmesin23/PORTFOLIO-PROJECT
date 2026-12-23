@@ -474,3 +474,14 @@
 .moderator-studio .moderator-studio-settings-shortcuts .studio-shortcut-current{justify-content:flex-start;gap:9px}
 .moderator-studio .moderator-studio-settings-shortcuts .studio-shortcut-preview{min-height:37px;justify-content:flex-start}
 @media(max-width:940px){.moderator-studio .moderator-studio-settings{grid-template-columns:1fr}.moderator-studio .ms-password-card>.pa-card>form{grid-template-columns:1fr}.moderator-studio .moderator-studio-settings .studio-avatar-layout{grid-template-columns:64px minmax(0,1fr)}.moderator-studio .moderator-studio-settings .studio-avatar-preview{width:64px;height:64px}}
+
+
+/* Settings layout: matching cards, predictable spacing, and natural single-column flow. */
+.moderator-studio .moderator-studio-settings{align-items:stretch;gap:14px!important}
+.moderator-studio .moderator-studio-settings-card{align-content:start;gap:12px;padding:16px!important;min-width:0}
+.moderator-studio .ms-profile-card,.moderator-studio .ms-password-card{display:flex;flex-direction:column}
+.moderator-studio .ms-profile-form{display:flex;flex-direction:column;flex:1;min-width:0;gap:12px}
+.moderator-studio .ms-profile-form>.moderator-studio-primary{align-self:flex-start;margin-top:auto}
+.moderator-studio .ms-password-card>.pa-card{align-content:start;min-width:0}
+.moderator-studio .ms-password-card .ms-advanced-recovery{margin-top:auto}
+@media(max-width:940px){.moderator-studio .ms-profile-form>.moderator-studio-primary,.moderator-studio .ms-password-card .ms-advanced-recovery{margin-top:0}}

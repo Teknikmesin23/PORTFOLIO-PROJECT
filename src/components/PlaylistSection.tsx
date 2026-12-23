@@ -1488,6 +1488,58 @@ export default function PlaylistSection({
     };
   }, []);
 
+  // Pause explicitly: togglePlay can fall out of sync with the SDK, and a failed
+  // pause must never fall back to starting the track again.
+  const pausePendingRef = useRef(false);
+  const pauseCurrentTrack = useCallback(async () => {
+    const player = sdkPlayerRef.current;
+    if (!player || !sdkDeviceId || !publicClientId || pausePendingRef.current) return;
+    pausePendingRef.current = true;
+    setAudioError(false);
+    try {
+      let pausedState: SpotifySdkPlaybackState | null = null;
+      try {
+        let timer: number | undefined;
+        try {
+          pausedState = await Promise.race([
+            player.pause().then(() => player.getCurrentState()),
+            new Promise<null>((resolve) => { timer = window.setTimeout(() => resolve(null), 1800); }),
+          ]);
+        } finally {
+          if (timer !== undefined) window.clearTimeout(timer);
+        }
+      } catch {
+        // Use the device-targeted Web API when the local SDK cannot confirm a pause.
+      }
+      if (!isMountedRef.current || sdkPlayerRef.current !== player) return;
+      if (!pausedState?.paused) {
+        const { token, expired } = await getValidSpotifySdkTokenResult(publicClientId);
+        if (!token) {
+          setSdkDeviceId(null);
+          setSdkStatus(expired ? 'session_expired' : 'disconnected');
+          return;
+        }
+        const response = await fetch(
+          `https://api.spotify.com/v1/me/player/pause?device_id=${encodeURIComponent(sdkDeviceId)}`,
+          { method: 'PUT', headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (!response.ok) throw new Error('Spotify pause failed');
+      }
+      if (!isMountedRef.current || sdkPlayerRef.current !== player) return;
+      const position = pausedState?.paused ? pausedState.position : undefined;
+      setPlayback((prev) => {
+        const nextPosition = position ?? prev.positionMs;
+        sdkBasePositionMsRef.current = nextPosition;
+        sdkStateTimestampRef.current = Date.now();
+        return { ...prev, isPaused: true, isBuffering: false, positionMs: nextPosition };
+      });
+    } catch {
+      if (isMountedRef.current && sdkPlayerRef.current === player) setAudioError(true);
+    } finally {
+      pausePendingRef.current = false;
+    }
+  }, [publicClientId, sdkDeviceId]);
+
   const handleTogglePlay = useCallback(() => {
     if (!activeTrack) return;
     if (!isSdkActive || !sdkPlayerRef.current) {
@@ -1495,15 +1547,14 @@ export default function PlaylistSection({
       setSelectedTrackUri(activeTrack.uri);
       return;
     }
+    if (pausePendingRef.current) return;
     setNoticePrompted(false);
-    if (playback.playingUri !== activeTrack.uri) {
-      playTrackDirect(activeTrack, 0);
+    if (!playback.isPaused) {
+      void pauseCurrentTrack();
       return;
     }
-    void sdkPlayerRef.current.togglePlay().catch(() => {
-      playTrackDirect(activeTrack, playback.positionMs);
-    });
-  }, [activeTrack, isSdkActive, playTrackDirect, playback.playingUri, playback.positionMs]);
+    playTrackDirect(activeTrack, playback.playingUri === activeTrack.uri ? playback.positionMs : 0);
+  }, [activeTrack, isSdkActive, pauseCurrentTrack, playTrackDirect, playback.isPaused, playback.playingUri, playback.positionMs]);
 
   const handleTrackRowClick = useCallback(
     (track: SpotifyTrackItem) => {
@@ -1521,15 +1572,15 @@ export default function PlaylistSection({
         return;
       }
       setNoticePrompted(false);
+      if (pausePendingRef.current) return;
       if (playback.playingUri === track.uri) {
-        void sdkPlayerRef.current.togglePlay().catch(() => {
-          playTrackDirect(track, playback.positionMs);
-        });
+        if (!playback.isPaused) void pauseCurrentTrack();
+        else playTrackDirect(track, playback.positionMs);
         return;
       }
       playTrackDirect(track);
     },
-    [isSdkActive, playTrackDirect, playback.playingUri, playback.positionMs]
+    [isSdkActive, pauseCurrentTrack, playTrackDirect, playback.isPaused, playback.playingUri, playback.positionMs]
   );
 
   const handlePrev = useCallback(() => {
