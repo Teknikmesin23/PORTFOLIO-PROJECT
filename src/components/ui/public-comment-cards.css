@@ -332,3 +332,11 @@
  #comments [data-testid="comments-summary-bar"]{padding:12px 0!important}
  #comments #visitor-comment-body:is(:placeholder-shown,[data-ea-chat-placeholder]){padding-block:31px!important}
 }
+
+/* All rendered replies share one straight left edge; target attribution still links to the parent. */
+.ea-public-replies [data-testid^="comment-replies-group"]{
+ --reply-inset:0px!important;padding-inline-start:0!important;
+}
+.ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card{
+ --reply-extra:0px!important;margin-inline-start:0!important;width:100%!important;max-width:100%!important;
+}
