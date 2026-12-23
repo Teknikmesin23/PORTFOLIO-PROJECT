@@ -1,3 +1,4 @@
+import { FAMILY_GALLERY_LOCALIZATIONS } from './familyGallery';
 import type { CvTemplateId, SupportedLanguage } from '@/src/utils/portfolio';
 
 export type { SupportedLanguage };
@@ -911,7 +912,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
           description:
             'A view inside the Polymer Laboratory at Chang Gung University. Workbenches, reagent bottles, and instruments illustrate the research setting I worked in during the student exchange programme.'
-        }
+        },
+        ...FAMILY_GALLERY_LOCALIZATIONS["en"]
       ]
     },
     journal: {
@@ -1708,7 +1710,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           meta: 'Laboratorium Polimer, Chang Gung University, Taiwan',
           description:
             'Foto suasana Laboratorium Polimer di Chang Gung University. Meja kerja, deretan botol, dan instrumen memperlihatkan lingkungan laboratorium yang saya kenal selama program pertukaran mahasiswa.'
-        }
+        },
+        ...FAMILY_GALLERY_LOCALIZATIONS["id"]
       ]
     },
     journal: {
@@ -2495,7 +2498,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
           description:
             'Chang Gung University 高分子实验室内部实景。实验工作台、一排排试剂瓶与分析仪器展现了我交换学习期间熟悉的科研环境。'
-        }
+        },
+        ...FAMILY_GALLERY_LOCALIZATIONS["zh-CN"]
       ]
     },
     journal: {
@@ -3272,7 +3276,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
           description:
             'Chang Gung University 高分子実験室の様子。作業台や並ぶ試薬瓶、計測機器が、交換留学プログラム中に親しんだ研究環境を伝えています。'
-        }
+        },
+        ...FAMILY_GALLERY_LOCALIZATIONS["ja"]
       ]
     },
     journal: {
@@ -4051,7 +4056,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
           description:
             'Chang Gung University 고분자 연구실 전경. 실험대, 시약병, 분석 장비들이 교환학생 기간 동안 연구했던 실험 환경을 보여줍니다.'
-        }
+        },
+        ...FAMILY_GALLERY_LOCALIZATIONS["ko"]
       ]
     },
     journal: {
@@ -4837,7 +4843,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
           description:
             'Интерьер лаборатории полимеров в Chang Gung University. Рабочие столы, ряды склянок и приборы передают рабочую атмосферу во время семестрового обмена.'
-        }
+        },
+        ...FAMILY_GALLERY_LOCALIZATIONS["ru"]
       ]
     },
     journal: {
