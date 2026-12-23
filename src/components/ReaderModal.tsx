@@ -1256,15 +1256,14 @@ export default function ReaderModal({
               <button type="button" onClick={onClose} aria-label={t.nav.close} className="liquid-glass-pill-btn absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full text-[var(--text-ink)] transition-colors hover:text-[var(--accent)] sm:top-5 sm:right-6">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
-              <div className="flex min-w-0 items-start gap-3 pr-12 sm:gap-4">
+              <div className="flex min-w-0 items-center gap-3 pr-12 sm:gap-4">
                 <div className="liquid-glass-well grid h-12 w-12 shrink-0 place-items-center rounded-[16px] sm:h-14 sm:w-14">
                   <img src={modal.kind === 'privacy' ? '/icons/studio/privacy-shield.svg' : '/icons/studio/legacy-contract.svg'} alt="" aria-hidden="true" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-ea-mono text-[10px] font-medium tracking-[.12em] text-[var(--accent-text)] uppercase">{modal.subtitle}</p>
-                  <h2 id="reader-modal-title" className="font-ea-display mt-1 text-[24px] leading-[1.1] font-black tracking-[-.035em] text-[var(--text-ink)] break-words sm:text-[30px]">{modal.title}</h2>
-                  <p className="mt-2 text-[11px] font-medium text-[var(--text-muted)]">
-                    {modal.updatedLabel} · <time dateTime="2026-12-23" className="font-ea-mono">23/12/2026</time>
+                  <h2 id="reader-modal-title" className="font-ea-display text-[24px] leading-[1.1] font-black tracking-[-.035em] text-[var(--text-ink)] break-words sm:text-[30px]">{modal.title}</h2>
+                  <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12px] leading-normal font-medium text-[var(--text-muted)] sm:text-[13px]">
+                    <span>{modal.updatedLabel}</span><time dateTime="2026-12-23" className="font-semibold tabular-nums text-[var(--text-ink)]">23/12/2026</time>
                   </p>
                 </div>
               </div>
