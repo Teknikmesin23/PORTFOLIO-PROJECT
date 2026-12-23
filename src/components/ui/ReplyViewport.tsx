@@ -18,8 +18,9 @@ export default function ReplyViewport({count,paused,assistLabel,onCycleComplete,
   const measure=()=>{
    const cards=Array.from(group.querySelectorAll<HTMLElement>(':scope > .ea-public-comment-card'));
    if(cards.length<MAX_VISIBLE_REPLIES)return;
-   const gap=parseFloat(getComputedStyle(group).rowGap)||12;
-   const height=cards.slice(0,MAX_VISIBLE_REPLIES).reduce((sum,card)=>sum+card.getBoundingClientRect().height,0)+gap*(MAX_VISIBLE_REPLIES-1);
+   // Rect distances include row gaps and margins; even the third reply is fully visible.
+   const last=cards[MAX_VISIBLE_REPLIES-1];
+   const height=last.getBoundingClientRect().bottom-group.getBoundingClientRect().top;
    node.style.setProperty('--ea-reply-window-height',Math.ceil(height)+'px');
   };
   measure();

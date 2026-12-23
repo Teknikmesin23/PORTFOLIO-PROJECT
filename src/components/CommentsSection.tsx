@@ -1236,7 +1236,6 @@ export default function CommentsSection({
               </div>
             </div>
 
-            <div className="ea-public-discussion-stage" data-compose-open={Boolean(replyTarget)}>
             {isLoading ? (
               <div
                 data-testid="comments-loading"
@@ -1248,7 +1247,7 @@ export default function CommentsSection({
                 </div>
               </div>
             ) : (
-              <div className="ea-public-discussion-feed">
+              <div className="space-y-4">
                 <CleanTestimonial
                   threads={threads}
                   activeId={activeThreadId}
@@ -1308,7 +1307,6 @@ export default function CommentsSection({
 
                 {replyTarget && (
                   <div
-                    className="ea-public-reply-overlay"
                     data-testid="persistent-reply-anchor"
                     data-reply-target-id={replyTarget.id}
                   >
@@ -1339,7 +1337,6 @@ export default function CommentsSection({
                 )}
               </div>
             )}
-            </div>
           </div>
         </div>
       </div>
