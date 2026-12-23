@@ -1590,7 +1590,7 @@ export default function PlaylistSection({
                 data-testid="spotify-playlist-heading"
                 className="font-ea-display text-3xl leading-[0.98] font-black tracking-[-0.03em] sm:text-4xl lg:text-[42px]"
               >
-                {playlistTitle}
+                SPOTIFY
               </h2>
             </div>
             <p className="mt-3.5 text-[14.5px] leading-[1.68] text-[var(--text-muted)] sm:text-[15.5px]">
