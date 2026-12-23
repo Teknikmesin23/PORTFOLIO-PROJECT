@@ -329,7 +329,11 @@ export default function App() {
         type: 'info',
         title: archive.footer.privacyTitle,
         subtitle: archive.footer.privacySubtitle,
-        paragraphs: [...archive.footer.privacyParagraphs],
+        sections: archive.footer.privacySections,
+        kind: 'privacy',
+        updatedLabel: archive.footer.legalUpdated,
+        contactLabel: archive.footer.legalContact,
+        contactEmail: profile.email,
       });
       return;
     }
@@ -338,7 +342,11 @@ export default function App() {
         type: 'info',
         title: archive.footer.termsTitle,
         subtitle: archive.footer.termsSubtitle,
-        paragraphs: [...archive.footer.termsParagraphs],
+        sections: archive.footer.termsSections,
+        kind: 'terms',
+        updatedLabel: archive.footer.legalUpdated,
+        contactLabel: archive.footer.legalContact,
+        contactEmail: profile.email,
       });
       return;
     }
