@@ -44,6 +44,7 @@ import {
   getSpotifyPublicClientId,
   getValidSpotifySdkTokenResult,
   loadSpotifyWebPlaybackSdk,
+  readStoredSdkSession,
   startSdkPlaybackOnDevice,
   startSpotifyPkceLogin,
   transferSdkPlaybackToDevice,
@@ -704,6 +705,7 @@ export default function PlaylistSection({
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const sdkPlayerRef = useRef<SpotifyPlayerInstance | null>(null);
+  const sdkConnectingRef = useRef(false);
   const sdkStateTimestampRef = useRef<number>(0);
   const sdkBasePositionMsRef = useRef<number>(0);
   const embedMountRef = useRef<HTMLDivElement | null>(null);
@@ -790,17 +792,20 @@ export default function PlaylistSection({
   // Initialize Spotify Web Playback SDK when public PKCE client ID is configured and listener has a session
   const connectSdkPlayer = useCallback(
     async (clientId: string) => {
-      if (!clientId || sdkPlayerRef.current) return;
+      if (!clientId || sdkPlayerRef.current || sdkConnectingRef.current) return;
+      sdkConnectingRef.current = true;
+      let attemptPlayer: SpotifyPlayerInstance | null = null;
+      try {
       const { token, expired } = await getValidSpotifySdkTokenResult(clientId);
       if (!token || !isMountedRef.current) {
-        setSdkStatus(expired ? 'session_expired' : 'disconnected');
+        if (isMountedRef.current) setSdkStatus(expired ? 'session_expired' : 'disconnected');
         return;
       }
 
       setSdkStatus('connecting');
       const loaded = await loadSpotifyWebPlaybackSdk();
       if (!loaded || !window.Spotify?.Player || !isMountedRef.current) {
-        setSdkStatus('error');
+        if (isMountedRef.current) setSdkStatus('error');
         return;
       }
 
@@ -820,7 +825,7 @@ export default function PlaylistSection({
       });
 
       player.addListener('ready', (raw) => {
-        if (!isMountedRef.current) return;
+        if (!isMountedRef.current || sdkPlayerRef.current !== player) return;
         const deviceId =
           raw && typeof raw === 'object' && 'device_id' in raw
             ? String((raw as { device_id: string }).device_id)
@@ -834,7 +839,7 @@ export default function PlaylistSection({
           });
           // Sync any active playback state immediately on ready
           void player.getCurrentState().then((state) => {
-            if (!state || !isMountedRef.current) return;
+            if (!state || !isMountedRef.current || sdkPlayerRef.current !== player) return;
             const currentTrack = state.track_window?.current_track;
             sdkBasePositionMsRef.current = state.position || 0;
             sdkStateTimestampRef.current = Date.now();
@@ -855,39 +860,43 @@ export default function PlaylistSection({
       });
 
       player.addListener('not_ready', () => {
-        if (!isMountedRef.current) return;
+        if (!isMountedRef.current || sdkPlayerRef.current !== player) return;
         setSdkDeviceId(null);
         setSdkStatus('not_ready');
       });
 
       player.addListener('initialization_error', () => {
-        if (!isMountedRef.current) return;
+        if (!isMountedRef.current || sdkPlayerRef.current !== player) return;
+        if (sdkPlayerRef.current !== player) return;
         sdkPlayerRef.current = null;
+        try { player.disconnect(); } catch { /* SDK already stopped */ }
         setSdkDeviceId(null);
         setSdkStatus('error');
       });
 
       player.addListener('authentication_error', () => {
-        if (!isMountedRef.current) return;
+        if (!isMountedRef.current || sdkPlayerRef.current !== player) return;
+        sdkPlayerRef.current = null;
         try {
           player.disconnect();
         } catch {
           // ignore
         }
-        sdkPlayerRef.current = null;
         clearSdkSession();
         setSdkDeviceId(null);
         setSdkStatus('session_expired');
       });
 
       player.addListener('account_error', () => {
-        if (!isMountedRef.current) return;
+        if (!isMountedRef.current || sdkPlayerRef.current !== player) return;
+        sdkPlayerRef.current = null;
+        try { player.disconnect(); } catch { /* SDK already stopped */ }
         setSdkDeviceId(null);
         setSdkStatus('premium_required');
       });
 
       player.addListener('player_state_changed', (raw) => {
-        if (!isMountedRef.current || !raw || typeof raw !== 'object') return;
+        if (!isMountedRef.current || sdkPlayerRef.current !== player || !raw || typeof raw !== 'object') return;
         const state = raw as SpotifySdkPlaybackState;
         const currentTrack = state.track_window?.current_track;
         sdkBasePositionMsRef.current = state.position || 0;
@@ -904,11 +913,30 @@ export default function PlaylistSection({
         }
       });
 
+      attemptPlayer = player;
       sdkPlayerRef.current = player;
-      const connected = await player.connect();
-      if (!connected && isMountedRef.current) {
+      let timeoutId: number | undefined;
+      const connected = await Promise.race([
+        player.connect(),
+        new Promise<boolean>((resolve) => { timeoutId = window.setTimeout(() => resolve(false), 20_000); }),
+      ]).finally(() => { if (timeoutId !== undefined) window.clearTimeout(timeoutId); });
+      if (!connected && isMountedRef.current && sdkPlayerRef.current === player) {
         sdkPlayerRef.current = null;
+        try { player.disconnect(); } catch { /* SDK already stopped */ }
+        setSdkDeviceId(null);
         setSdkStatus('error');
+      }
+      } catch {
+        if (attemptPlayer && sdkPlayerRef.current !== attemptPlayer) return;
+        const failedPlayer = sdkPlayerRef.current;
+        sdkPlayerRef.current = null;
+        try { failedPlayer?.disconnect(); } catch { /* SDK already stopped */ }
+        if (isMountedRef.current) {
+          setSdkDeviceId(null);
+          setSdkStatus('error');
+        }
+      } finally {
+        sdkConnectingRef.current = false;
       }
     },
     []
@@ -963,15 +991,25 @@ export default function PlaylistSection({
 
   const handleConnectSpotify = useCallback(() => {
     if (!publicClientId) return;
-    setSdkStatus('connecting');
     setNoticePrompted(false);
+    // Recover an existing authenticated session first rather than forcing another OAuth redirect.
+    if ((sdkStatus === 'error' || sdkStatus === 'not_ready') && readStoredSdkSession()) {
+      const previousPlayer = sdkPlayerRef.current;
+      sdkPlayerRef.current = null;
+      try { previousPlayer?.disconnect(); } catch { /* connection is already unavailable */ }
+      setSdkDeviceId(null);
+      setSdkStatus('connecting');
+      void connectSdkPlayer(publicClientId);
+      return;
+    }
+    setSdkStatus('connecting');
     void startSpotifyPkceLogin(publicClientId).then((res) => {
       if (!res.ok && isMountedRef.current) {
         setNoticePrompted(true);
         setSdkStatus('auth_error');
       }
     });
-  }, [publicClientId]);
+  }, [connectSdkPlayer, publicClientId, sdkStatus]);
 
   const stopActiveAudio = useCallback(() => {
     inFlightRef.current?.abort();
