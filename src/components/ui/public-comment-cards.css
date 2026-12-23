@@ -505,3 +505,32 @@
   -webkit-text-fill-color:var(--ea-profile-text)!important;
  }
 }
+
+/* Unified, compact role labels: refined satin fills, one status dot, no redundant verified icon. */
+.ea-public-comments-wrap .ea-public-identity :is([data-testid="admin-role-badge"],[data-testid="moderator-role-badge"],[data-testid="visitor-role-badge"]){
+ --ea-badge-ink:#625b53;--ea-badge-dot:#9a8e7e;--ea-badge-tint:#9a8e7e;
+ display:inline-flex!important;align-items:center;justify-content:center;gap:5px!important;
+ box-sizing:border-box;min-height:20px;max-width:100%;padding:3px 8px!important;
+ font-family:inherit!important;font-size:10px!important;line-height:1.15!important;
+ font-weight:700!important;letter-spacing:.065em!important;text-transform:uppercase;
+ color:var(--ea-badge-ink)!important;white-space:nowrap!important;
+ border:1px solid color-mix(in srgb,var(--ea-badge-tint) 24%,var(--border-line))!important;
+ border-radius:999px!important;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--ea-badge-tint) 9%,var(--bg-surface)),color-mix(in srgb,var(--ea-badge-tint) 4%,var(--bg-surface)))!important;
+ box-shadow:inset 0 1px 0 #ffffff45!important;
+}
+.ea-public-comments-wrap .ea-public-identity [data-testid="admin-role-badge"]{
+ --ea-badge-ink:#075eb9;--ea-badge-dot:#168af4;--ea-badge-tint:#168af4;
+}
+.ea-public-comments-wrap .ea-public-identity [data-testid="moderator-role-badge"]{
+ --ea-badge-ink:#ac1828;--ea-badge-dot:#ef2435;--ea-badge-tint:#ef2435;
+}
+.ea-public-comments-wrap .ea-public-identity :is([data-testid="admin-role-badge"],[data-testid="moderator-role-badge"],[data-testid="visitor-role-badge"])::before{
+ content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:var(--ea-badge-dot);
+ box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ea-badge-dot) 15%,transparent);
+}
+.ea-public-comments-wrap .ea-public-identity :is([data-testid="admin-role-badge"],[data-testid="moderator-role-badge"])>svg{display:none!important}
+:is(.dark,[data-theme="dark"]) .ea-public-comments-wrap .ea-public-identity [data-testid="admin-role-badge"]{--ea-badge-ink:#9bccff;--ea-badge-dot:#50adff}
+:is(.dark,[data-theme="dark"]) .ea-public-comments-wrap .ea-public-identity [data-testid="moderator-role-badge"]{--ea-badge-ink:#ffa3af;--ea-badge-dot:#ff7889}
+:is(.dark,[data-theme="dark"]) .ea-public-comments-wrap .ea-public-identity [data-testid="visitor-role-badge"]{--ea-badge-ink:#d0c8bd;--ea-badge-dot:#b4a894}
+:is(.dark,[data-theme="dark"]) .ea-public-comments-wrap .ea-public-identity :is([data-testid="admin-role-badge"],[data-testid="moderator-role-badge"],[data-testid="visitor-role-badge"]){box-shadow:inset 0 1px 0 #ffffff0d!important}
