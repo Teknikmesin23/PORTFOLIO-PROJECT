@@ -1,3 +1,4 @@
+import ReplyViewport from "./ReplyViewport";
 import {orderPublicReplyTree} from "@/src/utils/commentReplyTree";
 import './public-comment-cards.css';
 "use client";
@@ -355,6 +356,9 @@ export function CleanTestimonial({
   const currentThread = threads[resolvedIndex] ?? threads[0];
   const currentRoot = currentThread?.root;
   const currentReplies = currentThread?.replies ?? [];
+  const [completedReplyRoot,setCompletedReplyRoot]=useState<string|null>(null);
+  useEffect(()=>setCompletedReplyRoot(null),[currentRoot?.id,currentReplies.length]);
+  const completeReplyCycle=useCallback(()=>setCompletedReplyRoot(currentRoot?.id??null),[currentRoot?.id]);
 
   const readDurationMs = useMemo(
     () => (currentRoot ? computeCommentReadDurationMs(currentRoot) : 3000),
@@ -369,7 +373,7 @@ export function CleanTestimonial({
   const isAutoplayActive = canAutoplayRun({
     count: threads.length,
     isPageVisible,
-    isExternallyPaused: pauseAutoAdvance,
+    isExternallyPaused: pauseAutoAdvance || (!prefersReducedMotion && currentReplies.length>2 && completedReplyRoot!==currentRoot?.id),
     isTouchActive,
     isHoverPaused,
     isPauseLocked,
@@ -1006,6 +1010,7 @@ export function CleanTestimonial({
               ) : null}
 
               {currentReplies.length > 0 && (
+                <ReplyViewport count={currentReplies.length} assistLabel={labels.replyBtn} paused={pauseAutoAdvance||isReactionOpen||openMenuId!==null||Boolean(confirmDeleteId)||isPauseLocked||prefersReducedMotion||!isPageVisible} onCycleComplete={completeReplyCycle}>
                 <div
                   data-testid={`comment-replies-group-${currentRoot.id}`}
                   className="space-y-3"
@@ -1246,6 +1251,7 @@ export function CleanTestimonial({
                     );
                   })}
                 </div>
+                </ReplyViewport>
               )}
 
             </div>

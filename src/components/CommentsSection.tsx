@@ -1285,6 +1285,7 @@ export default function CommentsSection({
                     );
                   }}
                   pauseAutoAdvance={
+                    Boolean(replyTarget) ||
                     adminLoginOpen ||
                     Boolean(deletingId) ||
                     Boolean(pinningId)

@@ -145,3 +145,17 @@
  .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not([data-reply-depth="0"])::before{inset-inline-start:-17px;width:12px;height:35px;top:-11px}
  .ea-public-replies [data-testid^="comment-replies-group"]>.ea-public-comment-card:not([data-reply-depth="0"])::after{inset-inline-start:-11px;top:20px}
 }
+
+/* Two-card reply window. Hidden scrollbars, visible threaded branches, native scrolling. */
+.ea-reply-viewport{min-width:0}
+.ea-reply-viewport[data-scrollable="true"]{
+ max-height:min(var(--ea-reply-window-height,420px),490px);
+ overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;
+ padding:13px 1px 0 0;box-sizing:border-box;scroll-padding-top:13px;
+ overscroll-behavior-y:auto;
+}
+.ea-reply-viewport[data-scrollable="true"]::-webkit-scrollbar{display:none;width:0;height:0}
+.ea-reply-viewport[data-scrollable="true"]:focus-visible{outline:2px solid #168af4;outline-offset:3px;border-radius:12px}
+.ea-public-replies:has(>.ea-reply-viewport[data-scrollable="true"]){margin-top:0}
+@media(max-width:640px){.ea-reply-viewport[data-scrollable="true"]{max-height:min(var(--ea-reply-window-height,380px),420px)}}
+@media(prefers-reduced-motion:reduce){.ea-reply-viewport{scroll-behavior:auto!important}}
