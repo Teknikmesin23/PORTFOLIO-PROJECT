@@ -1,5 +1,5 @@
 /* One visual card pattern for original comments and replies in public portfolio. */
-.ea-public-comments-wrap{background:var(--bg-surface)!important;border:1px solid var(--border-line)!important;box-shadow:0 12px 28px -23px #0006,inset 0 1px 0 #fff4!important;animation:none!important}
+.ea-public-comments-wrap{animation:none!important}
 .ea-public-comment-card{
  --comment-face:linear-gradient(155deg,#fcfbfa,#f4f3f1);
  --comment-line:#ddd9d4;
@@ -7,11 +7,7 @@
  border-radius:18px;min-width:0;background:var(--comment-face);
  color:var(--text-ink);box-shadow:0 6px 18px -15px #0004,inset 0 1px 0 #fff6;
 }
-.ea-public-comment-card[data-comment-role="admin"]{--comment-face:linear-gradient(145deg,#f7fbff,#edf5fd);--comment-line:#c6dced}
-.ea-public-comment-card[data-comment-role="moderator"]{--comment-face:linear-gradient(145deg,#fffafa,#fbf0f3);--comment-line:#ecd1d7}
 .dark .ea-public-comment-card,[data-theme="dark"] .ea-public-comment-card{--comment-face:linear-gradient(155deg,#292c32,#24272d);--comment-line:#41454d;box-shadow:0 5px 12px -12px #0008,inset 0 1px 0 #fff1}
-.dark .ea-public-comment-card[data-comment-role="admin"],[data-theme="dark"] .ea-public-comment-card[data-comment-role="admin"]{--comment-face:linear-gradient(145deg,#233247,#202c3b);--comment-line:#3e556d}
-.dark .ea-public-comment-card[data-comment-role="moderator"],[data-theme="dark"] .ea-public-comment-card[data-comment-role="moderator"]{--comment-face:linear-gradient(145deg,#3b2d34,#30262d);--comment-line:#62434d}
 .ea-public-identity{display:flex;align-items:center;gap:12px;min-width:0}
 .ea-public-identity>span:first-child,.ea-public-identity>div:first-child{flex:0 0 40px;width:40px;height:40px}
 .ea-public-identity>div:last-child{min-width:0}
@@ -240,10 +236,6 @@
 }
 
 /* Flat editorial discussion: no bubble or card framing, only hierarchy. */
-.ea-public-comments-wrap{
- background:transparent!important;border:0!important;box-shadow:none!important;
- border-radius:0!important;padding:0!important;
-}
 .ea-public-comment-card:not([data-testid^="comment-reply-"]){
  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
  padding:10px 12px 15px;border-bottom:1px solid var(--border-line)!important;
@@ -312,16 +304,9 @@
 
 /* One refined glass card, with TikTok-style collapsible replies inside. */
 .ea-public-comments-wrap{
- background:linear-gradient(160deg,var(--bg-surface),var(--bg-page))!important;
- border:1px solid var(--border-line)!important;border-radius:24px!important;
- box-shadow:0 14px 34px -26px #0006,inset 0 1px 0 #fff4!important;
+ /* Inherit the same classic Liquid Glass surface as the form and statistics cards. */
+ border-radius:24px!important;
  padding:18px 22px!important;
-}
-.ea-public-comments-wrap[data-admin-card="true"]{
- background:linear-gradient(145deg,#f8fbff,#f0f7fd)!important;border-color:#c6dced!important;
-}
-.dark .ea-public-comments-wrap[data-admin-card="true"],[data-theme="dark"] .ea-public-comments-wrap[data-admin-card="true"]{
- background:linear-gradient(145deg,#243246,#202b39)!important;border-color:#3e556d!important;
 }
 .ea-public-comment-card:not([data-testid^="comment-reply-"]){
  padding:10px 8px 13px;border-bottom:1px solid var(--border-line)!important;
@@ -427,3 +412,22 @@
  overscroll-behavior-y:contain;overflow-anchor:none;scroll-behavior:auto!important;
 }
 .ea-reply-viewport[data-scrollable="true"]::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Public profiles keep role identity, while every public comment card shares the neutral theme. */
+.ea-public-comments-wrap .ea-public-identity .ea-admin-avatar,
+.ea-public-avatar-strip>button[data-avatar-role="admin"]{--ea-role-ring:var(--ea-profile-admin);--ea-role-halo:#168af450}
+.ea-public-comments-wrap .ea-public-identity .ea-moderator-avatar,
+.ea-public-avatar-strip>button[data-avatar-role="moderator"]{--ea-role-ring:var(--ea-profile-moderator);--ea-role-halo:#ef243550}
+.ea-public-comments-wrap .ea-public-identity :is(.ea-admin-avatar,.ea-moderator-avatar),
+.ea-public-avatar-strip>button:is([data-avatar-role="admin"],[data-avatar-role="moderator"]){
+ border-width:2.5px!important;border-color:var(--ea-role-ring)!important;
+ animation:ea-public-role-ring-breathe 4.8s ease-in-out infinite;
+}
+@keyframes ea-public-role-ring-breathe{
+ 0%,100%{filter:drop-shadow(0 0 0px transparent)}
+ 50%{filter:drop-shadow(0 0 4px var(--ea-role-halo))}
+}
+@media(prefers-reduced-motion:reduce){
+ .ea-public-comments-wrap .ea-public-identity :is(.ea-admin-avatar,.ea-moderator-avatar),
+ .ea-public-avatar-strip>button:is([data-avatar-role="admin"],[data-avatar-role="moderator"]){animation:none!important;filter:none!important}
+}
