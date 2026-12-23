@@ -1,7 +1,7 @@
 import {lazy,Suspense,useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import * as Popover from '@radix-ui/react-popover';
-import {ArrowDownToLine,ArrowUp,BadgeCheck,FileText,ImagePlus,LockKeyhole,MessageCircle,Mic,Paperclip,Play,RefreshCw,Search,Smile,Square,Video,X,Loader2,Headphones,ChevronUp} from 'lucide-react';
+import {ArrowDownToLine,ArrowUp,BadgeCheck,FileText,ImagePlus,LockKeyhole,MessageCircle,Mic,Paperclip,Play,RefreshCw,Search,Smile,Square,Video,X,Loader2,Headphones,ChevronUp,Trash2,Maximize2,AlertCircle} from 'lucide-react';
 import {useLocale} from '@/src/context/PreferencesContext';
 import {getCommentsLocalePack} from '@/src/data/commentsTranslations';
 import {ADMIN_AVATAR_URL,ADMIN_DISPLAY_NAME,getAuthorInitials,insertEmojiAtCursor,sanitizeAvatarUrl} from '@/src/utils/comments';
@@ -27,6 +27,10 @@ const words={
 const mediaWords={
  en:['Attach file','Photo','Voice note','Emoji','Stop recording','Cancel recording','Recording','Allow microphone access or attach an audio file. Open Studio directly in Chrome if recording is blocked.','Unsupported or oversized file. Maximum 15 MB.','Attachment upload/send failed. Your draft is kept; try again.','Download','Open photo','Play audio','Play video','Loading media…','Media could not be loaded.','Remove attachment','Search messages','No matching messages','Earlier messages','Today','Voice recording ready','Preparing microphone…','Only the active room participants can open attachments.','Record voice note'],
  id:['Lampirkan file','Foto','Pesan suara','Emoji','Hentikan rekaman','Batalkan rekaman','Merekam','Izinkan mikrofon atau lampirkan file audio. Buka Studio langsung di Chrome jika perekaman diblokir.','File tidak didukung atau terlalu besar. Maksimal 15 MB.','Gagal mengunggah/mengirim lampiran. Draf tetap tersimpan; coba lagi.','Unduh','Buka foto','Putar audio','Putar video','Memuat media…','Media gagal dimuat.','Hapus lampiran','Cari pesan','Tidak ada pesan yang cocok','Pesan sebelumnya','Hari ini','Rekaman suara siap','Menyiapkan mikrofon…','Lampiran hanya dapat dibuka peserta room yang aktif.','Rekam pesan suara']
+} as const;
+const clearWords={
+ en:{clear:'Clear history',confirm:'Clear the entire private conversation for both accounts?',warning:'All sent messages and shared attachments will be removed from the room. This cannot be undone. Copies already downloaded on devices are not affected.',cancel:'Cancel',confirmButton:'Clear all history',done:'History cleared.',pending:'History cleared. File cleanup is pending; attachments are no longer accessible.',retry:'Retry file cleanup',failed:'Could not clear history. No completion has been confirmed.',cleanup:'Removing attachments…'},
+ id:{clear:'Hapus riwayat',confirm:'Hapus seluruh percakapan privat untuk kedua akun?',warning:'Semua pesan dan lampiran yang terkirim akan dihapus dari room. Tindakan ini tidak dapat dibatalkan. Salinan yang sudah diunduh tidak ikut terhapus.',cancel:'Batal',confirmButton:'Hapus semua riwayat',done:'Riwayat berhasil dihapus.',pending:'Riwayat dihapus. Pembersihan file masih tertunda dan lampiran tidak dapat diakses.',retry:'Ulangi pembersihan file',failed:'Riwayat gagal dihapus. Penghapusan belum terkonfirmasi.',cleanup:'Membersihkan lampiran…'}
 } as const;
 const isRole=(role:unknown):role is Role=>role==='owner'||role==='moderator';
 const kinds:Record<string,{kind:Kind;ext:string}>={
@@ -80,7 +84,7 @@ function RoomAttachment({client,message,labels}:{client:SupabaseClient;message:M
   {url&&kind==='voice'&&<audio className="pr-audio" src={url} controls preload="metadata"/>}
   {url&&kind==='video'&&<video className="pr-video" src={url} controls preload="metadata" playsInline/>}
   <div className="pr-file-row"><span className="pr-file-icon"><AttachmentIcon kind={kind}/></span><div className="pr-file-info"><strong title={name}>{name}</strong><small>{bytesLabel(message.attachment_bytes||0)}{message.attachment_duration_seconds?' · '+timeLabel(message.attachment_duration_seconds):''}</small></div>
-   {!url&&kind!=='file'&&<button type="button" className="pr-icon-btn" title={openLabel} aria-label={openLabel} disabled={loading} onClick={()=>void open(false)}>{loading?<Loader2 size={17} className="animate-spin"/>:<Play size={17}/>}</button>}
+   {!url&&kind!=='file'&&<button type="button" className="pr-icon-btn" title={openLabel} aria-label={openLabel} disabled={loading} onClick={()=>void open(false)}>{loading?<Loader2 size={17} className="animate-spin"/>:kind==='photo'?<Maximize2 size={17}/>:<Play size={17}/>}</button>}
    <button type="button" className="pr-icon-btn" title={labels[10]} aria-label={labels[10]} disabled={loading} onClick={()=>void open(true)}>{loading&&kind==='file'?<Loader2 size={17} className="animate-spin"/>:<ArrowDownToLine size={17}/>}</button>
   </div>
   {error&&<small role="alert" className="pr-media-error">{labels[15]}</small>}
@@ -96,11 +100,12 @@ function PendingPreview({item,labels,onRemove,disabled}:{item:Pending;labels:typ
  </div>;
 }
 export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
- const {language}=useLocale(),copy=words[language]||words.en,t=language==='id'?mediaWords.id:mediaWords.en;
+ const {language}=useLocale(),copy=words[language]||words.en,t=language==='id'?mediaWords.id:mediaWords.en,ct=language==='id'?clearWords.id:clearWords.en;
  const reactionCopy=getCommentsLocalePack(language);
  const activeLabel=({en:'Room active',id:'Ruang aktif','zh-CN':'房间已启用',ja:'ルーム有効',ko:'활성 채팅방',ru:'Комната активна'} as const)[language]||'Room active';
  const [room,setRoom]=useState<Room|null>(null),[ready,setReady]=useState(false),[loading,setLoading]=useState(true),[messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [pending,setPending]=useState<Pending|null>(null),[recording,setRecording]=useState<'idle'|'requesting'|'recording'>('idle'),[seconds,setSeconds]=useState(0),[emojiOpen,setEmojiOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false),[search,setSearch]=useState('');
+ const [clearConfirm,setClearConfirm]=useState(false),[clearing,setClearing]=useState(false),[historyNotice,setHistoryNotice]=useState(''),[purgePending,setPurgePending]=useState(0);
  const [limit,setLimit]=useState(100),limitRef=useRef(100);
  const [fullScreen,setFullScreen]=useState<HTMLElement|undefined>(document.fullscreenElement instanceof HTMLElement?document.fullscreenElement:undefined);
  const authUserRef=useRef<string|null>(null),alive=useRef(true);
@@ -109,7 +114,7 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
  const streamRef=useRef<MediaStream|null>(null),recorderRef=useRef<MediaRecorder|null>(null),recordEpoch=useRef(0),recordTimer=useRef<number|null>(null),recordStart=useRef(0),keepRecording=useRef(false);
  const releaseMic=useCallback(()=>{streamRef.current?.getTracks().forEach(track=>track.stop());streamRef.current=null;if(recordTimer.current!==null)window.clearInterval(recordTimer.current);recordTimer.current=null;},[]);
  const cancelVoice=useCallback(()=>{recordEpoch.current++;keepRecording.current=false;const recorder=recorderRef.current;recorderRef.current=null;if(recorder&&recorder.state!=='inactive'){try{recorder.stop();}catch{}}releaseMic();setRecording('idle');setSeconds(0);},[releaseMic]);
- const clear=useCallback(()=>{roomRef.current=null;setRoom(null);setMessages([]);setDraft('');setPending(null);setEmojiOpen(false);setSearch('');setSearchOpen(false);setReady(false);cancelVoice();limitRef.current=100;setLimit(100);},[cancelVoice]);
+ const clear=useCallback(()=>{roomRef.current=null;setRoom(null);setMessages([]);setDraft('');setPending(null);setEmojiOpen(false);setSearch('');setSearchOpen(false);setReady(false);setClearConfirm(false);setHistoryNotice('');setPurgePending(0);cancelVoice();limitRef.current=100;setLimit(100);},[cancelVoice]);
  const refresh=useCallback(async()=>{
   const task=++sequence.current;
   try{
@@ -118,13 +123,14 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
    if(state.error||state.data?.ready!==true||!isRole(state.data?.role)||typeof state.data?.room_id!=='string'){clear();setError(state.error?copy.failed:'');return;}
    const current:Room={room_id:state.data.room_id,role:state.data.role,moderatorName:typeof state.data.moderator_name==='string'?state.data.moderator_name:copy.moderator,moderatorAvatar:sanitizeAvatarUrl(state.data.moderator_avatar)};
    const changed=roomRef.current?.room_id!==current.room_id||roomRef.current?.role!==current.role;
-   if(changed){setMessages([]);setDraft('');setPending(null);cancelVoice();setSearch('');limitRef.current=100;setLimit(100);}
+   if(changed){setMessages([]);setDraft('');setPending(null);cancelVoice();setSearch('');setClearConfirm(false);setHistoryNotice('');setPurgePending(0);limitRef.current=100;setLimit(100);}
    roomRef.current=current;setRoom(old=>old&&old.room_id===current.room_id&&old.role===current.role&&old.moderatorName===current.moderatorName&&old.moderatorAvatar===current.moderatorAvatar?old:current);
    const result=await client.from('private_moderator_chat_messages').select(columns).eq('room_id',current.room_id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(limitRef.current);
    if(!alive.current||task!==sequence.current)return;
    if(result.error){clear();setError(copy.denied);return;}
    setMessages((result.data||[]).filter(x=>x.room_id===current.room_id&&isRole(x.sender_role)).reverse() as Message[]);
    setReady(true);
+   if(changed&&current.role==='owner'){try{const cleanup=await client.rpc('private_room_pending_media_purge',{p_room_id:current.room_id});if(!cleanup.error&&alive.current&&task===sequence.current)setPurgePending(Number(cleanup.data?.pending_count||0));}catch{}}
   }catch{if(alive.current&&task===sequence.current){clear();setError(copy.failed);}}
   finally{if(alive.current&&task===sequence.current)setLoading(false);}
  },[client,clear,cancelVoice,copy.failed,copy.denied,copy.moderator]);
@@ -135,7 +141,7 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
   const {data:authListener}=client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){authUserRef.current=null;sequence.current++;clear();setLoading(false);}else if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){const uid=session?.user.id||null;if(uid!==authUserRef.current){authUserRef.current=uid;sequence.current++;clear();setLoading(true);}if(uid)window.setTimeout(()=>void refresh(),0);}else if(event==='TOKEN_REFRESHED')window.setTimeout(()=>void refresh(),0);});
   return()=>{alive.current=false;sequence.current++;recordEpoch.current++;keepRecording.current=false;const rec=recorderRef.current;recorderRef.current=null;if(rec&&rec.state!=='inactive'){try{rec.stop();}catch{}}releaseMic();window.clearInterval(timer);document.removeEventListener('visibilitychange',onFocus);document.removeEventListener('fullscreenchange',fs);authListener.subscription.unsubscribe();};
  },[client,clear,refresh,releaseMic]);
- useEffect(()=>{if(!room||!ready)return;const channel=client.channel('private-moderator-room-'+room.room_id).on('postgres_changes',{event:'INSERT',schema:'public',table:'private_moderator_chat_messages',filter:'room_id=eq.'+room.room_id},()=>{if(document.visibilityState==='visible')void refresh();}).subscribe();return()=>{void client.removeChannel(channel);};},[client,room?.room_id,room?.role,ready,refresh]);
+ useEffect(()=>{if(!room||!ready)return;const channel=client.channel('private-moderator-room-'+room.room_id).on('postgres_changes',{event:'INSERT',schema:'public',table:'private_moderator_chat_messages',filter:'room_id=eq.'+room.room_id},()=>{if(document.visibilityState==='visible')void refresh();}).on('postgres_changes',{event:'INSERT',schema:'public',table:'private_moderator_chat_room_events',filter:'room_id=eq.'+room.room_id},()=>{if(document.visibilityState==='visible')void refresh();}).subscribe();return()=>{void client.removeChannel(channel);};},[client,room?.room_id,room?.role,ready,refresh]);
  const lastMessage=messages[messages.length-1]?.id;
  useEffect(()=>{const feed=feedRef.current;if(feed)feed.scrollTop=feed.scrollHeight;},[lastMessage]);
  useEffect(()=>{const input=textRef.current;if(input){input.style.height='auto';input.style.height=Math.min(100,input.scrollHeight)+'px';}},[draft]);
@@ -159,6 +165,41 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
   }catch{if(alive.current&&epoch===recordEpoch.current){cancelVoice();setError(t[7]);}}
  };
  const addEmoji=(emoji:string)=>{const el=textRef.current;const result=insertEmojiAtCursor(draft,emoji,el?.selectionStart??draft.length,el?.selectionEnd??draft.length,2000);setEmojiOpen(false);if(result.truncated){setError(reactionCopy.errorMessageTooLong);return;}setDraft(result.value);window.requestAnimationFrame(()=>{const input=textRef.current;if(input){input.focus();input.setSelectionRange(result.caretPos,result.caretPos);}});};
+ const purgeClearedMedia=async(current:Room)=>{
+  let remaining=0;
+  for(let i=0;i<20;i++){
+   if(!alive.current||roomRef.current?.room_id!==current.room_id||roomRef.current?.role!=='owner')return false;
+   const next=await client.rpc('private_room_pending_media_purge',{p_room_id:current.room_id});
+   if(next.error)throw Error();
+   remaining=Number(next.data?.pending_count||0);
+   setPurgePending(remaining);
+   if(!remaining)return true;
+   const paths=Array.isArray(next.data?.paths)?next.data.paths.filter((p:unknown):p is string=>typeof p==='string'):[];if(!paths.length)return false;
+   const deleted=await client.storage.from(BUCKET).remove(paths);
+   if(deleted.error)return false;
+   // The next queue read independently verifies which blob records were removed.
+  }
+  return false;
+ };
+ const clearHistory=async(retryOnly=false)=>{
+  const current=roomRef.current;
+  if(!current||current.role!=='owner'||!ready||sendLock.current||recording!=='idle'||(!retryOnly&&!clearConfirm))return;
+  sendLock.current=true;setClearing(true);setBusy(true);setError('');setHistoryNotice('');
+  let cleared=retryOnly;
+  try{
+   if(!retryOnly){
+    const result=await client.rpc('private_room_clear_history',{p_room_id:current.room_id,p_confirm:true});
+    if(result.error||result.data?.ok!==true)throw Error();
+    cleared=true;
+    if(!alive.current||roomRef.current?.room_id!==current.room_id)return;
+    setClearConfirm(false);setMessages([]);setSearch('');setSearchOpen(false);
+   }
+   setHistoryNotice(ct.cleanup);
+   const complete=await purgeClearedMedia(current);
+   if(alive.current&&roomRef.current?.room_id===current.room_id){setHistoryNotice(complete?ct.done:ct.pending);await refresh();}
+  }catch{if(alive.current){if(cleared){setHistoryNotice(ct.pending);setPurgePending(v=>Math.max(v,1));}else setError(ct.failed);}}
+  finally{sendLock.current=false;if(alive.current){setClearing(false);setBusy(false);}}
+ };
  const send=async(e:FormEvent)=>{e.preventDefault();const body=draft.trim(),current=roomRef.current,item=pending;if(!current||!ready||sendLock.current||recording!=='idle'||(!body&&!item)||body.length>2000)return;
   sendLock.current=true;setBusy(true);setError('');setEmojiOpen(false);
   try{
@@ -184,8 +225,10 @@ export default function PrivateModeratorChat({client}:{client:SupabaseClient}){
  const participant=(role:Role)=>role==='owner'?{name:ADMIN_DISPLAY_NAME,avatar:ADMIN_AVATAR_URL}:{name:room?.moderatorName||copy.moderator,avatar:room?.moderatorAvatar||null};
  const formatDate=(date:string)=>new Date(date).toDateString()===new Date().toDateString()?t[20]:new Date(date).toLocaleDateString(language,{dateStyle:'medium'});
  return <section ref={roomElement} className="private-studio-room pr-multimedia" aria-label={copy.title}>
-  <header className="private-room-header pr-header">{ready&&room?<PeerAvatar name={peerName||copy.title} url={peerAvatar||null}/>:<span className="private-room-lock"><LockKeyhole size={18}/></span>}<div><strong>{ready&&room?<>{peerName}<BadgeCheck className="pr-verified" size={16} fill={room.role==='owner'?'#0d9488':'#168af4'} stroke="#fff" strokeWidth={2}/></>:copy.title}</strong><small><LockKeyhole size={11}/>{copy.desc}</small></div>{ready&&room&&<span className="private-room-active" role="status"><span aria-hidden="true"/>{activeLabel}</span>}<button type="button" className="pr-icon-btn" title={t[17]} aria-label={t[17]} aria-expanded={searchOpen} onClick={()=>{setSearchOpen(v=>!v);setSearch('');}} disabled={!ready}><Search size={17}/></button><button type="button" className="pr-icon-btn" title={copy.refresh} aria-label={copy.refresh} onClick={()=>void refresh()}><RefreshCw size={16}/></button></header>
+  <header className="private-room-header pr-header">{ready&&room?<PeerAvatar name={peerName||copy.title} url={peerAvatar||null}/>:<span className="private-room-lock"><LockKeyhole size={18}/></span>}<div><strong>{ready&&room?<>{peerName}<BadgeCheck className="pr-verified" size={16} fill={room.role==='owner'?'#0d9488':'#168af4'} stroke="#fff" strokeWidth={2}/></>:copy.title}</strong><small><LockKeyhole size={11}/>{copy.desc}</small></div>{ready&&room&&<span className="private-room-active" role="status"><span aria-hidden="true"/>{activeLabel}</span>}<button type="button" className="pr-icon-btn" title={t[17]} aria-label={t[17]} aria-expanded={searchOpen} onClick={()=>{setSearchOpen(v=>!v);setSearch('');}} disabled={!ready}><Search size={17}/></button><button type="button" className="pr-icon-btn" title={copy.refresh} aria-label={copy.refresh} disabled={clearing} onClick={()=>void refresh()}><RefreshCw size={16}/></button>{ready&&room?.role==='owner'&&<button type="button" className="pr-clear-trigger" title={ct.clear} aria-label={ct.clear} aria-expanded={clearConfirm} disabled={busy||recording!=='idle'} onClick={()=>{setClearConfirm(v=>!v);setEmojiOpen(false);setError('');}}><Trash2 size={16}/><span>{ct.clear}</span></button>}</header>
   {loading?<div className="private-room-empty" role="status"><Loader2 size={25} className="animate-spin"/>{copy.loading}</div>:!ready||!room?<div className="private-room-empty"><LockKeyhole size={30}/><p>{error||copy.inactive}</p></div>:<>
+   {clearConfirm&&room.role==='owner'&&<div className="pr-clear-confirm" role="group" aria-label={ct.confirm}><span className="pr-clear-warning"><AlertCircle size={20}/></span><div><strong>{ct.confirm}</strong><p>{ct.warning}</p><div className="pr-clear-buttons"><button type="button" className="pr-history" disabled={busy} onClick={()=>setClearConfirm(false)}>{ct.cancel}</button><button type="button" className="pr-danger-button" disabled={busy} onClick={()=>void clearHistory(false)}>{ct.confirmButton}</button></div></div></div>}
+   {room.role==='owner'&&(historyNotice||purgePending>0)&&<div className="pr-history-notice" role="status">{historyNotice||ct.pending}{purgePending>0&&!clearing&&<button type="button" className="pr-history" onClick={()=>void clearHistory(true)} disabled={busy}>{ct.retry}</button>}</div>}
    {searchOpen&&<div className="pr-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t[17]} aria-label={t[17]}/><button type="button" className="pr-icon-btn" aria-label="Close search" onClick={()=>{setSearchOpen(false);setSearch('');}}><X size={16}/></button></div>}
    <div ref={feedRef} className="private-room-feed pr-feed" role="log" aria-live="polite">
     {messages.length>=limit&&limit<500&&!search&&<button type="button" className="pr-history" onClick={loadEarlier}><ChevronUp size={14}/>{t[19]}</button>}

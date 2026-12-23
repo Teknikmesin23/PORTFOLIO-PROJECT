@@ -85,3 +85,15 @@
 .pa-shell .studio-avatar-preview,.studio-avatar-preview,.studio-account-active>div:first-child{border-radius:50%!important;aspect-ratio:1;overflow:hidden}
 .studio-avatar-preview img,.studio-account-active>div:first-child img{border-radius:50%;object-fit:cover!important;object-position:center}
 .studio-avatar-preview{border:2px solid #0d9488!important;box-shadow:0 0 0 2px #0d948820,0 4px 14px -7px #0d948877}
+
+.studio-account-footer{align-items:flex-start;gap:9px;padding-top:10px}
+.studio-account-footer details{min-width:0;display:block}
+.studio-account-footer details>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:6px 10px;border:1px solid var(--pa-glass-line,var(--border-line));border-radius:999px;background:var(--pa-glass-control,var(--bg-surface));box-shadow:var(--pa-glass-shine);color:var(--text-ink);font-size:11px;font-weight:600}
+.studio-account-footer details>summary::-webkit-details-marker{display:none}
+.studio-account-footer details>summary svg{transform:rotate(-90deg);transition:transform .18s}
+.studio-account-footer details[open]>summary svg{transform:rotate(0)}
+.pa-shell .studio-account-footer>a{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:32px;background:var(--pa-glass-control,var(--bg-surface))!important;color:var(--text-ink)!important;border:1px solid var(--pa-glass-line,var(--border-line));border-radius:999px;padding:6px 10px;font-size:11px;line-height:1.3;font-weight:650;box-shadow:var(--pa-glass-shine);white-space:nowrap}
+.pa-shell .studio-account-footer>a:hover{border-color:var(--pa-glass-selected-line,var(--accent));background:var(--pa-glass-selected,var(--accent-soft))!important}
+.studio-account-footer details>summary:focus-visible,.studio-account-footer>a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.studio-account-footer details>summary::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s;margin-right:1px}.studio-account-footer details[open]>summary::before{transform:rotate(45deg)}
