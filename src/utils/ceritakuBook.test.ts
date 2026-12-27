@@ -14,7 +14,7 @@ import {
   isCeritakuBookPath,
 } from '../data/ceritakuBook';
 
-test('Ceritaku Belum Selesai metadata and chapter structure match editorial constraints', () => {
+test('Kisahku Belum Usai metadata and chapter structure match editorial constraints', () => {
   assert.equal(CERITAKU_BOOK_META.slug, 'ceritaku-belum-selesai');
   assert.equal(CERITAKU_BOOK_META.author, 'Ananda Nur Daffa Zain');
   assert.equal(CERITAKU_BOOK_META.publicationYear, '2026');
@@ -69,7 +69,7 @@ test('Fragments of Becoming contains 15 individual notes with reflections linked
   for (const note of FRAGMENTS_OF_BECOMING_NOTES) {
     assert.ok(!ids.has(note.id), `Duplicate note id: ${note.id}`);
     ids.add(note.id);
-    assert.equal(note.attribution, 'Ananda Nur Daffa Zain — Ceritaku Belum Selesai (2026)');
+    assert.equal(note.attribution, 'Ananda Nur Daffa Zain — Kisahku Belum Usai (2026)');
     assert.ok(note.quote.length > 20, `Quote too short for ${note.id}`);
     assert.ok(note.reflection.length > 20, `Reflection too short for ${note.id}`);
     assert.ok(note.tags.length >= 2, `Missing tags for ${note.id}`);

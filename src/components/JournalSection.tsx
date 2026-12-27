@@ -660,7 +660,7 @@ export default function JournalSection({
         ) : (
           <div className="mt-6 space-y-8">
             {(showCeritakuBook || filteredEbooks.length > 0 || customEntries.some(e=>e.category==='books')) && <div className="flex flex-col gap-8">
-            {/* Books / E-books: Ceritaku Belum Selesai Featured Book Card */}
+            {/* Books / E-books: Kisahku Belum Usai Featured Book Card */}
             {showCeritakuBook && (
               <article
                 style={{order:bookOrder.indexOf(bookId)}}

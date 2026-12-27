@@ -1,3 +1,5 @@
+import { CERITAKU_OPENING_SUPPLEMENT, CERITAKU_REFLECTION_SUPPLEMENT, CERITAKU_ORIGINAL_ADDITIONS } from './ceritakuSupplement';
+
 export type BookParagraphBlock =
   | { kind: 'text'; text: string; italic?: boolean; bold?: boolean }
   | { kind: 'question'; text: string }
@@ -59,9 +61,9 @@ export const CERITAKU_SIGNATURE_URL =
 
 export const CERITAKU_BOOK_META: BookMetadata = {
   slug: 'ceritaku-belum-selesai',
-  title: 'Ceritaku Belum Selesai',
-  englishTitle: 'My Story Is Not Over Yet',
-  subtitle: 'Tentang kehilangan, cinta, keberanian, dan upaya membangun kembali kehidupan.',
+  title: 'Kisahku Belum Usai',
+  englishTitle: 'My Story Is Not Over',
+  subtitle: 'Setelah Segalanya Berlalu',
   author: 'Ananda Nur Daffa Zain',
   category: 'books',
   genre: 'Autobiographical Literature, Personal Reflection, Self-Development, Spirituality',
@@ -71,7 +73,7 @@ export const CERITAKU_BOOK_META: BookMetadata = {
   publicationYear: '2026',
   plannedSigningDate: '31 December 2026',
   plannedSigningDateId: '31 Desember 2026',
-  location: 'Balikpapan, Indonesia',
+  location: 'Yogyakarta, Indonesia',
   publisher: 'Independent Personal Publication',
   tags: [
     'Autobiography',
@@ -83,13 +85,13 @@ export const CERITAKU_BOOK_META: BookMetadata = {
     'Self-Discovery',
   ],
   description:
-    'Ceritaku Belum Selesai merupakan sebuah perjalanan autobiografis tentang seorang pemuda yang berusaha memahami kehidupan melalui kehilangan, ambisi, kegagalan, cinta, dan keberanian untuk memulai kembali. Berawal dari sebuah kabar duka pada Januari 2022, kisah ini menelusuri perjalanan pendidikan, perjuangan finansial, perubahan arah hidup, hingga perenungan tentang arti keberhasilan yang sesungguhnya. Sebuah pengingat bahwa manusia tidak harus memiliki kehidupan yang sempurna untuk tetap memiliki alasan memperjuangkan hari esok.',
+    'Kisahku Belum Usai merupakan sebuah perjalanan autobiografis tentang seorang pemuda yang berusaha memahami kehidupan melalui kehilangan, ambisi, kegagalan, cinta, dan keberanian untuk memulai kembali. Berawal dari sebuah kabar duka pada Januari 2022, kisah ini menelusuri perjalanan pendidikan, perjuangan finansial, perubahan arah hidup, hingga perenungan tentang arti keberhasilan yang sesungguhnya. Sebuah pengingat bahwa manusia tidak harus memiliki kehidupan yang sempurna untuk tetap memiliki alasan memperjuangkan hari esok.',
   featuredQuote:
     'Aku telah kehilangan beberapa bab yang paling indah dalam hidupku. Namun, selama Allah masih mengizinkanku melangkah, ceritaku belum selesai.',
   attribution: 'Ananda Nur Daffa Zain (2026)',
 };
 
-export const CERITAKU_CHAPTERS: BookChapter[] = [
+const ORIGINAL_CHAPTERS: BookChapter[] = [
   {
     "slug": "persembahan",
     "order": 0,
@@ -126,15 +128,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Segala puji dan syukur kupanjatkan kepada Allah Swt. atas segala rahmat, kekuatan, dan kesempatan yang diberikan kepadaku hingga buku Ceritaku Belum Selesai ini dapat kuselesaikan. Buku ini lahir dari keinginanku untuk menengok kembali perjalanan hidup yang telah kulalui, mengingat hal-hal yang pernah begitu berarti, serta memahami berbagai pengalaman yang perlahan membentuk diriku hingga hari ini."
+        "text": "Segala puji dan syukur kupanjatkan kepada Allah Swt. atas segala rahmat, kekuatan, dan kesempatan yang diberikan kepadaku hingga buku Kisahku Belum Usai ini dapat kuselesaikan. Buku ini lahir dari keinginanku untuk menengok kembali perjalanan hidup yang telah kulalui, mengingat hal-hal yang pernah begitu berarti, serta memahami berbagai pengalaman yang perlahan membentuk diriku hingga hari ini."
       },
       {
         "kind": "text",
-        "text": "Melalui halaman-halaman ini, aku mencoba menceritakan kehidupan sebagaimana yang kuingat dan kurasakan. Ada masa ketika kebahagiaan terasa begitu sederhana, ada kehilangan yang mengubah banyak hal, dan ada pula impian yang harus kuperjuangkan di tengah berbagai keterbatasan. Aku tidak menulis kisah ini karena telah menemukan seluruh jawaban tentang kehidupan, melainkan karena aku masih terus belajar memahami makna dari setiap peristiwa yang terjadi."
+        "text": "Di halaman-halaman berikut, aku mencoba menuturkan perjalanan ini sebagaimana yang kuingat dan kurasakan. Ada masa ketika kebahagiaan terasa begitu sederhana, ada kehilangan yang mengubah banyak hal, dan ada pula impian yang harus kuperjuangkan di tengah berbagai keterbatasan. Aku tidak menulis kisah ini karena telah menemukan seluruh jawaban tentang kehidupan, melainkan karena aku masih terus belajar memahami makna dari setiap peristiwa yang terjadi."
       },
       {
         "kind": "text",
-        "text": "Aku menyadari bahwa perjalanan setiap manusia memiliki cerita dan waktunya masing-masing. Oleh karena itu, buku ini tidak dimaksudkan untuk menggurui atau menawarkan jawaban atas segala persoalan. Aku hanya berharap, melalui kisah yang sederhana dan personal ini, pembaca dapat menemukan sedikit ruang untuk merenungkan perjalanan hidupnya sendiri, menghargai apa yang masih dimiliki, serta memperoleh keberanian untuk melanjutkan langkah. Dalam menuliskan kembali kisah ini, aku belajar bahwa tidak semua bagian dari masa lalu perlu disesali. Semoga kejujuran dalam setiap halaman ini menjadi pengingat bahwa perjalanan yang belum sempurna pun tetap layak dihargai."
+        "text": "Dari pengalaman itu, aku menyadari bahwa setiap manusia menjalani cerita hidupnya dengan waktu dan cara masing-masing. Oleh karena itu, buku ini tidak dimaksudkan untuk menggurui atau menawarkan jawaban atas segala persoalan. Aku hanya berharap, melalui kisah yang sederhana dan personal ini, pembaca dapat menemukan sedikit ruang untuk merenungkan perjalanan hidupnya sendiri, menghargai apa yang masih dimiliki, serta memperoleh keberanian untuk melanjutkan langkah. Dalam menuliskan kembali kisah ini, aku belajar bahwa tidak semua bagian dari masa lalu perlu disesali. Semoga kejujuran dalam setiap halaman ini menjadi pengingat bahwa perjalanan yang belum sempurna pun tetap layak dihargai."
       },
       {
         "kind": "text",
@@ -142,7 +144,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "signature-space",
-        "dateLabel": "Balikpapan, 25 Desember 2026",
+        "dateLabel": "Yogyakarta, 25 Desember 2026",
         "authorName": "Ananda Nur Daffa Zain",
         "closingLine": "",
         "statusNote": ""
@@ -219,7 +221,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Epilog: Ceritaku Belum Selesai"
+        "text": "Epilog: Kisahku Belum Usai"
       },
       {
         "kind": "text",
@@ -231,7 +233,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Sampul Belakang: Ceritaku Belum Selesai"
+        "text": "Sampul Belakang: Kisahku Belum Usai"
       }
     ]
   },
@@ -249,11 +251,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Hingga pada suatu pagi di bulan Januari 2022, sebuah kabar mengubah caraku memandang segala sesuatu. Ibu telah pergi. Sejak hari itu, aku mulai memahami bahwa seseorang dapat kehilangan lebih dari sekadar kehadiran orang yang dicintainya. Ada kebiasaan, harapan, dan begitu banyak rencana sederhana yang ikut berubah ketika seseorang yang begitu berarti tidak lagi berada di tempatnya."
+        "text": "Lalu, pada suatu pagi di bulan Januari 2022, sebuah kabar mengubah caraku memandang rumah dan kehidupan. Ibu telah pergi. Sejak hari itu, aku mulai memahami bahwa seseorang dapat kehilangan lebih dari sekadar kehadiran orang yang dicintainya. Ada kebiasaan, harapan, dan begitu banyak rencana sederhana yang ikut berubah ketika seseorang yang begitu berarti tidak lagi berada di tempatnya."
       },
       {
         "kind": "text",
-        "text": "Waktu terus berjalan sebagaimana mestinya. Aku melanjutkan pendidikan, mengejar impian, bertemu dengan orang-orang baru, dan mencoba menemukan tempatku di tengah kehidupan yang semakin luas. Ada keberhasilan yang pernah begitu kuinginkan, ada pula kegagalan yang membuatku mempertanyakan arah perjalananku sendiri. Di antara semuanya, perlahan aku menyadari bahwa menjadi dewasa ternyata bukan sekadar tentang sejauh mana seseorang mampu melangkah, tetapi juga tentang bagaimana ia menerima hal-hal yang tidak lagi dapat diubah."
+        "text": "Meskipun begitu, waktu terus berjalan. Aku melanjutkan pendidikan, mengejar impian, bertemu dengan orang-orang baru, dan mencoba menemukan tempatku di tengah kehidupan yang semakin luas. Ada keberhasilan yang pernah begitu kuinginkan, ada pula kegagalan yang membuatku mempertanyakan arah perjalananku sendiri. Di antara semuanya, perlahan aku menyadari bahwa menjadi dewasa ternyata bukan sekadar tentang sejauh mana seseorang mampu melangkah, tetapi juga tentang bagaimana ia menerima hal-hal yang tidak lagi dapat diubah."
       },
       {
         "kind": "text",
@@ -265,7 +267,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Buku ini bermula dari perjalanan itu. Dari seorang anak yang tumbuh dengan cinta dan harapan, kemudian belajar menghadapi kehilangan, memahami arti pertemuan, dan menemukan kembali keberanian untuk melangkah. Jika hari ini aku masih memiliki banyak hal yang belum berhasil kuwujudkan, setidaknya aku masih memiliki kesempatan untuk mencoba. Dan selama kesempatan itu masih ada, aku percaya bahwa ceritaku belum selesai."
+        "text": "Perjalanan untuk memahami kembali makna pulang itulah yang menjadi awal buku ini. Dari seorang anak yang tumbuh dengan cinta dan harapan, kemudian belajar menghadapi kehilangan, memahami arti pertemuan, dan menemukan kembali keberanian untuk melangkah. Jika hari ini aku masih memiliki banyak hal yang belum berhasil kuwujudkan, setidaknya aku masih memiliki kesempatan untuk mencoba. Dan selama kesempatan itu masih ada, aku percaya bahwa ceritaku belum selesai."
       }
     ]
   },
@@ -287,15 +289,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Tahun-tahun berikutnya berjalan dengan berbagai cerita kecil yang mewarnai masa kanak-kanakku. Aku mulai belajar bertanggung jawab, bersikap tegas, dan memahami bahwa tidak semua persoalan harus diselesaikan dengan pertengkaran. Di tengah proses itu, perasaanku kepadanya tidak banyak berubah. Meski tidak berani dekat dengannya, aku selalu ingin memastikan bahwa ia baik-baik saja. Ketika ada teman yang bersikap jahil, aku tidak ingin membiarkannya merasa terganggu. Itulah satu-satunya cara yang saat itu kupahami untuk menunjukkan kepedulianku."
+        "text": "Tahun-tahun berikutnya diwarnai oleh berbagai cerita kecil masa kanak-kanakku. Aku mulai belajar bertanggung jawab, bersikap tegas, dan memahami bahwa tidak semua persoalan harus diselesaikan dengan pertengkaran. Di tengah proses itu, perasaanku kepadanya tidak banyak berubah. Meski tidak berani dekat dengannya, aku selalu ingin memastikan bahwa ia baik-baik saja. Ketika ada teman yang bersikap jahil, aku tidak ingin membiarkannya merasa terganggu. Itulah satu-satunya cara yang saat itu kupahami untuk menunjukkan kepedulianku."
       },
       {
         "kind": "text",
-        "text": "Ketika naik ke kelas lima, aku mulai berubah menjadi anak yang lebih tenang. Aku semakin memahami bahwa tidak semua persoalan harus diselesaikan dengan pertengkaran. Bersikap tegas tidak berarti harus selalu melawan, sebagaimana menjaga seseorang tidak harus berarti selalu berada di dekatnya. Di tahun yang sama, rasa suka yang selama ini begitu sulit kuungkapkan akhirnya menemukan sebuah jalan melalui sesuatu yang sederhana: surat."
+        "text": "Ketika naik ke kelas lima, aku mulai menjadi anak yang lebih tenang. Aku semakin belajar bahwa ketegasan juga perlu disertai kemampuan menahan diri. Bersikap tegas tidak berarti harus selalu melawan, sebagaimana menjaga seseorang tidak harus berarti selalu berada di dekatnya. Di tahun yang sama, rasa suka yang selama ini begitu sulit kuungkapkan akhirnya menemukan sebuah jalan melalui sesuatu yang sederhana: surat."
       },
       {
         "kind": "text",
-        "text": "Kami mulai saling berkirim surat melalui teman-teman yang dekat dengan kami. Surat darinya biasanya disampaikan oleh salah seorang teman perempuannya kepadaku, sementara aku menitipkan balasanku melalui teman. Lucu rasanya jika kuingat sekarang. Kami berada di sekolah yang sama, sering melihat satu sama lain, tetapi harus menggunakan selembar kertas agar dapat saling berkomunikasi."
+        "text": "Melalui teman-teman terdekat, surat-surat itu pun mulai berpindah tangan. Surat darinya biasanya disampaikan oleh salah seorang teman perempuannya kepadaku, sementara aku menitipkan balasanku melalui teman. Lucu rasanya jika kuingat sekarang. Kami berada di sekolah yang sama, sering melihat satu sama lain, tetapi harus menggunakan selembar kertas agar dapat saling berkomunikasi."
       },
       {
         "kind": "text",
@@ -325,7 +327,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Setelah meninggalkan bangku sekolah dasar, aku tidak lagi terbiasa melihatnya setiap hari. Kami melanjutkan pendidikan di tempat yang berbeda, dan jarak perlahan mengubah kebiasaan yang dahulu terasa begitu dekat. Surat-surat yang pernah menjadi penghubung di antara kami tidak lagi mewarnai keseharianku. Kehidupan mulai memperkenalkanku kepada lingkungan dan orang-orang baru, tetapi di suatu tempat dalam ingatan, masih ada seorang gadis yang kukenal sejak masa kanak-kanak."
+        "text": "Setelah lulus dari sekolah dasar, aku tidak lagi melihatnya setiap hari. Kami melanjutkan pendidikan di tempat yang berbeda, dan jarak perlahan mengubah kebiasaan yang dahulu terasa begitu dekat. Surat-surat yang pernah menjadi penghubung di antara kami tidak lagi mewarnai keseharianku. Kehidupan mulai memperkenalkanku kepada lingkungan dan orang-orang baru, tetapi di suatu tempat dalam ingatan, masih ada seorang gadis yang kukenal sejak masa kanak-kanak."
       },
       {
         "kind": "text",
@@ -337,15 +339,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Selama bertahun-tahun, aku terbiasa menjadi seseorang yang menyimpan perasaannya dalam diam. Kali ini, aku tidak ingin kembali melakukan hal yang sama. Setelah mempertimbangkan keberanian yang selama ini begitu sulit kutemukan, akhirnya aku menghubunginya dan mengajaknya pergi menonton film di bioskop. Ajakan itu mungkin terdengar biasa bagi orang lain, tetapi bagiku, yang dahulu bahkan tidak berani menyapanya di ruang kelas, itu merupakan sebuah langkah yang cukup besar. Untuk pertama kalinya, aku tidak lagi memerlukan surat dan bantuan teman untuk menyampaikan sesuatu kepadanya."
+        "text": "Selama bertahun-tahun, aku terbiasa menjadi seseorang yang menyimpan perasaannya dalam diam. Kali ini, aku tidak ingin kembali melakukan hal yang sama. Setelah mengumpulkan keberanian yang selama ini sulit kutemukan, aku akhirnya menghubunginya dan mengajaknya pergi menonton film di bioskop. Ajakan itu mungkin terdengar biasa bagi orang lain, tetapi bagiku, yang dahulu bahkan tidak berani menyapanya di ruang kelas, itu merupakan sebuah langkah yang cukup besar. Untuk pertama kalinya, aku tidak lagi memerlukan surat dan bantuan teman untuk menyampaikan sesuatu kepadanya."
       },
       {
         "kind": "text",
-        "text": "Pertemuan itu menjadi awal bagi kami untuk kembali mengenal satu sama lain. Aku tidak lagi berhadapan dengan gadis kecil yang dahulu kulihat di ruang kelas, melainkan seseorang yang telah tumbuh dengan kehidupan, pemikiran, dan caranya sendiri dalam memandang dunia. Ia masih menjadi sosok yang kukagumi, tetapi kini aku juga melihat kemandirian dan kekuatan dalam dirinya. Ada banyak hal yang telah berubah, dan justru perubahan itulah yang membuat pertemuan kami kembali terasa begitu berarti."
+        "text": "Ajakan sederhana itu membuka kesempatan bagi kami untuk mengenal satu sama lain kembali. Aku tidak lagi berhadapan dengan gadis kecil yang dahulu kulihat di ruang kelas, melainkan seseorang yang telah tumbuh dengan kehidupan, pemikiran, dan caranya sendiri dalam memandang dunia. Ia masih menjadi sosok yang kukagumi, tetapi kini aku juga melihat kemandirian dan kekuatan dalam dirinya. Ada banyak hal yang telah berubah, dan justru perubahan itulah yang membuat pertemuan kami kembali terasa begitu berarti."
       },
       {
         "kind": "text",
-        "text": "Sejak saat itu, kami perlahan menjadi semakin dekat. Tidak pernah ada sebuah pernyataan resmi yang menandai dimulainya hubungan kami. Kami berdua telah saling mengenal cukup lama sehingga kedekatan itu tumbuh melalui kebiasaan, perhatian, dan cerita-cerita yang kami bagikan. Setelah sekian lama hanya mengenalnya melalui ingatan dan surat-surat masa kecil, akhirnya aku memiliki kesempatan untuk berbicara dengannya, mendengarkan ceritanya, serta memahami dirinya dengan cara yang sebelumnya tidak pernah kubayangkan."
+        "text": "Dari pertemuan itu, kedekatan kami tumbuh perlahan. Tidak pernah ada sebuah pernyataan resmi yang menandai dimulainya hubungan kami. Kami berdua telah saling mengenal cukup lama sehingga kedekatan itu tumbuh melalui kebiasaan, perhatian, dan cerita-cerita yang kami bagikan. Setelah sekian lama hanya mengenalnya melalui ingatan dan surat-surat masa kecil, akhirnya aku memiliki kesempatan untuk berbicara dengannya, mendengarkan ceritanya, serta memahami dirinya dengan cara yang sebelumnya tidak pernah kubayangkan."
       },
       {
         "kind": "text",
@@ -367,7 +369,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Awal tahun 2022 semestinya menjadi permulaan yang menyenangkan. Aku masih duduk di kelas sebelas SMA, dan kehidupan perlahan kembali menemukan iramanya setelah masa pandemi. Banyak hal yang ingin kulakukan, banyak rencana yang ingin kuwujudkan, dan seseorang yang kembali hadir dalam hidupku membuat hari-hari terasa lebih berarti. Aku menyambut tahun itu dengan harapan yang sederhana, tanpa mengetahui bahwa baru tiga hari berjalan, aku akan menghadapi kenyataan yang tidak pernah siap kuterima."
+        "text": "Dengan harapan itu, aku memasuki tahun 2022, yang semestinya menjadi permulaan menyenangkan. Aku masih duduk di kelas sebelas SMA, dan kehidupan perlahan kembali menemukan iramanya setelah masa pandemi. Banyak hal yang ingin kulakukan, banyak rencana yang ingin kuwujudkan, dan seseorang yang kembali hadir dalam hidupku membuat hari-hari terasa lebih berarti. Aku menyambut tahun itu dengan harapan yang sederhana, tanpa mengetahui bahwa baru tiga hari berjalan, aku akan menghadapi kenyataan yang tidak pernah siap kuterima."
       },
       {
         "kind": "text",
@@ -375,15 +377,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Sejak kabar itu datang, rumah kami mulai dipenuhi kesibukan. Di tengah kesedihan, keluarga harus mempersiapkan segala sesuatu untuk pemakaman Ibu. Teman-temanku dari SMA turut memberikan sumbangan, sementara teman-teman dan para guru datang ke rumah untuk menyampaikan belasungkawa. Di tengah suasana duka, perhatian mereka menjadi sesuatu yang sangat berarti bagiku dan keluarga. Kehadiran mereka membuatku menyadari bahwa di saat-saat tersulit dalam kehidupan, masih ada orang-orang yang bersedia meluangkan waktu untuk menemani dan memberikan kekuatan."
+        "text": "Setelah menerima kabar itu, rumah kami mulai dipenuhi kesibukan. Di tengah kesedihan, keluarga harus mempersiapkan segala sesuatu untuk pemakaman Ibu. Teman-temanku dari SMA turut memberikan sumbangan, sementara teman-teman dan para guru datang ke rumah untuk menyampaikan belasungkawa. Perhatian mereka sangat berarti bagi keluargaku dan diriku yang sedang berduka. Kehadiran mereka membuatku menyadari bahwa di saat-saat tersulit dalam kehidupan, masih ada orang-orang yang bersedia meluangkan waktu untuk menemani dan memberikan kekuatan."
       },
       {
         "kind": "text",
-        "text": "Ibu telah lama hidup dengan penyakit jantung yang dideritanya sejak kecil. Di balik kondisi kesehatannya, ia tetap menjalani kehidupan dan tanggung jawabnya sebagai seorang ibu dan guru. Aku masih mengingat masa ketika ia mengajar kami di kelas enam, saat aku dan gadis itu masih begitu malu untuk saling berbicara. Kenangan itu kini terasa berbeda. Dahulu, kehadiran Ibu merupakan sesuatu yang begitu biasa dalam hidupku; kini, justru hal-hal biasa itulah yang paling ingin kurasakan kembali."
+        "text": "Ibu sendiri telah lama hidup dengan penyakit jantung sejak kecil. Di balik kondisi kesehatannya, ia tetap menjalani kehidupan dan tanggung jawabnya sebagai seorang ibu dan guru. Aku masih mengingat masa ketika ia mengajar kami di kelas enam, saat aku dan gadis itu masih begitu malu untuk saling berbicara. Kenangan itu kini terasa berbeda. Dahulu, kehadiran Ibu merupakan sesuatu yang begitu biasa dalam hidupku; kini, justru hal-hal biasa itulah yang paling ingin kurasakan kembali."
       },
       {
         "kind": "text",
-        "text": "Seiring berjalannya waktu, aku mulai memahami bahwa kehilangan tidak berakhir ketika hari berkabung berlalu. Ia hadir dalam keseharian, dalam keinginan untuk menceritakan sesuatu, dalam sebuah pencapaian yang ingin kubagikan, dan dalam saat-saat ketika aku hanya ingin kembali menjadi seorang anak. Aku masih harus bersekolah, masih harus menjalani kehidupan, sementara ada bagian dalam diriku yang perlahan belajar menerima bahwa rumah tidak lagi terasa sama."
+        "text": "Ketika hari-hari berkabung mulai berlalu, aku memahami bahwa kehilangan tidak ikut berakhir. Ia hadir dalam keseharian, dalam keinginan untuk menceritakan sesuatu, dalam sebuah pencapaian yang ingin kubagikan, dan dalam saat-saat ketika aku hanya ingin kembali menjadi seorang anak. Aku masih harus bersekolah, masih harus menjalani kehidupan, sementara ada bagian dalam diriku yang perlahan belajar menerima bahwa rumah tidak lagi terasa sama."
       },
       {
         "kind": "text",
@@ -413,15 +415,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Di tahun terakhirku di bangku sekolah, masa depan mulai terasa semakin dekat. Dahulu, aku hanya perlu memikirkan pelajaran dan apa yang akan kulakukan keesokan harinya. Kini, aku harus mulai memilih jalan yang akan menentukan beberapa tahun berikutnya dalam hidupku. Aku memiliki impian untuk melanjutkan pendidikan ke perguruan tinggi, sebuah keinginan yang ingin kuperjuangkan dengan sungguh-sungguh. Sejak kepergian Ibu, impian itu juga menjadi salah satu alasan bagiku untuk terus berjalan."
+        "text": "Memasuki tahun terakhir di bangku sekolah, langkah menuju masa depan mulai terasa semakin dekat. Dahulu, aku hanya perlu memikirkan pelajaran dan apa yang akan kulakukan keesokan harinya. Kini, aku harus mulai memilih jalan yang akan menentukan beberapa tahun berikutnya dalam hidupku. Aku memiliki impian untuk melanjutkan pendidikan ke perguruan tinggi, sebuah keinginan yang ingin kuperjuangkan dengan sungguh-sungguh. Sejak kepergian Ibu, impian itu juga menjadi salah satu alasan bagiku untuk terus berjalan."
       },
       {
         "kind": "text",
-        "text": "Kesempatan mengikuti seleksi perguruan tinggi melalui jalur prestasi membuatku semakin bersemangat. Aku mendaftar ke berbagai universitas dengan keyakinan bahwa setidaknya ada satu tempat yang akan menerimaku. Namun, setiap kali menantikan hasil seleksi, aku kembali dihadapkan pada penolakan. Aku mencoba lagi, menunggu lagi, dan kembali menerima kenyataan yang sama. Semakin banyak kesempatan yang berlalu, semakin sulit bagiku untuk mempertahankan keyakinan bahwa segala sesuatu akan berjalan sesuai rencana."
+        "text": "Ketika memperoleh kesempatan mengikuti seleksi perguruan tinggi melalui jalur prestasi, semangatku semakin besar. Aku mendaftar ke berbagai universitas dengan keyakinan bahwa setidaknya ada satu tempat yang akan menerimaku. Namun, setiap kali menantikan hasil seleksi, aku kembali dihadapkan pada penolakan. Aku mencoba lagi, menunggu lagi, dan kembali menerima kenyataan yang sama. Semakin banyak kesempatan yang berlalu, semakin sulit bagiku untuk mempertahankan keyakinan bahwa segala sesuatu akan berjalan sesuai rencana."
       },
       {
         "kind": "text",
-        "text": "Aku memang cukup keras kepala ketika menginginkan sesuatu. Ada perguruan tinggi yang begitu ingin kumasuki, sampai rasanya sulit membayangkan diriku berada di tempat lain. Setiap penolakan terasa seperti sedikit demi sedikit kehilangan masa depan yang telah kususun dalam pikiran. Akan tetapi, di balik rasa kecewa itu, aku masih menyimpan keinginan untuk belajar dan tumbuh. Jika jalan yang kuinginkan belum terbuka, aku harus berani mencari jalan lain."
+        "text": "Aku memang cukup keras kepala ketika menginginkan sesuatu. Ada perguruan tinggi yang begitu ingin kumasuki, sampai rasanya sulit membayangkan diriku berada di tempat lain. Dengan setiap penolakan, masa depan yang telah kususun dalam pikiran terasa semakin jauh. Akan tetapi, di balik rasa kecewa itu, aku masih menyimpan keinginan untuk belajar dan tumbuh. Jika jalan yang kuinginkan belum terbuka, aku harus berani mencari jalan lain."
       },
       {
         "kind": "text",
@@ -455,11 +457,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "September 2023 menjadi awal kehidupanku sebagai mahasiswa. Aku memasuki lingkungan kampus dengan semangat yang besar, terlebih setelah semua perjuangan untuk sampai ke sana. Sejak awal, aku sudah menetapkan target untuk menyelesaikan studi dalam waktu tiga setengah tahun. Aku ingin belajar dengan sungguh-sungguh, memperoleh hasil yang baik, dan membuktikan kepada diriku sendiri bahwa kesempatan yang akhirnya kudapatkan tidak akan kusia-siakan."
+        "text": "Sejak September 2023, aku mulai menjalani kehidupan sebagai mahasiswa. Aku memasuki lingkungan kampus dengan semangat yang besar, terlebih setelah semua perjuangan untuk sampai ke sana. Sejak awal, aku sudah menetapkan target untuk menyelesaikan studi dalam waktu tiga setengah tahun. Aku ingin belajar dengan sungguh-sungguh, memperoleh hasil yang baik, dan membuktikan kepada diriku sendiri bahwa kesempatan yang akhirnya kudapatkan tidak akan kusia-siakan."
       },
       {
         "kind": "text",
-        "text": "Masa perkenalan kampus mempertemukanku dengan banyak wajah baru, mulai dari kegiatan di tingkat universitas hingga fakultas dan program studi. Suasana itu berbeda dari kehidupan sekolah yang selama ini kukenal. Di kampus, tidak ada lagi seseorang yang setiap hari mengingatkanku tentang pekerjaan yang harus kuselesaikan. Aku mulai menyusun waktuku sendiri, menentukan hal-hal yang perlu kuutamakan, dan belajar bertanggung jawab atas keputusan-keputusan kecil yang kuambil. Semuanya terasa baru, tetapi justru itulah yang membuatku begitu bersemangat menjalaninya."
+        "text": "Langkah pertamaku di kampus adalah mengenal wajah-wajah baru melalui kegiatan di tingkat universitas, fakultas, dan program studi. Suasana itu berbeda dari kehidupan sekolah yang selama ini kukenal. Di kampus, tidak ada lagi seseorang yang setiap hari mengingatkanku tentang pekerjaan yang harus kuselesaikan. Aku mulai menyusun waktuku sendiri, menentukan hal-hal yang perlu kuutamakan, dan belajar bertanggung jawab atas keputusan-keputusan kecil yang kuambil. Semuanya terasa baru, tetapi justru itulah yang membuatku begitu bersemangat menjalaninya."
       },
       {
         "kind": "text",
@@ -467,7 +469,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Memasuki semester ketiga dan keempat, beberapa hal mulai berubah. Pencapaian akademikku tidak lagi sepenuhnya sesuai dengan target, sementara rencana yang sebelumnya kususun mulai bergeser. Di tengah perjalanan itu, aku menemukan kesempatan mengikuti program gelar ganda di Taiwan. Kesempatan tersebut membuatku tertarik untuk mencoba sesuatu yang berbeda. Aku ingin memperluas pengalaman, mengenal cara belajar di lingkungan lain, dan melihat sejauh mana aku mampu berkembang di luar tempat yang sudah kukenal."
+        "text": "Namun, memasuki semester ketiga dan keempat, arah yang semula kutetapkan mulai berubah. Pencapaian akademikku tidak lagi sepenuhnya sesuai dengan target, sementara rencana yang sebelumnya kususun mulai bergeser. Di tengah perjalanan itu, aku menemukan kesempatan mengikuti program gelar ganda di Taiwan. Kesempatan tersebut membuatku tertarik untuk mencoba sesuatu yang berbeda. Aku ingin memperluas pengalaman, mengenal cara belajar di lingkungan lain, dan melihat sejauh mana aku mampu berkembang di luar tempat yang sudah kukenal."
       },
       {
         "kind": "text",
@@ -475,15 +477,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Ada banyak hal yang kusukai dari kehidupan di Taiwan. Kota-kotanya terasa maju, bersih, aman, dan tertata dengan baik. Aku menikmati suasana yang nyaman dan ketertiban dalam kehidupan sehari-hari, meskipun biaya hidup di sana relatif lebih tinggi daripada yang biasa kujalani. Bahkan setelah kembali ke Indonesia, ada kalanya aku merindukan suasana itu. Pengalaman tinggal di Taiwan meninggalkan kenangan yang menyenangkan, dan bukan karena aku tidak menyukai tempat itu kemudian aku memilih pulang."
+        "text": "Di luar perkuliahan, ada banyak hal yang kusukai dari kehidupan di Taiwan. Kota-kotanya terasa maju, bersih, aman, dan tertata dengan baik. Aku menikmati suasana yang nyaman dan ketertiban dalam kehidupan sehari-hari, meskipun biaya hidup di sana relatif lebih tinggi daripada yang biasa kujalani. Bahkan setelah kembali ke Indonesia, ada kalanya aku merindukan suasana itu. Pengalaman tinggal di Taiwan meninggalkan kenangan yang menyenangkan, dan bukan karena aku tidak menyukai tempat itu kemudian aku memilih pulang."
       },
       {
         "kind": "text",
-        "text": "Kesulitan yang kurasakan lebih banyak berasal dari kehidupan akademik. Aku menghadapi mata kuliah yang tidak selalu sesuai dengan kemampuanku, sementara perbedaan bahasa dan cara berkomunikasi membuatku tidak mudah memahami penjelasan selama perkuliahan. Aku juga tidak selalu menemukan teman yang sejalan untuk bertukar pikiran dan berbagi pengalaman. Aku berusaha menyesuaikan diri, tetapi semakin lama aku mulai mempertanyakan apakah jalur pendidikan yang sedang kutempuh masih tepat untukku."
+        "text": "Meski keseharian di sana menyenangkan, kesulitan yang kurasakan terutama berasal dari kehidupan akademik. Aku menghadapi mata kuliah yang tidak selalu sesuai dengan kemampuanku, sementara perbedaan bahasa dan cara berkomunikasi membuatku tidak mudah memahami penjelasan selama perkuliahan. Aku juga tidak selalu menemukan teman yang sejalan untuk bertukar pikiran dan berbagi pengalaman. Aku berusaha menyesuaikan diri, tetapi semakin lama aku mulai mempertanyakan apakah jalur pendidikan yang sedang kutempuh masih tepat untukku."
       },
       {
         "kind": "text",
-        "text": "Ada perasaan yang cukup sulit dijelaskan ketika aku memikirkan keputusan untuk pulang. Di satu sisi, aku menyukai kehidupan di sana dan masih ingin menikmati pengalaman yang belum tentu akan datang dua kali. Di sisi lain, aku harus memikirkan tujuan utama keberangkatanku, yaitu menyelesaikan pendidikan dengan baik. Aku mulai menyadari bahwa merasa nyaman tinggal di suatu tempat dan merasa cocok menjalani pendidikan di tempat itu merupakan dua hal yang berbeda. Tidak semua hal harus buruk sebelum seseorang memutuskan untuk memilih jalan lain."
+        "text": "Perbedaan antara kehidupan sehari-hari dan perkuliahan itulah yang membuat keputusan untuk pulang tidak mudah. Di satu sisi, aku menyukai kehidupan di sana dan masih ingin menikmati pengalaman yang belum tentu akan datang dua kali. Di sisi lain, aku harus memikirkan tujuan utama keberangkatanku, yaitu menyelesaikan pendidikan dengan baik. Aku mulai menyadari bahwa merasa nyaman tinggal di suatu tempat dan merasa cocok menjalani pendidikan di tempat itu merupakan dua hal yang berbeda. Tidak semua hal harus buruk sebelum seseorang memutuskan untuk memilih jalan lain."
       },
       {
         "kind": "text",
@@ -513,15 +515,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Beberapa tahun kemudian, ketika sudah menjalani kehidupan sebagai mahasiswa, keinginan untuk memiliki penghasilan sendiri mulai terasa semakin besar. Aku ingin belajar memenuhi kebutuhanku tanpa selalu bergantung kepada keluarga. Di sela-sela perkuliahan, aku mulai mencari tahu tentang berbagai hal yang dapat kupelajari di luar bidang akademik. Pada Juni 2025, seorang teman memperkenalkanku pada perdagangan valuta asing, sesuatu yang pada awalnya sama sekali belum kupahami."
+        "text": "Beberapa tahun kemudian, setelah menjadi mahasiswa, keinginan masa kecil itu tumbuh menjadi dorongan untuk memiliki penghasilan sendiri. Aku ingin belajar memenuhi kebutuhanku tanpa selalu bergantung kepada keluarga. Di sela-sela perkuliahan, aku mulai mencari tahu tentang berbagai hal yang dapat kupelajari di luar bidang akademik. Pada Juni 2025, seorang teman memperkenalkanku pada perdagangan valuta asing, sesuatu yang pada awalnya sama sekali belum kupahami."
       },
       {
         "kind": "text",
-        "text": "Aku mempelajarinya secara diam-diam. Tidak banyak orang mengetahui apa yang sedang kulakukan, karena aku sendiri belum tahu akan dibawa ke mana oleh pengalaman baru itu. Aku mengikuti pembelajaran, mencoba, melakukan kesalahan, dan kembali belajar. Hari-hari itu memberiku kesibukan lain di luar perkuliahan. Ada rasa penasaran yang besar dalam diriku, sekaligus keinginan untuk mengetahui apakah aku benar-benar mampu memperoleh sesuatu dari usahaku sendiri."
+        "text": "Aku mulai mempelajari dunia baru itu secara diam-diam. Tidak banyak orang mengetahui apa yang sedang kulakukan, karena aku sendiri belum tahu akan dibawa ke mana oleh pengalaman baru itu. Aku mengikuti pembelajaran, mencoba, melakukan kesalahan, dan kembali belajar. Hari-hari itu memberiku kesibukan lain di luar perkuliahan. Ada rasa penasaran yang besar dalam diriku, sekaligus keinginan untuk mengetahui apakah aku benar-benar mampu memperoleh sesuatu dari usahaku sendiri."
       },
       {
         "kind": "text",
-        "text": "Perlahan, hasil itu mulai terlihat. Ada beberapa kesempatan ketika aku memperoleh penghasilan yang cukup berarti, bahkan lebih besar daripada yang sebelumnya kubayangkan. Sebagai mahasiswa, tentu aku merasa senang. Beberapa hal yang dahulu hanya bisa kurencanakan kini mulai dapat kuwujudkan. Apalagi ketika aku mampu memenuhi sebagian kebutuhan pendidikanku sendiri selama berada di Taiwan, rasanya ada sedikit perubahan dalam caraku memandang masa depan."
+        "text": "Dari proses belajar itu, hasil perlahan mulai terlihat. Ada beberapa kesempatan ketika aku memperoleh penghasilan yang cukup berarti, bahkan lebih besar daripada yang sebelumnya kubayangkan. Sebagai mahasiswa, tentu aku merasa senang. Beberapa hal yang dahulu hanya bisa kurencanakan kini mulai dapat kuwujudkan. Apalagi ketika aku mampu memenuhi sebagian kebutuhan pendidikanku sendiri selama berada di Taiwan, rasanya ada sedikit perubahan dalam caraku memandang masa depan."
       },
       {
         "kind": "text",
@@ -533,7 +535,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Tidak semua hari berjalan baik. Ada masa ketika hasil yang telah kuperoleh harus hilang, lalu aku mencoba bangkit dan memulainya kembali. Pada waktu itu, aku masih begitu yakin bahwa selama aku memiliki kemauan untuk mencoba, semuanya dapat kukembalikan. Setiap kali berhasil memperoleh sesuatu lagi, keyakinan itu semakin kuat. Aku belum menyadari betapa mudahnya keinginan yang awalnya sederhana berubah menjadi sebuah ambisi yang sulit dibatasi."
+        "text": "Namun, tidak setiap hari membawa hasil yang baik. Ada masa ketika hasil yang telah kuperoleh harus hilang, lalu aku mencoba bangkit dan memulainya kembali. Pada waktu itu, aku masih begitu yakin bahwa selama aku memiliki kemauan untuk mencoba, semuanya dapat kukembalikan. Setiap kali berhasil memperoleh sesuatu lagi, keyakinan itu semakin kuat. Aku belum menyadari betapa mudahnya keinginan yang awalnya sederhana berubah menjadi sebuah ambisi yang sulit dibatasi."
       },
       {
         "kind": "text",
@@ -559,11 +561,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Aku tidak segera berhenti. Setelah kehilangan itu, hal pertama yang kupikirkan justru bagaimana memperoleh semuanya kembali. Aku merasa pernah berhasil sebelumnya, sehingga meyakinkan diriku bahwa aku tentu masih mampu mengulanginya. Aku kembali belajar dan mencoba dengan harapan dapat memperbaiki kesalahan yang telah kulakukan. Pada beberapa kesempatan berikutnya, aku memang kembali memperoleh hasil yang cukup baik. Keberhasilan itu membuatku merasa bahwa kejadian sebelumnya hanyalah sebuah kesalahan yang telah berhasil kulewati."
+        "text": "Kehilangan itu ternyata belum membuatku berhenti. Setelah kehilangan itu, hal pertama yang kupikirkan justru bagaimana memperoleh semuanya kembali. Aku merasa pernah berhasil sebelumnya, sehingga meyakinkan diriku bahwa aku tentu masih mampu mengulanginya. Aku kembali belajar dan mencoba dengan harapan dapat memperbaiki kesalahan yang telah kulakukan. Pada beberapa kesempatan berikutnya, aku memang kembali memperoleh hasil yang cukup baik. Keberhasilan itu membuatku merasa bahwa kejadian sebelumnya hanyalah sebuah kesalahan yang telah berhasil kulewati."
       },
       {
         "kind": "text",
-        "text": "Menjelang akhir tahun 2025, aku sempat menikmati hasil dari usahaku sendiri. Sebagian kugunakan untuk memenuhi kebutuhan perkuliahan, sementara sebagian lain kugunakan untuk membeli sesuatu yang sudah lama kuinginkan. Ada rasa puas ketika aku mampu memenuhi keinginanku tanpa meminta bantuan keluarga. Namun, aku tidak cukup memahami bahwa keberhasilan tersebut belum tentu akan berlangsung selamanya. Aku mulai terbiasa dengan perasaan mampu mendapatkan sesuatu dalam waktu singkat, dan tanpa sadar semakin sulit menerima ketika kenyataan tidak lagi berjalan seperti itu."
+        "text": "Setelah kembali memperoleh hasil, menjelang akhir tahun 2025 aku sempat menikmati buah usahaku sendiri. Sebagian kugunakan untuk memenuhi kebutuhan perkuliahan, sementara sebagian lain kugunakan untuk membeli sesuatu yang sudah lama kuinginkan. Ada rasa puas ketika aku mampu memenuhi keinginanku tanpa meminta bantuan keluarga. Namun, aku tidak cukup memahami bahwa keberhasilan tersebut belum tentu akan berlangsung selamanya. Aku mulai terbiasa dengan perasaan mampu mendapatkan sesuatu dalam waktu singkat, dan tanpa sadar semakin sulit menerima ketika kenyataan tidak lagi berjalan seperti itu."
       },
       {
         "kind": "text",
@@ -571,11 +573,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Pada suatu titik, aku mulai merelakan beberapa barang yang sebelumnya kubeli dengan hasil usahaku sendiri. Ada barang yang kulepas dengan harapan uangnya bisa kugunakan untuk memulai kembali. Namun, ketika hasil yang kuharapkan tidak datang, aku hanya bisa menerima kenyataan bahwa barang itu sudah tidak lagi kumiliki, begitu pula uang yang telah kugunakan. Aku menyesali keputusan tersebut, bukan semata-mata karena kehilangan barang, melainkan karena akhirnya menyadari betapa sedikitnya pertimbangan yang kuberikan sebelum mengambil tindakan."
+        "text": "Ketika kerugian terus berlanjut, aku akhirnya mulai merelakan beberapa barang yang sebelumnya kubeli dengan hasil usahaku sendiri. Ada barang yang kulepas dengan harapan uangnya bisa kugunakan untuk memulai kembali. Namun, ketika hasil yang kuharapkan tidak datang, aku hanya bisa menerima kenyataan bahwa barang itu sudah tidak lagi kumiliki, begitu pula uang yang telah kugunakan. Aku menyesali keputusan tersebut, bukan semata-mata karena kehilangan barang, melainkan karena akhirnya menyadari betapa sedikitnya pertimbangan yang kuberikan sebelum mengambil tindakan."
       },
       {
         "kind": "text",
-        "text": "Ketika kembali melanjutkan perkuliahan pada semester enam, tanggung jawab akademikku masih menunggu. Aku perlu mengurus tempat tinggal, memenuhi kebutuhan sehari-hari, dan mengejar target studi yang telah lama kutetapkan. Di tengah semua itu, keadaan keuanganku tidak lagi seperti sebelumnya. Ada hal-hal yang dahulu terasa mudah kupenuhi, tetapi kini harus kupikirkan dengan lebih hati-hati. Aku mulai merasakan betapa beratnya kehidupan ketika satu keputusan yang keliru dapat memengaruhi begitu banyak bagian lain."
+        "text": "Di luar persoalan tersebut, perkuliahan pada semester enam tetap menuntut tanggung jawabku. Aku perlu mengurus tempat tinggal, memenuhi kebutuhan sehari-hari, dan mengejar target studi yang telah lama kutetapkan. Di tengah semua itu, keadaan keuanganku tidak lagi seperti sebelumnya. Ada hal-hal yang dahulu terasa mudah kupenuhi, tetapi kini harus kupikirkan dengan lebih hati-hati. Aku mulai merasakan betapa beratnya kehidupan ketika satu keputusan yang keliru dapat memengaruhi begitu banyak bagian lain."
       },
       {
         "kind": "text",
@@ -613,7 +615,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Posko kami berada di tepi sebuah jalan yang sering dilalui warga menuju ladang. Hampir setiap hari ada orang-orang yang melintas, mulai dari anak-anak hingga orang-orang yang lebih tua. Pak Dukuh berpesan agar kami membiasakan diri menyapa mereka. Dari hal sederhana itu, kami mulai mengenal suasana desa dan orang-orang yang tinggal di sekitarnya. Aku menyadari bahwa sebelum datang membawa berbagai rencana, kami perlu terlebih dahulu belajar menjadi bagian dari lingkungan yang telah menerima kehadiran kami."
+        "text": "Dari posko di tepi jalan yang sering dilalui warga menuju ladang, kami mulai mengenal kehidupan desa. Hampir setiap hari ada orang-orang yang melintas, mulai dari anak-anak hingga orang-orang yang lebih tua. Pak Dukuh berpesan agar kami membiasakan diri menyapa mereka. Dari hal sederhana itu, kami mulai mengenal suasana desa dan orang-orang yang tinggal di sekitarnya. Aku menyadari bahwa sebelum datang membawa berbagai rencana, kami perlu terlebih dahulu belajar menjadi bagian dari lingkungan yang telah menerima kehadiran kami."
       },
       {
         "kind": "text",
@@ -621,7 +623,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Di antara berbagai kesibukan selama KKN, waktu bersama anak-anak menjadi salah satu kenangan tersendiri. Mereka membawa suasana yang berbeda dari kehidupan perkuliahan yang selama ini kukenal. Menghadapi mereka membuatku belajar bahwa menyampaikan sesuatu tidak selalu membutuhkan penjelasan yang panjang. Terkadang, cara yang sederhana dan menyenangkan justru membuat seseorang lebih mudah memahami apa yang ingin kita ajarkan. Tanpa terasa, kegiatan yang semula hanya merupakan bagian dari program kerja menjadi bagian dari keseharian kami di desa."
+        "text": "Dari kegiatan mengaji itu, waktu bersama anak-anak menjadi salah satu kenangan yang paling berkesan bagiku. Mereka membawa suasana yang berbeda dari kehidupan perkuliahan yang selama ini kukenal. Menghadapi mereka membuatku belajar bahwa menyampaikan sesuatu tidak selalu membutuhkan penjelasan yang panjang. Terkadang, cara yang sederhana dan menyenangkan justru membuat seseorang lebih mudah memahami apa yang ingin kita ajarkan. Tanpa terasa, kegiatan yang semula hanya merupakan bagian dari program kerja menjadi bagian dari keseharian kami di desa."
       },
       {
         "kind": "text",
@@ -629,11 +631,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Kami juga memiliki kesempatan untuk mendampingi kelompok ibu-ibu yang mengembangkan produk berbahan dasar lidah buaya. Bersama mereka, kami membicarakan berbagai kemungkinan untuk meningkatkan kualitas produk dan memperluas jangkauan pemasarannya. Kami turut membantu menyiapkan sebuah website sederhana sebagai sarana memperkenalkan produk tersebut. Pengalaman itu membuatku melihat bahwa pengetahuan yang diperoleh selama kuliah dapat memiliki arti yang berbeda ketika digunakan untuk membantu kebutuhan nyata di tengah masyarakat."
+        "text": "Selain kegiatan bersama warga itu, kami mendampingi kelompok ibu-ibu yang mengembangkan produk berbahan dasar lidah buaya. Bersama mereka, kami membicarakan berbagai kemungkinan untuk meningkatkan kualitas produk dan memperluas jangkauan pemasarannya. Kami turut membantu menyiapkan sebuah website sederhana sebagai sarana memperkenalkan produk tersebut. Pengalaman itu membuatku melihat bahwa pengetahuan yang diperoleh selama kuliah dapat memiliki arti yang berbeda ketika digunakan untuk membantu kebutuhan nyata di tengah masyarakat."
       },
       {
         "kind": "text",
-        "text": "Tentu saja, tidak semua hari yang kami lewati terasa menyenangkan. Sebagai ketua, aku harus menghadapi berbagai perbedaan pendapat, kesibukan yang berjalan bersamaan, dan tanggung jawab yang tidak selalu mudah kuselesaikan. Pada beberapa kesempatan, evaluasi terhadap caraku menjalankan peran itu terasa cukup berat. Ada masukan yang sulit kuterima pada awalnya, tetapi aku mencoba mengingat bahwa aku masih memiliki banyak kekurangan. Aku berusaha memahami apa yang dapat kuperbaiki, sekalipun tidak semua hal berjalan sebagaimana yang kuharapkan."
+        "text": "Di balik berbagai pengalaman menyenangkan itu, tidak semua hari berjalan mudah. Sebagai ketua, aku harus menghadapi berbagai perbedaan pendapat, kesibukan yang berjalan bersamaan, dan tanggung jawab yang tidak selalu mudah kuselesaikan. Pada beberapa kesempatan, evaluasi terhadap caraku menjalankan peran itu terasa cukup berat. Ada masukan yang sulit kuterima pada awalnya, tetapi aku mencoba mengingat bahwa aku masih memiliki banyak kekurangan. Aku berusaha memahami apa yang dapat kuperbaiki, sekalipun tidak semua hal berjalan sebagaimana yang kuharapkan."
       },
       {
         "kind": "text",
@@ -671,15 +673,15 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Aku teringat ruang kelas tempat pertama kali aku melihatnya. Dahulu, untuk menyampaikan sesuatu kepadanya saja aku harus menitipkan surat melalui teman-teman. Kami sempat berjauhan ketika melanjutkan sekolah di tempat yang berbeda, kemudian dipertemukan kembali pada masa SMA. Dari seorang anak yang begitu pemalu, aku akhirnya memiliki keberanian untuk menghubunginya dan mengenalnya lebih dekat. Bertahun-tahun kemudian, semua kenangan itu kembali hadir saat aku harus menerima bahwa perjalanan kami mungkin memang sampai di sini."
+        "text": "Malam itu, pikiranku kembali ke ruang kelas tempat pertama kali aku melihatnya. Dahulu, untuk menyampaikan sesuatu kepadanya saja aku harus menitipkan surat melalui teman-teman. Kami sempat berjauhan ketika melanjutkan sekolah di tempat yang berbeda, kemudian dipertemukan kembali pada masa SMA. Dari seorang anak yang begitu pemalu, aku akhirnya memiliki keberanian untuk menghubunginya dan mengenalnya lebih dekat. Bertahun-tahun kemudian, semua kenangan itu kembali hadir saat aku harus menerima bahwa perjalanan kami mungkin memang sampai di sini."
       },
       {
         "kind": "text",
-        "text": "Tidak pernah ada sebuah pernyataan resmi yang menandai awal kedekatan kami. Kami hanya saling mengenal, berbagi cerita, dan menjalani hari-hari sebagaimana adanya. Namun, bukan berarti aku tidak pernah memikirkan masa depan bersamanya. Justru ada sebuah keinginan yang sejak lama kusimpan, yang belum sempat kusampaikan dengan sungguh-sungguh. Aku ingin menjalani hubungan yang lebih serius ketika kami sudah cukup siap untuk menghadapinya."
+        "text": "Kenangan itu mengingatkanku bahwa awal kedekatan kami tidak pernah ditandai sebuah pernyataan resmi. Kami hanya saling mengenal, berbagi cerita, dan menjalani hari-hari sebagaimana adanya. Namun, bukan berarti aku tidak pernah memikirkan masa depan bersamanya. Justru ada sebuah keinginan yang sejak lama kusimpan, yang belum sempat kusampaikan dengan sungguh-sungguh. Aku ingin menjalani hubungan yang lebih serius ketika kami sudah cukup siap untuk menghadapinya."
       },
       {
         "kind": "text",
-        "text": "Selama menjalani pendidikan, aku sering membayangkan sebuah hari ketika kami telah menyelesaikan perjuangan masing-masing. Aku ingin datang ke kampusnya, mungkin menghadiri seminar hasil atau menyaksikan hari wisudanya. Aku ingin melihatnya tersenyum ketika sampai pada salah satu pencapaian yang telah lama ia perjuangkan. Setelah kami sama-sama lulus, aku berharap memiliki keberanian dan kesiapan untuk menyampaikan niatku kepadanya. Aku tidak ingin sekadar menjalani hubungan tanpa arah, melainkan datang dengan kesungguhan untuk melangkah bersama menuju sesuatu yang lebih serius."
+        "text": "Keinginan yang kusimpan itu membuatku sering membayangkan sebuah hari ketika kami telah menyelesaikan perjuangan pendidikan masing-masing. Aku ingin datang ke kampusnya, mungkin menghadiri seminar hasil atau menyaksikan hari wisudanya. Aku ingin melihatnya tersenyum ketika sampai pada salah satu pencapaian yang telah lama ia perjuangkan. Setelah kami sama-sama lulus, aku berharap memiliki keberanian dan kesiapan untuk menyampaikan niatku kepadanya. Aku tidak ingin sekadar menjalani hubungan tanpa arah, melainkan datang dengan kesungguhan untuk melangkah bersama menuju sesuatu yang lebih serius."
       },
       {
         "kind": "text",
@@ -695,11 +697,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "September terasa begitu panjang bagiku. Dalam satu bulan, aku harus menerima berakhirnya sebuah kedekatan yang telah berlangsung selama bertahun-tahun, sekaligus menghadapi runtuhnya beberapa rencana yang sedang kuperjuangkan. Aku pernah mengira bahwa memiliki sesuatu yang besar dapat membuat kesedihan lainnya terasa lebih kecil. Namun, saat itu aku mulai memahami bahwa tidak semua hal yang hilang memiliki pengganti. Ada kenangan yang tetap kembali meskipun aku berusaha memenuhi hari-hariku dengan berbagai kesibukan."
+        "text": "Dengan semua yang terjadi, September terasa begitu panjang bagiku. Dalam satu bulan, aku harus menerima berakhirnya sebuah kedekatan yang telah berlangsung selama bertahun-tahun, sekaligus menghadapi runtuhnya beberapa rencana yang sedang kuperjuangkan. Aku pernah mengira bahwa memiliki sesuatu yang besar dapat membuat kesedihan lainnya terasa lebih kecil. Namun, saat itu aku mulai memahami bahwa tidak semua hal yang hilang memiliki pengganti. Ada kenangan yang tetap kembali meskipun aku berusaha memenuhi hari-hariku dengan berbagai kesibukan."
       },
       {
         "kind": "text",
-        "text": "Aku tidak ingin mengingatnya hanya melalui malam ketika kami berpisah. Sebelum hari itu, kami pernah memiliki masa-masa yang menyenangkan. Ada surat-surat kecil dari masa sekolah dasar, pertemuan kembali saat SMA, dan berbagai perjalanan yang telah kami lalui seiring bertambahnya usia. Semua itu tetap menjadi bagian dari hidupku, meskipun pada akhirnya kami tidak sampai di tempat yang dahulu kubayangkan. Perpisahan tidak menghapus kenyataan bahwa aku pernah begitu bahagia mengenalnya."
+        "text": "Meski bulan itu begitu berat, aku tidak ingin mengingatnya hanya melalui malam ketika kami berpisah. Sebelum hari itu, kami pernah memiliki masa-masa yang menyenangkan. Ada surat-surat kecil dari masa sekolah dasar, pertemuan kembali saat SMA, dan berbagai perjalanan yang telah kami lalui seiring bertambahnya usia. Semua itu tetap menjadi bagian dari hidupku, meskipun pada akhirnya kami tidak sampai di tempat yang dahulu kubayangkan. Perpisahan tidak menghapus kenyataan bahwa aku pernah begitu bahagia mengenalnya."
       },
       {
         "kind": "text",
@@ -729,11 +731,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Sebelum berangkat, keadaan keuanganku sudah cukup sulit. Beberapa keputusan yang kuambil sebelumnya membuatku kehilangan sebagian besar dari apa yang telah kuperoleh. Ketika harus mempersiapkan tiket perjalanan, tempat tinggal, dan kebutuhan selama kerja praktik, aku mulai melihat seberapa besar dampak dari keputusan-keputusan tersebut terhadap kehidupanku. Aku kembali menerima bantuan dari keluarga untuk keperluan keberangkatan, tetapi masih ada berbagai kebutuhan yang harus kuusahakan sendiri."
+        "text": "Persiapan keberangkatan itu juga harus kujalani di tengah keadaan keuangan yang sudah cukup sulit. Beberapa keputusan yang kuambil sebelumnya membuatku kehilangan sebagian besar dari apa yang telah kuperoleh. Ketika harus mempersiapkan tiket perjalanan, tempat tinggal, dan kebutuhan selama kerja praktik, aku mulai melihat seberapa besar dampak dari keputusan-keputusan tersebut terhadap kehidupanku. Aku kembali menerima bantuan dari keluarga untuk keperluan keberangkatan, tetapi masih ada berbagai kebutuhan yang harus kuusahakan sendiri."
       },
       {
         "kind": "text",
-        "text": "Aku juga sempat meminta bantuan kepada beberapa teman dan orang terdekat agar dapat bertahan selama menjalani kegiatan ini. Tidak mudah bagiku untuk melakukan itu. Selama ini aku begitu ingin menjadi seseorang yang mampu memenuhi kebutuhannya sendiri, tetapi saat itu aku justru harus mengakui bahwa aku tidak sanggup menghadapi semuanya sendirian. Ada rasa malu dan penyesalan, terutama ketika mengingat bahwa sebelumnya pernah ada kesempatan bagiku untuk mempersiapkan kehidupan dengan lebih baik."
+        "text": "Untuk memenuhi kebutuhan selama kerja praktik, aku juga sempat meminta bantuan kepada beberapa teman dan orang terdekat. Tidak mudah bagiku untuk melakukan itu. Selama ini aku begitu ingin menjadi seseorang yang mampu memenuhi kebutuhannya sendiri, tetapi saat itu aku justru harus mengakui bahwa aku tidak sanggup menghadapi semuanya sendirian. Ada rasa malu dan penyesalan, terutama ketika mengingat bahwa sebelumnya pernah ada kesempatan bagiku untuk mempersiapkan kehidupan dengan lebih baik."
       },
       {
         "kind": "text",
@@ -741,7 +743,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Namun, menyesuaikan diri dengan lingkungan kerja tidak selalu semudah yang kubayangkan. Ada perbedaan antara cara yang biasa kulakukan ketika menjalani perkuliahan dan apa yang diharapkan dariku selama kerja praktik. Aku beberapa kali merasa sulit menyesuaikan diri dengan cara berkomunikasi serta kepastian yang dibutuhkan oleh pembimbingku. Kebebasan yang diberikan dalam menjalankan kegiatan ternyata tetap memiliki batas dan tanggung jawab yang perlu kupahami dengan lebih baik."
+        "text": "Pengalaman teknis itu berharga, tetapi menyesuaikan diri dengan lingkungan kerja tidak selalu semudah yang kubayangkan. Ada perbedaan antara cara yang biasa kulakukan ketika menjalani perkuliahan dan apa yang diharapkan dariku selama kerja praktik. Aku beberapa kali merasa sulit menyesuaikan diri dengan cara berkomunikasi serta kepastian yang dibutuhkan oleh pembimbingku. Kebebasan yang diberikan dalam menjalankan kegiatan ternyata tetap memiliki batas dan tanggung jawab yang perlu kupahami dengan lebih baik."
       },
       {
         "kind": "text",
@@ -749,7 +751,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Sepanjang hari, aku berusaha menyelesaikan hal-hal yang berkaitan dengan kerja praktik. Ketika waktu bekerja berakhir, aku kembali berhadapan dengan berbagai pikiran yang sejak awal kubawa ke kota ini. Ada kebutuhan yang harus dipenuhi, tugas akademik yang belum selesai, dan rencana masa depan yang kembali perlu kususun. Di samping itu, aku masih sesekali teringat pada gadis yang pernah menjadi tempatku berbagi cerita. Jarak dari rumah tidak serta-merta membuat persoalan yang lama kutinggalkan menjadi lebih mudah."
+        "text": "Dengan berbagai kewajiban itu, aku berusaha menyelesaikan pekerjaan yang berkaitan dengan kerja praktik sepanjang hari. Ketika waktu bekerja berakhir, aku kembali berhadapan dengan berbagai pikiran yang sejak awal kubawa ke kota ini. Ada kebutuhan yang harus dipenuhi, tugas akademik yang belum selesai, dan rencana masa depan yang kembali perlu kususun. Di samping itu, aku masih sesekali teringat pada gadis yang pernah menjadi tempatku berbagi cerita. Jarak dari rumah tidak serta-merta membuat persoalan yang lama kutinggalkan menjadi lebih mudah."
       },
       {
         "kind": "text",
@@ -757,7 +759,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Di Balikpapan, aku mulai mencoba melihat kembali beberapa keputusan yang telah kuambil dengan lebih jujur. Aku menyadari bahwa kesulitan yang sedang kuhadapi tidak seluruhnya berasal dari keadaan di luar kendaliku. Sebagian merupakan konsekuensi dari pilihanku sendiri. Mengakui itu terasa tidak menyenangkan, tetapi aku tidak ingin terus mencari alasan untuk menghindarinya. Aku ingin memahami apa yang salah supaya dapat memperbaiki cara menjalani kehidupan setelahnya."
+        "text": "Selama berada di Balikpapan, aku mulai melihat kembali beberapa keputusan yang telah kuambil dengan lebih jujur. Aku menyadari bahwa kesulitan yang sedang kuhadapi tidak seluruhnya berasal dari keadaan di luar kendaliku. Sebagian merupakan konsekuensi dari pilihanku sendiri. Mengakui itu terasa tidak menyenangkan, tetapi aku tidak ingin terus mencari alasan untuk menghindarinya. Aku ingin memahami apa yang salah supaya dapat memperbaiki cara menjalani kehidupan setelahnya."
       },
       {
         "kind": "text",
@@ -815,7 +817,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Aku tidak ingin lagi menjadikan ketergesa-gesaan sebagai ukuran kesungguhan. Ada rencana yang perlu disusun dengan sabar dan kepercayaan yang perlu dibangun seiring waktu. Setiap hari masih memberiku kesempatan memilih dengan lebih bijaksana."
+        "text": "Dengan menerima kekuranganku, aku tidak ingin lagi menjadikan ketergesa-gesaan sebagai ukuran kesungguhan. Ada rencana yang perlu disusun dengan sabar dan kepercayaan yang perlu dibangun seiring waktu. Setiap hari masih memberiku kesempatan memilih dengan lebih bijaksana."
       },
       {
         "kind": "text",
@@ -833,7 +835,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Setelah menuliskan kembali perjalanan hidupku hingga penghujung tahun 2026, aku sering bertanya-tanya tentang kehidupan seperti apa yang sesungguhnya ingin kubangun. Dahulu, jawabanku terasa cukup sederhana. Aku ingin menyelesaikan pendidikan, memiliki penghasilan yang baik, membahagiakan keluarga, dan suatu hari nanti membangun kehidupan bersama seseorang yang kucintai. Impian-impian itu masih ada sampai sekarang, tetapi perjalanan yang telah kulewati membuatku memandang semuanya dengan cara yang berbeda."
+        "text": "Dari pertanyaan-pertanyaan itu, akhirnya aku kembali memikirkan kehidupan seperti apa yang sesungguhnya ingin kubangun setelah penghujung tahun 2026. Dahulu, jawabanku terasa cukup sederhana. Aku ingin menyelesaikan pendidikan, memiliki penghasilan yang baik, membahagiakan keluarga, dan suatu hari nanti membangun kehidupan bersama seseorang yang kucintai. Impian-impian itu masih ada sampai sekarang, tetapi perjalanan yang telah kulewati membuatku memandang semuanya dengan cara yang berbeda."
       },
       {
         "kind": "text",
@@ -841,7 +843,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Aku juga pernah memiliki sebuah rumah yang terasa begitu utuh karena di dalamnya ada Ibu. Kehadirannya merupakan bagian dari keseharian yang dahulu tidak pernah terlalu kupikirkan, hingga suatu pagi aku harus menerima kenyataan bahwa ia tidak akan kembali. Sejak saat itu, aku mulai memahami bahwa rumah bukan hanya sebuah tempat dengan dinding dan atap. Rumah juga merupakan perasaan ketika seseorang dapat pulang, bercerita, dan merasa diterima bahkan ketika sedang tidak baik-baik saja. Perasaan itulah yang kelak ingin kubangun kembali dalam kehidupanku sendiri."
+        "text": "Kenangan tentang rumah juga menjadi bagian penting dalam hidupku; rumah itu dahulu terasa begitu utuh karena di dalamnya ada Ibu. Kehadirannya merupakan bagian dari keseharian yang dahulu tidak pernah terlalu kupikirkan, hingga suatu pagi aku harus menerima kenyataan bahwa ia tidak akan kembali. Sejak saat itu, aku mulai memahami bahwa rumah bukan hanya sebuah tempat dengan dinding dan atap. Rumah juga merupakan perasaan ketika seseorang dapat pulang, bercerita, dan merasa diterima bahkan ketika sedang tidak baik-baik saja. Perasaan itulah yang kelak ingin kubangun kembali dalam kehidupanku sendiri."
       },
       {
         "kind": "text",
@@ -849,11 +851,11 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Memasuki tahun 2027, salah satu impian terdekatku adalah menyelesaikan pendidikan. Aku masih ingin memperjuangkan target kelulusan yang telah kususun sejak awal memasuki bangku kuliah. Perjalanan menuju ke sana tidak berlangsung seperti yang kurencanakan, mulai dari pengalaman belajar di luar negeri hingga keputusan kembali melanjutkan pendidikan di Indonesia. Namun, aku tidak ingin terus mengukur diriku berdasarkan jalan yang pernah berubah. Aku ingin menyelesaikan apa yang telah kumulai dengan kemampuan terbaik yang masih kumiliki."
+        "text": "Untuk mulai mewujudkan kehidupan itu, salah satu impian terdekatku pada tahun 2027 adalah menyelesaikan pendidikan. Aku masih ingin memperjuangkan target kelulusan yang telah kususun sejak awal memasuki bangku kuliah. Perjalanan menuju ke sana tidak berlangsung seperti yang kurencanakan, mulai dari pengalaman belajar di luar negeri hingga keputusan kembali melanjutkan pendidikan di Indonesia. Namun, aku tidak ingin terus mengukur diriku berdasarkan jalan yang pernah berubah. Aku ingin menyelesaikan apa yang telah kumulai dengan kemampuan terbaik yang masih kumiliki."
       },
       {
         "kind": "text",
-        "text": "Aku juga ingin membangun kehidupan yang lebih mandiri, dengan cara yang lebih matang daripada sebelumnya. Aku pernah memperoleh sesuatu dengan cepat, kehilangan banyak hal, lalu mencoba mengembalikannya dengan keputusan yang tidak selalu tepat. Pengalaman itu membuatku mengerti bahwa mempunyai penghasilan saja tidak cukup jika aku belum tahu cara mengelola dan menjaganya. Aku tetap memiliki berbagai impian yang ingin kuwujudkan, tetapi aku tidak ingin terburu-buru mencapainya dengan mengorbankan pendidikan, kesehatan, ketenangan, atau kepercayaan orang-orang yang menyayangiku."
+        "text": "Bersamaan dengan menyelesaikan pendidikan, aku ingin membangun kehidupan yang lebih mandiri dengan cara yang lebih matang. Aku pernah memperoleh sesuatu dengan cepat, kehilangan banyak hal, lalu mencoba mengembalikannya dengan keputusan yang tidak selalu tepat. Pengalaman itu membuatku mengerti bahwa mempunyai penghasilan saja tidak cukup jika aku belum tahu cara mengelola dan menjaganya. Aku tetap memiliki berbagai impian yang ingin kuwujudkan, tetapi aku tidak ingin terburu-buru mencapainya dengan mengorbankan pendidikan, kesehatan, ketenangan, atau kepercayaan orang-orang yang menyayangiku."
       },
       {
         "kind": "text",
@@ -861,7 +863,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Aku tidak membayangkan sebuah rumah tangga yang selalu dipenuhi kebahagiaan tanpa pernah menghadapi persoalan. Setiap orang memiliki kekurangan, dan aku pun masih memiliki banyak hal yang perlu kupelajari. Yang kuinginkan adalah sebuah rumah tempat kami dapat membicarakan kesulitan tanpa saling menjatuhkan, tempat perbedaan tidak selalu dianggap sebagai ancaman, dan tempat kami berdua memiliki ruang untuk terus bertumbuh. Aku ingin menjadi seseorang yang dapat diandalkan, bukan karena tidak pernah merasa lelah, melainkan karena bersedia menjalankan tanggung jawabnya."
+        "text": "Kesiapan itu bukan berarti aku membayangkan sebuah rumah tangga yang penuh kebahagiaan tanpa persoalan. Setiap orang memiliki kekurangan, dan aku pun masih memiliki banyak hal yang perlu kupelajari. Yang kuinginkan adalah sebuah rumah tempat kami dapat membicarakan kesulitan tanpa saling menjatuhkan, tempat perbedaan tidak selalu dianggap sebagai ancaman, dan tempat kami berdua memiliki ruang untuk terus bertumbuh. Aku ingin menjadi seseorang yang dapat diandalkan, bukan karena tidak pernah merasa lelah, melainkan karena bersedia menjalankan tanggung jawabnya."
       },
       {
         "kind": "text",
@@ -873,7 +875,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Barangkali tidak semua harapan yang kutuliskan akan terwujud persis sebagaimana yang kubayangkan. Aku sudah cukup sering melihat sebuah rencana berubah, sebuah kesempatan datang terlambat, dan seseorang yang begitu berarti memilih pergi. Karena itu, aku ingin belajar memperjuangkan impian tanpa melupakan bahwa Allah mengetahui hal-hal yang tidak dapat kuketahui. Aku ingin berusaha dengan sungguh-sungguh, menerima perubahan dengan hati yang lebih lapang, dan tidak berhenti menjadi manusia yang masih dapat belajar dari setiap perjalanan."
+        "text": "Tentu, tidak semua harapan yang kutuliskan akan terwujud persis sebagaimana yang kubayangkan. Aku sudah cukup sering melihat sebuah rencana berubah, sebuah kesempatan datang terlambat, dan seseorang yang begitu berarti memilih pergi. Karena itu, aku ingin belajar memperjuangkan impian tanpa melupakan bahwa Allah mengetahui hal-hal yang tidak dapat kuketahui. Aku ingin berusaha dengan sungguh-sungguh, menerima perubahan dengan hati yang lebih lapang, dan tidak berhenti menjadi manusia yang masih dapat belajar dari setiap perjalanan."
       },
       {
         "kind": "text",
@@ -885,7 +887,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "slug": "epilog",
     "order": 16,
     "label": "Epilog",
-    "title": "Ceritaku Belum Selesai",
+    "title": "Kisahku Belum Usai",
     "sectionType": "epilogue",
     "dropCap": false,
     "paragraphs": [
@@ -983,7 +985,7 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "signature-space",
-        "dateLabel": "Balikpapan, 31 Desember 2026",
+        "dateLabel": "Yogyakarta, 31 Desember 2026",
         "authorName": "Ananda Nur Daffa Zain",
         "closingLine": "Penulis",
         "statusNote": ""
@@ -994,23 +996,43 @@ export const CERITAKU_CHAPTERS: BookChapter[] = [
     "slug": "sampul-belakang",
     "order": 20,
     "label": "Sampul Belakang",
-    "title": "Ceritaku Belum Selesai",
+    "title": "Kisahku Belum Usai",
     "sectionType": "closing",
     "dropCap": false,
     "paragraphs": [
       {
         "kind": "text",
-        "text": "The end of a chapter, not the end of my story.",
+        "text": "Akhir sebuah bab, bukan akhir dari ceritaku.",
         "italic": true
       }
     ]
   },
 ];
 
+const bookSequence = ORIGINAL_CHAPTERS.flatMap(chapter => {
+  if (chapter.slug === 'prolog') return [...CERITAKU_OPENING_SUPPLEMENT, chapter];
+  if (chapter.slug === 'doa') return [...CERITAKU_REFLECTION_SUPPLEMENT, chapter];
+  return [chapter];
+});
+export const CERITAKU_CHAPTERS: BookChapter[] = bookSequence.map((chapter, order) => ({
+  ...chapter, order,
+  ...(CERITAKU_ORIGINAL_ADDITIONS[chapter.slug] ? {
+    paragraphs: chapter.paragraphs.flatMap((block, index): BookParagraphBlock[] => {
+      const addition = CERITAKU_ORIGINAL_ADDITIONS[chapter.slug];
+      return index === addition.after ? [block, { kind: 'text', text: addition.id }] : [block];
+    }),
+  } : {}),
+  ...(chapter.slug === 'daftar-isi' ? {
+    paragraphs: bookSequence.map(item => ({
+      kind: 'text' as const, text: item.label === item.title ? item.title : item.label + ': ' + item.title,
+    })),
+  } : {}),
+}));
+
 export const FRAGMENTS_OF_BECOMING_META = {
   title: 'Fragments of Becoming',
   subtitle: 'Lessons, reflections, and quiet reminders from a life still unfolding.',
-  attribution: 'Ananda Nur Daffa Zain — Ceritaku Belum Selesai (2026)',
+  attribution: 'Ananda Nur Daffa Zain — Kisahku Belum Usai (2026)',
 };
 
 export const FRAGMENTS_OF_BECOMING_NOTES: PersonalNoteEntry[] = [

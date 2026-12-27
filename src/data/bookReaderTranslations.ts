@@ -452,9 +452,9 @@ export const BOOK_READER_STRINGS: Record<SupportedLanguage, BookReaderStrings> =
 
 export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> = {
   en: {
-    subtitle: 'On loss, courage, and the journey of finding yourself again.',
+    subtitle: 'After Everything Has Passed',
     description:
-      'Ceritaku Belum Selesai is an autobiographical reflection on learning to understand life through loss, ambition, failure, love, and the courage to begin again. Starting from a moment of grief in January 2022, it traces education, financial struggles, shifting plans, and a quiet search for what real success means. It is a reminder that life does not need to be perfect to be worth fighting for.',
+      'Kisahku Belum Usai is an autobiographical reflection on learning to understand life through loss, ambition, failure, love, and the courage to begin again. Starting from a moment of grief in January 2022, it traces education, financial struggles, shifting plans, and a quiet search for what real success means. It is a reminder that life does not need to be perfect to be worth fighting for.',
     featuredQuote:
       'I have lost some of the most beautiful chapters of my life. Yet as long as God allows me to keep stepping forward, my story is not over yet.',
     genre: 'Autobiographical Literature, Personal Reflection, Self-Development, Spirituality',
@@ -464,9 +464,9 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     publisher: 'Independent Personal Publication',
   },
   id: {
-    subtitle: 'Tentang kehilangan, keberanian, dan perjalanan menemukan kembali diri sendiri.',
+    subtitle: 'Setelah Segalanya Berlalu',
     description:
-      'Ceritaku Belum Selesai merupakan sebuah perjalanan autobiografis tentang seorang pemuda yang berusaha memahami kehidupan melalui kehilangan, ambisi, kegagalan, cinta, dan keberanian untuk memulai kembali. Berawal dari sebuah kabar duka pada Januari 2022, kisah ini menelusuri perjalanan pendidikan, perjuangan finansial, perubahan arah hidup, hingga perenungan tentang arti keberhasilan yang sesungguhnya.',
+      'Kisahku Belum Usai merupakan sebuah perjalanan autobiografis tentang seorang pemuda yang berusaha memahami kehidupan melalui kehilangan, ambisi, kegagalan, cinta, dan keberanian untuk memulai kembali. Berawal dari sebuah kabar duka pada Januari 2022, kisah ini menelusuri perjalanan pendidikan, perjuangan finansial, perubahan arah hidup, hingga perenungan tentang arti keberhasilan yang sesungguhnya.',
     featuredQuote:
       'Aku telah kehilangan beberapa bab yang paling indah dalam hidupku. Namun, selama Allah masih mengizinkanku melangkah, ceritaku belum selesai.',
     genre: 'Sastra Autobiografi, Refleksi Pribadi, Pengembangan Diri, Spiritualitas',
@@ -476,9 +476,9 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     publisher: 'Penerbitan Pribadi Independen',
   },
   'zh-CN': {
-    subtitle: '关于失去、勇气，以及重新找回自我的旅程。',
+    subtitle: '一切过去之后',
     description:
-      '《Ceritaku Belum Selesai》是一部自传体反思随笔，记录了在失去、野心、挫折与爱之中学习理解人生，并鼓起勇气重新出发的历程。故事始于2022年1月的一段哀痛，回顾求学、财务挑战、人生转折与对真正成功含义的思考。',
+      '《Kisahku Belum Usai》是一部自传体反思随笔，记录了在失去、野心、挫折与爱之中学习理解人生，并鼓起勇气重新出发的历程。故事始于2022年1月的一段哀痛，回顾求学、财务挑战、人生转折与对真正成功含义的思考。',
     featuredQuote:
       '我曾失去生命中最美好的一些篇章。但只要上天仍允许我继续前行，我的故事就尚未结束。',
     genre: '自传文学、个人反思、自我成长、精神沉思',
@@ -488,9 +488,9 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     publisher: '独立个人出版',
   },
   ja: {
-    subtitle: '喪失、勇気、そして自分自身を取り戻す旅について。',
+    subtitle: 'すべてが過ぎ去ったあと',
     description:
-      '『Ceritaku Belum Selesai』は、喪失・野心・失敗・愛を通して人生を理解し、もう一度歩き出す勇気を綴った自伝的エッセイです。2022年1月の悲しみから始まり、学び、経済的な試練、進路の変化、そして本当の成功とは何かを見つめ直します。',
+      '『Kisahku Belum Usai』は、喪失・野心・失敗・愛を通して人生を理解し、もう一度歩き出す勇気を綴った自伝的エッセイです。2022年1月の悲しみから始まり、学び、経済的な試練、進路の変化、そして本当の成功とは何かを見つめ直します。',
     featuredQuote:
       '人生で最も美しいいくつかの章を失った。それでも神が前へ進むことを許してくれる限り、私の物語はまだ終わっていない。',
     genre: '自伝文学・個人エッセイ・自己成長・精神性',
@@ -500,9 +500,9 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     publisher: '自主個人出版',
   },
   ko: {
-    subtitle: '상실과 용기, 그리고 자신을 다시 찾아가는 여정에 대하여.',
+    subtitle: '모든 것이 지나간 뒤',
     description:
-      '『Ceritaku Belum Selesai』는 상실, 야망, 실패, 사랑을 통과하며 삶을 이해하고 다시 시작할 용기를 배우는 자전적 에세이입니다. 2022년 1월의 슬픔에서 출발해 학업, 경제적 도전, 방향 전환, 진정한 성공의 의미를 성찰합니다.',
+      '『Kisahku Belum Usai』는 상실, 야망, 실패, 사랑을 통과하며 삶을 이해하고 다시 시작할 용기를 배우는 자전적 에세이입니다. 2022년 1월의 슬픔에서 출발해 학업, 경제적 도전, 방향 전환, 진정한 성공의 의미를 성찰합니다.',
     featuredQuote:
       '삶의 가장 아름다운 몇몇 장을 잃었다. 하지만 신께서 계속 걸어갈 수 있게 허락하시는 한, 나의 이야기는 아직 끝나지 않았다.',
     genre: '자전적 문학 · 개인 성찰 · 자기계발 · 영성',
@@ -512,9 +512,9 @@ export const LOCALIZED_BOOK_META: Record<SupportedLanguage, LocalizedBookMeta> =
     publisher: '독립 개인 출판',
   },
   ru: {
-    subtitle: 'О потере, смелости и пути к возвращению к самому себе.',
+    subtitle: 'Когда всё осталось позади',
     description:
-      '«Ceritaku Belum Selesai» это автобиографическое размышление о том, как учиться понимать жизнь через утрату, амбиции, неудачи, любовь и смелость начать заново. Начиная с января 2022 года, книга охватывает учёбу, финансовые трудности, смену курса и поиск настоящего смысла успеха.',
+      '«Kisahku Belum Usai» это автобиографическое размышление о том, как учиться понимать жизнь через утрату, амбиции, неудачи, любовь и смелость начать заново. Начиная с января 2022 года, книга охватывает учёбу, финансовые трудности, смену курса и поиск настоящего смысла успеха.',
     featuredQuote:
       'Я потерял несколько самых прекрасных глав своей жизни. Но пока Бог позволяет мне идти вперёд, моя история ещё не окончена.',
     genre: 'Автобиографическая проза, личные размышления, саморазвитие, духовность',
@@ -540,7 +540,7 @@ export const LOCALIZED_CHAPTER_LABELS: Record<
     'bab-6': { label: 'Ch. VI', title: 'A City, a Lowest Point' },
     'bab-7': { label: 'Ch. VII', title: 'Before Becoming Someone' },
     'bab-8': { label: 'Ch. VIII', title: 'For the Years Ahead' },
-    epilog: { label: 'Epilogue', title: 'My Story Is Not Over Yet' },
+    epilog: { label: 'Epilogue', title: 'My Story Is Not Over' },
     doa: { label: 'Prayer', title: 'To You I Entrust Everything' },
     'catatan-penulis': { label: 'Closing', title: "Author's Closing Note" },
     'hak-cipta': { label: 'Colophon', title: 'Copyright & Edition' },
@@ -556,7 +556,7 @@ export const LOCALIZED_CHAPTER_LABELS: Record<
     'bab-6': { label: 'Bab VI', title: 'Sebuah Kota, Titik Terendah' },
     'bab-7': { label: 'Bab VII', title: 'Sebelum Menjadi Seseorang' },
     'bab-8': { label: 'Bab VIII', title: 'Untuk Tahun yang Akan Datang' },
-    epilog: { label: 'Epilog', title: 'Ceritaku Belum Selesai' },
+    epilog: { label: 'Epilog', title: 'Kisahku Belum Usai' },
     doa: { label: 'Doa', title: 'Kepada-Mu Aku Menitipkan Segalanya' },
     'catatan-penulis': { label: 'Penutup', title: 'Catatan Penutup Penulis' },
     'hak-cipta': { label: 'Kolofon', title: 'Hak Cipta & Publikasi' },

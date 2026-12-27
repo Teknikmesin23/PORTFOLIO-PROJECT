@@ -7,7 +7,7 @@ interface CeritakuBookCoverProps {
 }
 
 /**
- * Minimalist 2:3 literary SVG book cover for "Ceritaku Belum Selesai".
+ * Minimalist 2:3 literary SVG book cover for "Kisahku Belum Usai".
  * Fully local, theme-aware (Light/Dark), crisp at thumbnail and reader sizes.
  */
 export default function CeritakuBookCover({
@@ -32,7 +32,7 @@ export default function CeritakuBookCover({
     <svg
       viewBox="0 0 400 600"
       role="img"
-      aria-label="Sampul buku Ceritaku Belum Selesai karya Ananda Nur Daffa Zain"
+      aria-label="Sampul buku Kisahku Belum Usai, Setelah Segalanya Berlalu, karya Ananda Nur Daffa Zain"
       className={`block aspect-[2/3] w-full select-none ${className}`}
       style={{
         borderRadius: compact ? '4px 10px 10px 4px' : '5px 12px 12px 5px',
@@ -78,6 +78,9 @@ export default function CeritakuBookCover({
         strokeWidth="1"
       />
 
+      <rect x="28" y="28" width="344" height="544" rx="1" fill="none" stroke={ruleColor} strokeWidth="0.5" />
+      <path d="M29 42V29H42 M358 29H371V42 M29 558V571H42 M358 571H371V558" stroke={ruleColor} fill="none" strokeWidth="1.1" />
+
       {/* Horizon Light */}
       <ellipse cx="200" cy="378" rx="158" ry="120" fill={`url(#glow-${uid})`} />
       <circle
@@ -106,61 +109,37 @@ export default function CeritakuBookCover({
         letterSpacing="3.4"
         fontFamily="'IBM Plex Mono', ui-monospace, monospace"
       >
-        2022–2026
+        2011–2026
       </text>
 
-      {/* Title Block */}
-      <text
-        x="200"
-        y="128"
-        textAnchor="middle"
-        fill={inkPrimary}
-        fontSize="37"
-        fontWeight="900"
-        letterSpacing="-0.8"
-        fontFamily="'Inter', ui-sans-serif, system-ui, sans-serif"
-      >
-        CERITAKU
-      </text>
-      <text
-        x="200"
-        y="170"
-        textAnchor="middle"
-        fill={inkPrimary}
-        fontSize="37"
-        fontWeight="900"
-        letterSpacing="-0.8"
-        fontFamily="'Inter', ui-sans-serif, system-ui, sans-serif"
-      >
-        BELUM SELESAI
-      </text>
+      {/* Main title and understated subtitle, within the original cover proportions. */}
+      <g textAnchor="middle" fill={inkPrimary} fontSize="35" fontWeight="900"
+        letterSpacing="-0.65" fontFamily="'Inter', ui-sans-serif, system-ui, sans-serif">
+        <text x="200" y="130">KISAHKU</text>
+        <text x="200" y="172">BELUM USAI</text>
+      </g>
 
       {/* Accent Editorial Hairline */}
       <line
-        x1="176"
-        y1="192"
-        x2="224"
-        y2="192"
+        x1="177"
+        y1="194"
+        x2="223"
+        y2="194"
         stroke={horizonGlow}
-        strokeWidth="2.2"
+        strokeWidth="1.4"
         strokeLinecap="round"
       />
 
-      {/* Subtitle (hidden only at micro-thumbnails if compact) */}
+      {/* The subtitle remains present even in the compact cover. */}
+      <text x="200" y="224" textAnchor="middle" fill={inkMuted}
+        fontSize="16" fontStyle="italic" fontFamily="'CV Serif', Georgia, serif">
+        Setelah Segalanya Berlalu
+      </text>
+
       {!compact && (
-        <g
-          fill={inkMuted}
-          fontSize="11.5"
-          fontStyle="italic"
-          fontFamily="'Figtree', ui-sans-serif, system-ui, sans-serif"
-          textAnchor="middle"
-        >
-          <text x="200" y="218">
-            Tentang kehilangan, keberanian, dan perjalanan
-          </text>
-          <text x="200" y="236">
-            menemukan kembali diri sendiri.
-          </text>
+        <g textAnchor="middle" fill={inkMuted} fontSize="11.5" fontStyle="italic" fontFamily="'Figtree', ui-sans-serif, system-ui, sans-serif">
+          <text x="200" y="253">Tentang kehilangan, keberanian, dan perjalanan</text>
+          <text x="200" y="269">menemukan kembali diri sendiri.</text>
         </g>
       )}
 
@@ -168,14 +147,6 @@ export default function CeritakuBookCover({
       <path
         d="M22 396 Q112 368 200 378 Q290 366 378 394 L378 492 L22 492 Z"
         fill={ridgeColor}
-      />
-      <line
-        x1="22"
-        y1="386"
-        x2="378"
-        y2="386"
-        stroke={ruleColor}
-        strokeWidth="0.9"
       />
 
       {/* Symbolic Winding Road Leading Toward the Horizon Light */}
@@ -217,7 +188,7 @@ export default function CeritakuBookCover({
         fill={inkPrimary}
         fontSize="12.5"
         fontWeight="700"
-        letterSpacing="2.4"
+        letterSpacing="2.1"
         fontFamily="'Inter', ui-sans-serif, system-ui, sans-serif"
       >
         ANANDA NUR DAFFA ZAIN

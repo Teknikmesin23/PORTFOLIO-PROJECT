@@ -105,7 +105,7 @@ function EbookCover({book}: { book: Book }) {
   const isMindset = book.key === 'mindset';
   return (
     <div className="relative overflow-hidden rounded-[6px_12px_12px_6px] border border-black/8 bg-white shadow-[0_26px_52px_-20px_rgba(0,0,0,0.44),0_2px_6px_rgba(0,0,0,0.1)] transition-transform duration-300 group-hover:-translate-y-1.5 motion-reduce:transform-none dark:border-white/12 dark:shadow-[0_30px_58px_-16px_rgba(0,0,0,0.78)]"
-      style={{aspectRatio: isMindset ? '162 / 244' : width + ' / ' + height}}>
+      data-testid="ebook-cover-uniform" style={{aspectRatio: '2 / 3'}}>
       <img src={'/assets/ebook-covers/' + book.key + '.jpg'} alt={book.title} loading="lazy" decoding="async" width={width} height={height}
         className={isMindset ? 'absolute max-w-none object-contain' : 'block h-full w-full object-contain'}
         style={isMindset ? {width:'174.69%',height:'auto',left:'-30.86%',top:'-28.28%'} : undefined} />

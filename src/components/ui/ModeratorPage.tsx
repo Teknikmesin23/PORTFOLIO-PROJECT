@@ -14,6 +14,7 @@ import {getCommentsLocalePack} from '@/src/data/commentsTranslations';
 import PrivateModeratorChat from './PrivateModeratorChat';
 const EmojiPicker=lazy(()=>import('./IosEmojiPicker'));
 import StudioNavGlyph from './StudioNavGlyph';
+import {CERITAKU_BOOK_ROUTE} from '@/src/data/ceritakuBook';
 import ModeratorShortcutSettings from './ModeratorShortcutSettings';
 import StudioPinSettings from './StudioPinSettings';
 import ModeratorAvatarEditor,{validAvatarDraft,resolveModeratorAvatar} from './ModeratorAvatarEditor';
@@ -778,6 +779,8 @@ export default function ModeratorPage() {
               <nav aria-label={studioCopy.dashboard} className="moderator-studio-nav pa-quicknav pa-unified-nav">
                 <button type="button" disabled={busy} title={studioCopy.workspace} aria-label={studioCopy.workspace} aria-current={view === 'comments' ? 'page' : undefined} aria-pressed={view === 'comments'} onClick={() => openView('comments')}><StudioNavGlyph name="legacy-comments"/><span>{studioCopy.workspace}</span><span className="moderator-studio-count">{threads.length}</span></button>
                 <button type="button" disabled={busy} title={studioCopy.privateRoom} aria-label={studioCopy.privateRoom} aria-current={view === 'private' ? 'page' : undefined} aria-pressed={view === 'private'} onClick={() => openView('private')}><StudioNavGlyph name="private-room"/><span>{studioCopy.privateRoom}</span></button>
+                <button type="button" title="Kisahku Belum Usai" aria-label="Kisahku Belum Usai" onClick={() => window.open(CERITAKU_BOOK_ROUTE, '_blank', 'noopener,noreferrer')}><StudioNavGlyph name="publications"/><span>Kisahku Belum Usai</span></button>
+                <button type="button" title={language==='id'?'Galeri':'Gallery'} aria-label={language==='id'?'Galeri':'Gallery'} onClick={() => window.open('/#gallery', '_blank', 'noopener,noreferrer')}><StudioNavGlyph name="gallery"/><span>{language==='id'?'Galeri':'Gallery'}</span></button>
                 <button type="button" disabled={busy} title={studioCopy.settings} aria-label={studioCopy.settings} aria-current={view === 'settings' ? 'page' : undefined} aria-pressed={view === 'settings'} onClick={() => openView('settings')}><StudioNavGlyph name="legacy-settings"/><span>{studioCopy.settings}</span></button>
               </nav>
               <div className="ms-account-footer"><div className="moderator-studio-verified-avatar"><StudioAvatar name={identity.displayName} url={identity.avatarUrl}/></div><div className="min-w-0"><strong className="ms-moderator-name">{identity.displayName}</strong>{verifiedBadge(false)}<small>{copy.moderator}</small></div></div>

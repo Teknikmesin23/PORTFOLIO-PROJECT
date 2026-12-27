@@ -1,7 +1,7 @@
 // Portfolio metadata follows all six site languages; the actual reader stays bilingual.
 export const BOOK_PORTFOLIO_COPY = {
   "en": {
-    "title": "My Story Is Not Over Yet",
+    "title": "My Story Is Not Over",
     "synopsis": "An autobiographical novel tracing a life from childhood to the end of 2026. Across twelve chapters, it explores first love, the loss of a mother, education, life abroad, ambition, setbacks, and self-discovery. Amid change and separation, it reflects on maturity, faith, and the courage to accept the past and build a future.",
     "abstract": "Abstract",
     "chapters": "Main Chapters",
@@ -11,7 +11,7 @@ export const BOOK_PORTFOLIO_COPY = {
     "default": "Default"
   },
   "id": {
-    "title": "Ceritaku Belum Selesai",
+    "title": "Kisahku Belum Usai",
     "synopsis": "Novel autobiografis yang menelusuri perjalanan hidup dari masa kanak-kanak hingga akhir 2026. Melalui dua belas bab, kisah ini merangkai cinta pertama, kehilangan Ibu, perjuangan pendidikan, pengalaman di luar negeri, ambisi, kegagalan, dan pencarian jati diri. Di tengah perubahan dan perpisahan, buku ini merefleksikan kedewasaan, iman, serta keberanian menerima masa lalu dan membangun masa depan.",
     "abstract": "Abstrak",
     "chapters": "Bab Utama",
