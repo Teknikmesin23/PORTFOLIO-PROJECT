@@ -20,6 +20,7 @@ import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplat
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react'
 import { useLocale } from '@/src/context/PreferencesContext'
+import { usePortfolioTomorrow } from '@/src/utils/portfolioYear'
 
 // Joins the truthy class names; the block's classes are passed through untouched
 const cn = (...classes: Array< string | false | null | undefined >) => classes.filter(Boolean).join(' ')
@@ -71,6 +72,8 @@ export interface EliasLetter {
   sealing: string
   /** The promises typed out one after another */
   messages: string[]
+  /** Optional headings, one per pair of letters. */
+  categories?: string[]
   /** Word before the letter counter, e.g. "Letter" (renders "Letter 01 / 04") */
   counter: string
 }
@@ -1097,15 +1100,6 @@ const SocialLinks = () => {
 type Stage = 'typing' | 'pressing' | 'sealing'
 
 
-// Tomorrow's date as the postmark shows it, formatted in the active language
-const tomorrowLabel = (locale = 'en') => {
-  const date = new Date()
-
-  date.setDate(date.getDate() + 1)
-
-  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
-}
-
 const pad = (value: number) => String(value).padStart(2, '0')
 
 type EnvelopeProps = { date: string }
@@ -1174,6 +1168,7 @@ const TomorrowLetter = () => {
   // Context
   const { LETTER, MOTION } = useElias()
   const { language } = useLocale()
+  const tomorrow = usePortfolioTomorrow(language)
 
   // States
   const [index, setIndex] = useState(0)
@@ -1191,7 +1186,8 @@ const TomorrowLetter = () => {
 
   // Vars
   const timing = MOTION.letter
-  const message = LETTER.messages[index]
+  const message = LETTER.messages[index] ?? LETTER.messages[0] ?? ""
+  const category = LETTER.categories?.[Math.floor(index / 2)] || LETTER.eyebrow
   const shown = message
   const finished = shown.length === message.length
   const swap = reduceMotion ? { duration: 0 } : { duration: 0.75, ease: EASE }
@@ -1255,7 +1251,7 @@ const TomorrowLetter = () => {
               exit={{ opacity: 0, transform: 'translateY(40px) scale(0.94) rotate(-1.4deg)' }}
               transition={swap}
             >
-              <p className='ea-letter-eyebrow'>{LETTER.eyebrow}</p>
+              <p className='ea-letter-eyebrow'>{category}</p>
               <span className={cn('ea-letter-stamp', finished && 'is-ready', stage === 'pressing' && 'is-pressed')}>
                 {LETTER.stamp}
               </span>
@@ -1277,9 +1273,9 @@ const TomorrowLetter = () => {
               transition={reduceMotion ? { duration: 0 } : { duration: 0.9, ease: [0.6, 0, 0.35, 1] }}
             >
               <p className='ea-letter-eyebrow'>
-                {LETTER.sealing} · {tomorrowLabel(language)}
+                {LETTER.sealing} · {tomorrow.label}
               </p>
-              <Envelope date={tomorrowLabel(language)} />
+              <Envelope date={tomorrow.stamp} />
             </m.div>
           )}
         </AnimatePresence>

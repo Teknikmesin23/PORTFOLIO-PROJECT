@@ -31,6 +31,7 @@ import {
 } from '@/src/utils/experienceRecords';
 import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBookRoute';
 import type { WorkItem } from '@/src/utils/portfolio';
+import { usePortfolioYear } from '@/src/utils/portfolioYear';
 
 const PushpinTearFooter = lazy(() => import('@/src/components/ui/pushpin-tear-footer'));
 const OwnerCommentWorkspace = lazy(() => import('@/src/components/ui/OwnerCommentWorkspace'));
@@ -87,6 +88,7 @@ const isNotFoundRoute = () => {
 };
 
 export default function App() {
+  const currentYear = usePortfolioYear();
   const { language, t } = useLocale();
   const managed=usePortfolioManagement();
   const profile={...AUTHOR_PROFILE,...Object.fromEntries(Object.entries(AUTHOR_PROFILE).filter(([,v])=>typeof v==='string').map(([k,v])=>[k,managed.field('biography','profile',k,v)]))} as typeof AUTHOR_PROFILE;
@@ -477,7 +479,7 @@ export default function App() {
             ],
           }}
           navCta={{ label: t.nav.contact, href: '#contact' }}
-          navStatus={{ label: t.nav.statusLabel, detail: t.nav.statusDetail }}
+          navStatus={{ label: t.nav.statusLabel, detail: String(currentYear) }}
           name={{ first: profile.firstName, last: profile.lastName }}
           intro={{
             roles: t.hero.roles,
@@ -507,6 +509,7 @@ export default function App() {
             seal: 'D',
             sealing: t.hero.letterSealing,
             messages: t.hero.letterMessages,
+            categories: t.hero.letterCategories,
             counter: t.hero.letterCounter,
           }}
           socialLinks={managed.entries('socials', [{id:'linkedin',label:'LinkedIn',href:profile.linkedinUrl,iconSrc:''},{id:'github',label:'GitHub',href:profile.githubUrl,iconSrc:''},{id:'orcid',label:'ORCID',href:profile.orcidUrl,iconSrc:''}],v=>v.id).filter(v=>v.href).map(v=>({label:v.label,href:v.href,iconSrc:v.iconSrc}))}

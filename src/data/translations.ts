@@ -82,7 +82,6 @@ export interface PortfolioTranslations {
     close: string;
     directoryLabel: string;
     statusLabel: string;
-    statusDetail: string;
   };
   controls: {
     lightMode: string;
@@ -104,6 +103,7 @@ export interface PortfolioTranslations {
     letterSealing: string;
     letterCounter: string;
     letterMessages: string[];
+    letterCategories: string[];
     bookOpen: string;
     bookClose: string;
     portraitAlt: string;
@@ -424,8 +424,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       menu: 'Menu',
       close: 'Close',
       directoryLabel: 'Directory · Engineering & Studio',
-      statusLabel: 'Mech. Eng. · UMY',
-      statusDetail: 'Open 2026'
+      statusLabel: 'Mechanical Engineering'
     },
     controls: {
       lightMode: 'Light',
@@ -447,11 +446,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       letterPostmark: 'Tomorrow',
       letterSealing: 'Sealed for tomorrow',
       letterCounter: 'Note',
+      letterCategories: ["Engineering Notes", "Life Reflections", "Motivation", "Gratitude", "New Hopes"],
       letterMessages: [
-        'I will validate every measurement honestly before drawing engineering conclusions.',
-        'I will connect manufacturing practice, piping integrity, and energy analysis.',
-        'I will guide laboratory learning with patience and physical clarity.',
-        'I will document every experiment carefully so tomorrow’s build starts stronger.'
+        "I will approach every measurement with care and honesty.",
+        "I want what I learn in engineering to benefit others.",
+        "Loss has taught me that love does not end when someone is gone.",
+        "I do not need to arrive first. What matters is that I keep moving.",
+        "Some dreams take longer to reach. I can always begin again.",
+        "When plans change, I will choose patience over giving up.",
+        "I hope the life I build honours the people who helped me grow.",
+        "I will make room for gratitude, even on ordinary days.",
+        "May the coming year bring courage to grow and patience to learn.",
+        "I hope to build a future that makes the people I love proud."
       ],
       bookOpen: 'Open',
       bookClose: 'Close and show the next publication',
@@ -759,25 +765,16 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         'pertamina-rla-wtp': {
           label: 'Industrial Internship',
-          title: 'Equipment Remaining Life Assessment (WTP 1 & 2)',
-          subtitle:
-            'Performed remaining life assessment on selected equipment in WTP 1 and WTP 2 and mapped their locations on area layout drawings.',
-          coverLines: ['RLA', 'WTP', '1 & 2'],
-          topics: ['RLA', 'Area Layout', 'Equipment Mapping'],
+          title: "Tank Thickness Distribution Analysis as a Basis for Follow-up Inspection Planning at the Water Treatment Plant (WTP)",
+          subtitle: "Descriptive analysis of tank shell thickness measurements to support follow-up inspection planning.",
+          coverLines: ["Tank", "Thickness", "WTP"],
+          topics: ["Thickness Distribution", "UT Inspection", "Inspection Planning"],
           publisher: 'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan',
           chapter: 'Industrial Internship',
-          chapterTitle: 'Area Analysis and Documentation',
-          excerpt:
-            'Performed remaining life assessment on selected equipment in WTP 1 and WTP 2 and mapped their locations on area layout drawings.',
-          extendedExcerpt: [
-            'During my industrial internship at PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, I carried out Remaining Life Assessment (RLA) analyses on equipment in the WTP 1 and WTP 2 areas, focusing on equipment within the internship scope.',
-            'To document the scope of analysis, I prepared layout drawings of WTP 1 and WTP 2, marked the locations of the analyzed equipment, and created a legend explaining each marker. These drawings served as a clear visual reference to help readers locate the assessed equipment in each area.'
-          ],
-          takeaways: [
-            'Performed remaining life assessment on selected equipment in WTP 1 and WTP 2.',
-            'Prepared area layout drawings for both units and marked the equipment within the analysis scope.',
-            'Created a legend explaining the equipment markers across the layout drawings.'
-          ]
+          chapterTitle: "Thickness Distribution and Inspection Planning",
+          excerpt: "Descriptive analysis of tank shell thickness measurements to support follow-up inspection planning.",
+          extendedExcerpt: ["During my industrial internship at PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, I analyzed existing ultrasonic thickness inspection records for two tanks at the Water Treatment Plant (WTP). The work focused on shell thickness across seven courses, using secondary inspection data from a single measurement period.", "I organized the measured values by shell course and documented position, compared the distribution of thickness, and evaluated measurement coverage. Relatively low readings and undocumented locations were identified as priorities for repeat or additional inspections.", "The study provides a descriptive basis for planning follow-up inspections. A single measurement period is insufficient to establish corrosion rate, remaining service life, or operational fitness."],
+          takeaways: ["Evaluate actual thickness distribution and variation by shell course.", "Map documented measurement coverage and identify inspection gaps.", "Recommend repeat and additional measurement locations based on available evidence."]
         },
         'umy-lab-assistant': {
           label: 'Academic Experience',
@@ -1222,8 +1219,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       menu: 'Menu',
       close: 'Tutup',
       directoryLabel: 'Direktori · Teknik & Studio',
-      statusLabel: 'Teknik Mesin · UMY',
-      statusDetail: 'Aktif 2026'
+      statusLabel: 'Teknik Mesin'
     },
     controls: {
       lightMode: 'Terang',
@@ -1245,11 +1241,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       letterPostmark: 'Esok',
       letterSealing: 'Disegel untuk esok',
       letterCounter: 'Catatan',
+      letterCategories: ["Catatan Teknik", "Refleksi Hidup", "Motivasi", "Rasa Syukur", "Harapan Baru"],
       letterMessages: [
-        'Saya akan memvalidasi setiap hasil pengukuran secara teliti sebelum menarik kesimpulan teknik.',
-        'Saya akan menyatukan praktik manufaktur, perpipaan, dan analisis energi.',
-        'Saya akan membimbing praktikum laboratorium dengan sabar dan landasan teori yang kuat.',
-        'Saya akan mendokumentasikan setiap percobaan agar rancangan berikutnya lebih matang.'
+        "Aku akan mengukur dan bekerja dengan teliti serta jujur.",
+        "Aku ingin ilmu teknik yang kupelajari bermanfaat bagi orang lain.",
+        "Kehilangan mengajarkanku bahwa cinta tidak berakhir ketika seseorang pergi.",
+        "Aku tidak harus sampai lebih dulu. Yang penting, aku terus melangkah.",
+        "Sebagian impian butuh waktu. Aku selalu bisa memulai kembali.",
+        "Saat rencana berubah, aku akan memilih bersabar daripada menyerah.",
+        "Semoga hidup yang kubangun menjadi penghormatan bagi mereka yang membantuku tumbuh.",
+        "Aku akan tetap bersyukur, bahkan pada hari-hari yang biasa saja.",
+        "Semoga tahun mendatang memberiku keberanian untuk tumbuh dan kesabaran untuk belajar.",
+        "Aku berharap dapat membangun masa depan yang membanggakan orang-orang yang kucintai."
       ],
       bookOpen: 'Buka',
       bookClose: 'Tutup dan tampilkan publikasi berikutnya',
@@ -1557,25 +1560,16 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         'pertamina-rla-wtp': {
           label: 'Kerja Praktik Industri',
-          title: 'Analisis Sisa Umur Pakai Peralatan (WTP 1 & 2)',
-          subtitle:
-            'Mengerjakan analisis sisa umur pakai peralatan terpilih di WTP 1 dan WTP 2 serta memetakan lokasinya pada gambar denah kedua area.',
-          coverLines: ['RLA', 'WTP', '1 & 2'],
-          topics: ['RLA', 'Denah Area', 'Pemetaan Peralatan'],
+          title: "Analisis Distribusi Ketebalan Tangki sebagai Dasar Perencanaan Inspeksi Lanjutan pada Water Treatment Plant (WTP)",
+          subtitle: "Analisis deskriptif distribusi ketebalan dinding tangki untuk mendukung perencanaan inspeksi lanjutan.",
+          coverLines: ["Distribusi", "Ketebalan", "Tangki WTP"],
+          topics: ["Distribusi Ketebalan", "Inspeksi UT", "Perencanaan Inspeksi"],
           publisher: 'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan',
           chapter: 'Kerja Praktik Industri',
-          chapterTitle: 'Analisis dan Dokumentasi Area',
-          excerpt:
-            'Mengerjakan analisis sisa umur pakai peralatan terpilih di WTP 1 dan WTP 2 serta memetakan lokasinya pada gambar denah kedua area.',
-          extendedExcerpt: [
-            'Selama kerja praktik di PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, saya mengerjakan analisis sisa umur pakai peralatan (Remaining Life Assessment atau RLA) di area WTP 1 dan WTP 2. Analisis tersebut berfokus pada peralatan yang masuk dalam lingkup kerja praktik.',
-            'Untuk mendokumentasikan cakupan analisis, saya menyusun gambar denah WTP 1 dan WTP 2, menandai posisi peralatan yang dianalisis, serta membuat legenda untuk menjelaskan setiap penanda. Gambar tersebut memberikan rujukan visual yang memudahkan pembaca menemukan peralatan yang dikaji di masing-masing area.'
-          ],
-          takeaways: [
-            'Mengerjakan analisis sisa umur pakai peralatan terpilih di WTP 1 dan WTP 2.',
-            'Menyusun gambar denah kedua area dan menandai peralatan yang masuk dalam lingkup analisis.',
-            'Membuat legenda untuk menjelaskan penanda peralatan pada denah.'
-          ]
+          chapterTitle: "Distribusi Ketebalan dan Perencanaan Inspeksi",
+          excerpt: "Analisis deskriptif distribusi ketebalan dinding tangki untuk mendukung perencanaan inspeksi lanjutan.",
+          extendedExcerpt: ["Selama kerja praktik di PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, saya menganalisis data sekunder hasil inspeksi ketebalan ultrasonik pada dua tangki di Water Treatment Plant (WTP). Kajian berfokus pada ketebalan dinding tangki pada tujuh lapisan berdasarkan data dari satu periode pengukuran.", "Data dikelompokkan menurut lapisan dan posisi pengukuran yang terdokumentasi. Distribusi ketebalan, variasi, dan cakupan pengukuran dievaluasi untuk menentukan area dengan nilai relatif rendah dan posisi yang belum terdokumentasi.", "Hasil kajian menjadi dasar rekomendasi lokasi pengukuran ulang dan tambahan. Karena data hanya mencakup satu periode, laju korosi, sisa umur pakai, dan kelayakan operasi belum dapat ditentukan secara andal."],
+          takeaways: ["Mengevaluasi distribusi dan variasi ketebalan aktual tiap lapisan tangki.", "Memetakan cakupan pengukuran dan mengidentifikasi area yang belum terdokumentasi.", "Merekomendasikan lokasi pengukuran ulang dan tambahan sesuai hasil analisis."]
         },
         'umy-lab-assistant': {
           label: 'Pengalaman Akademik',
@@ -2020,8 +2014,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       menu: '菜单',
       close: '关闭',
       directoryLabel: '目录 · 机械工程与工作室',
-      statusLabel: '机械工程 · UMY',
-      statusDetail: '2026 开放合作'
+      statusLabel: '机械工程'
     },
     controls: {
       lightMode: '浅色',
@@ -2043,11 +2036,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       letterPostmark: '明日',
       letterSealing: '已为明日封存',
       letterCounter: '手记',
+      letterCategories: ["工程手记", "人生感悟", "前行的动力", "感恩", "新的希望"],
       letterMessages: [
-        '在得出任何工程结论之前，严格核验每一项实验测量数据。',
-        '将机械制造实践、工业管道完整性与能源分析融会贯通。',
-        '以耐心与清晰的物理原理指导每一位学生的实验测量。',
-        '如实记录每次试验，让明日的工程方案更加扎实可靠。'
+        "我会认真、诚实地对待每一次测量。",
+        "我希望所学的工程知识能够让他人受益。",
+        "失去让我明白，爱不会因一个人的离去而结束。",
+        "我不必第一个到达。重要的是继续前行。",
+        "有些梦想需要更长的时间。我总能重新开始。",
+        "计划改变时，我愿选择耐心，而不是放弃。",
+        "愿我所创造的人生，不辜负那些曾帮助我成长的人。",
+        "即使在平凡的日子里，我也会记得感恩。",
+        "愿新的一年带给我成长的勇气和学习的耐心。",
+        "我希望能创造一个让所爱之人骄傲的未来。"
       ],
       bookOpen: '翻开',
       bookClose: '合上并查看下一篇出版物',
@@ -2349,23 +2349,16 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         'pertamina-rla-wtp': {
           label: '工业实习',
-          title: '设备剩余使用寿命评估（WTP 1 & 2）',
-          subtitle: '完成 WTP 1 与 WTP 2 选定设备的剩余使用寿命（RLA）评估，并在两区平面布置图中标定设备位置。',
-          coverLines: ['RLA', 'WTP', '1 & 2'],
-          topics: ['RLA', '区域平面图', '设备定位'],
+          title: "水处理装置（WTP）储罐壁厚分布分析及后续检验规划",
+          subtitle: "基于储罐壁厚测量数据开展描述性分析，为后续检验规划提供依据。",
+          coverLines: ["储罐", "壁厚", "WTP"],
+          topics: ["壁厚分布", "超声检测", "检验规划"],
           publisher: 'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan',
           chapter: '工业实习',
-          chapterTitle: '区域分析与平面图文档编制',
-          excerpt: '完成 WTP 1 与 WTP 2 选定设备的剩余使用寿命（RLA）评估，并在两区平面布置图中标定设备位置。',
-          extendedExcerpt: [
-            '在 PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan 工业实习期间，我针对 WTP 1 和 WTP 2 区域开展了设备剩余使用寿命（Remaining Life Assessment，RLA）分析，聚焦于实习工作范围内的关键设备。',
-            '为清晰记录分析覆盖范围，我绘制了 WTP 1 与 WTP 2 的区域平面布置图，在图中标注所分析设备的位置，并编制图例对每项标记进行说明，为读者提供直观查阅各区域受检设备的视觉参考。'
-          ],
-          takeaways: [
-            '完成 WTP 1 与 WTP 2 区域选定设备的剩余使用寿命评估（RLA）。',
-            '绘制两区平面布置图并标注纳入分析范围的设备位置。',
-            '编写图例以清晰说明平面布置图中的各项设备标记。'
-          ]
+          chapterTitle: "壁厚分布与后续检验",
+          excerpt: "基于储罐壁厚测量数据开展描述性分析，为后续检验规划提供依据。",
+          extendedExcerpt: ["在 PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan 实习期间，我分析了水处理装置（WTP）两座储罐的现有超声测厚记录，重点研究七层罐壁的单期二手检测数据。", "按罐壁层和已记录的测量位置整理数据，比较厚度分布、变异以及测量覆盖情况，识别相对较薄及未记录的位置。", "研究为后续检验规划提供描述性依据。单期数据不足以可靠确定腐蚀速率、剩余寿命或运行适用性。"],
+          takeaways: ["评估各罐壁层的实际厚度分布及变化。", "识别已记录的检测覆盖范围与缺口。", "提出复测及补充检测位置建议。"]
         },
         'umy-lab-assistant': {
           label: '学术实践经历',
@@ -2795,8 +2788,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       menu: 'メニュー',
       close: '閉じる',
       directoryLabel: 'ディレクトリ · 機械工学・スタジオ',
-      statusLabel: '機械工学 · UMY',
-      statusDetail: '2026 公開中'
+      statusLabel: '機械工学'
     },
     controls: {
       lightMode: 'ライト',
@@ -2818,11 +2810,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       letterPostmark: '明日',
       letterSealing: '明日のために封緘',
       letterCounter: '覚書',
+      letterCategories: ["工学の覚書", "人生の振り返り", "励まし", "感謝", "新たな希望"],
       letterMessages: [
-        '工学的な結論を導く前に、すべての計測結果を誠実に検証する。',
-        '製造技術、配管の健全性、エネルギー解析を実務の中で結びつける。',
-        '実験指導では学生が理論と測定値を結びつけられるよう丁寧に支える。',
-        'すべての試験記録を正確に残し、次の設計をさらに確かなものにする。'
+        "一つひとつの計測に、丁寧かつ誠実に取り組みたい。",
+        "学んだ工学の知識が誰かの役に立つように。",
+        "喪失は、人が去っても愛は終わらないことを教えてくれた。",
+        "誰よりも早くたどり着く必要はない。歩み続けることが大切だ。",
+        "夢に近づくには時間がかかることもある。いつでも始め直せる。",
+        "計画が変わったときは、諦めるよりも辛抱強くありたい。",
+        "これから築く人生が、私を育ててくれた人たちへの感謝となりますように。",
+        "何気ない日々の中でも、感謝することを忘れずにいたい。",
+        "来年、成長する勇気と学び続ける忍耐を持てますように。",
+        "大切な人たちが誇れる未来を築いていきたい。"
       ],
       bookOpen: '開く',
       bookClose: '閉じて次の出版物を表示',
@@ -3127,23 +3126,16 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         'pertamina-rla-wtp': {
           label: '産業インターンシップ',
-          title: '設備余寿命評価（WTP 1 & 2）',
-          subtitle: 'WTP 1 および WTP 2 の対象設備に対する余寿命評価（RLA）を実施し、両エリアの配置図上に位置をマッピング。',
-          coverLines: ['RLA', 'WTP', '1 & 2'],
-          topics: ['RLA', 'エリア配置図', '設備マッピング'],
+          title: "水処理設備（WTP）におけるタンク板厚分布分析と追加検査計画",
+          subtitle: "タンク壁の板厚測定記録を記述的に分析し、追加検査計画を支援する。",
+          coverLines: ["タンク", "板厚", "WTP"],
+          topics: ["板厚分布", "超音波検査", "検査計画"],
           publisher: 'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan',
           chapter: '産業インターンシップ',
-          chapterTitle: 'エリア解析・配置図ドキュメント作成',
-          excerpt: 'WTP 1 および WTP 2 の対象設備に対する余寿命評価（RLA）を実施し、両エリアの配置図上に位置をマッピング。',
-          extendedExcerpt: [
-            'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan での実務インターンシップにおいて、WTP 1 および WTP 2 エリアの設備を対象とした余寿命評価（Remaining Life Assessment / RLA）を担当しました。評価はインターンシップの業務範囲に含まれる設備を中心に実施しました。',
-            '解析範囲を明確に文書化するため、WTP 1 および WTP 2 のエリア配置図を作成し、評価対象設備の位置をマークするとともに各マーカーを説明する凡例を作成しました。この図面は各エリアにおける調査対象設備を直感的に把握するための視覚的リファレンスとして機能しました。'
-          ],
-          takeaways: [
-            'WTP 1 および WTP 2 の対象設備に対する余寿命評価（RLA）を実施。',
-            '両エリアの配置図を作成し、評価対象となる設備の位置を明記。',
-            '配置図上の各設備マーカーを説明する凡例を作成。'
-          ]
+          chapterTitle: "板厚分布と追加検査計画",
+          excerpt: "タンク壁の板厚測定記録を記述的に分析し、追加検査計画を支援する。",
+          extendedExcerpt: ["PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan での実習では、水処理設備（WTP）のタンク2基に関する既存の超音波板厚検査記録を分析した。単一時期の二次データを用い、7段の側板を対象とした。", "側板の段と記録された測定位置ごとにデータを整理し、板厚分布、ばらつき、測定範囲を比較した。相対的に薄い位置と未記録の位置を抽出した。", "この結果は追加検査を計画するための記述的な根拠となる。単一時期の測定では腐食速度、残存寿命、運転適性を信頼性高く算定できない。"],
+          takeaways: ["各側板の実測板厚分布とばらつきを評価。", "記録された測定範囲と未記録箇所を特定。", "再測定と追加測定位置を提案。"]
         },
         'umy-lab-assistant': {
           label: '学術・実験指導',
@@ -3575,8 +3567,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       menu: '메뉴',
       close: '닫기',
       directoryLabel: '디렉토리 · 기계공학 및 스튜디오',
-      statusLabel: '기계공학 · UMY',
-      statusDetail: '2026 오픈'
+      statusLabel: '기계공학'
     },
     controls: {
       lightMode: '라이트',
@@ -3598,11 +3589,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       letterPostmark: '내일',
       letterSealing: '내일을 위해 봉인됨',
       letterCounter: '노트',
+      letterCategories: ["공학 노트", "삶의 성찰", "동기 부여", "감사", "새로운 희망"],
       letterMessages: [
-        '공학적 결론을 내리기 전에 모든 실험 측정값을 정직하게 검증하겠습니다.',
-        '제조 실무, 배관 건전성, 에너지 해석을 하나로 연결하겠습니다.',
-        '실험실 교육에서 학생들이 측정 결과와 공학 이론을 이해하도록 성실히 돕겠습니다.',
-        '모든 시험 데이터를 꼼꼼히 기록해 내일의 설계가 더욱 탄탄해지도록 하겠습니다.'
+        "모든 측정에 세심하고 정직하게 임하겠습니다.",
+        "공학에서 배운 지식이 다른 사람에게 도움이 되기를 바랍니다.",
+        "상실은 누군가 떠나도 사랑은 끝나지 않는다는 것을 가르쳐 주었습니다.",
+        "먼저 도착할 필요는 없습니다. 계속 나아가는 것이 중요합니다.",
+        "어떤 꿈에는 더 많은 시간이 필요합니다. 언제든 다시 시작할 수 있습니다.",
+        "계획이 바뀔 때 포기하기보다 인내를 선택하겠습니다.",
+        "내가 만들어 갈 삶이 나의 성장을 도와준 사람들에게 감사가 되기를 바랍니다.",
+        "평범한 하루에도 감사하는 마음을 잊지 않겠습니다.",
+        "다가오는 해에 성장할 용기와 배울 인내심을 얻기를 바랍니다.",
+        "사랑하는 사람들이 자랑스러워할 미래를 만들고 싶습니다."
       ],
       bookOpen: '열기',
       bookClose: '닫고 다음 출판물 보기',
@@ -3907,23 +3905,16 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         'pertamina-rla-wtp': {
           label: '산업 인턴십',
-          title: '설비 잔존수명 평가 (WTP 1 & 2)',
-          subtitle: 'WTP 1 및 WTP 2 구역의 선정 설비에 대한 잔존수명 평가(RLA)를 수행하고 구역 배치도상에 위치를 매핑했습니다.',
-          coverLines: ['RLA', 'WTP', '1 & 2'],
-          topics: ['RLA', '구역 배치도', '설비 매핑'],
+          title: "수처리 설비(WTP)의 탱크 두께 분포 분석 및 후속 검사 계획",
+          subtitle: "탱크 벽 두께 측정 기록을 기술적으로 분석하여 후속 검사 계획을 지원합니다.",
+          coverLines: ["탱크", "두께", "WTP"],
+          topics: ["두께 분포", "초음파 검사", "검사 계획"],
           publisher: 'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan',
           chapter: '산업 인턴십',
-          chapterTitle: '구역 분석 및 배치도 문서화',
-          excerpt: 'WTP 1 및 WTP 2 구역의 선정 설비에 대한 잔존수명 평가(RLA)를 수행하고 구역 배치도상에 위치를 매핑했습니다.',
-          extendedExcerpt: [
-            'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan 산업 인턴십 기간 동안 WTP 1 및 WTP 2 구역 설비를 대상으로 잔존수명 평가(Remaining Life Assessment, RLA)를 수행했습니다. 해당 분석은 인턴십 범위에 포함된 설비에 초점을 맞추었습니다.',
-            '분석 범위를 체계적으로 문서화하기 위해 WTP 1 및 WTP 2의 구역 배치도를 작성하고 분석 대상 설비의 위치를 표기했으며, 각 표식을 설명하는 범례를 제작해 각 구역에서 검토된 설비를 한눈에 파악할 수 있는 시각적 기준 자료를 제공했습니다.'
-          ],
-          takeaways: [
-            'WTP 1 및 WTP 2 구역의 선정 설비에 대한 잔존수명 평가(RLA)를 수행했습니다.',
-            '두 구역의 배치도를 작성하고 분석 범위 내 설비 위치를 표기했습니다.',
-            '배치도상 설비 표식을 설명하는 범례를 제작했습니다.'
-          ]
+          chapterTitle: "두께 분포와 후속 검사 계획",
+          excerpt: "탱크 벽 두께 측정 기록을 기술적으로 분석하여 후속 검사 계획을 지원합니다.",
+          extendedExcerpt: ["PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan 실습 기간 중 수처리 설비(WTP) 탱크 두 기의 기존 초음파 두께 검사 기록을 분석했습니다. 단일 검사 시기의 2차 자료를 활용하여 7개 셸 코스를 대상으로 하였습니다.", "셸 코스 및 기록된 측정 위치별로 자료를 정리하고 두께 분포, 편차, 측정 범위를 평가하여 비교적 낮은 측정값과 미기록 위치를 확인했습니다.", "본 연구는 후속 검사 계획에 대한 기술적 근거를 제공합니다. 단일 시기의 자료만으로 부식률, 잔여 수명 또는 운전 적합성을 신뢰성 있게 산정할 수 없습니다."],
+          takeaways: ["셸 코스별 실제 두께 분포와 편차 평가.", "기록된 측정 범위와 누락 위치 확인.", "재측정 및 추가 검사 위치 제안."]
         },
         'umy-lab-assistant': {
           label: '학술 및 교육 경력',
@@ -4355,8 +4346,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       menu: 'Меню',
       close: 'Закрыть',
       directoryLabel: 'Каталог · Инженерия и студия',
-      statusLabel: 'Машиностроение · UMY',
-      statusDetail: 'Открыт в 2026'
+      statusLabel: 'Машиностроение'
     },
     controls: {
       lightMode: 'Светлая',
@@ -4378,11 +4368,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       letterPostmark: 'Завтра',
       letterSealing: 'Запечатано на завтра',
       letterCounter: 'Заметка',
+      letterCategories: ["Инженерные заметки", "Размышления о жизни", "Мотивация", "Благодарность", "Новые надежды"],
       letterMessages: [
-        'Я буду честно проверять каждое измерение, прежде чем делать инженерные выводы.',
-        'Я объединю производственную практику, целостность трубопроводов и энергетический анализ.',
-        'Я буду терпеливо помогать студентам в лаборатории связывать эксперименты с теорией.',
-        'Я буду точно документировать каждый опыт, чтобы завтрашняя разработка начиналась увереннее.'
+        "Я буду относиться к каждому измерению внимательно и честно.",
+        "Я хочу, чтобы знания в инженерии приносили пользу другим.",
+        "Утрата научила меня, что любовь не заканчивается, когда кто-то уходит.",
+        "Мне не обязательно прийти первым. Важно продолжать путь.",
+        "Некоторым мечтам нужно больше времени. Я всегда могу начать снова.",
+        "Когда планы меняются, я выберу терпение, а не отказ от цели.",
+        "Пусть моя жизнь станет благодарностью тем, кто помог мне вырасти.",
+        "Я буду находить повод для благодарности даже в обычные дни.",
+        "Пусть новый год принесёт мужество расти и терпение учиться.",
+        "Я хочу построить будущее, которым будут гордиться мои близкие."
       ],
       bookOpen: 'Открыть',
       bookClose: 'Закрыть и показать следующую публикацию',
@@ -4690,25 +4687,16 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         'pertamina-rla-wtp': {
           label: 'Производственная стажировка',
-          title: 'Оценка остаточного ресурса оборудования (WTP 1 и 2)',
-          subtitle:
-            'Выполнена оценка остаточного ресурса (RLA) выбранного оборудования на установках WTP 1 и WTP 2 и нанесено его расположение на поэтажные схемы зон.',
-          coverLines: ['RLA', 'WTP', '1 & 2'],
-          topics: ['RLA', 'Схема участка', 'Картирование'],
+          title: "Анализ распределения толщины стенок резервуаров для планирования последующего обследования на водоочистной установке (WTP)",
+          subtitle: "Описательный анализ измерений толщины стенок резервуаров для планирования дальнейших проверок.",
+          coverLines: ["Толщина", "стенок", "WTP"],
+          topics: ["Распределение толщины", "УЗ-контроль", "Планирование"],
           publisher: 'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan',
           chapter: 'Стажировка на предприятии',
-          chapterTitle: 'Анализ зон и техническая документация',
-          excerpt:
-            'Выполнена оценка остаточного ресурса (RLA) выбранного оборудования на установках WTP 1 и WTP 2 и нанесено его расположение на поэтажные схемы зон.',
-          extendedExcerpt: [
-            'Во время промышленной стажировки в PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan я выполнил расчёты оценки остаточного ресурса (RLA) для технологического оборудования на участках WTP 1 и WTP 2 в рамках программы практики.',
-            'Для документирования охвата анализа я подготовил планировочные схемы участков WTP 1 и WTP 2, отметил на них позиции исследованных агрегатов и составил легенду с расшифровкой каждого обозначения для быстрого визуального поиска оборудования.'
-          ],
-          takeaways: [
-            'Проведена оценка остаточного ресурса (RLA) оборудования на установках WTP 1 и WTP 2.',
-            'Подготовлены схемы расположения обеих установок с маркировкой обследованных узлов.',
-            'Составлена структурированная легенда обозначений для наглядной навигации по чертежу.'
-          ]
+          chapterTitle: "Распределение толщины и планирование проверок",
+          excerpt: "Описательный анализ измерений толщины стенок резервуаров для планирования дальнейших проверок.",
+          extendedExcerpt: ["Во время стажировки в PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan я проанализировал существующие записи ультразвуковых измерений толщины стенок двух резервуаров водоочистной установки (WTP). Исследование охватывало семь поясов стенок и вторичные данные одного периода обследования.", "Данные были сгруппированы по поясам и документированным точкам. Сопоставлены распределение толщины, разброс и охват измерениями, определены относительно тонкие и недокументированные позиции.", "Работа служит описательной основой планирования последующих проверок. Данных одного периода недостаточно для надёжной оценки скорости коррозии, остаточного ресурса или пригодности к эксплуатации."],
+          takeaways: ["Оценить фактическое распределение и разброс толщины по поясам.", "Определить охват измерениями и недокументированные позиции.", "Предложить места повторных и дополнительных измерений."]
         },
         'umy-lab-assistant': {
           label: 'Академический опыт',

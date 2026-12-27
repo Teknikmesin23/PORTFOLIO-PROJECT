@@ -20,6 +20,8 @@ export default function HangingGlassGallery({
   className = "", style, onActiveChange, onSelectImage,
 }: HangingGlassGalleryProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
   const activeRef = useRef(0);
   const activeCallback = useRef(onActiveChange);
   activeCallback.current = onActiveChange;
@@ -42,12 +44,19 @@ export default function HangingGlassGallery({
   useEffect(() => { focus(Math.min(activeRef.current, Math.max(0, images.length - 1)), false); }, [signature]);
   useEffect(() => { if (focusRequest) focus(focusRequest.index); }, [focusRequest]);
   useEffect(() => {
-    if (!autoPlay || paused || images.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = rootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") { setInView(true); return; }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!inView || !autoPlay || paused || images.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) focus(activeRef.current + 1, activeRef.current !== images.length - 1);
     }, 5800);
     return () => window.clearInterval(timer);
-  }, [autoPlay, paused, signature]);
+  }, [inView, autoPlay, paused, signature]);
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -65,9 +74,9 @@ export default function HangingGlassGallery({
     return () => { window.clearTimeout(timer); track.removeEventListener("scroll", onScroll); };
   }, [signature]);
   return (
-    <div data-testid="glass-gallery" data-theme={theme} data-front-pane={active + 1} className={`relative isolate flex min-w-0 flex-col overflow-hidden bg-[var(--bg-muted)] ${className}`} style={{ height, ...style }}
+    <div ref={rootRef} data-visible={inView} data-testid="glass-gallery" data-theme={theme} data-front-pane={active + 1} className={`relative isolate flex min-w-0 flex-col overflow-hidden bg-[var(--bg-muted)] ${className}`} style={{ height, ...style }}
       onFocusCapture={e => { if (e.target instanceof HTMLElement && e.target.matches(':focus-visible')) setPaused(true); }} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
-      <style>{`@keyframes hgg-hang-sway { 0%,100% { rotate:-.45deg; } 50% { rotate:.45deg; } } .hgg-hanging-card { transform-origin: 50% 0%; animation: hgg-hang-sway 5.4s ease-in-out infinite; } @media(prefers-reduced-motion:reduce){.hgg-hanging-card{animation:none}}`}</style>
+      <style>{`@keyframes hgg-hang-sway { 0%,100% { rotate:-.45deg; } 50% { rotate:.45deg; } } .hgg-hanging-card { transform-origin: 50% 0%; animation: hgg-hang-sway 5.4s ease-in-out infinite; } [data-visible=false] .hgg-hanging-card {animation-play-state:paused} @media(prefers-reduced-motion:reduce){.hgg-hanging-card{animation:none}}`}</style>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/35 via-transparent to-black/5 dark:from-white/8 dark:to-black/30" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-5 z-10 h-px bg-gradient-to-r from-transparent via-amber-900/35 to-transparent dark:via-amber-100/30" />
       <div ref={trackRef} className="relative flex min-h-0 flex-1 snap-x snap-mandatory items-center gap-5 overflow-x-auto overscroll-x-contain py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

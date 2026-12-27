@@ -194,27 +194,18 @@ export const PORTFOLIO_WORKS: WorkItem[] = [
     id: 'pertamina-rla-wtp',
     category: 'Monographs',
     label: 'Industrial Internship',
-    title: 'Equipment Remaining Life Assessment (WTP 1 & 2)',
-    subtitle:
-      'Performed remaining life assessment on selected equipment in WTP 1 and WTP 2 and mapped their locations on area layout drawings.',
-    coverLines: ['RLA', 'WTP', '1 & 2'],
-    topics: ['RLA', 'Area Layout', 'Equipment Mapping'],
+    title: "Tank Thickness Distribution Analysis as a Basis for Follow-up Inspection Planning at the Water Treatment Plant (WTP)",
+    subtitle: "Descriptive analysis of tank shell thickness measurements to support follow-up inspection planning.",
+    coverLines: ["Tank", "Thickness", "WTP"],
+    topics: ["Thickness Distribution", "UT Inspection", "Inspection Planning"],
     art: 'path',
     colors: { cover: '#211c2c', type: '#f3f0f8', spine: '#6f5ca0' },
     publisher: 'PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan',
     chapter: 'Industrial Internship',
-    chapterTitle: 'Area Analysis and Documentation',
-    excerpt:
-      'Performed remaining life assessment on selected equipment in WTP 1 and WTP 2 and mapped their locations on area layout drawings.',
-    extendedExcerpt: [
-      'During my industrial internship at PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, I carried out Remaining Life Assessment (RLA) analyses for equipment in the WTP 1 and WTP 2 areas, focusing on units included within the internship scope.',
-      'To document the scope of analysis, I prepared layout drawings of WTP 1 and WTP 2, marked the positions of the assessed equipment, and created a legend explaining each marker. These drawings served as a visual reference helping readers locate the equipment studied in each area.'
-    ],
-    takeaways: [
-      'Performed remaining life assessment on selected equipment in WTP 1 and WTP 2.',
-      'Prepared layout drawings of both areas and marked the equipment included in the analysis scope.',
-      'Created a legend explaining each equipment marker across the layout drawings.'
-    ]
+    chapterTitle: "Thickness Distribution and Inspection Planning",
+    excerpt: "Descriptive analysis of tank shell thickness measurements to support follow-up inspection planning.",
+    extendedExcerpt: ["During my industrial internship at PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, I analyzed existing ultrasonic thickness inspection records for two tanks at the Water Treatment Plant (WTP). The work focused on shell thickness across seven courses, using secondary inspection data from a single measurement period.", "I organized the measured values by shell course and documented position, compared the distribution of thickness, and evaluated measurement coverage. Relatively low readings and undocumented locations were identified as priorities for repeat or additional inspections.", "The study provides a descriptive basis for planning follow-up inspections. A single measurement period is insufficient to establish corrosion rate, remaining service life, or operational fitness."],
+    takeaways: ["Evaluate actual thickness distribution and variation by shell course.", "Map documented measurement coverage and identify inspection gaps.", "Recommend repeat and additional measurement locations based on available evidence."]
   },
   {
     id: 'umy-lab-assistant',

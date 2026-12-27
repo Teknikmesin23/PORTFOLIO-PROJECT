@@ -693,6 +693,10 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   const [stage, setStage] = React.useState(0)
   const [hit, setHit] = React.useState(false)
   const [visible, setVisible] = React.useState(false)
+  const [crittersReady, setCrittersReady] = React.useState(false)
+  const scrollBusy = React.useRef(false)
+  const critterTimer = React.useRef(0)
+  const crittersMounted = React.useRef(false)
   const activeDrawRef = React.useRef(false)
   const [pin, setPin] = React.useState<"idle" | "lift" | "stab">("idle")
   const [sent, setSent] = React.useState(false)
@@ -711,6 +715,8 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
     t0: 0,
     dur: 1,
     lastDraw: 0,
+    lastRidge: "",
+    lastSheet: "",
     raf: 0,
     px: -1e4,
     py: -1e4,
@@ -733,7 +739,9 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
     s.raf = 0
     const { W, H, tear } = s
     if (!W || !H) return
-    if ((s.mode === "intro" || s.mode === "morph") && now - s.lastDraw < 32 && now - s.t0 < s.dur) {
+    // Leave the compositor free during vertical scrolling; the idle callback resumes the tear.
+    if (scrollBusy.current && activeDrawRef.current) return
+    if ((s.mode === "intro" || s.mode === "morph") && now - s.lastDraw < 24 && now - s.t0 < s.dur) {
       s.raf = requestAnimationFrame(frame)
       return
     }
@@ -760,7 +768,8 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       else busy = true
     } else ys = tear.ys
     s.ys = ys
-    if (paperCritterRef.current) {
+    const ridgeKey = ys.join(",")
+    if (paperCritterRef.current && s.lastRidge !== ridgeKey) {
       // Identical ridge coordinates to the SVG: a hard mask prevents any strand entering the orange sheet.
       const points = ys.map((y, i) => `${(XS[i] * 100).toFixed(3)}% ${(y * 100).toFixed(3)}%`)
       paperCritterRef.current.style.clipPath = `polygon(${points.join(",")}, 102% 100%, -2% 100%)`
@@ -777,25 +786,31 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       open[k] *= 1 + 0.32 * s.lift[k]
     })
 
-    const sd = sheetD(ys, W, H, tear.rim)
-    const rd = sheetD(ys, W, H)
-    sheetRef.current?.setAttribute("d", sd)
-    sheenRef.current?.setAttribute("d", sd)
-    grainSheetRef.current?.setAttribute("d", sd)
-    rimRef.current?.setAttribute("d", rd)
-    sheetShadowRef.current?.setAttribute("d", rd)
+    const sheetKey = W + ":" + H + ":" + s.seed + ":" + ridgeKey
+    if (s.lastSheet !== sheetKey) {
+      const sd = sheetD(ys, W, H, tear.rim)
+      const rd = sheetD(ys, W, H)
+      sheetRef.current?.setAttribute("d", sd)
+      sheenRef.current?.setAttribute("d", sd)
+      grainSheetRef.current?.setAttribute("d", sd)
+      rimRef.current?.setAttribute("d", rd)
+      sheetShadowRef.current?.setAttribute("d", rd)
+      s.lastSheet = sheetKey
+    }
+    s.lastRidge = ridgeKey
     const draw = (k: number, f: Flap | undefined, o: number) => {
       const el = flapRefs.current[k]
       const sh = flapShadowRefs.current[k]
       const g = gradRefs.current[k]
       if (!el || !g) return
       if (!f || o < 0.01) {
-        el.setAttribute("d", "")
-        sh?.setAttribute("d", "")
+        if (el.getAttribute("d")) el.setAttribute("d", "")
+        if (sh?.getAttribute("d")) sh.setAttribute("d", "")
         return
       }
       const pts = flapPoly(ys, f, W, H, o)
       const pd = polyD(pts)
+      if (el.getAttribute("d") === pd) return
       el.setAttribute("d", pd)
       sh?.setAttribute("d", pd)
       const b = Math.min(ys.length - 1, f.at + f.span)
@@ -809,11 +824,18 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       draw(k, tear.flaps[k], open[k])
       draw(FLAPS + k, s.prev?.flaps[k], openOld[k])
     }
+    // Start the expensive 3D scene only after the SVG tear and pointer settling.
+    if (s.mode === "rest" && !busy && activeDrawRef.current && !critterTimer.current && !crittersMounted.current) {
+      critterTimer.current = window.setTimeout(() => {
+        critterTimer.current = 0
+        if (!scrollBusy.current && activeDrawRef.current) { crittersMounted.current = true; setCrittersReady(true) }
+      }, 180)
+    }
     if (busy && activeDrawRef.current) s.raf = requestAnimationFrame(frame)
   }, [s])
 
   const kick = React.useCallback(() => {
-    if (!s.raf && typeof requestAnimationFrame !== "undefined") s.raf = requestAnimationFrame(frame)
+    if (!scrollBusy.current && !s.raf && typeof requestAnimationFrame !== "undefined") s.raf = requestAnimationFrame(frame)
   }, [s, frame])
 
   React.useLayoutEffect(() => {
@@ -855,7 +877,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
     const updateActive = (inView: boolean) => {
       const hidden = typeof document !== "undefined" && document.hidden
       activeDrawRef.current = inView && !hidden
-      if (activeDrawRef.current && (s.mode === "intro" || s.mode === "morph")) {
+      if (activeDrawRef.current) {
         kick()
       } else if (!activeDrawRef.current && s.raf) {
         cancelAnimationFrame(s.raf)
@@ -883,6 +905,21 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       io.disconnect()
       document.removeEventListener("visibilitychange", onVisibility)
     }
+  }, [kick, s])
+
+  // Pause expensive SVG updates during page scrolling; do not suppress touch scrolling.
+  React.useEffect(() => {
+    let idle = 0
+    const onScroll = () => {
+      if (!activeDrawRef.current) return
+      scrollBusy.current = true
+      if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0 }
+      window.clearTimeout(critterTimer.current); critterTimer.current = 0
+      window.clearTimeout(idle)
+      idle = window.setTimeout(() => { scrollBusy.current = false; kick() }, 120)
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => { window.removeEventListener("scroll", onScroll); window.clearTimeout(idle); window.clearTimeout(critterTimer.current); critterTimer.current = 0 }
   }, [kick, s])
 
   // grain tile, once
@@ -946,7 +983,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   // ---- actions ----------------------------------------------------------------
   const onPointerMove = (e: React.PointerEvent) => {
     const el = rootRef.current
-    if (!el || s.still) return
+    if (!el || s.still || scrollBusy.current || e.pointerType === "touch") return
     const r = el.getBoundingClientRect()
     s.px = e.clientX - r.left
     s.py = e.clientY - r.top
@@ -1176,7 +1213,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
           <path ref={sheetRef} className="tpf-sheet" />
         </g>
         <path ref={sheenRef} fill={"url(#" + uid + "l)"} />
-        {grain && <path ref={grainSheetRef} fill={"url(#" + uid + "g)"} opacity=".45" />}
+        {grain && <path ref={(el) => { grainSheetRef.current = el; if (el && s.W && s.H && s.ys.length) el.setAttribute("d", sheetD(s.ys, s.W, s.H, s.tear.rim)) }} fill={"url(#" + uid + "g)"} opacity=".45" />}
         <g transform="translate(-2 4)">
           {Array.from({ length: FLAPS * 2 }, (_, k) => (
             <path key={"s" + k} ref={(el) => { flapShadowRefs.current[k] = el }} fill="#171412" opacity=".14" />
@@ -1190,7 +1227,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       </svg>
 
       {showCritters && <div ref={paperCritterRef} className="ea-footer-paper-critters" data-testid="footer-paper-critters" style={{clipPath:"polygon(0 100%,100% 100%,100% 100%,0 100%)"}} aria-hidden="true">
-        {stage >= 3 && <React.Suspense fallback={null}><FooterCritters getPaperContour={getPaperContour} /></React.Suspense>}
+        {crittersReady && <React.Suspense fallback={null}><FooterCritters getPaperContour={getPaperContour} /></React.Suspense>}
       </div>}
 
       {/* ---- on the sheet ---- */}

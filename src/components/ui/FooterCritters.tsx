@@ -320,9 +320,9 @@ function halfWidth(geo: THREE.BufferGeometry, tilt: number, yaw: number) {
 
 /** One tapered card per strand: 5 segments, root at y=0, tip at y=1 */
 function strandCard() {
-  const segs = 5, pos: number[] = [], idx: number[] = []
+  const segs = 4, pos: number[] = [], idx: number[] = []
   for (let k = 0; k <= segs; k++) {
-    const t = k / segs, half = 0.019 * Math.pow(1 - t, 0.85) + 0.0008
+    const t = k / segs, half = 0.023 * Math.pow(1 - t, 0.85) + 0.0008
     pos.push(-half, t, 0, half, t, 0)
   }
   for (let k = 0; k < segs; k++) {
@@ -375,7 +375,8 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
     } catch {
       return // no WebGL: the footer still works, just without its residents
     }
-    gl.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1))
+    // The canvas is decorative and does not need full physical-pixel resolution.
+    gl.setPixelRatio(Math.min(1.2, window.devicePixelRatio || 1))
     gl.setClearColor(0x000000, 0)
     gl.domElement.className = "fcf-canvas"
     stage.appendChild(gl.domElement)
@@ -420,7 +421,7 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
     })()
     const card = strandCard()
     const white = new THREE.MeshBasicMaterial({ color: 0xffffff })
-    const strands = Math.round(10000 * Math.max(0.2, density) * (world.w < 640 ? 0.6 : 1))
+    const strands = Math.round(5500 * Math.max(0.2, density) * (world.w < 640 ? 0.62 : 1))
 
     const bodies: Body[] = []
     const rigs: Rig[] = critters.map((spec, i) => {
@@ -612,13 +613,18 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
 
     // ---- frame loop, paused off screen ----
     let onScreen = false, raf = 0, last = performance.now(), time = 0, nextHop = 4
+    let scrollBusy = false, scrollIdle = 0, contextLost = false
+    let lastPaint = 0
     const handLocal = new THREE.Vector3()
     const frame = (now: number) => {
       raf = 0
-      if (!onScreen || document.hidden) return
+      if (!onScreen || document.hidden || scrollBusy || contextLost) return
+      const interval = held >= 0 ? 16 : 1000 / 40
+      if (!reduced && now - lastPaint < interval - 2) { raf = requestAnimationFrame(frame); return }
+      lastPaint = now
       world.paper = getPaperContour()
       if (!dropped) watch()
-      const dt = Math.min(0.033, (now - last) / 1000)
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
       last = now
       time += dt
       clock.value = time
@@ -714,7 +720,7 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
     }
     let inView = false
     const syncVisibility = () => {
-      onScreen = inView && !document.hidden
+      onScreen = inView && !document.hidden && !scrollBusy && !contextLost
       if (onScreen) { watch(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }
       else if (raf) { cancelAnimationFrame(raf); raf = 0 }
     }
@@ -723,8 +729,16 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
       syncVisibility()
     }, { threshold: [0, .4] })
     io.observe(root)
+    const onScroll = () => {
+      if (!inView || held >= 0) return
+      scrollBusy = true
+      syncVisibility()
+      window.clearTimeout(scrollIdle)
+      scrollIdle = window.setTimeout(() => { scrollBusy = false; syncVisibility() }, 140)
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
     document.addEventListener("visibilitychange", syncVisibility)
-    const onContextLost = (e: Event) => { e.preventDefault(); onScreen = false; if (raf) cancelAnimationFrame(raf); raf = 0; setReady(false) }
+    const onContextLost = (e: Event) => { e.preventDefault(); contextLost = true; onScreen = false; if (raf) cancelAnimationFrame(raf); raf = 0; setReady(false) }
     gl.domElement.addEventListener("webglcontextlost", onContextLost)
     setReady(true)
 
@@ -732,6 +746,8 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
       timers.forEach(clearTimeout)
       cancelAnimationFrame(raf)
       io.disconnect()
+      window.clearTimeout(scrollIdle)
+      window.removeEventListener("scroll", onScroll)
       ro.disconnect()
       document.removeEventListener("visibilitychange", syncVisibility)
       gl.domElement.removeEventListener("webglcontextlost", onContextLost)
