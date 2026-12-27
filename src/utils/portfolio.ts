@@ -129,7 +129,7 @@ export function validateContactForm(
 }
 
 export function resolveTemplateLanguageByCountry(countryCode?: string): 'id' | 'en' {
-  return countryCode?.trim().toUpperCase() === 'ID' ? 'id' : 'en';
+  return ['ID', 'MY', 'BN'].includes(countryCode?.trim().toUpperCase() ?? '') ? 'id' : 'en';
 }
 
 export function filterWorks(
@@ -253,6 +253,34 @@ export function buildWhatsAppUrl(phone: string, prefill?: string): string {
     : base;
 }
 
+/** Desktop opens a browser composer; mobile retains the native application route. */
+export function normalizeContactRecipients(raw = ''): string | null {
+  const addresses = raw.split(/[,;]/).map(item => item.trim()).filter(Boolean);
+  if (addresses.some(address => !validateEmail(address))) return null;
+  return [...new Set(addresses)].join(',');
+}
+
+export function buildContactEmailUrl(email: string, subject: string, body: string, web: boolean, ccRaw = '', bccRaw = ''): string {
+  const cc = normalizeContactRecipients(ccRaw);
+  const bcc = normalizeContactRecipients(bccRaw);
+  if (cc === null || bcc === null) return '';
+  if (!web) {
+    const url = buildMailtoUrl(email, subject, body);
+    const extras = [cc && 'cc=' + encodeURIComponent(cc), bcc && 'bcc=' + encodeURIComponent(bcc)].filter(Boolean).join('&');
+    return extras ? url + (url.includes('?') ? '&' : '?') + extras : url;
+  }
+  const params = new URLSearchParams({ view: 'cm', fs: '1', to: email, su: subject, body: body.replace(/\r\n/g, '\n') });
+  if (cc) params.set('cc', cc);
+  if (bcc) params.set('bcc', bcc);
+  return 'https://mail.google.com/mail/?' + params.toString();
+}
+
+export function buildContactWhatsAppUrl(phone: string, body: string, web: boolean): string {
+  if (!web) return buildWhatsAppUrl(phone, body);
+  const params = new URLSearchParams({ phone: phone.replace(/[^0-9]/g, ''), text: body.replace(/\r\n/g, '\n') });
+  return 'https://web.whatsapp.com/send?' + params.toString();
+}
+
 export interface ContactTemplateLocaleStrings {
   emailGreeting: string;
   emailIntroPrefix: string;
@@ -310,6 +338,72 @@ export function buildComposedFormDrafts(
     emailBody: emailLines.join('\n'),
     whatsappBody: whatsappLines.join('\n')
   };
+}
+
+/** A direct-contact draft is intentionally editable, even with partially filled form fields. */
+export function buildQuickContactDrafts(
+  input: ContactFormValues,
+  tpl: ContactTemplateLocaleStrings,
+  language: 'en' | 'id',
+  countryName?: string
+): ComposedFormDrafts {
+  const isIndonesian = language === 'id';
+  const name = input.name.trim() || (isIndonesian ? '[Nama Anda]' : '[Your name]');
+  const topic = input.topic.trim() || (isIndonesian ? 'Pertanyaan melalui portofolio' : 'Inquiry via portfolio');
+  const detail = input.message.trim().length > 0
+    ? input.message
+    : isIndonesian
+      ? '[Tuliskan tujuan atau detail kolaborasi Anda di sini.]'
+      : '[Add your inquiry or collaboration details here.]';
+  const email = validateEmail(input.email) ? input.email.trim() : '';
+  const greeting = isIndonesian ? 'Yth. Daffa Zain,' : 'Dear Daffa Zain,';
+  const introduction = isIndonesian
+    ? `Perkenalkan, saya ${name}. Melalui portofolio ini, saya ingin menghubungi Anda terkait “${topic}”.`
+    : `My name is ${name}. I am reaching out through your portfolio regarding “${topic}”.`;
+  const country = countryName?.trim();
+  const englishCountry = country && ['US', 'GB', 'NL', 'PH', 'AE', 'CZ', 'DO', 'CF', 'CD', 'CG', 'BS', 'MV', 'SC', 'KM'].includes(input.countryCode) && !/^the /i.test(country)
+    ? 'the ' + country : country;
+  const location = country ? (isIndonesian ? `Salam hangat dari ${country}.` : `Warm greetings from ${englishCountry}.`) : '';
+  const reply = email ? tpl.replyEmailPrefix + email : '';
+  const signature = [tpl.emailSignOff, name, reply].filter(Boolean).join('\n');
+  const thanks = isIndonesian
+    ? 'Terima kasih atas waktu dan perhatian Anda. Saya berharap pesan ini dapat menjadi awal komunikasi yang baik.'
+    : 'Thank you for your time and consideration. I hope this message opens the way for a meaningful conversation.';
+  const chatIntro = isIndonesian
+    ? `Halo Daffa Zain, perkenalkan saya ${name}. Saya ingin menghubungi Anda melalui portofolio terkait *${topic}*.`
+    : `Hello Daffa Zain, my name is ${name}. I am reaching out through your portfolio regarding *${topic}*.`;
+  const chatThanks = isIndonesian
+    ? 'Terima kasih atas waktu dan perhatian Anda. Saya berharap kita dapat menjalin komunikasi yang baik.'
+    : 'Thank you for your time and consideration. I hope we can connect further.';
+  return {
+    subject: topic,
+    emailBody: [greeting, introduction, detail, thanks, location, signature].filter(Boolean).join('\n\n'),
+    whatsappBody: [chatIntro, detail, chatThanks, location ? `_${location}_` : '', [name, reply].filter(Boolean).join('\n')].filter(Boolean).join('\n\n')
+  };
+}
+
+/** Safe rich clipboard version for Gmail, which accepts plain text via compose URLs. */
+export function formatContactEmailHtml(body: string): string {
+  const escape = (value: string) => value.replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char] ?? char));
+  return body.split(/\n\n+/).map((paragraph, index) => {
+    const lines = paragraph.split('\n').map(escape);
+    if (index === 0) return `<p><strong>${lines.join('<br>')}</strong></p>`;
+    if (/^(Perkenalkan, saya |My name is )/.test(paragraph)) {
+      return `<p>${lines.join('<br>').replace(/(terkait |regarding )“([^”]+)”/g, '$1<strong>“$2”</strong>')}</p>`;
+    }
+    if (/^(Salam hangat dari |Warm greetings from )/.test(paragraph)) {
+      return `<p><em>${lines.join('<br>')}</em></p>`;
+    }
+    if (/^(Hormat saya,|Sincerely,)/.test(paragraph) && lines.length > 1) {
+      lines[1] = `<strong>${lines[1]}</strong>`;
+      for (let i = 2; i < lines.length; i++) {
+        lines[i] = lines[i].replace(/^(Email balasan: |Reply email: )(.+)$/, '$1<u>$2</u>');
+      }
+    }
+    return `<p>${lines.join('<br>')}</p>`;
+  }).join('');
 }
 
 export function formatCoordinates(lat: number, lng: number): string {
