@@ -279,6 +279,12 @@ function estimateWrappedLines(text: string, charsPerLine: number): number {
   return lines;
 }
 
+// The sacred text stays intact, centered, and right-to-left in both editions.
+function isArabicVerse(text: string): boolean {
+  return /^[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\s]+$/u.test(text) && /[\u0621-\u064a]/u.test(text);
+}
+const ARABIC_VERSE_FONT = '"Noto Naskh Arabic", "Traditional Arabic", Arial, serif';
+
 // Measure the actual reader font in CSS pixels. A small safety margin protects
 // fallback fonts and the browser's line-balancing / hyphenation behavior.
 function makeProseLineMeasure(proseWidth: number, fontSize: number, language: string, exactLineHeight = fontSize * 1.66): { measure?: ProseLineMeasure; canJustifyTail?: (text: string, indented: boolean, italic: boolean) => boolean; dispose: () => void } {
@@ -295,7 +301,17 @@ function makeProseLineMeasure(proseWidth: number, fontSize: number, language: st
   document.body.append(probe);
   const cache = new Map<string, number>();
   const prepare = (text: string, indented: boolean, italic: boolean, bold = false) => {
-    paragraph.style.textIndent = indented ? '1.25em' : '0';
+    const arabic = isArabicVerse(text);
+    const transliteration = /^(Latin:|Transliteration:)/.test(text);
+    paragraph.style.textIndent = indented && !arabic && !transliteration ? '1.25em' : '0';
+    paragraph.style.fontFamily = arabic ? ARABIC_VERSE_FONT : '"EB Garamond", Georgia, "CV Serif", serif';
+    paragraph.style.fontSize = (arabic ? fontSize * 1.14 : fontSize) + 'px';
+    paragraph.style.direction = arabic ? 'rtl' : 'ltr';
+    paragraph.lang = arabic ? 'ar' : language;
+    paragraph.style.letterSpacing = arabic ? 'normal' : '0.004em';
+    paragraph.style.textAlign = arabic ? 'center' : 'justify';
+    paragraph.style.textAlignLast = arabic ? 'center' : 'start';
+    paragraph.style.hyphens = arabic ? 'none' : 'auto';
     paragraph.style.fontStyle = italic ? 'italic' : 'normal';
     paragraph.style.fontWeight = bold ? '600' : '400';
     paragraph.textContent = text;
@@ -336,8 +352,9 @@ function estimateBlockLines(block: BookParagraphBlock & { continued?: boolean },
       profile.questionGapLines
     );
   }
+  const isVerse = isArabicVerse(block.text);
   const isYearHeading = !!block.bold && /^\d{4}$/.test(block.text);
-  return estimateProseLines(block.text, profile, !block.continued && !isYearHeading, !!block.italic, !!block.bold) + profile.paragraphGapLines;
+  return estimateProseLines(block.text, profile, !block.continued && !isYearHeading && !isVerse, !!block.italic, !!block.bold) + profile.paragraphGapLines;
 }
 
 function splitProseToFill(
@@ -568,8 +585,15 @@ export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, 
       const nextBlock = flowBlocks[i + 1];
       const isSubheading = (block.kind === 'text' && block.bold) || block.kind === 'question';
       const beforeSignature = nextBlock?.kind === 'signature-space';
-      const keepNext = !!nextBlock && (isSubheading || beforeSignature);
-      const nextLines = keepNext && nextBlock ? estimateBlockLines(nextBlock, profile) : 0;
+      const verse = block.kind === 'text' && isArabicVerse(block.text);
+      const verseGroup = verse && nextBlock?.kind === 'text' && /^(Latin:|Transliteration:)/.test(nextBlock.text);
+      const meaningBlock = flowBlocks[i + 2];
+      const hasMeaning = verseGroup && meaningBlock?.kind === 'text' && /^(Makna:|Meaning:)/.test(meaningBlock.text);
+      const keepNext = !!nextBlock && (isSubheading || beforeSignature || verseGroup);
+      const transliterationLines = keepNext && nextBlock ? estimateBlockLines(nextBlock, profile) : 0;
+      const meaningLines = hasMeaning ? estimateBlockLines(meaningBlock, profile) : 0;
+      const nextLines = blockLines + transliterationLines + meaningLines <= profile.maxLines
+        ? transliterationLines + meaningLines : transliterationLines;
       const roomAfterHeading = profile.maxLines - currentLines - blockLines;
       const canOpenNextHere = isSubheading && nextBlock?.kind === 'text' && !nextBlock.bold &&
         roomAfterHeading < nextLines &&
@@ -578,7 +602,7 @@ export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, 
         : canOpenNextHere ? blockLines
         : blockLines + nextLines <= profile.maxLines ? blockLines + nextLines : blockLines;
       if (
-        block.kind === 'text' && !block.bold && (!keepNext || beforeSignature) &&
+        block.kind === 'text' && !block.bold && !verse && (!keepNext || beforeSignature) &&
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
@@ -1008,6 +1032,23 @@ html.dark .br-chapter-ornament { color: #d7b889; }
   width: min(108px, 42%);
   height: 9px;
   overflow: visible;
+}
+.br-prose-left p.br-arabic-verse {
+  font-family: 'Noto Naskh Arabic', 'Traditional Arabic', Arial, serif;
+  font-size: 1.14em;
+  direction: rtl;
+  text-align: center;
+  text-align-last: center;
+  text-indent: 0;
+  letter-spacing: normal;
+  hyphens: none;
+  font-style: normal;
+  font-weight: 400;
+}
+.br-prose-left p.br-verse-transliteration {
+  text-align: center;
+  text-align-last: center;
+  text-indent: 0;
 }
 .br-prose-left p.br-year-heading {
   text-align: left;
@@ -2290,9 +2331,11 @@ export default function BookReaderPage({
               return (
                 <p
                   key={`${page.chapterSlug}-p-${idx}`}
+                  dir={isArabicVerse(block.text) ? 'rtl' : undefined}
+                  lang={isArabicVerse(block.text) ? 'ar' : undefined}
                   className={`${block.continued ? '' : 'br-paragraph-start'} ${block.continues ? 'br-paragraph-continues' : ''} ${block.italic ? 'italic' : ''} ${
                     block.bold ? 'font-semibold' : ''
-                  } ${page.chapterSlug === 'refleksi-tahunan' && /^\d{4}$/.test(block.text) ? 'br-year-heading' : ''}`}
+                  } ${page.chapterSlug === 'refleksi-tahunan' && /^\d{4}$/.test(block.text) ? 'br-year-heading' : ''} ${isArabicVerse(block.text) ? 'br-arabic-verse' : /^(Latin:|Transliteration:)/.test(block.text) ? 'br-verse-transliteration' : ''}`}
                 >
                   {contentsText(block.text, page.chapterSlug)}
                 </p>
@@ -2438,9 +2481,11 @@ export default function BookReaderPage({
             return (
               <p
                 key={`${chapter.slug}-p-${idx}`}
+                dir={isArabicVerse(block.text) ? 'rtl' : undefined}
+                lang={isArabicVerse(block.text) ? 'ar' : undefined}
                 className={`br-paragraph-start ${block.italic ? 'italic' : ''} ${
                   block.bold ? 'font-semibold' : ''
-                } ${chapter.slug === 'refleksi-tahunan' && /^\d{4}$/.test(block.text) ? 'br-year-heading' : ''}`}
+                } ${chapter.slug === 'refleksi-tahunan' && /^\d{4}$/.test(block.text) ? 'br-year-heading' : ''} ${isArabicVerse(block.text) ? 'br-arabic-verse' : /^(Latin:|Transliteration:)/.test(block.text) ? 'br-verse-transliteration' : ''}`}
               >
                 {contentsText(block.text, chapter.slug)}
               </p>

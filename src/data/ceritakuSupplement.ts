@@ -254,6 +254,22 @@ const reflections: BilingualSection[] = [
       [
         "Menjaga sebagian cerita untuk diriku sendiri bukan berarti aku tidak pernah merasa kesepian. Aku ingin bangkit bukan untuk membalas perkataan yang pernah menyakitiku, melainkan karena aku ingin hidup dengan lebih baik. Semoga suatu hari nanti aku bisa menceritakan perjalanan ini dengan hati yang lebih lapang, tanpa harus membuka setiap luka yang pernah ada.",
         "Keeping some stories to myself does not mean I never feel lonely. I want to rise again not to repay hurtful words, but because I want to live better. I hope that someday I can tell this story with a lighter heart, without having to reveal every wound along the way."
+      ],
+      [
+        "Aku ingin membebaskan diriku dari keharusan membuktikan segalanya. Penilaian orang lain dapat menjadi bahan renungan, tetapi tidak semuanya pantas kujadikan ukuran nilai diriku. Bahkan ketika perkataan seseorang menyakitkan, aku ingin menjaga lisanku agar tidak membalas dengan cara yang sama.",
+        "I want to free myself from the need to prove everything. Other people’s judgments may give me something to consider, but they do not all deserve to define my worth. Even when someone’s words hurt me, I want to guard my own speech rather than respond in kind."
+      ],
+      [
+        "لَا يَسْخَرْ قَوْمٌ مِنْ قَوْمٍ",
+        "لَا يَسْخَرْ قَوْمٌ مِنْ قَوْمٍ"
+      ],
+      [
+        "Latin: Lā yaskhar qaumun min qaumin.",
+        "Transliteration: Lā yaskhar qaumun min qaumin."
+      ],
+      [
+        "Makna: Janganlah suatu kaum mengolok-olok kaum yang lain (penggalan QS. Al-Hujurat [49]: 11).",
+        "Meaning: Let no group ridicule another group (excerpt from Qur’an, Al-Hujurat [49]: 11)."
       ]
     ]
   },
@@ -275,6 +291,10 @@ const reflections: BilingualSection[] = [
       [
         "Saat kenyataan tidak sesuai rencana, aku ingin bertanya apa yang masih dapat dikerjakan, bukan sekadar apa yang telah hilang. Mengubah jalan bukan selalu berarti mengkhianati impian. Terkadang itulah keputusan yang memungkinkan seseorang meneruskan perjalanan.",
         "When reality does not follow a plan, I want to ask what can still be done rather than only what has been lost. Changing course does not always mean betraying a dream. Sometimes it is the decision that makes continuing possible."
+      ],
+      [
+        "Ketika melihat orang lain melangkah lebih jauh, aku perlu mengingat bahwa aku hanya melihat sebagian dari perjalanan mereka. Titik awal, kesempatan, dan tanggung jawab setiap orang berbeda. Aku tidak sedang berlomba untuk hidup seperti mereka; aku sedang belajar menggunakan waktu dan kesempatan yang Allah titipkan kepadaku.",
+        "When I see others move further ahead, I need to remember that I can see only part of their journey. Each person begins with different opportunities and responsibilities. I am not racing to live as they do; I am learning to use the time and opportunities Allah has entrusted to me."
       ]
     ]
   },
@@ -338,6 +358,10 @@ const reflections: BilingualSection[] = [
       [
         "Persahabatan mengingatkanku untuk hadir, bukan sekadar dikenal. Kegagalan mengingatkanku untuk berhenti sejenak sebelum mengulangi pilihan yang sama. Dan iman mengingatkanku bahwa tidak semua hal yang kuperjuangkan berada dalam kendaliku. Pelajaran itu ingin kujadikan kebiasaan, bukan sekadar kalimat indah.",
         "Friendship reminds me to be present rather than merely known. Failure reminds me to pause before repeating the same choice. Faith reminds me that not everything I strive for is within my control. I want these lessons to become habits, not simply beautiful sentences."
+      ],
+      [
+        "Keberanian menghadapi kegagalan tidak berarti terus mengulangi keputusan yang merugikan. Rasulullah ﷺ mengajarkan untuk bersungguh-sungguh mengejar hal yang bermanfaat, memohon pertolongan Allah, dan tidak menyerah pada ketidakberdayaan (HR. Muslim no. 2664). Bagiku, ajaran ini juga mengingatkan pentingnya mengevaluasi langkah dan berani memilih jalan yang lebih bijaksana.",
+        "Courage in facing failure does not mean repeating harmful decisions. The Prophet Muhammad ﷺ taught us to pursue what is beneficial, seek Allah’s help, and not give in to helplessness (Sahih Muslim, no. 2664). To me, this teaching is also a reminder to examine my choices and have the courage to take a wiser path."
       ]
     ]
   },
@@ -380,6 +404,96 @@ const reflections: BilingualSection[] = [
       [
         "Dengan begitu, aku dapat mengakui bahwa dahulu aku belum cukup bijaksana. Aku juga dapat belajar menjadi lebih bijaksana hari ini. Dua hal itu dapat berjalan bersama. Semoga aku mampu memperbaiki apa yang masih bisa diperbaiki, lalu memberi diriku kesempatan untuk berkembang.",
         "In that way, I can acknowledge that I was not wise enough before. I can also learn to become wiser today. Both truths can coexist. May I repair what can still be repaired, then allow myself the chance to grow."
+      ],
+      [
+        "لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ",
+        "لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ"
+      ],
+      [
+        "Latin: Lā taqnaṭū min raḥmatillāh.",
+        "Transliteration: Lā taqnaṭū min raḥmatillāh."
+      ],
+      [
+        "Makna: Jangan kehilangan harapan terhadap rahmat Allah (penggalan QS. Az-Zumar [39]: 53).",
+        "Meaning: Do not despair of Allah’s mercy (excerpt from Qur’an, Az-Zumar [39]: 53)."
+      ],
+      [
+        "Ayat ini mengingatkanku bahwa taubat dan perbaikan selalu lebih bermakna daripada penyesalan yang membuatku berhenti bergerak. Mengampuni diri bukan menghapus pertanggungjawaban; ia memberiku keberanian untuk menunaikannya.",
+        "This verse reminds me that repentance and repair are more meaningful than regret that leaves me unable to move. Forgiving myself does not remove accountability; it gives me the courage to accept it."
+      ]
+    ]
+  },
+  {
+    "slug": "seni-memulai-kembali",
+    "label": [
+      "Refleksi 11",
+      "Reflection 11"
+    ],
+    "title": [
+      "Seni Memulai Kembali",
+      "The Art of Starting Again"
+    ],
+    "paragraphs": [
+      [
+        "Memulai kembali terasa berbeda dari memulai untuk pertama kalinya. Kali ini aku tidak berangkat dengan tangan kosong. Aku membawa pengetahuan tentang kesalahan, kesempatan yang pernah terlewat, dan harga yang harus dibayar ketika sebuah keputusan diambil tanpa pertimbangan yang cukup.",
+        "Starting again feels different from starting for the first time. This time I do not set out empty-handed. I carry knowledge of mistakes, opportunities I once missed, and the price of decisions made without enough consideration."
+      ],
+      [
+        "Aku tidak ingin menjadikan pengalaman itu sebagai alasan untuk berhenti. Kesempatan baru bukanlah cara menghapus masa lalu, melainkan kesempatan untuk menggunakan pelajarannya. Apabila jalan semula ternyata tidak sehat, mengubah arah dan beristirahat sejenak dapat menjadi bagian dari keberanian untuk melanjutkan.",
+        "I do not want to make those experiences a reason to stop. A new opportunity does not erase the past; it allows me to put its lessons to use. If the original path has become unhealthy, changing direction and resting for a while can be part of the courage to continue."
+      ],
+      [
+        "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+        "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا"
+      ],
+      [
+        "Latin: Fa inna ma‘al-‘usri yusrā. Inna ma‘al-‘usri yusrā.",
+        "Transliteration: Fa inna ma‘al-‘usri yusrā. Inna ma‘al-‘usri yusrā."
+      ],
+      [
+        "Makna: Sesungguhnya bersama kesulitan ada kemudahan. Sungguh, bersama kesulitan ada kemudahan (QS. Al-Insyirah [94]: 5–6).",
+        "Meaning: Indeed, with hardship there is ease. Truly, with hardship there is ease (Qur’an, Ash-Sharh [94]: 5–6)."
+      ],
+      [
+        "Aku tidak memahami ayat ini sebagai janji bahwa setiap rencana akan berhasil persis seperti yang kuinginkan. Aku memahaminya sebagai pengingat untuk tidak berputus asa ketika keadaan terasa sulit. Aku ingin memperbaiki niat, menyusun langkah yang lebih baik, lalu berjalan kembali tanpa harus menunggu hidup menjadi sempurna.",
+        "I do not understand these verses as a promise that every plan will succeed exactly as I wish. I take them as a reminder not to despair when circumstances are difficult. I want to renew my intentions, plan wiser steps, and begin walking again without waiting for life to become perfect."
+      ]
+    ]
+  },
+  {
+    "slug": "rumah-bagi-diri",
+    "label": [
+      "Refleksi 12",
+      "Reflection 12"
+    ],
+    "title": [
+      "Belajar Menjadi Rumah bagi Diri Sendiri",
+      "Learning to Be My Own Home"
+    ],
+    "paragraphs": [
+      [
+        "Terkadang aku ingin menemukan sebuah tempat untuk meletakkan seluruh kegelisahan, tempat aku dapat menceritakan apa yang kupikirkan tanpa harus terlebih dahulu membuktikan bahwa perasaanku layak didengar. Tidak semua hal harus kuceritakan kepada dunia, tetapi aku juga tidak ingin mengabaikan perasaanku sendiri.",
+        "Sometimes I want to find a place to set down all my worries, a place where I can say what is on my mind without first proving that my feelings deserve to be heard. I do not have to tell the whole world everything, but I do not want to neglect my own feelings either."
+      ],
+      [
+        "Belajar menjadi rumah bagi diri sendiri berarti memberi diriku ruang untuk beristirahat, memperbaiki kesalahan, dan mengakui ketika aku membutuhkan bantuan. Kemandirian bukan alasan untuk menolak kasih sayang. Aku ingin menerima dukungan dengan syukur dan belajar menghadirkan rasa aman yang sama bagi orang lain.",
+        "Learning to be my own home means giving myself room to rest, correct my mistakes, and acknowledge when I need help. Independence is not a reason to reject kindness. I want to accept support gratefully and learn to offer the same sense of safety to others."
+      ],
+      [
+        "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+        "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"
+      ],
+      [
+        "Latin: Alā biżikrillāhi taṭma’innul-qulūb.",
+        "Transliteration: Alā biżikrillāhi taṭma’innul-qulūb."
+      ],
+      [
+        "Makna: Ketahuilah, dengan mengingat Allah hati memperoleh ketenteraman (penggalan QS. Ar-Ra‘d [13]: 28).",
+        "Meaning: Remember that hearts find tranquility in the remembrance of Allah (excerpt from Qur’an, Ar-Ra‘d [13]: 28)."
+      ],
+      [
+        "Ketika dunia terasa bising, aku ingin kembali kepada Allah melalui doa, salat, dan dzikir, sembari tetap melakukan hal nyata yang dapat meringankan bebanku. Aku pun ingin belajar bahwa menerima bantuan dan menjaga kesehatan bukanlah kelemahan. Semoga ketenangan yang kucari tumbuh menjadi cara hidup, bukan sekadar tempat singgah ketika aku sedang lelah.",
+        "When the world feels noisy, I want to return to Allah through prayer and remembrance, while continuing to take practical steps to ease my burdens. I also want to learn that accepting help and looking after my health are not weaknesses. May the tranquility I seek become a way of living, not merely a refuge when I grow tired."
       ]
     ]
   },
@@ -464,6 +578,10 @@ const reflections: BilingualSection[] = [
       [
         "Disiplin juga berarti memahami bahwa tidak setiap pengorbanan layak disebut keberhasilan. Mengabaikan kesehatan, hubungan, atau kewajiban untuk mengejar sesuatu dengan tergesa-gesa bukanlah bukti bahwa aku lebih sungguh-sungguh. Aku ingin bekerja keras dengan cara yang memungkinkan diriku tetap bertahan untuk waktu yang panjang.",
         "Discipline also means understanding that not every sacrifice deserves to be called success. Neglecting health, relationships, or duties while rushing toward a goal is not proof that I am more dedicated. I want to work hard in a way that allows me to endure over the long term."
+      ],
+      [
+        "Aku ingin menjaga perubahan kecil yang dapat dilakukan berulang kali. Rasulullah ﷺ mengajarkan bahwa amalan yang paling dicintai Allah ialah amalan yang dilakukan secara terus-menerus meskipun sedikit (HR. Bukhari no. 6464). Karena itu, aku ingin menata ibadah, belajar, dan pekerjaan dengan ketekunan yang tidak bergantung pada semangat sesaat.",
+        "I want to sustain small changes that I can repeat. The Prophet Muhammad ﷺ taught that the deeds most beloved to Allah are those performed consistently, even if they are few (Sahih al-Bukhari, no. 6464). I therefore hope to approach worship, study, and work with a steadiness that does not depend on momentary enthusiasm."
       ]
     ]
   },
@@ -530,6 +648,55 @@ const reflections: BilingualSection[] = [
       [
         "Aku boleh merasa lelah tanpa berhenti percaya bahwa hidupku masih layak diperjuangkan.",
         "I may feel tired without ceasing to believe that my life is worth striving for."
+      ],
+      [
+        "Aku tidak perlu membuktikan nilai diriku dengan membalas penilaian orang lain.",
+        "I do not need to prove my worth by retaliating against other people’s judgments."
+      ],
+      [
+        "Ada hari ketika menjaga diri tetap baik-baik saja merupakan pencapaian yang cukup.",
+        "There are days when taking care of myself is an achievement enough."
+      ],
+      [
+        "Selama Allah masih memberiku waktu, aku masih dapat memilih satu kebaikan untuk kulakukan.",
+        "As long as Allah gives me time, I can still choose one good thing to do."
+      ]
+    ]
+  },
+  {
+    "slug": "iman-dan-ambisi",
+    "label": [
+      "Prinsip 07",
+      "Principle 07"
+    ],
+    "title": [
+      "Di Antara Keimanan dan Ambisi",
+      "Between Faith and Ambition"
+    ],
+    "paragraphs": [
+      [
+        "Aku memiliki cita-cita yang ingin kuperjuangkan melalui pendidikan, penelitian, pekerjaan, dan kemandirian finansial. Namun, semakin banyak tanggung jawab yang ingin kupikul, semakin penting bagiku untuk memeriksa kembali niat yang mendorong setiap langkah. Aku ingin mengejar keberhasilan tanpa kehilangan arah hidup dan hubunganku dengan Allah.",
+        "I have aspirations I want to pursue through education, research, work, and financial independence. Yet the more responsibilities I hope to take on, the more important it becomes to examine the intentions behind each step. I want to pursue success without losing my direction in life or my relationship with Allah."
+      ],
+      [
+        "Aku ingin lebih menjaga salat, meluangkan waktu untuk berdoa, dan membiasakan ibadah tambahan seperti tahajud dan duha sesuai kemampuanku. Ibadah bukan sekadar sarana untuk meminta hasil duniawi. Ia adalah bagian dari usahaku untuk memperbaiki diri serta menyadari bahwa tidak semua hal dapat kukendalikan sendiri.",
+        "I want to be more attentive to my prayers, make time for supplication, and cultivate voluntary acts of worship such as tahajjud and duha according to my ability. Worship is not merely a means of asking for worldly outcomes. It is part of my effort to become a better person and recognize that I cannot control everything alone."
+      ],
+      [
+        "فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ",
+        "فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ"
+      ],
+      [
+        "Latin: Fa iżā ‘azamta fa tawakkal ‘alallāh.",
+        "Transliteration: Fa iżā ‘azamta fa tawakkal ‘alallāh."
+      ],
+      [
+        "Makna: Setelah membulatkan tekad, bertawakallah kepada Allah (penggalan QS. Ali ‘Imran [3]: 159).",
+        "Meaning: Once you have resolved to act, place your trust in Allah (excerpt from Qur’an, Ali ‘Imran [3]: 159)."
+      ],
+      [
+        "Ikhtiar mengajarkanku untuk mempersiapkan diri, bekerja dengan teliti, dan menerima nasihat. Tawakal mengajarkanku bahwa setiap hasil berada di luar kepastian yang sanggup kujanjikan. Keduanya tidak saling meniadakan. Aku ingin bekerja dengan sungguh-sungguh, menerima hasil dengan lapang, dan menggunakan keberhasilan untuk sesuatu yang membawa manfaat.",
+        "Effort teaches me to prepare, work carefully, and accept advice. Trust in Allah teaches me that no outcome is within the certainty I can promise. The two do not cancel each other out. I want to work diligently, receive outcomes with humility, and use success for something beneficial."
       ]
     ]
   },
@@ -593,6 +760,43 @@ const reflections: BilingualSection[] = [
       [
         "Untuk saat ini, aku sengaja membiarkan impian-impian tersebut tertulis sebagai sesuatu yang belum selesai. Aku tidak ingin mendahului kenyataan dengan menyatakannya sebagai keberhasilan. Kelak, apabila salah satunya tercapai, aku ingin mengingat bukan hanya hari akhirnya, tetapi juga langkah kecil yang membuatnya mungkin.",
         "For now, I deliberately leave these dreams written as unfinished. I do not want to get ahead of reality by declaring them successes. If one is fulfilled someday, I want to remember not only the final day but the small steps that made it possible."
+      ],
+      [
+        "Jika kelak Allah mempertemukanku dengan seseorang, aku ingin hubungan itu tumbuh dari ketulusan, kesetiaan, dan kesiapan memikul tanggung jawab. Aku tidak ingin menjadikan cinta sekadar pelarian dari kesepian. Untuk sekarang, aku ingin membangun kehidupan yang dapat kujalani dengan tenang dan, suatu hari nanti, kubagikan kepada seseorang dengan jujur.",
+        "If Allah brings someone into my life someday, I hope that relationship grows from sincerity, loyalty, and the readiness to carry responsibility. I do not want love to be merely an escape from loneliness. For now, I want to build a life I can live in peace and, one day, share honestly with another person."
+      ]
+    ]
+  },
+  {
+    "slug": "doa-harapan-2027",
+    "label": [
+      "Masa Depan 04",
+      "The Road Ahead 04"
+    ],
+    "title": [
+      "Doa dan Harapan untuk 2027",
+      "A Prayer and Hope for 2027"
+    ],
+    "paragraphs": [
+      [
+        "Aku ingin menyambut tahun berikutnya dengan hati yang lebih tenang. Bukan dengan meyakini bahwa semua persoalan akan selesai seketika, melainkan dengan berharap bahwa setiap kesempatan akan membantuku menjadi pribadi yang lebih bijaksana dan bertanggung jawab.",
+        "I want to welcome the coming year with a calmer heart. Not by believing that every problem will immediately disappear, but by hoping that each opportunity will help me become wiser and more responsible."
+      ],
+      [
+        "Ya Allah, bimbinglah langkahku. Karuniakanlah aku kesehatan, ketenteraman hati, ilmu yang bermanfaat, rezeki yang halal dan berkah, serta kekuatan untuk menghadapi ujian. Jagalah aku dari keserakahan, kesombongan, dan keputusan yang merugikan diriku maupun orang lain.",
+        "O Allah, guide my steps. Grant me health, peace of heart, beneficial knowledge, lawful and blessed sustenance, and the strength to face trials. Protect me from greed, arrogance, and decisions that harm myself or other people."
+      ],
+      [
+        "Ampunilah Ibu, rahmatilah beliau, dan tempatkanlah beliau di tempat terbaik di sisi-Mu. Izinkan aku meneruskan kebaikan yang pernah beliau ajarkan, menjaga keluargaku, serta menunaikan niat baik yang selama ini kusimpan, apabila Engkau mengizinkan.",
+        "Forgive my mother, have mercy on her, and grant her the finest place with You. Allow me to continue the goodness she once taught me, care for my family, and fulfill the good intentions I have carried, if You permit."
+      ],
+      [
+        "Jika rencana yang kususun tidak sesuai dengan kehendak-Mu, tuntunlah aku untuk menerima dan mencari jalan yang lebih baik. Berikanlah aku kemampuan membedakan keberanian dari ketergesaan, serta rasa syukur ketika menerima apa pun yang Engkau karuniakan.",
+        "If my plans do not accord with Your will, guide me to acceptance and toward a better path. Give me the wisdom to distinguish courage from haste, and gratitude for whatever You grant me."
+      ],
+      [
+        "Aamiin ya Rabbal ‘alamin. Semoga tahun 2027 menjadi awal dari usaha yang lebih jujur, kebiasaan yang lebih baik, dan kedekatan yang lebih kuat dengan Allah.",
+        "Ameen, Lord of all worlds. May 2027 become the beginning of more honest effort, better habits, and a closer relationship with Allah."
       ]
     ]
   },
@@ -682,7 +886,7 @@ const reflections: BilingualSection[] = [
   }
 ];
 export const CERITAKU_SUPPLEMENT = [...opening, ...reflections];
-const toChapter = (entry: BilingualSection, sectionType: BookChapter['sectionType']): BookChapter => ({slug:entry.slug,order:-1,label:entry.label[0],title:entry.title[0],sectionType,dropCap:sectionType==='chapter',paragraphs:entry.paragraphs.map(([text])=>({kind:'text',text,...(/^\d{4}$/.test(text)?{bold:true}:{})}))});
+const toChapter = (entry: BilingualSection, sectionType: BookChapter['sectionType']): BookChapter => ({slug:entry.slug,order:-1,label:entry.label[0],title:entry.title[0],sectionType,dropCap:sectionType==='chapter',paragraphs:entry.paragraphs.map(([text])=>({kind:'text',text,...(/^\d{4}$/.test(text)?{bold:true}:{}),...(/^Latin:/.test(text)?{italic:true}:{})}))});
 export const CERITAKU_OPENING_SUPPLEMENT = opening.map(entry=>toChapter(entry,'front'));
 export const CERITAKU_REFLECTION_SUPPLEMENT = reflections.map(entry=>toChapter(entry,'chapter'));
 export const CERITAKU_SUPPLEMENT_ENGLISH_LABELS: Record<string,[string,string]> = Object.fromEntries(CERITAKU_SUPPLEMENT.map(entry=>[entry.slug,[entry.label[1],entry.title[1]]]));
@@ -710,6 +914,10 @@ export const CERITAKU_ORIGINAL_ADDITIONS: Record<string,{after:number;id:string;
   }
 };
 export const CERITAKU_SUPPLEMENT_KEY_PASSAGES: Record<string,[string,string]> = {
+  "seni-memulai-kembali": ["Kesempatan baru bukanlah cara menghapus masa lalu, melainkan kesempatan untuk menggunakan pelajarannya.", "A new opportunity does not erase the past; it allows me to put its lessons to use."],
+  "rumah-bagi-diri": ["Kemandirian bukan alasan untuk menolak kasih sayang.", "Independence is not a reason to reject kindness."],
+  "iman-dan-ambisi": ["Aku ingin mengejar keberhasilan tanpa kehilangan arah hidup dan hubunganku dengan Allah.", "I want to pursue success without losing my direction in life or my relationship with Allah."],
+  "doa-harapan-2027": ["Semoga tahun 2027 menjadi awal dari usaha yang lebih jujur, kebiasaan yang lebih baik, dan kedekatan yang lebih kuat dengan Allah.", "May 2027 become the beginning of more honest effort, better habits, and a closer relationship with Allah."],
   "pesan-untuk-pembaca": [
     "juga bagi cerita yang mungkin sedang kamu jalani",
     "also for the one you may be living"

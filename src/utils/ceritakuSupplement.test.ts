@@ -9,22 +9,22 @@ const normalize = (s:string) => s.replace(/\s+/g,' ').trim();
 test('original order and distinct additional sections are preserved',()=>{
  const old=['persembahan','kata-pengantar','daftar-isi','prolog',...Array.from({length:12},(_,i)=>'bab-'+(i+1)),'epilog','doa','catatan-penulis','sampul-belakang'];
  const added=new Set(CERITAKU_SUPPLEMENT.map(c=>c.slug));
- assert.equal(added.size,25);
+ assert.equal(added.size,29);
  assert.deepEqual(CERITAKU_CHAPTERS.filter(c=>!added.has(c.slug)).map(c=>c.slug),old);
- assert.equal(new Set(CERITAKU_CHAPTERS.map(c=>c.slug)).size,45);
+ assert.equal(new Set(CERITAKU_CHAPTERS.map(c=>c.slug)).size,49);
  CERITAKU_CHAPTERS.forEach((c,i)=>assert.equal(c.order,i));
 });
 test('both languages have matching structure and accurate contents',()=>{
  const id=getBookChapters('id'),en=getBookChapters('en');
  assert.deepEqual(id.map(c=>c.slug),en.map(c=>c.slug));
  for(const chapters of [id,en]){
-  assert.equal(chapters.length,45);
+  assert.equal(chapters.length,49);
   assert.deepEqual(chapters.find(c=>c.slug==='daftar-isi')!.paragraphs.map(p=>p.kind==='text'?p.text:''),chapters.map(c=>c.label===c.title?c.title:c.label+': '+c.title));
   for(const c of chapters)assert.ok(c.paragraphs.length);
  }
  id.forEach((c,i)=>assert.equal(c.paragraphs.length,en[i].paragraphs.length));
 });
-test('four prose additions and all 25 bilingual passages match source',()=>{
+test('four prose additions and all original bilingual passages match source',()=>{
  for(const [i,lang] of (['id','en'] as const).entries()){
   const chapters=getBookChapters(lang);
   for(const [slug,addition] of Object.entries(CERITAKU_ORIGINAL_ADDITIONS)){
@@ -41,7 +41,7 @@ test('pagination preserves the full text, chapter starts, and common header heig
    const pages=paginateBook(chapters,spread,false,width<380,height,width,lang);
    assert.deepEqual(pages.map(p=>p.pageNumber),pages.map((_,i)=>i+1));
    const openings=pages.filter(p=>p.kind==='chapter'&&p.isChapterStart);
-   assert.equal(openings.length,45);assert.equal(new Set(openings.map(p=>p.headerGridLines)).size,1);
+   assert.equal(openings.length,49);assert.equal(new Set(openings.map(p=>p.headerGridLines)).size,1);
    for(const c of chapters){
     const leaves=pages.filter(p=>p.kind==='chapter'&&p.chapterSlug===c.slug);
     assert.ok(leaves[0]?.isChapterStart);
@@ -55,7 +55,7 @@ test('measured folios retain one shared header height and all words',()=>{
  for(const lang of ['id','en'] as const)for(const [w,h] of [[365,580],[320,420],[440,610]] as const){
   const chapters=getBookChapters(lang), pages=paginateBook(chapters,true,false,false,900,1440,lang,{width:w,height:h,fontSize:15.4});
   const opens=pages.filter(p=>p.kind==='chapter'&&p.isChapterStart);
-  assert.equal(opens.length,45);assert.equal(new Set(opens.map(p=>p.headerGridLines)).size,1);
+  assert.equal(opens.length,49);assert.equal(new Set(opens.map(p=>p.headerGridLines)).size,1);
   for(const c of chapters)assert.equal(normalize(pages.filter(p=>p.kind==='chapter'&&p.chapterSlug===c.slug).flatMap(p=>p.blocks).filter(b=>b.kind!=='signature-space').map(b=>b.text).join(' ')),normalize(c.paragraphs.filter(b=>b.kind!=='signature-space').map(b=>b.text).join(' ')),c.slug);
  }
 });
@@ -63,7 +63,7 @@ test('contents folios match the actual chapter starts in both languages', async(
  const {buildTocPageNumbers}=await import('../components/BookReaderPage');
  for(const l of ['id','en'] as const)for(const [w,h] of [[365,580],[320,420],[440,610]] as const){
   const c=getBookChapters(l),p=paginateBook(c,true,false,false,900,1440,l,{width:w,height:h,fontSize:15.4});
-  const map=buildTocPageNumbers(c,p);assert.equal(map.size,45);
+  const map=buildTocPageNumbers(c,p);assert.equal(map.size,49);
   let previous=0;
   for(const chapter of c){
    const text=chapter.label===chapter.title?chapter.title:chapter.label+': '+chapter.title;
@@ -100,8 +100,8 @@ test('verified-admin book edits remain localized and regenerate the contents', a
  assert.equal(first?.kind==='text'&&first.text,'Paragraf uji.');
  assert.deepEqual(en,getBookChapters('en'));
  assert.ok(id.find(c=>c.slug==='daftar-isi')?.paragraphs.some(p=>p.kind==='text'&&p.text.includes('Judul Uji')));
- assert.equal(id.length,45);
- assert.equal(buildContents(id).size,45);
+ assert.equal(id.length,49);
+ assert.equal(buildContents(id).size,49);
 });
 function buildContents(chapters: ReturnType<typeof getBookChapters>) {
  return new Set(chapters.find(c=>c.slug==='daftar-isi')?.paragraphs.map(p=>p.kind==='text'?p.text:''));
@@ -118,11 +118,44 @@ test('renamed book and subtitle stay consistent and every printed contents row l
  assert.equal(getLocalizedBookMeta('id').subtitle,CERITAKU_BOOK_META.subtitle);
  for(const lang of ['id','en'] as const) {
   const chapters=getBookChapters(lang),pages=paginateBook(chapters,true,false,false,900,1440,lang),targets=buildTocChapterTargets(chapters);
-  assert.equal(targets.size,45);
+  assert.equal(targets.size,49);
   for(const block of chapters.find(c=>c.slug==='daftar-isi')!.paragraphs) if(block.kind==='text'){
     const slug=targets.get(block.text);assert.ok(slug);
     const index=resolveBookPage(pages,slug,false,0);
     assert.equal(pages[index].chapterSlug,slug);assert.equal(pages[index].isChapterStart,true);
   }
+ }
+});
+
+test('four approved reflections are integrated in order with bilingual scripture groups',()=>{
+ const slugs=['seni-memulai-kembali','rumah-bagi-diri','iman-dan-ambisi','doa-harapan-2027'];
+ for(const lang of ['id','en'] as const){
+  const chapters=getBookChapters(lang);
+  for(const slug of slugs) assert.ok(chapters.find(c=>c.slug===slug),slug);
+  assert.equal(chapters.find(c=>c.slug===slugs[0])?.order,chapters.find(c=>c.slug==='memaafkan-diri')!.order+1);
+  assert.equal(chapters.find(c=>c.slug===slugs[1])?.order,chapters.find(c=>c.slug===slugs[0])!.order+1);
+  assert.equal(chapters.find(c=>c.slug===slugs[2])?.order,chapters.find(c=>c.slug==='kata-yang-kupegang')!.order+1);
+  assert.equal(chapters.find(c=>c.slug===slugs[3])?.order,chapters.find(c=>c.slug==='impian-belum-terwujud')!.order+1);
+  const groups=chapters.flatMap(c=>c.paragraphs.flatMap((block,i)=>
+   block.kind==='text'&&/^[\u0600-\u06ff\s]+$/u.test(block.text)?[{arabic:block,latin:c.paragraphs[i+1],meaning:c.paragraphs[i+2]}]:[]));
+  assert.equal(groups.length,5);
+  for(const group of groups){
+   assert.ok(group.latin?.kind==='text'&&group.latin.italic&&group.latin.text.startsWith(lang==='id'?'Latin:':'Transliteration:'));
+   assert.ok(group.meaning?.kind==='text'&&group.meaning.text.startsWith(lang==='id'?'Makna:':'Meaning:'));
+  }
+ }
+});
+test('Quran quotations stay with their transliteration and meaning at normal reading sizes', () => {
+ for (const lang of ['id','en'] as const) for (const [width,height] of [[365,580],[440,610]] as const) {
+  const pages=paginateBook(getBookChapters(lang),true,false,false,900,1440,lang,{width,height,fontSize:15.4});
+  let count=0;
+  for(const page of pages) page.blocks.forEach((block,i)=>{
+   if(block.kind!=='text'||!(/^[\u0600-\u06ff\s]+$/u.test(block.text)))return;
+   const latin=page.blocks[i+1],meaning=page.blocks[i+2];
+   assert.ok(latin?.kind==='text'&&/^(Latin:|Transliteration:)/.test(latin.text),page.chapterSlug);
+   assert.ok(meaning?.kind==='text'&&/^(Makna:|Meaning:)/.test(meaning.text),page.chapterSlug);
+   count++;
+  });
+  assert.equal(count,5);
  }
 });
