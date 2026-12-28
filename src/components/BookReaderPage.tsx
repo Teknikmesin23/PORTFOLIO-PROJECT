@@ -913,7 +913,7 @@ const BOOK_READER_CSS = `
 html.dark .br-key-passage { color: #e7c393; text-decoration-color: #c69c6b; }
 .br-prose-left p.br-reflective-question { text-align: left; text-indent: 0; font-style: italic; color: #75492e; border-inline-start: 2px solid #ac7952; padding-inline-start: 9px; }
 html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inline-start-color: #c69c6b; }
- .br-printed-contents > p { text-align:left; text-indent:0; line-height:1.25; margin-block-end:0; }
+.br-printed-contents > p { text-align:left; text-indent:0; line-height:1.25; margin-block-end:0; }
 .br-printed-contents .br-toc-entry {
   display:grid;
   grid-template-columns: minmax(52px, 26%) minmax(0, 1fr) 2.15em;
@@ -924,6 +924,9 @@ html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inlin
   line-height:1.25;
   font-weight:400;
   text-align:left;
+  text-indent:0;
+  hyphens:none;
+  word-spacing:normal;
 }
 .br-printed-contents .br-toc-label {
   font-family: 'Figtree', 'CV Sans', Arial, sans-serif;
@@ -931,20 +934,25 @@ html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inlin
   line-height:1.45;
   font-weight:600;
   color:#765435;
-  overflow-wrap:break-word;
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
 }
 html.dark .br-printed-contents .br-toc-label { color:#d1b68e; }
 .br-toc-clickable { color: inherit; text-decoration: none; cursor: pointer; border-radius: 3px; }
 .br-toc-clickable:hover { color: #9e5d3b; }
 html.dark .br-toc-clickable:hover { color: #f0cc9f; }
 .br-toc-clickable:focus-visible { outline: 1px solid #ac7952; outline-offset: 2px; }
-.br-printed-contents .br-toc-title { min-width:0; white-space:normal; overflow-wrap:break-word; }
+.br-printed-contents .br-toc-title { min-width:0; white-space:normal; overflow-wrap:anywhere; word-break:normal; text-indent:0; hyphens:none; }
 .br-printed-contents .br-toc-full { grid-column:1 / 3; font-weight:600; }
 .br-printed-contents .br-toc-page {
   text-align:right; font-family:'Figtree', 'CV Sans', Arial, sans-serif; font-size:11px; line-height:1.42; font-variant-numeric:tabular-nums; font-weight:400; color:#765435; opacity:.78;
 }
 html.dark .br-printed-contents .br-toc-page { color:#d1b68e; }
-.br-printed-contents .br-toc-scroll { grid-template-columns:minmax(52px, 27%) minmax(0,1fr); font-size:14px; }
+.br-printed-contents .br-toc-scroll { grid-template-columns:minmax(0, 38%) minmax(0,1fr); gap:0 12px; font-size:14px; line-height:1.4; }
+.br-printed-contents .br-toc-scroll .br-toc-label { font-size:11px; line-height:1.4; }
+.br-printed-contents > p:has(.br-toc-scroll) + p { margin-block-start:8px; }
 .br-printed-contents .br-toc-scroll .br-toc-full { grid-column:1 / -1; }
 
 
@@ -989,10 +997,12 @@ html.dark .br-printed-contents .br-toc-page { color:#d1b68e; }
   text-indent: 1.25em;
 }
 
+.br-prose-left.br-printed-contents > p,
 .br-prose-left p.text-left,
 .br-prose-left p:has([data-testid="book-toc-page-number"]) {
   text-align: left;
   text-indent: 0;
+  hyphens:none;
 }
 
 [data-testid="book-signature-block"] .br-signature-credit p {
@@ -2400,7 +2410,7 @@ export default function BookReaderPage({
         className="scroll-mt-24 border-b border-[var(--border-line)] pb-14 last:border-b-0"
       >
         <header className="mb-8 border-b border-[var(--border-line)] pb-6">
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="mb-5 flex flex-wrap items-center justify-end gap-2 sm:mb-6">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"

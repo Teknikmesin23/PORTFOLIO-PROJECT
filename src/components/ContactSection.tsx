@@ -95,6 +95,7 @@ export default function ContactSection({
   }, [countryDropdownOpen, countryCode, countryFlags]);
   const [highlightedCountryIdx, setHighlightedCountryIdx] = useState(0);
   const [topicIndex, setTopicIndex] = useState(0);
+  const [topicDropdownOpen, setTopicDropdownOpen] = useState(false);
   const [customSubject, setCustomSubject] = useState('');
   const [subjectError, setSubjectError] = useState(false);
   const customTopic = topicIndex === t.contact.topics.length;
@@ -151,6 +152,9 @@ export default function ContactSection({
   const countrySearchInputRef = useRef<HTMLInputElement | null>(null);
   const countryTriggerRef = useRef<HTMLButtonElement | null>(null);
   const countryListRef = useRef<HTMLUListElement | null>(null);
+  const topicContainerRef = useRef<HTMLDivElement | null>(null);
+  const topicTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const topicListRef = useRef<HTMLDivElement | null>(null);
 
   const topic = customTopic ? customSubject.trim() : t.contact.topics[topicIndex] ?? t.contact.topics[0];
 
@@ -188,6 +192,44 @@ export default function ContactSection({
       window.cancelAnimationFrame(frameId);
     };
   }, [countryDropdownOpen]);
+
+  useEffect(() => {
+    if (!topicDropdownOpen) return;
+    const closeOnOutsidePointer = (e: globalThis.PointerEvent) => {
+      if (!topicContainerRef.current?.contains(e.target as Node)) setTopicDropdownOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    const frameId = window.requestAnimationFrame(() => {
+      topicListRef.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
+    });
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [topicDropdownOpen]);
+
+  const selectContactTopic = (index: number) => {
+    setTopicIndex(index);
+    setSubjectError(false);
+    setTopicDropdownOpen(false);
+    topicTriggerRef.current?.focus();
+  };
+
+  const handleTopicOptionsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setTopicDropdownOpen(false);
+      topicTriggerRef.current?.focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const choices = Array.from(topicListRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? []);
+    const active = choices.indexOf(document.activeElement as HTMLButtonElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? choices.length - 1
+      : (active + (event.key === 'ArrowDown' ? 1 : -1) + choices.length) % choices.length;
+    choices[next]?.focus();
+  };
 
   // Apply preselected scope when user clicks "Discuss Collaboration" from Mechanical Lab
   useEffect(() => {
@@ -914,7 +956,7 @@ export default function ContactSection({
                           aria-expanded={countryDropdownOpen}
                           aria-controls="contact-country-listbox"
                           data-testid="contact-country-trigger"
-                          onClick={() => setCountryDropdownOpen((prev) => !prev)}
+                          onClick={() => { setTopicDropdownOpen(false); setCountryDropdownOpen((prev) => !prev); }}
                           className={`font-ea-mono flex w-full items-center justify-between gap-2 border-b bg-transparent py-2 pr-1 text-left text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                             countryDropdownOpen
                               ? 'border-[var(--accent)]'
@@ -1036,29 +1078,37 @@ export default function ContactSection({
                       )}
                     </div>
 
-                    <div>
-                      <span className="font-ea-mono block text-[11px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
+                    <div ref={topicContainerRef} className="relative">
+                      <label htmlFor="contact-topic" className="font-ea-mono block text-[11px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">
                         {t.contact.topicLabel}
-                      </span>
-                      <div className="mt-2.5 flex flex-wrap gap-2">
-                        {t.contact.topics.map((item, idx) => {
-                          const selected = topicIndex === idx;
-                          return (
-                            <button
-                              key={item}
-                              type="button"
-                              onClick={() => setTopicIndex(idx)}
-                              className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                                selected
-                                  ? 'bg-[var(--text-ink)] text-[var(--bg-page)] shadow-[0_8px_18px_-10px_rgba(20,18,16,0.45)]'
-                                  : 'liquid-glass-pill-btn text-[var(--text-muted)] hover:text-[var(--text-ink)]'
-                              }`}
-                            >
-                              {item}
-                            </button>
-                          );
-                        })}
-                        <button type="button" aria-pressed={customTopic} onClick={() => { setTopicIndex(t.contact.topics.length); setSubjectError(false); }} className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${customTopic ? 'bg-[var(--text-ink)] text-[var(--bg-page)]' : 'liquid-glass-pill-btn'}`}>{customSubjectLabel}</button>
+                      </label>
+                      <div className="relative mt-2">
+                        <button ref={topicTriggerRef} id="contact-topic" type="button" role="combobox"
+                          aria-haspopup="listbox" aria-expanded={topicDropdownOpen} aria-controls="contact-topic-listbox"
+                          data-testid="contact-topic-trigger"
+                          onClick={() => { setCountryDropdownOpen(false); setTopicDropdownOpen(prev => !prev); }}
+                          onKeyDown={e => {
+                            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setCountryDropdownOpen(false); setTopicDropdownOpen(true); }
+                            if (e.key === 'Escape') setTopicDropdownOpen(false);
+                          }}
+                          className={`font-ea-mono flex w-full items-center justify-between gap-2 border-b bg-transparent py-2 pr-1 text-left text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${topicDropdownOpen ? 'border-[var(--accent)]' : 'border-[var(--border-strong)] hover:border-[var(--accent)]'}`}>
+                          <span className="min-w-0 break-words text-[var(--text-ink)]">{customTopic ? customSubjectLabel : t.contact.topics[topicIndex] ?? t.contact.topics[0]}</span>
+                          <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform ${topicDropdownOpen ? 'rotate-180 text-[var(--accent)]' : ''}`} />
+                        </button>
+                        {topicDropdownOpen && (
+                          <div ref={topicListRef} id="contact-topic-listbox" role="listbox" aria-label={t.contact.topicLabel}
+                            onKeyDown={handleTopicOptionsKeyDown}
+                            className="liquid-glass-card ea-country-dropdown absolute right-0 left-0 z-30 mt-1.5 max-h-56 overflow-y-auto rounded-[16px] py-1 ea-country-list">
+                            {[...t.contact.topics, customSubjectLabel].map((item, idx) => (
+                              <button key={idx} type="button" role="option" aria-selected={topicIndex === idx}
+                                data-testid={`contact-topic-option-${idx}`} onClick={() => selectContactTopic(idx)}
+                                className={`font-ea-mono flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[13px] leading-snug transition-colors focus:outline-none focus:bg-[var(--text-ink)]/8 ${topicIndex === idx ? 'bg-[var(--accent)]/15 font-semibold text-[var(--accent)]' : 'text-[var(--text-ink)] hover:bg-[var(--text-ink)]/6'}`}>
+                                <span className="min-w-0 break-words">{item}</span>
+                                {topicIndex === idx && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       {customTopic && <div className="mt-3">
                         <label htmlFor="contact-custom-subject" className="font-ea-mono text-[10.5px] font-medium uppercase tracking-wide text-[var(--text-muted)]">{t.contact.previewSubjectLabel}</label>

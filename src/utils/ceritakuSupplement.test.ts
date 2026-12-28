@@ -159,3 +159,14 @@ test('Quran quotations stay with their transliteration and meaning at normal rea
   assert.equal(count,5);
  }
 });
+
+test('mother’s name is spelled consistently in the dedication and closing prayer',()=>{
+ for(const lang of ['id','en'] as const) {
+  const chapters=getBookChapters(lang);
+  const texts=chapters.flatMap(c=>c.paragraphs.flatMap(p=>p.kind==='text'?[p.text]:[]));
+  assert.ok(texts.every(t=>!t.includes('Ika Sulistiani')));
+  for(const slug of ['persembahan','doa']) {
+   assert.ok(chapters.find(c=>c.slug===slug)?.paragraphs.some(p=>p.kind==='text'&&p.text.includes('Ika Sulistyani')),slug);
+  }
+ }
+});

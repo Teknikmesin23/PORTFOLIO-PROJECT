@@ -361,6 +361,7 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
   const rootRef = React.useRef<HTMLElement | null>(null)
   const stageRef = React.useRef<HTMLDivElement | null>(null)
   const [ready, setReady] = React.useState(false)
+  const [fallback, setFallback] = React.useState(false)
   const critters = DEFAULT_CRITTERS
   const gravity = 2600, bounce = 0.28, wind = 0.72, density = 0.8, idleHops = true
 
@@ -373,10 +374,10 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
     try {
       gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" })
     } catch {
-      return // no WebGL: the footer still works, just without its residents
+      setFallback(true)
+      return // show the lightweight fallback only when WebGL is unavailable
     }
-    // The canvas is decorative and does not need full physical-pixel resolution.
-    gl.setPixelRatio(Math.min(1.2, window.devicePixelRatio || 1))
+    // Retina detail with a bounded render target; scroll/visibility gating below remains active.
     gl.setClearColor(0x000000, 0)
     gl.domElement.className = "fcf-canvas"
     stage.appendChild(gl.domElement)
@@ -385,11 +386,23 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
     cam.position.z = 1000
     const world: World = { w: 1, h: 1, floor: 10, gravity, bounce, paper: getPaperContour() }
     let unit = 100
+    let renderWidth = 0, renderHeight = 0, renderQuality = 0
 
     const place = () => {
       world.w = Math.max(1, stage.clientWidth)
       world.h = Math.max(1, stage.clientHeight)
-      gl.setSize(world.w, world.h, false)
+      // Restore crisp fur on high-density phones and laptops without allocating an
+      // unbounded 3x/4x canvas on mobile. Scale by the actual footer area.
+      const pixelBudget = world.w < 640 ? 1_800_000 : 4_500_000
+      const quality = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pixelBudget / (world.w * world.h)))
+      const nextQuality = Math.max(0.5, quality)
+      // ResizeObserver may report the same dimensions repeatedly. Do not clear
+      // the GPU drawing buffer unless its size or resolution really changed.
+      if (renderWidth !== world.w || renderHeight !== world.h || Math.abs(renderQuality - nextQuality) > 0.001) {
+        if (Math.abs(renderQuality - nextQuality) > 0.001) gl.setPixelRatio(nextQuality)
+        gl.setSize(world.w, world.h, false)
+        renderWidth = world.w; renderHeight = world.h; renderQuality = nextQuality
+      }
       cam.right = world.w
       cam.top = world.h
       cam.updateProjectionMatrix()
@@ -421,7 +434,8 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
     })()
     const card = strandCard()
     const white = new THREE.MeshBasicMaterial({ color: 0xffffff })
-    const strands = Math.round(5500 * Math.max(0.2, density) * (world.w < 640 ? 0.62 : 1))
+    // Original fur sampling density before the performance pass; animation is still throttled.
+    const strands = Math.round(10000 * Math.max(0.2, density) * (world.w < 640 ? 0.6 : 1))
 
     const bodies: Body[] = []
     const rigs: Rig[] = critters.map((spec, i) => {
@@ -505,11 +519,17 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
       return { shape: spec.shape, reach, outer, inner, eyes, pupils, shadow, u, k, yaw, spin: 0, spinV: 0, sq: 0, sqV: 0, jx: 0, jy: 0, jvx: 0, jvy: 0, blinkAt: 1 + hash(i * 5.5) * 4, blink: -1, lastThud: 0 }
     })
 
-    const timers: number[] = []
-    const later = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, ms)) }
+    // Warm every material before revealing the canvas. Avoid briefly showing a
+    // CSS fallback then replacing it with an uncompiled 3D scene.
+    for (const r of rigs) r.shadow.visible = true
+    gl.compile(scene, cam)
+    for (const r of rigs) { r.shadow.visible = false; r.outer.visible = false }
+    let painted = false
 
-    // Drop once when this small footer strip enters view.
+    // Sequence drops on active animation time, not on wall-clock timers, so
+    // a scroll pause cannot accumulate several hidden drops at once.
     let dropped = false
+    let dropElapsed = 0, nextDrop = 0
     const dropIn = (i: number) => {
       dropStart(bodies[i], i, bodies.length, world, Math.random)
       const r = rigs[i]
@@ -523,8 +543,8 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
       const r = root.getBoundingClientRect()
       if (r.top < window.innerHeight - Math.min(r.height * 0.4, 80) && r.bottom > 0) {
         dropped = true
-        if (reduced) restInRow(bodies, world)
-        else bodies.forEach((_, i) => later(i * 150 + Math.random() * 60, () => dropIn(i)))
+        if (reduced) { restInRow(bodies, world); nextDrop = bodies.length }
+        else { dropElapsed = 0; nextDrop = 0 }
       }
     }
     // Small, bounded hops: no unexpected jumps outside the compact stage.
@@ -619,15 +639,29 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
     const frame = (now: number) => {
       raf = 0
       if (!onScreen || document.hidden || scrollBusy || contextLost) return
-      const interval = held >= 0 ? 16 : 1000 / 40
+      const entering = !dropped || nextDrop < bodies.length || (dropElapsed < 1.8 && !reduced)
+      const interval = held >= 0 || entering ? 16 : 1000 / 40
       if (!reduced && now - lastPaint < interval - 2) { raf = requestAnimationFrame(frame); return }
       lastPaint = now
       world.paper = getPaperContour()
+      // Never run the 3D physics/render loop while the paper is opening or re-tearing.
+      // The existing canvas stays allocated, but is hidden until the contour settles.
+      if (!world.paper.ready) {
+        if (stage.style.visibility !== "hidden") stage.style.visibility = "hidden"
+        last = now
+        raf = requestAnimationFrame(frame)
+        return
+      }
+      if (stage.style.visibility === "hidden") stage.style.visibility = ""
       if (!dropped) watch()
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
       last = now
       time += dt
       clock.value = time
+      if (!reduced && dropped) {
+        dropElapsed += dt
+        if (nextDrop < bodies.length && dropElapsed >= nextDrop * 0.16) dropIn(nextDrop++)
+      }
       if (!reduced) {
         const hand = held >= 0 ? { x: hx, y: hy } : null
         for (let s = 0; s < 3; s++) {
@@ -716,6 +750,7 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
         if (b) { b.vy = hopSpeed(b, 410 + Math.random() * 100); b.vx += (Math.random() - 0.5) * 220; b.va += (Math.random() - 0.5) * 2 }
       }
       gl.render(scene, cam)
+      if (!painted && bodies.some(b => b.live)) { painted = true; setReady(true) }
       if (!reduced || !dropped) raf = requestAnimationFrame(frame)
     }
     let inView = false
@@ -738,12 +773,9 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
     }
     window.addEventListener("scroll", onScroll, { passive: true })
     document.addEventListener("visibilitychange", syncVisibility)
-    const onContextLost = (e: Event) => { e.preventDefault(); contextLost = true; onScreen = false; if (raf) cancelAnimationFrame(raf); raf = 0; setReady(false) }
+    const onContextLost = (e: Event) => { e.preventDefault(); contextLost = true; onScreen = false; if (raf) cancelAnimationFrame(raf); raf = 0; setReady(false); setFallback(true) }
     gl.domElement.addEventListener("webglcontextlost", onContextLost)
-    setReady(true)
-
     return () => {
-      timers.forEach(clearTimeout)
       cancelAnimationFrame(raf)
       io.disconnect()
       window.clearTimeout(scrollIdle)
@@ -776,7 +808,7 @@ export default function FooterCritters({ getPaperContour }: { getPaperContour: (
   return (
     <section ref={rootRef} id="footer-critters" className="ea-footer-critter-stage ea-footer-critter-interactive" aria-hidden="true">
       <div ref={stageRef} className={`fcf-stage${ready ? " fcf-ready" : ""}`} />
-      {!ready && <div className="fcf-fallback">{DEFAULT_CRITTERS.map((item) => (
+      {fallback && !ready && <div className="fcf-fallback">{DEFAULT_CRITTERS.map((item) => (
         <i key={item.shape} className={`fcf-plush fcf-${item.shape}`} style={{"--fur-root":item.colors[0],"--fur-tip":item.colors[1]} as React.CSSProperties}><b/><b/></i>
       ))}</div>}
     </section>

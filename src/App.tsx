@@ -611,7 +611,7 @@ export default function App() {
         }}
         status={{ label: t.footer.statusLabel, href: '#contact' }}
         showCalendar
-        showCritters={!capture && !isStudioFrame()}
+        showCritters={false}
         timeZone="device"
         timeLabel=""
         socials={managed.entries('socials',[{id:'linkedin',icon:'linkedin' as const,label:'LinkedIn',href:profile.linkedinUrl,iconSrc:''},{id:'github',icon:'github' as const,label:'GitHub',href:profile.githubUrl,iconSrc:''},{id:'orcid',icon:'globe' as const,label:'ORCID',href:profile.orcidUrl,iconSrc:''}],v=>v.id).filter(v=>v.href).map(v=>({icon:v.icon==='linkedin'||v.icon==='github'?v.icon:'globe',label:v.label,href:v.href,iconSrc:v.iconSrc}))}
@@ -642,7 +642,8 @@ export default function App() {
           { icon: 'doc', label: t.footer.terms, href: '#terms' },
         ]}
         chat={{ label: t.footer.sayHi, href: '#contact' }}
-        copyright={`© 2026 ${profile.fullName}`}
+        copyright={`© ${currentYear} ${profile.fullName}`}
+        mobileCredit={`Mechanical Engineering · ${currentYear} · Daffa Zain`}
         credit="MECHANICAL ENGINEERING"
         handle={{ label: 'Project Development', href: '#project-development' }}
         labels={{

@@ -102,7 +102,7 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
     "paragraphs": [
       {
         "kind": "text",
-        "text": "Untuk Ibu tercinta, Ika Sulistiani. Seandainya waktu mengizinkan kita duduk bersama sekali lagi, aku ingin menceritakan segala hal yang terjadi sejak kepergianmu. Tentang jalan yang telah kutempuh, impian yang masih kuperjuangkan, dan bagaimana aku perlahan belajar menjalani kehidupan tanpa kehadiranmu. Meski waktu terus berjalan, kasih sayangmu tetap menyertai setiap langkahku."
+        "text": "Untuk Ibu tercinta, Ika Sulistyani. Seandainya waktu mengizinkan kita duduk bersama sekali lagi, aku ingin menceritakan segala hal yang terjadi sejak kepergianmu. Tentang jalan yang telah kutempuh, impian yang masih kuperjuangkan, dan bagaimana aku perlahan belajar menjalani kehidupan tanpa kehadiranmu. Meski waktu terus berjalan, kasih sayangmu tetap menyertai setiap langkahku."
       },
       {
         "kind": "text",
@@ -931,7 +931,7 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Ya Allah, limpahkanlah rahmat dan kasih sayang-Mu kepada almarhumah Ibuku tercinta, Ika Sulistiani. Ampunilah dosa-dosanya, terimalah amal ibadahnya, lapangkan dan terangilah kuburnya, serta tempatkanlah ia di antara hamba-hamba-Mu yang Engkau muliakan. Balaslah segala pengorbanan dan kasih sayang yang telah ia berikan kepada keluargaku. Jadikanlah doa dan setiap kebaikan yang kulakukan sebagai bentuk baktiku kepadanya, dan apabila Engkau berkehendak, pertemukanlah kami kembali di surga-Mu, di tempat yang tidak mengenal kesedihan dan perpisahan."
+        "text": "Ya Allah, limpahkanlah rahmat dan kasih sayang-Mu kepada almarhumah Ibuku tercinta, Ika Sulistyani. Ampunilah dosa-dosanya, terimalah amal ibadahnya, lapangkan dan terangilah kuburnya, serta tempatkanlah ia di antara hamba-hamba-Mu yang Engkau muliakan. Balaslah segala pengorbanan dan kasih sayang yang telah ia berikan kepada keluargaku. Jadikanlah doa dan setiap kebaikan yang kulakukan sebagai bentuk baktiku kepadanya, dan apabila Engkau berkehendak, pertemukanlah kami kembali di surga-Mu, di tempat yang tidak mengenal kesedihan dan perpisahan."
       },
       {
         "kind": "text",

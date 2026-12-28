@@ -1,6 +1,6 @@
 export const CERITAKU_ENGLISH_FRONT: Record<string, string[]> = {
   "persembahan": [
-    "To my beloved mother, Ika Sulistiani. If time would allow us to sit together once more, I would tell you everything that has happened since you left. I would tell you about the roads I have taken, the dreams I am still pursuing, and how I have slowly learned to live without you here. Although time keeps moving, your love continues to accompany every step I take.",
+    "To my beloved mother, Ika Sulistyani. If time would allow us to sit together once more, I would tell you everything that has happened since you left. I would tell you about the roads I have taken, the dreams I am still pursuing, and how I have slowly learned to live without you here. Although time keeps moving, your love continues to accompany every step I take.",
     "To my father and my older sister, thank you for being part of the home where I grew up and learned what family means. And to my friends, whose companionship and sincerity have brought their own colors to this journey through life.",
     "To someone I love, thank you for coming into my life and becoming part of a story that means so much to me. Some memories cannot always be put into words, yet they hold a special place in the heart.",
     "And to myself, still learning to accept the past, understand life, and find the courage to begin again. May I never stop growing, being grateful, or believing that there are good days still worth fighting for. This journey is still long, and my story is not over yet."

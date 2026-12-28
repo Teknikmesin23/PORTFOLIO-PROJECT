@@ -226,6 +226,8 @@ export type PushpinTearFooterProps = {
   /** Two links either side of the wordmark. */
   sideLinks?: IconLink[]
   copyright?: string
+  /** Compact mobile-only credit shown in place of the full desktop footer line. */
+  mobileCredit?: string
   credit?: string
   handle?: TearLink
   sheet?: string
@@ -422,6 +424,7 @@ const CSS =
   ".tpf-mark{width:3.6em;height:2.3em;display:block;max-width:none;overflow:visible}" +
   ".tpf-seal{width:100%;height:100%;display:block;max-width:none}" +
   ".tpf-z{position:absolute;z-index:2}" +
+  ".tpf-sheet-copy,.tpf-flanks,.tpf-columns{display:contents}" +
   ".tpf-ink{color:var(--tpf-on-paper)}" +
   // assembly: the sheet's chrome, then the paper's print (translate, so centring transforms survive)
   ".tpf-h{transition:opacity .7s var(--ease),translate .8s var(--ease);transition-delay:calc(var(--i,0)*45ms)}" +
@@ -523,34 +526,37 @@ const CSS =
   ".tpf-side span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s var(--ease)}" +
   ".tpf-side:hover span{background-size:100% 1px}" +
   ".tpf-foot{left:0;right:0;bottom:5%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.5em;padding:0 max(var(--ea-gutter,clamp(20px,3.4vw,52px)),calc((100% - var(--ea-max-w,1400px))/2));font-size:max(12px,1.85cqmin)}" +
-  ".tpf-copy-owner{justify-self:start;text-align:left}" +
+  ".tpf-copy-owner{justify-self:start;text-align:left}.tpf-mobile-credit{display:none}" +
   ".tpf-credit{justify-self:center;text-align:center;font-size:max(10px,1.4cqmin);letter-spacing:.08em;text-transform:uppercase;opacity:.62;white-space:nowrap}" +
   ".tpf-handle:hover{text-decoration:underline;text-underline-offset:.2em}" +
   ".tpf-foot-right{justify-self:end;display:inline-flex;align-items:center;gap:.95em;flex-wrap:wrap;justify-content:flex-end;text-align:right}" +
   ".tpf-stats-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.45em;padding:.24em .68em;border-radius:999px;border:1px solid color-mix(in srgb,var(--tpf-on-paper) 22%,transparent);font-size:.92em;font-weight:600;line-height:1.2;letter-spacing:.03em;color:var(--tpf-on-paper);transition:border-color .2s,background-color .2s,color .2s}" +
   ".tpf-stats-btn:hover,.tpf-stats-btn[aria-expanded='true']{border-color:var(--accent,#ff4829);background:color-mix(in srgb,var(--accent,#ff4829) 12%,transparent);color:var(--accent,#ff4829)}" +
   ".tpf-stats-btn:focus-visible{outline:2px solid var(--accent,#ff4829);outline-offset:2px}" +
-  // phone column — matched to global --ea-gutter so left & right rails stay flush with all page sections
-  "@media (max-width: 639px){.tpf{height:clamp(770px,96svh,860px)!important;min-height:770px!important}}" +
-  "@container (max-width: 620px){" +
-  ".tpf-top{top:6.5%;padding:0 var(--ea-gutter,clamp(20px,3.4vw,52px));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;font-size:13.5px}" +
-  ".tpf-row{justify-self:start;gap:.22em}.tpf-row-gap{display:none}.tpf-ib{width:1.58em;height:1.58em;margin:-.12em}" +
-  ".tpf-logo{position:static;left:auto;top:auto;transform:none;justify-self:center;display:grid;place-items:center;font-size:clamp(11.5px,3.5cqw,14px);line-height:1;min-width:0;text-align:center}" +
+  // Mobile: let all text and links take their natural heights before the animated tear.
+  "@media (max-width: 639px){.tpf{height:calc(var(--tpf-mobile-content-height,400px) + 560px)!important;min-height:0!important}" +
+  ".tpf-sheet-copy{position:relative;z-index:2;display:grid;gap:18px;padding:36px var(--ea-gutter,20px) 12px;min-width:0}" +
+  ".tpf-sheet-copy .tpf-z{position:static;inset:auto!important;transform:none;width:auto;max-width:none}" +
+  ".tpf-top{padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;font-size:13.5px}" +
+  ".tpf-row{justify-self:start;gap:.22em}.tpf-row-gap{display:none}.tpf-ib{width:1.75em;height:1.75em;margin:0}" +
+  ".tpf-logo{position:static;transform:none;justify-self:center;display:grid;place-items:center;font-size:clamp(12px,3.6vw,15px);line-height:1;min-width:0;text-align:center}" +
   ".tpf-logo>*{display:block;line-height:1}" +
-  ".tpf-mail-wrap{justify-self:end}.tpf-mail{font-size:13px;padding:.25em}.tpf-mail span{display:none}.tpf-flank{display:block;top:21%;font-size:12px;letter-spacing:.02em}" +
-  ".tpf-news{top:12%;gap:8px;font-size:12.5px}.tpf-pill{width:min(84cqw,310px);height:42px}.tpf-pill input,.tpf-sent{font-size:13.5px}" +
-  ".tpf-status{top:25.4%;display:block;width:min(88cqw,330px);font-size:clamp(11.5px,3.2cqw,13px);line-height:1.4;white-space:normal;text-align:center}" +
-  ".tpf-live{display:inline-block;vertical-align:middle;margin-right:.45em;width:.5em;height:.5em}" +
-  ".tpf-badge{top:31.2%}" +
-  ".tpf-col{top:34.6%;gap:4px;font-size:clamp(11.5px,3.25cqw,12.5px);max-width:calc(50% - var(--ea-gutter,20px) - 8px);line-height:1.3}.tpf-col ul{gap:3px}.tpf-col.l{left:var(--ea-gutter,clamp(20px,3.4vw,52px))}.tpf-col.r{right:var(--ea-gutter,clamp(20px,3.4vw,52px))}" +
-  ".tpf-big{font-size:clamp(20px,5.2cqw,26px);margin-top:3px}" +
-  ".tpf-pin{top:63.5%}" +
-  ".tpf-brand{top:66.2%;gap:.22em}.tpf-eye{font-size:clamp(12.5px,3.4cqw,15px)}.tpf-word{font-size:clamp(26px,7.8cqw,40px)}" +
-  ".tpf-side{top:78.5%;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;font-size:12px}.tpf-side.l{left:25%}.tpf-side.r{left:75%}" +
-  ".tpf-foot{padding:0 var(--ea-gutter,clamp(20px,3.4vw,52px));bottom:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:11px}" +
-  ".tpf-foot-right{order:1;justify-self:center;justify-content:center;text-align:center;gap:8px 12px;width:100%}" +
-  ".tpf-credit{order:2;justify-self:center;text-align:center;font-size:9.5px;opacity:.68}" +
-  ".tpf-copy-owner{order:3;justify-self:center;text-align:center;font-size:11px}" +
+  ".tpf-mail-wrap{justify-self:end}.tpf-mail{font-size:13px;padding:.25em}.tpf-mail span{display:none}" +
+  ".tpf-sheet-copy .tpf-news{width:100%;justify-items:center;gap:10px;font-size:13px;text-align:center;line-height:1.45}" +
+  ".tpf-pill{width:min(100%,340px);height:44px}.tpf-pill input,.tpf-sent{font-size:14px}" +
+  ".tpf-flanks{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0 4px}.tpf-sheet-copy .tpf-flank{font-size:12px;letter-spacing:.02em;white-space:nowrap}" +
+  ".tpf-sheet-copy .tpf-status{display:block;justify-self:center;max-width:min(100%,350px);font-size:13px;line-height:1.45;white-space:normal;text-align:center}" +
+  ".tpf-live{display:inline-block;vertical-align:middle;margin-right:.45em;width:.48em;height:.48em}" +
+  ".tpf-sheet-copy .tpf-badge{justify-self:center;width:17px;height:17px;margin-top:-7px}" +
+  ".tpf-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}" +
+  ".tpf-sheet-copy .tpf-col{font-size:clamp(12px,3.25vw,13.5px);gap:6px;line-height:1.4;min-width:0}.tpf-col ul{gap:5px}.tpf-col li{min-width:0;overflow-wrap:anywhere}" +
+  ".tpf-big{font-size:clamp(22px,5.2vw,28px);margin-top:4px}" +
+  ".tpf-pin{top:calc(var(--tpf-mobile-content-height,400px) + 213px)}" +
+  ".tpf-brand{top:calc(var(--tpf-mobile-content-height,400px) + 231px);gap:.3em}.tpf-eye{font-size:clamp(12.5px,3.4vw,15px)}.tpf-word{font-size:clamp(28px,7.8vw,42px)}" +
+  ".tpf-side{top:calc(var(--tpf-mobile-content-height,400px) + 319px);display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;font-size:13px}.tpf-side.l{left:25%}.tpf-side.r{left:75%}" +
+  ".tpf-foot{padding:0 var(--ea-gutter,20px);bottom:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;font-size:11px}" +
+  ".tpf-foot-right,.tpf-credit,.tpf-desktop-credit{display:none}" +
+  ".tpf-copy-owner{justify-self:center;text-align:center;font-size:clamp(10.5px,2.85vw,12px);letter-spacing:.02em;line-height:1.45;max-width:100%}.tpf-mobile-credit{display:inline}" +
   "}" +
   "@keyframes tpf-hit{0%{transform:translateY(0)}30%{transform:translateY(2px)}60%{transform:translateY(-.5px)}100%{transform:translateY(0)}}" +
   "@keyframes tpf-drop{0%{transform:translateY(-62cqh) rotate(-28deg) scale(1.5);opacity:0}25%{opacity:1}80%{transform:translateY(0) rotate(3deg) scale(1)}90%{transform:scale(1.04,.95)}100%{transform:none;opacity:1}}" +
@@ -650,6 +656,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   chat = { label: "say hi" },
   sideLinks = DEFAULT_SIDES,
   copyright = "© 2026 Kedhareswer",
+  mobileCredit,
   credit = "designed & built by hand",
   handle = { label: "@" + ME, href: HOME },
   sheet = "#1a7ff0",
@@ -704,9 +711,11 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   const [toast, setToast] = React.useState("")
   const [grain, setGrain] = React.useState("")
 
+  const sheetCopyRef = React.useRef<HTMLDivElement>(null)
   const s = React.useRef({
     W: 0,
     H: 0,
+    mobileFloor: 0,
     tear: makeTear(seed),
     prev: null as Tear | null,
     from: [] as number[],
@@ -726,9 +735,12 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
     seed,
   }).current
   s.still = still
+  const projectRidge = React.useCallback((ys: number[]) => s.mobileFloor
+    ? ys.map(y => s.mobileFloor + (y - 0.39) * (START - s.mobileFloor) / (START - 0.39))
+    : ys, [s])
   const getPaperContour = React.useCallback((): PaperContour => ({
-    xs: XS, ys: s.ys.length ? s.ys : s.tear.ys, plannedYs: s.tear.ys, ready: s.mode === "rest",
-  }), [s])
+    xs: XS, ys: projectRidge(s.ys.length ? s.ys : s.tear.ys), plannedYs: projectRidge(s.tear.ys), ready: s.mode === "rest",
+  }), [s, projectRidge])
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms))
@@ -768,6 +780,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       else busy = true
     } else ys = tear.ys
     s.ys = ys
+    ys = projectRidge(ys)
     const ridgeKey = ys.join(",")
     if (paperCritterRef.current && s.lastRidge !== ridgeKey) {
       // Identical ridge coordinates to the SVG: a hard mask prevents any strand entering the orange sheet.
@@ -832,7 +845,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       }, 180)
     }
     if (busy && activeDrawRef.current) s.raf = requestAnimationFrame(frame)
-  }, [s])
+  }, [s, projectRidge])
 
   const kick = React.useCallback(() => {
     if (!scrollBusy.current && !s.raf && typeof requestAnimationFrame !== "undefined") s.raf = requestAnimationFrame(frame)
@@ -852,9 +865,16 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   React.useEffect(() => {
     const el = rootRef.current
     if (!el) return
-    const ro = new ResizeObserver(() => {
+    const resize = () => {
+      const mobile = window.matchMedia("(max-width: 639px)").matches
+      const contentHeight = mobile ? Math.ceil(sheetCopyRef.current?.getBoundingClientRect().height ?? 400) : 0
+      if (mobile) {
+        const next = contentHeight + "px"
+        if (el.style.getPropertyValue("--tpf-mobile-content-height") !== next) el.style.setProperty("--tpf-mobile-content-height", next)
+      } else el.style.removeProperty("--tpf-mobile-content-height")
       s.W = el.clientWidth
       s.H = el.clientHeight
+      s.mobileFloor = mobile && s.H ? Math.min(.72, (contentHeight + 52) / s.H) : 0
       const svg = svgRef.current
       if (svg) {
         svg.setAttribute("width", String(s.W))
@@ -862,8 +882,11 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
         svg.setAttribute("viewBox", "0 0 " + s.W + " " + s.H)
       }
       kick()
-    })
+    }
+    const ro = new ResizeObserver(resize)
     ro.observe(el)
+    if (sheetCopyRef.current) ro.observe(sheetCopyRef.current)
+    resize()
     return () => {
       ro.disconnect()
       cancelAnimationFrame(s.raf)
@@ -1213,7 +1236,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
           <path ref={sheetRef} className="tpf-sheet" />
         </g>
         <path ref={sheenRef} fill={"url(#" + uid + "l)"} />
-        {grain && <path ref={(el) => { grainSheetRef.current = el; if (el && s.W && s.H && s.ys.length) el.setAttribute("d", sheetD(s.ys, s.W, s.H, s.tear.rim)) }} fill={"url(#" + uid + "g)"} opacity=".45" />}
+        {grain && <path ref={(el) => { grainSheetRef.current = el; if (el && s.W && s.H && s.ys.length) el.setAttribute("d", sheetD(projectRidge(s.ys), s.W, s.H, s.tear.rim)) }} fill={"url(#" + uid + "g)"} opacity=".45" />}
         <g transform="translate(-2 4)">
           {Array.from({ length: FLAPS * 2 }, (_, k) => (
             <path key={"s" + k} ref={(el) => { flapShadowRefs.current[k] = el }} fill="#171412" opacity=".14" />
@@ -1231,6 +1254,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
       </div>}
 
       {/* ---- on the sheet ---- */}
+      <div className="tpf-sheet-copy" ref={sheetCopyRef}>
       <div className="tpf-z tpf-top">
         <div className="tpf-row tpf-h" style={H(0)}>
           <button type="button" className="tpf-ib tpf-up" onClick={toTop} aria-label={labels?.backToTop ?? "Back to top"} title={labels?.backToTop ?? "Back to top"}>
@@ -1280,7 +1304,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
         </form>
       )}
 
-      <FooterTimeFlanks zone={timeZone} label={timeLabel} mark={mark} showCalendar={showCalendar} style={H(4)} />
+      <div className="tpf-flanks"><FooterTimeFlanks zone={timeZone} label={timeLabel} mark={mark} showCalendar={showCalendar} style={H(4)} /></div>
 
       {status && (
         <>
@@ -1296,6 +1320,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
         </>
       )}
 
+      <div className="tpf-columns">
       {cols.map((c, i) => (
         <nav key={i} className={"tpf-z tpf-col tpf-h " + (i ? "r" : "l")} style={H(6 + i)} aria-label={c.title}>
           <h3>
@@ -1315,6 +1340,9 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
           })()}
         </nav>
       ))}
+
+      </div>
+      </div>
 
       {/* ---- the pin ---- */}
       <button ref={pinRef} type="button" className="tpf-pin" data-pin={pin} onClick={repin} aria-label={labels?.repinAria ?? "Re-pin: tear a new edge"} title={labels?.repinAria ?? "Pull the pin"}>
@@ -1377,7 +1405,8 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
           data-testid="footer-copyright-owner"
           {...adminHoldHandlers}
         >
-          {copyright}
+          <span className="tpf-desktop-credit">{copyright}</span>
+          <span className="tpf-mobile-credit">{mobileCredit ?? copyright}</span>
         </span>
         {credit && <span className="tpf-credit tpf-p" style={H(4)}>{credit}</span>}
         <div className="tpf-foot-right tpf-p" style={H(5)}>
