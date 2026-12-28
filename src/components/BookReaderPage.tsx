@@ -997,6 +997,14 @@ html.dark .br-printed-contents .br-toc-page { color:#d1b68e; }
   text-indent: 1.25em;
 }
 
+/* The short, independent maxims are not continuous novel prose. Only in
+   scroll mode, keep natural word spacing and align each maxim consistently. */
+.br-prose-left.br-scroll-maxims > p.br-paragraph-start {
+  text-align: start;
+  text-indent: 0;
+  hyphens: none;
+}
+
 .br-prose-left.br-printed-contents > p,
 .br-prose-left p.text-left,
 .br-prose-left p:has([data-testid="book-toc-page-number"]) {
@@ -2461,7 +2469,7 @@ export default function BookReaderPage({
 
         <div
           lang={language}
-          className={`br-prose br-reading-text ${chapter.slug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-4 sm:space-y-5'} text-[17px] leading-[1.75] sm:text-[17.5px] sm:leading-[1.82] text-[var(--text-ink)] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
+          className={`br-prose br-reading-text ${chapter.slug === 'kata-yang-kupegang' ? 'br-scroll-maxims' : ''} ${chapter.slug === 'daftar-isi' ? 'br-printed-contents' : 'space-y-4 sm:space-y-5'} text-[17px] leading-[1.75] sm:text-[17.5px] sm:leading-[1.82] text-[var(--text-ink)] ${isBackCover ? 'text-center' : 'br-prose-left text-left'}`}
         >
           {chapter.paragraphs.map((block, idx) => {
             if (block.kind === 'question') {
