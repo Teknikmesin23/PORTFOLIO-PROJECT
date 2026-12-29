@@ -1,3 +1,4 @@
+import {useAxonDetail} from '@/src/utils/axonEvents';
 import { lazy, Suspense, useMemo, useState, useEffect, useRef } from 'react';
 import {
   ArrowUpRight,
@@ -82,7 +83,7 @@ const JOURNAL_COVER_META = {
     "source": "https://doi.org/10.32497/jrm.v20i2.6709"
   }
 } as Record<string, {journal:string; doi:string; volume:string; lines:string[]; color:string; accent:string; author:string; source:string}>;
-const JOURNAL_ABSTRACTS: Record<string, Record<SupportedLanguage, string>> = {
+export const JOURNAL_ABSTRACTS: Record<string, Record<SupportedLanguage, string>> = {
   "doc-polimesin-cnc-h13": {
     "en": "This study uses 324 experimental CNC-turning records to develop separate neural networks for predicting surface roughness (Ra) and resultant force (F) in hardened AISI H13 steel. Cutting speed, feed, and depth of cut are normalized, and eight optimizers are compared. Nadam with a learning rate of 0.0001 and batch size of 16 performs best. Leave-one-out validation yields R² of 0.9939 for force (MAE 4.3313 N; RMSE 7.5955 N) and 0.6454 for roughness (MAE 0.1440 µm; RMSE 0.1960 µm), suggesting a practical basis for machining process monitoring and optimization.",
     "id": "Penelitian ini menggunakan 324 data eksperimen pembubutan CNC untuk mengembangkan dua jaringan saraf tiruan yang memprediksi kekasaran permukaan (Ra) dan gaya resultan (F) pada baja AISI H13 yang dikeraskan. Kecepatan potong, laju pemakanan, dan kedalaman potong dinormalisasi, kemudian delapan algoritma optimasi dibandingkan. Nadam dengan laju pembelajaran 0,0001 dan ukuran batch 16 memberikan hasil terbaik. Validasi leave-one-out menghasilkan R² sebesar 0,9939 untuk gaya (MAE 4,3313 N; RMSE 7,5955 N) dan 0,6454 untuk kekasaran (MAE 0,1440 µm; RMSE 0,1960 µm), sebagai dasar pemantauan dan optimasi proses pemesinan.",
@@ -375,6 +376,7 @@ function JournalDetails({doc, language, categoryLabel, onClose, onRead, override
   const meta = JOURNAL_COVER_META[doc.id];
   const record = JOURNAL_RECORDS[doc.id];
   const abs = localValue(override?.metadata.description, language, JOURNAL_ABSTRACTS[doc.id]?.[language] || JOURNAL_ABSTRACTS[doc.id]?.en);
+  useAxonDetail(doc.id,true,ref,doc.title,abs);
   const date = (value:string) => new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));
   const fields = [[l[3],date(record.published)],[l[4],date(record.received)],...(record.reviewed ? [[l[5],date(record.reviewed)]]:[]),[l[6],date(record.accepted)],[l[7],record.volume],[l[8],record.issue],[l[9],record.pages],[l[10],record.articleId],[l[17],record.rank],[l[12],record.printIssn],[l[13],record.onlineIssn],[l[15],record.license],[l[18],l[19]]];
   useEffect(()=>{const dialog=ref.current;if(!dialog)return;const prior=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=prior;};},[]);

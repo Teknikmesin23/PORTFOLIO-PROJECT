@@ -1,3 +1,4 @@
+import {useAxonDetail} from '@/src/utils/axonEvents';
 import { localValue, type ArchiveMetadata } from '@/src/utils/managedArchive';
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, Copy, Share2, X } from 'lucide-react';
@@ -32,6 +33,7 @@ export function PersonalNoteModal({
   const s = useMemo(() => getBookReaderStrings(language), [language]);
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
+  useAxonDetail(note ? "note-"+note.id : null,true);
 
   useEffect(() => {
     setCopied(false);
@@ -192,6 +194,7 @@ export function BookDetailsModal({
   const { language } = useLocale();
   const s = useMemo(() => getBookReaderStrings(language), [language]);
   const bookMeta = useMemo(() => getLocalizedBookMeta(language), [language]);
+  useAxonDetail(isOpen?"book-featured":null,true);
 
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;

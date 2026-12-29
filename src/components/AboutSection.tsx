@@ -1,3 +1,4 @@
+import {announceAxonDetail} from '@/src/utils/axonEvents';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
@@ -212,6 +213,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               {pillars.map((pillar, index) => (
                 <div
                   key={pillar.id}
+                  onClick={()=>announceAxonDetail({id:"pillar-"+pillar.id})}
                   className="group/pillar flex flex-col justify-between md:px-8 md:first:pl-0 md:last:pr-0"
                 >
                   <div>
@@ -274,7 +276,7 @@ export default function AboutSection({ onViewCv }: AboutSectionProps) {
               return (
                 <div
                   key={group.id}
-                  data-testid={`skill-group-${group.id}`}
+                  data-testid={`skill-group-${group.id}`} onClick={()=>announceAxonDetail({id:"skill-"+group.id})}
                   className="liquid-glass-card group/card relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] p-6 sm:p-7"
                 >
                   {/* Top Hairline Accent Rule */}

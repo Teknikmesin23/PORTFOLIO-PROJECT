@@ -1,0 +1,23 @@
+/* The letter stays editable and remains in place after opening the external
+ * composer.  Only its decorative paper counterpart folds/flys away. */
+.contact-letter-paper {
+  background: color-mix(in srgb, var(--bg-page) 88%, white);
+  border: 1px solid var(--border-line);
+  box-shadow: 0 8px 18px -15px rgba(25, 18, 10, .4), 0 1px 2px rgba(25, 18, 10, .045);
+}
+[data-theme="dark"] .contact-letter-paper,
+.dark .contact-letter-paper {
+  background: color-mix(in srgb, var(--bg-page) 55%, var(--bg-muted));
+  box-shadow: 0 8px 16px -13px #000a;
+}
+.contact-letter-review .contact-letter-paper {
+  transform-origin: center top;
+  animation: contact-letter-unfold .46s cubic-bezier(.22, .75, .24, 1) both;
+}
+@keyframes contact-letter-unfold {
+  from { opacity: 0; transform: perspective(900px) rotateX(-13deg) translateY(-8px) scale(.99); }
+  to { opacity: 1; transform: perspective(900px) rotateX(0) translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-letter-review .contact-letter-paper { animation: none; }
+}

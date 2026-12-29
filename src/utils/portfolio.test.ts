@@ -1963,7 +1963,9 @@ test('PlaylistSection uses a single unified Spotify panel without demo audio, bo
   assert.ok(playlistSource.includes('object-contain'), 'Header logo must render with object-fit: contain');
   assert.ok(playlistSource.includes('encrypted-media'), 'Spotify Embed fallback iframe must include encrypted-media permission');
   assert.ok(!/ZAIN TRADE FX|MY FAV SONGS|Curated by Daffa Zain|DAFFA ZAIN|Starboy|Get Lucky|Black Hole/i.test(playlistSource), 'PlaylistSection must NOT hardcode playlist, owner, or demo track names');
-  assert.ok(!/buka di spotify|open in spotify/i.test(playlistSource), 'PlaylistSection must NOT render standalone Open in Spotify button copy');
+  assert.ok(playlistSource.includes('(audioError || !isSdkActive) && (selectedTrack ?? activeTrack)'), 'Selected-track Open in Spotify is available only when native playback is unavailable');
+  assert.ok(playlistSource.includes('spotify:track:[A-Za-z0-9]{22}') && playlistSource.includes('https://open.spotify.com/track/'), 'Fallback must validate and link the exact selected official Spotify track');
+  assert.equal((playlistSource.match(/href={`https:\/\/open\.spotify\.com\/track\//g)||[]).length,1,'Only one selected-track fallback link');
   assert.ok(!/VITE_SPOTIFY_CLIENT_SECRET/i.test(fnSource) && !/VITE_SPOTIFY_CLIENT_SECRET/i.test(playlistSource), 'Spotify client secret must stay strictly server-side without VITE_ prefix');
   assert.ok(appSource.indexOf('<PlaylistSection') > appSource.indexOf('<CommentsSection'), 'PlaylistSection must remain placed below CommentsSection');
 });

@@ -1,0 +1,38 @@
+{
+  "id": {
+    "engine": "supertonic",
+    "sid": 5,
+    "gender": "male",
+    "name": "AXON"
+  },
+  "en": {
+    "engine": "supertonic",
+    "sid": 5,
+    "gender": "male",
+    "name": "AXON"
+  },
+  "ja": {
+    "engine": "supertonic",
+    "sid": 5,
+    "gender": "male",
+    "name": "AXON"
+  },
+  "ko": {
+    "engine": "supertonic",
+    "sid": 5,
+    "gender": "male",
+    "name": "AXON"
+  },
+  "ru": {
+    "engine": "supertonic",
+    "sid": 5,
+    "gender": "male",
+    "name": "AXON"
+  },
+  "zh-CN": {
+    "engine": "kokoro",
+    "sid": 75,
+    "gender": "male",
+    "name": "AXON"
+  }
+}

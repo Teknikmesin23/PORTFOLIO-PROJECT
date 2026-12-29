@@ -218,6 +218,8 @@ export type PushpinTearFooterProps = {
   showCalendar?: boolean
   /** Optional decorative, clipped critters on the original cream paper only. */
   showCritters?: boolean
+  /** Private guide character, mounted after the paper tear settles. */
+  showGuide?: boolean
   /** IANA zone or "device" for the visitor’s live local clock. */
   timeZone?: string
   timeLabel?: string
@@ -650,6 +652,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
   mark = "KS / 2026",
   showCalendar = false,
   showCritters = false,
+  showGuide = false,
   timeZone = "Asia/Kolkata",
   timeLabel = "IST",
   columns = DEFAULT_COLUMNS,
@@ -1356,6 +1359,7 @@ const PushpinTearFooter = React.memo(function PushpinTearFooter({
         </span>
       </button>
 
+      {showGuide && crittersReady && <div id="axon-footer-home" data-testid="axon-footer-home" className="axon-footer-home" />}
       {/* ---- printed on the paper ---- */}
       <div className="tpf-z tpf-brand tpf-ink">
         <div className="tpf-brand-top tpf-p" style={H(0)}>

@@ -1,3 +1,4 @@
+import './book-audio-player.js';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
@@ -129,61 +130,121 @@ const DRAG_COMPLETE_THRESHOLD = 0.22;
 const FLICK_VELOCITY_THRESHOLD = 0.45;
 const TOC_PAGE_SIZE = 6;
 
-// Join successive paper tangents into a smooth rolling arc, keeping the
-// bound edge fixed. Only the opaque paper overlaps at the seams, not its text.
-function paperBendPanels(progress: number, count: number) {
+// Cylindrical fold from the free corner, adapted from the paper-curl
+// reference. Clip actual React artwork to each tangent instead of uploading
+// rasterised text to WebGL, so a font or image cannot leave a black texture.
+type CurlPoint = { x: number; y: number };
+type CurlBand = { polygon: string; matrix: string; theta: number; curved: boolean; shade: number; highlight: number };
+
+export function paperCurlBands(progress: number, width: number, height: number, fromLeft: boolean, count = 10): { bands: CurlBand[]; shadow: string } {
   const p = Math.max(0, Math.min(1, progress));
-  const bend = Math.sin(Math.PI * p);
-  let x = 0, z = 0;
-  return Array.from({ length: count }, (_, index) => {
-    const u = (index + 0.5) / count;
-    const theta = Math.PI * p + bend * (1.64 * (u - 0.5) + 0.13 * Math.sin(2 * Math.PI * u));
-    const panel = { x, z, degrees: theta * 180 / Math.PI, u, bend };
-    x += Math.cos(theta) / count;
-    z += Math.sin(theta) / count;
-    return panel;
-  });
+  const w = Math.max(1, width), h = Math.max(1, height);
+  const tilt = 0.23 * Math.sin(Math.PI * p);
+  const norm = Math.hypot(1, tilt);
+  const nx = (fromLeft ? 1 : -1) / norm, ny = tilt / norm;
+  const tx = -ny, ty = nx;
+  const corners: CurlPoint[] = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
+  const projected = (v: CurlPoint) => nx * v.x + ny * v.y;
+  const ds = corners.map(projected);
+  const lo = Math.min(...ds), hi = Math.max(...ds);
+  const fold = hi + (lo - hi) * p;
+  // Reference radius 0.09 stage heights, tapering to a flat landing.
+  const radius = Math.min(w * .20, h * .09) * Math.max(.002, Math.sin(Math.PI * p) ** .62);
+  const tail = fold + Math.PI * radius;
+  const clipping = (vertices: CurlPoint[], threshold: number, keepAbove: boolean) => {
+    const clipped: CurlPoint[] = [];
+    for (let i = 0; i < vertices.length; i++) {
+      const a = vertices[i], b = vertices[(i + 1) % vertices.length];
+      const da = projected(a) - threshold, db = projected(b) - threshold;
+      const aIn = keepAbove ? da >= -1e-7 : da <= 1e-7;
+      const bIn = keepAbove ? db >= -1e-7 : db <= 1e-7;
+      if (aIn) clipped.push(a);
+      if (aIn !== bIn) {
+        const t = da / (da - db);
+        clipped.push({ x: a.x + (b.x-a.x)*t, y: a.y + (b.y-a.y)*t });
+      }
+    }
+    return clipped;
+  };
+  const bands: CurlBand[] = [];
+  const addBand = (min: number, max: number, kind: 'front' | 'roll' | 'back') => {
+    if (max <= min) return;
+    const d = (min + max) / 2;
+    // Subpixel overlap avoids hairline cracks between tangent faces.
+    const overlap = kind === 'roll' ? 0.36 : 0.16;
+    const poly = clipping(clipping(corners, min-overlap, true), max+overlap, false);
+    if (poly.length < 3) return;
+    const polygon = 'polygon(' + poly.map(v => (v.x/w*100).toFixed(4)+'% '+(v.y/h*100).toFixed(4)+'%').join(',') + ')';
+    const theta = kind === 'front' ? 0 : kind === 'back' ? Math.PI : Math.max(0, Math.min(Math.PI, (d-fold)/radius));
+    const cosine = Math.cos(theta), sine = Math.sin(theta);
+    const mapped = kind === 'front' ? d : kind === 'back' ? 2*fold + Math.PI*radius-d : fold+radius*sine;
+    const z = kind === 'front' ? 0 : kind === 'back' ? 2*radius : radius*(1-cosine);
+    const shift = mapped - cosine*d;
+    const xx = tx*tx+cosine*nx*nx, xy = tx*ty+cosine*nx*ny, yy = ty*ty+cosine*ny*ny;
+    const matrix = 'matrix3d(' + [
+      xx,xy,sine*nx,0,xy,yy,sine*ny,0,-sine*nx,-sine*ny,cosine,0,
+      shift*nx,shift*ny,z-sine*d,1,
+    ].map(v=>Math.abs(v)<1e-8?'0':v.toFixed(6)).join(',') + ')';
+    // Reference-inspired directional highlight on the lifted roll.
+    const light = Math.max(0, .33*sine + .944*Math.abs(cosine));
+    const curved = kind === 'roll';
+    const shade = curved ? Math.max(.01, .31*(1-light)) : kind === 'back' ? .035 : 0;
+    const highlight = curved ? Math.max(0, .14*Math.max(0, 1-Math.abs(theta-1.22)/.65)) : 0;
+    bands.push({ polygon,matrix,theta,curved,shade,highlight });
+  };
+  addBand(lo,Math.min(fold,hi),'front');
+  for (let i=0;i<count;i++) {
+    const a = Math.max(lo,fold+Math.PI*radius*i/count);
+    const b = Math.min(hi,fold+Math.PI*radius*(i+1)/count);
+    addBand(a,b,'roll');
+  }
+  addBand(Math.max(lo,tail),hi,'back');
+  const angle = Math.atan2(nx,-ny)*180/Math.PI;
+  const start = Math.max(0,fold-lo);
+  const strength = Math.min(.36,Math.sin(Math.PI*p)*.42);
+  const shadow = 'linear-gradient('+angle+'deg,transparent '+Math.max(0,start-radius*.14).toFixed(2)+'px,rgba(28,20,13,'+strength.toFixed(3)+') '+(start+radius*.17).toFixed(2)+'px,rgba(28,20,13,'+(strength*.40).toFixed(3)+') '+(start+radius*.9).toFixed(2)+'px,transparent '+(start+radius*2.2).toFixed(2)+'px)';
+  return { bands,shadow };
 }
 
-function CurlingPaper({ direction, progress, width, front, back, mobile = false }: {
-  direction: 'next' | 'prev'; progress: number; width: number;
+function CurlingPaper({ direction, progress, width, height, front, back, mobile = false }: {
+  direction: 'next' | 'prev'; progress: number; width: number; height: number;
   front: ReactNode; back?: ReactNode; mobile?: boolean;
 }) {
   const frontArtwork = useRef(front).current;
   const backArtwork = useRef(back).current;
   const startsAtLeft = mobile || direction === 'next';
-  const edge = startsAtLeft ? 'left' : 'right';
-  const count = mobile ? 8 : 12;
   const phase = mobile && direction === 'prev' ? 1 - progress : progress;
-  const panels = paperBendPanels(phase, count);
-  if (!mobile && (progress <= 0.012 || progress >= 0.988)) {
-    const landing = progress >= 0.988;
-    const onLeft = direction === 'next' ? landing : !landing;
-    return <div aria-hidden="true" data-testid={`book-flip-sheet-${direction}`} data-flip-progress={progress.toFixed(3)} className={`br-flip-flat pointer-events-none absolute inset-y-0 z-30 w-1/2 overflow-hidden ${onLeft ? 'left-0' : 'right-0'}`}>{landing ? backArtwork : frontArtwork}</div>;
+  const isLanding = phase >= .998;
+  const isRest = phase <= .002;
+  const count = 8;
+  const sheetSide = mobile ? 'inset-x-0' : (startsAtLeft ? 'right-0 w-1/2' : 'left-0 w-1/2');
+  // Endpoints use the original flat DOM, not a near-singular transform.
+  if (isLanding || isRest) {
+    if (mobile && isLanding) return null;
+    const onLeft = direction === 'next' ? isLanding : !isLanding;
+    return <div aria-hidden="true" data-testid={`book-flip-sheet-${direction}`} data-flip-progress={progress.toFixed(3)} className={`br-flip-flat pointer-events-none absolute inset-y-0 z-30 overflow-hidden ${mobile?'inset-x-0':(onLeft?'left-0 w-1/2':'right-0 w-1/2')}`}>{isLanding ? backArtwork : frontArtwork}</div>;
   }
-  const face = (index: number, artwork: ReactNode, reversed: boolean, shade: string) => {
-    const before = index === 0 ? 0 : 0.6;
-    const after = index === count - 1 ? 0 : 0.6;
-    return <div className={`br-leaf-face ${reversed && mobile ? 'br-leaf-back-blank' : ''}`} style={{ left: -before, right: -after, transform: reversed ? 'rotateY(180deg) translateZ(0.16px)' : 'translateZ(0.16px)' }}>
-      <div className="absolute inset-y-0 overflow-hidden" style={{left: before, right: after}}>
-        <div className="absolute inset-y-0" style={{ width: `${count * 100}%`, left: `${-index * 100}%` }}>{artwork}</div>
-      </div>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundColor: `rgba(65,39,21,${shade})` }} />
-    </div>;
-  };
+  const {bands, shadow} = paperCurlBands(phase,width,height,startsAtLeft,count);
   return (
-    <div aria-hidden="true" data-testid={`book-flip-sheet-${direction}`} data-flip-progress={progress.toFixed(3)}
-      className={`br-leaf pointer-events-none absolute inset-y-0 z-30 ${mobile ? 'inset-x-0' : (startsAtLeft ? 'right-0 w-1/2' : 'left-0 w-1/2')}`}>
-      {panels.map(({x,z,degrees,bend}, index) => {
-        const frontIndex = startsAtLeft ? index : count - 1 - index;
-        const backIndex = count - 1 - frontIndex;
-        const shade = (bend * (0.055 + 0.16 * Math.abs(Math.cos((degrees + 12) * Math.PI / 180)))).toFixed(3);
-        return <div key={index} data-paper-rib={index} className="absolute inset-y-0" style={{ [edge]: `${x * 100}%`, width: `${100/count}%`, transformStyle:'preserve-3d', transformOrigin:`${edge} center`, transform:`translateZ(${z * width}px) rotateY(${startsAtLeft ? -degrees : degrees}deg)` }}>
-          {face(frontIndex, frontArtwork, false, shade)}
-          {face(backIndex, backArtwork, true, shade)}
-        </div>;
-      })}
-    </div>
+    <>
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 z-[18] ${sheetSide}`} style={{ backgroundImage: shadow }} />
+      <div aria-hidden="true" data-testid={`book-flip-sheet-${direction}`} data-flip-progress={progress.toFixed(3)}
+        className={`br-leaf pointer-events-none absolute inset-y-0 z-30 ${sheetSide}`}>
+        {bands.map(({polygon,matrix,theta,curved,shade,highlight}, index)=>{
+          const reverse = theta > Math.PI*.5;
+          return <div key={index} data-paper-rib={index} className={`br-cylinder-band absolute inset-0 ${reverse&&mobile?'br-leaf-back-blank':''}`} style={{ clipPath:polygon,transformOrigin:'0 0',transform:matrix }}>
+            <div className="absolute inset-0" style={{transform:reverse?'scaleX(-1)':undefined}}>
+              {reverse?backArtwork:frontArtwork}
+            </div>
+            {curved&&<span aria-hidden="true" className="br-curl-grain pointer-events-none absolute inset-0" />}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{
+              backgroundColor:`rgba(49,34,23,${shade})`,
+              boxShadow:highlight>0?`inset 0 0 0 100vmax rgba(255,237,207,${highlight})`:undefined,
+            }} />
+          </div>;
+        })}
+      </div>
+    </>
   );
 }
 
@@ -238,7 +299,7 @@ interface BookPageModel {
   isChapterStart: boolean;
   isChapterEnd: boolean;
   headerGridLines?: number;
-  blocks: (BookParagraphBlock & { continued?: boolean; continues?: boolean })[];
+  blocks: (BookParagraphBlock & { continued?: boolean; continues?: boolean; audioBlockIndex?: number; audioOffset?: number })[];
   reflectionQuote?: string;
   sectionType?: BookChapter['sectionType'];
 }
@@ -303,18 +364,21 @@ function makeProseLineMeasure(proseWidth: number, fontSize: number, language: st
   const prepare = (text: string, indented: boolean, italic: boolean, bold = false) => {
     const arabic = isArabicVerse(text);
     const transliteration = /^(Latin:|Transliteration:)/.test(text);
-    paragraph.style.textIndent = indented && !arabic && !transliteration ? '1.25em' : '0';
+    const meaning = /^(Makna:|Meaning:)/.test(text);
+    const sacred = arabic || transliteration || meaning;
+    paragraph.style.padding = sacred ? '0 16px' : !indented && italic && bold ? '0 0 0 16px' : '0';
+    paragraph.style.textIndent = indented && !sacred ? '1.25em' : '0';
     paragraph.style.fontFamily = arabic ? ARABIC_VERSE_FONT : '"EB Garamond", Georgia, "CV Serif", serif';
     paragraph.style.fontSize = (arabic ? fontSize * 1.14 : fontSize) + 'px';
     paragraph.style.direction = arabic ? 'rtl' : 'ltr';
     paragraph.lang = arabic ? 'ar' : language;
     paragraph.style.letterSpacing = arabic ? 'normal' : '0.004em';
-    paragraph.style.textAlign = arabic ? 'center' : 'justify';
-    paragraph.style.textAlignLast = arabic ? 'center' : 'start';
+    paragraph.style.textAlign = arabic || transliteration ? 'center' : 'justify';
+    paragraph.style.textAlignLast = arabic || transliteration ? 'center' : 'start';
     paragraph.style.hyphens = arabic ? 'none' : 'auto';
     paragraph.style.fontStyle = italic ? 'italic' : 'normal';
     paragraph.style.fontWeight = bold ? '600' : '400';
-    paragraph.textContent = text;
+    prepareEmphasisMeasure(paragraph, text, language);
   };
   const measure: ProseLineMeasure = (text, indented = true, italic = false, bold = false) => {
     const cleaned = text.trim();
@@ -353,8 +417,10 @@ function estimateBlockLines(block: BookParagraphBlock & { continued?: boolean },
     );
   }
   const isVerse = isArabicVerse(block.text);
+  const sacred = isVerse || /^(Latin:|Transliteration:|Makna:|Meaning:)/.test(block.text);
+  const textProfile = sacred && !profile.measureProse ? { ...profile, charsPerLine: Math.max(18,profile.charsPerLine-6) } : profile;
   const isYearHeading = !!block.bold && /^\d{4}$/.test(block.text);
-  return estimateProseLines(block.text, profile, !block.continued && !isYearHeading && !isVerse, !!block.italic, !!block.bold) + profile.paragraphGapLines;
+  return estimateProseLines(block.text, textProfile, !block.continued && !isYearHeading && !sacred, !!block.italic, !!block.bold) + profile.paragraphGapLines;
 }
 
 function splitProseToFill(
@@ -480,11 +546,25 @@ function estimateChapterHeaderLines(ch: BookChapter, profile: PaginationProfile)
  * Paginates the book with explicit word-wrap line estimation so every single
  * page fits comfortably inside its matte folio with zero internal scrolling.
  */
+// Use the same adjacency rules as the rendered paragraph margins.
+function specialBlockGap(prior: BookParagraphBlock | undefined, block: BookParagraphBlock | undefined): number {
+  if (!prior || !block || prior.kind === 'signature-space' || block.kind === 'signature-space') return 0;
+  const priorInner = /^(Latin:|Transliteration:|Makna:|Meaning:)/.test(prior.text);
+  const nextInner = /^(Latin:|Transliteration:|Makna:|Meaning:)/.test(block.text);
+  const priorArabic = isArabicVerse(prior.text);
+  const nextArabic = isArabicVerse(block.text);
+  return prior.kind === 'question' || block.kind === 'question' ||
+    (nextArabic && !priorInner && !priorArabic) ||
+    (priorInner && !nextInner) ? 20 / BOOK_BASELINE_PX : 0;
+}
+
 export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, roomyFront = false, narrowMobile = false, viewportHeight = 800, viewportWidth = 1440, language = 'en', leafMetrics?: LeafMetrics): BookPageModel[] {
   // The enlarged reader's spread follows its nine-column desktop grid.
   // Reserve the printed margins, hardcover, running header and folio number.
   const gridWidth = Math.min(1500, viewportWidth) - 48;
-  const spreadWidth = Math.min(1100, (gridWidth - 11 * 28) * 9 / 12 + 8 * 28);
+  // Preserve the original reference spread proportion (917 × 636) on wide or short displays.
+  const balancedSpreadLimit = (Math.max(320, Math.min(700, viewportHeight - 100)) + 16) * 1.445;
+  const spreadWidth = Math.min(1100, balancedSpreadLimit, (gridWidth - 11 * 28) * 9 / 12 + 8 * 28);
   const proseWidth = (spreadWidth - 16) / 2 - 80;
   const shellHeight = Math.max(320, Math.min(700, viewportHeight - 100));
   // Use the additional safe line on roomy spreads, reserving extra margin on short screens.
@@ -568,10 +648,12 @@ export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, 
     // the same chapter are eligible for continuation.
     const emit = (page: BookPageModel) => pages.push(page.isChapterStart ? { ...page, headerGridLines: baseHeader } : page);
 
-    const flowBlocks: BookPageModel['blocks'] = ch.paragraphs.map(block => ({ ...block }));
+    const flowBlocks: BookPageModel['blocks'] = ch.paragraphs.map((block, audioBlockIndex) => ({ ...block, audioBlockIndex, audioOffset: 0 }));
     for (let i = 0; i < flowBlocks.length; i += 1) {
       const block = flowBlocks[i];
-      const blockLines = ch.slug === 'daftar-isi' && block.kind === 'text'
+      const prior = currentBlocks.at(-1);
+      const verseGapLines = specialBlockGap(prior, block);
+      const blockLines = verseGapLines + (ch.slug === 'daftar-isi' && block.kind === 'text'
         ? ('calculate' in tocMeasurement && tocMeasurement.calculate
           ? tocMeasurement.calculate(block.text)
           : (() => {
@@ -580,7 +662,7 @@ export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, 
               const title = split < 0 ? block.text : block.text.slice(split + 2);
               return (Math.max(1, estimateWrappedLines(title, charBudget)) * 15.625 + 4) / BOOK_BASELINE_PX;
             })())
-        : estimateBlockLines(block, profile);
+        : estimateBlockLines(block, profile));
 
       const nextBlock = flowBlocks[i + 1];
       const isSubheading = (block.kind === 'text' && block.bold) || block.kind === 'question';
@@ -590,14 +672,15 @@ export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, 
       const meaningBlock = flowBlocks[i + 2];
       const hasMeaning = verseGroup && meaningBlock?.kind === 'text' && /^(Makna:|Meaning:)/.test(meaningBlock.text);
       const keepNext = !!nextBlock && (isSubheading || beforeSignature || verseGroup);
-      const transliterationLines = keepNext && nextBlock ? estimateBlockLines(nextBlock, profile) : 0;
+      const followingGapLines = specialBlockGap(block, nextBlock);
+      const transliterationLines = keepNext && nextBlock ? estimateBlockLines(nextBlock, profile) + followingGapLines : 0;
       const meaningLines = hasMeaning ? estimateBlockLines(meaningBlock, profile) : 0;
       const nextLines = blockLines + transliterationLines + meaningLines <= profile.maxLines
         ? transliterationLines + meaningLines : transliterationLines;
       const roomAfterHeading = profile.maxLines - currentLines - blockLines;
       const canOpenNextHere = isSubheading && nextBlock?.kind === 'text' && !nextBlock.bold &&
         roomAfterHeading < nextLines &&
-        splitProseToFill(nextBlock.text, profile, roomAfterHeading, 0, 2, !!nextBlock.italic, !nextBlock.continued, 2) !== null;
+        splitProseToFill(nextBlock.text, profile, roomAfterHeading - followingGapLines, 0, 2, !!nextBlock.italic, !nextBlock.continued, 2) !== null;
       const requiredLines = beforeSignature ? blockLines + nextLines
         : canOpenNextHere ? blockLines
         : blockLines + nextLines <= profile.maxLines ? blockLines + nextLines : blockLines;
@@ -606,7 +689,7 @@ export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, 
         ch.slug !== 'daftar-isi' && ch.sectionType !== 'copyright' &&
         currentLines + (beforeSignature ? requiredLines : blockLines) > profile.maxLines
       ) {
-        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : beforeSignature && ch.slug === 'kata-pengantar' ? 3 : 2, !!block.italic, !block.continued);
+        const parts = splitProseToFill(block.text, profile, profile.maxLines - currentLines - verseGapLines, beforeSignature ? nextLines : 0, beforeSignature && ch.slug === 'catatan-penulis' ? 5 : beforeSignature && ch.slug === 'kata-pengantar' ? 3 : 2, !!block.italic, !block.continued);
         if (parts) {
           const [head, tail, justifyTail] = parts;
           emit({
@@ -615,7 +698,7 @@ export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, 
             isChapterStart: isStart, isChapterEnd: false,
             blocks: [...currentBlocks, { ...block, text: head, continues: justifyTail }], sectionType: ch.sectionType,
           });
-          const continuingBlock = { ...block, text: tail, continued: true, continues: false };
+          const continuingBlock = { ...block, text: tail, continued: true, continues: false, audioOffset: (block.audioOffset ?? 0) + block.text.length - tail.length };
           flowBlocks[i] = continuingBlock;
           currentBlocks = [];
           currentLines = 0;
@@ -651,7 +734,7 @@ export function paginateBook(chapters: BookChapter[], isDesktopSpread: boolean, 
 
     const quoteLines = ch.reflectionQuote
       ? estimateWrappedLines(ch.reflectionQuote, Math.max(22, profile.charsPerLine - 4)) +
-        profile.quoteOverheadLines
+        Math.max(profile.quoteOverheadLines, 1.2 + (currentBlocks.length > 0 ? 20 / BOOK_BASELINE_PX : 0))
       : 0;
 
     if (
@@ -858,24 +941,56 @@ const KEY_PASSAGES: Record<string, [string, string]> = {
   ]
 };
 
-function renderKeyPassage(text: string, slug: string, language: BookLanguage): ReactNode {
-  const passage = KEY_PASSAGES[slug]?.[language === 'id' ? 0 : 1];
-  if (!passage) return text;
-  let index = text.indexOf(passage);
-  let length = passage.length;
+type PassageStyle = 'underline' | 'italic' | 'bold';
+const EXTRA_EMPHASIS: [string, PassageStyle, string, string][] = [["bab-3","italic","justru hal-hal biasa itulah yang paling ingin kurasakan kembali","it is precisely those ordinary things I wish most to experience again"],["bab-4","bold","memberikan diriku satu kesempatan lagi","give myself one more chance"],["bab-7","bold","memahami sesuatu dan benar-benar mampu melakukannya adalah dua hal yang berbeda","understanding something and actually being able to act on it are two different things"],["bab-9","italic","Perpisahan tidak menghapus kenyataan bahwa aku pernah begitu bahagia mengenalnya.","Our parting does not take away how happy I was to know her."],["bab-10","bold","hidup mandiri bukan berarti harus menanggung semuanya sendiri","being independent didn't mean carrying everything on my own"],["bab-11","bold","Menerima diri bukan berarti membenarkan kesalahan.","Accepting myself does not mean excusing my mistakes."],["bab-11","underline","Pergantian tahun bukan batas waktu untuk menyembuhkan perasaan.","The turn of the year is not a deadline for healing."],["bab-12","italic","rumah bukan hanya sebuah tempat dengan dinding dan atap","home is more than a place with walls and a roof"]];
+type PassageRange = { index: number; length: number; style: PassageStyle };
+function passageRange(text: string, passage: string, style: PassageStyle): PassageRange | null {
+  let index = text.indexOf(passage), length = passage.length;
   if (index < 0) {
-    // A page break may divide a highlighted passage; preserve readable emphasis
-    // on its substantial beginning or ending without altering the text.
     const words = passage.split(' ');
     for (let n = words.length - 1; n >= 3; n--) {
-      const prefix = words.slice(0, n).join(' ');
-      const suffix = words.slice(-n).join(' ');
-      if (text.endsWith(prefix)) { index = text.length - prefix.length; length = prefix.length; break; }
-      if (text.startsWith(suffix)) { index = 0; length = suffix.length; break; }
+      const prefix = words.slice(0,n).join(' '), suffix = words.slice(-n).join(' ');
+      if (text.endsWith(prefix)) { index = text.length-prefix.length; length=prefix.length; break; }
+      if (text.startsWith(suffix)) { index=0; length=suffix.length; break; }
     }
   }
-  if (index < 0) return text;
-  return <>{text.slice(0, index)}<mark className="br-key-passage">{text.slice(index, index + length)}</mark>{text.slice(index + length)}</>;
+  return index < 0 ? null : {index, length, style};
+}
+function emphasisRanges(text: string, language: string, slug?: string): PassageRange[] {
+  const ranges: PassageRange[] = [];
+  const key = slug ? KEY_PASSAGES[slug]?.[language === 'id' ? 0 : 1] : undefined;
+  if(key) { const r=passageRange(text,key,'underline'); if(r) ranges.push(r); }
+  for(const [chapter,style,id,en] of EXTRA_EMPHASIS) if(!slug || slug===chapter) {
+    const r=passageRange(text,language==='id'?id:en,style);
+    if(r && !ranges.some(x=>r.index < x.index+x.length && x.index < r.index+r.length)) ranges.push(r);
+  }
+  return ranges.sort((a,b)=>a.index-b.index);
+}
+function renderKeyPassage(text: string, slug: string, language: BookLanguage): ReactNode {
+  const ranges=emphasisRanges(text,language,slug);
+  if(!ranges.length) return text;
+  const children: ReactNode[]=[]; let cursor=0;
+  for(const r of ranges) {
+    children.push(text.slice(cursor,r.index));
+    const value=text.slice(r.index,r.index+r.length);
+    children.push(r.style==='underline' ? <mark key={r.index} className="br-key-passage">{value}</mark> : <span key={r.index} className={'br-extra-'+r.style}>{value}</span>);
+    cursor=r.index+r.length;
+  }
+  children.push(text.slice(cursor));return <>{children}</>;
+}
+// Measure the same inline metrics in the off-screen prose probe.
+function prepareEmphasisMeasure(paragraph: HTMLParagraphElement, text: string, language: string) {
+  const ranges=emphasisRanges(text,language);
+  if(!ranges.length) { paragraph.textContent=text; return; }
+  const nodes: Node[]=[]; let cursor=0;
+  for(const r of ranges) {
+    nodes.push(document.createTextNode(text.slice(cursor,r.index)));
+    const span=document.createElement('span');span.textContent=text.slice(r.index,r.index+r.length);
+    if(r.style==='italic') span.style.fontStyle='italic';
+    if(r.style==='bold') span.style.fontWeight='600';
+    nodes.push(span);cursor=r.index+r.length;
+  }
+  nodes.push(document.createTextNode(text.slice(cursor)));paragraph.replaceChildren(...nodes);
 }
 
 const BOOK_READER_CSS = `
@@ -909,9 +1024,12 @@ const BOOK_READER_CSS = `
   margin-block-end: 0;
 }
 .br-printed-contents > p:first-child { margin-block-end: 0; }
+/* Quiet inline emphasis; the prose itself is never rewritten. */
+.br-extra-italic { font-style: italic; }
+.br-extra-bold { font-weight: 600; }
 .br-key-passage { color: #75492e; background: transparent; text-decoration: underline; text-decoration-color: #ac7952; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-skip-ink: auto; }
 html.dark .br-key-passage { color: #e7c393; text-decoration-color: #c69c6b; }
-.br-prose-left p.br-reflective-question { text-align: left; text-indent: 0; font-style: italic; color: #75492e; border-inline-start: 2px solid #ac7952; padding-inline-start: 9px; }
+.br-prose-left p.br-reflective-question { text-align: left; text-indent: 0; font-style: italic; color: #75492e; border-inline-start: 2px solid #ac7952; padding-inline-start: 14px; }
 html.dark .br-prose-left p.br-reflective-question { color: #e7c393; border-inline-start-color: #c69c6b; }
 .br-printed-contents > p { text-align:left; text-indent:0; line-height:1.25; margin-block-end:0; }
 .br-printed-contents .br-toc-entry {
@@ -1068,6 +1186,44 @@ html.dark .br-chapter-ornament { color: #d7b889; }
   text-align-last: center;
   text-indent: 0;
 }
+/* Space around stand-alone reflections and complete sacred-text groups. */
+.br-prose-left > p + p.br-reflective-question,
+.br-prose-left > p.br-reflective-question + p,
+.br-prose-left > p:not(.br-arabic-verse,.br-verse-transliteration,.br-verse-meaning) + p.br-arabic-verse,
+.br-prose-left > p:is(.br-verse-transliteration,.br-verse-meaning) + p:not(.br-verse-transliteration,.br-verse-meaning),
+.br-prose-left > p + blockquote {
+  margin-block-start: 20px !important;
+}
+.br-prose-left > p:has(+ p.br-reflective-question),
+.br-prose-left > p.br-reflective-question:has(+ p),
+.br-prose-left > p:not(.br-arabic-verse,.br-verse-transliteration,.br-verse-meaning):has(+ p.br-arabic-verse),
+.br-prose-left > p:is(.br-verse-transliteration,.br-verse-meaning):has(+ p:not(.br-verse-transliteration,.br-verse-meaning)),
+.br-prose-left > p:has(+ blockquote),
+.br-prose-left > p.br-arabic-verse:has(+ p.br-verse-transliteration),
+.br-prose-left > p.br-verse-transliteration:has(+ p.br-verse-meaning) {
+  margin-block-end: 0 !important;
+}
+.br-prose-left > p.br-arabic-verse + p.br-verse-transliteration,
+.br-prose-left > p.br-verse-transliteration + p.br-verse-meaning {
+  margin-block-start: 0 !important;
+}
+/* One bronze rule and diamond across each verse group, with padded inner text. */
+.br-prose-left > p:is(.br-arabic-verse,.br-verse-transliteration,.br-verse-meaning) {
+  box-shadow: inset 1px 0 0 #ac8958;
+  padding-inline: 16px;
+  box-sizing: border-box;
+  text-indent: 0;
+}
+.br-prose-left > p.br-arabic-verse { position: relative; }
+.br-prose-left > p.br-arabic-verse::before {
+  content: ''; position: absolute; left: 0; top: 0;
+  width: 5px; height: 5px; background: #ac8958;
+  transform: rotate(45deg); pointer-events: none;
+}
+html.dark .br-prose-left > p:is(.br-arabic-verse,.br-verse-transliteration,.br-verse-meaning) {
+  box-shadow: inset 1px 0 0 #c69c6b;
+}
+html.dark .br-prose-left > p.br-arabic-verse::before { background: #c69c6b; }
 .br-prose-left p.br-year-heading {
   text-align: left;
   text-align-last: left;
@@ -1203,6 +1359,22 @@ html.dark .br-folio-number { color: #d1b68e; }
 
 .br-flip-flat { background-color: #fcf8f0; opacity: 1; isolation: isolate; contain: paint; }
 html.dark .br-flip-flat { background-color: #211c17; }
+/* Opaque cylinder tangents; microscopic paper tooth on the curl only. */
+.br-cylinder-band {
+  background-color: #fcf8f0;
+  background-image: linear-gradient(160deg,rgba(255,255,255,.32),rgba(197,162,110,.035));
+  opacity: 1;
+  backface-visibility: visible;
+}
+html.dark .br-cylinder-band { background-color:#211c17; background-image:linear-gradient(160deg,rgba(255,237,201,.025),rgba(0,0,0,.08)); }
+.br-cylinder-band.br-leaf-back-blank { background-color:#f0e5d1; }
+html.dark .br-cylinder-band.br-leaf-back-blank { background-color:#17130f; }
+.br-curl-grain {
+  background-image: repeating-linear-gradient(91deg,rgba(76,50,21,.035) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 25% 35%,rgba(103,75,42,.055) 0 .6px,transparent .9px);
+  background-size:auto,5px 4px;
+}
+
 .br-leaf-face {
   opacity: 1;
   position: absolute;
@@ -1322,6 +1494,7 @@ function SignatureArtwork({
   altPrefix,
   compact = false,
   showSeal = false,
+  audioEntry,
 }: {
   dateLabel: string;
   authorName: string;
@@ -1330,10 +1503,11 @@ function SignatureArtwork({
   altPrefix: string;
   compact?: boolean;
   showSeal?: boolean;
+  audioEntry?: string;
 }) {
   return (
     <div
-      data-testid="book-signature-block"
+      data-testid="book-signature-block" data-book-audio-signature={audioEntry}
       className={
         compact
           ? 'br-subtle-rule relative mt-3 border-t pt-3 text-right'
@@ -1343,7 +1517,7 @@ function SignatureArtwork({
 
       <div className="br-signature-credit ml-auto w-fit max-w-full text-center" data-testid="book-signature-alignment">
       <p
-        className={`br-prose br-muted-ink italic ${
+        data-book-audio-signature-field="dateLabel" className={`br-prose br-muted-ink italic ${
           compact ? 'text-[11.5px]' : 'text-[14px] font-medium'
         }`}
       >
@@ -1376,21 +1550,21 @@ function SignatureArtwork({
       </div>
 
       <p
-        className={`mt-2 font-ea-display font-bold tracking-[-0.01em] ${
+        data-book-audio-signature-field="authorName" className={`mt-2 font-ea-display font-bold tracking-[-0.01em] ${
           compact ? 'text-[12.5px]' : 'text-[16px]'
         }`}
       >
         {authorName}
       </p>
       <p
-        className={`br-prose br-muted-ink mt-0.5 italic ${
+        data-book-audio-signature-field="closingLine" className={`br-prose br-muted-ink mt-0.5 italic ${
           compact ? 'text-[11px]' : 'text-[13.5px]'
         }`}
       >
         {closingLine}
       </p>
       <p
-        className={`br-muted-ink font-ea-mono mt-1.5 tracking-[0.03em] ${
+        data-book-audio-signature-field="statusNote" className={`br-muted-ink font-ea-mono mt-1.5 tracking-[0.03em] ${
           compact ? 'text-[8.5px]' : 'text-[10px]'
         }`}
       >
@@ -1474,8 +1648,8 @@ export default function BookReaderPage({
       setFocusReading(false);
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     } else {
-      setFocusReading(true);
-      await document.documentElement.requestFullscreen?.().catch(() => {});
+      if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) return;
+      try { await document.documentElement.requestFullscreen(); setFocusReading(Boolean(document.fullscreenElement)); } catch { setFocusReading(false); }
     }
   };
   useEffect(() => {
@@ -1761,6 +1935,37 @@ export default function BookReaderPage({
     },
     [isDesktopSpread, pages, totalPages]
   );
+
+  useEffect(() => {
+    const follow = (event: Event) => {
+      const detail = (event as CustomEvent<{entryId:string;offset:number}>).detail;
+      if (!detail || readMode !== 'book' || showIntro || typeof detail.entryId !== 'string') return;
+      const split = detail.entryId.lastIndexOf(':');
+      const slug = detail.entryId.slice(0, split), field = detail.entryId.slice(split + 1);
+      const match = /^p(\d+)/.exec(field);
+      const target = pages.findIndex(page => slug === '__title__' ? page.kind === 'title' :
+        page.kind === 'chapter' && page.chapterSlug === slug &&
+        (match ? page.blocks.some(b => b.audioBlockIndex === Number(match[1]) &&
+          (b.kind === 'signature-space' || detail.offset >= (b.audioOffset ?? 0) &&
+          detail.offset < (b.audioOffset ?? 0) + b.text.length)) :
+        field === 'reflection' ? Boolean(page.reflectionQuote) : page.isChapterStart));
+      if (target >= 0 && target !== pageCursor && !(isDesktopSpread && target === pageCursor + 1)) commitCursor(target);
+    };
+    window.addEventListener('book-audio:follow', follow);
+    return () => window.removeEventListener('book-audio:follow', follow);
+  }, [pages, commitCursor, pageCursor, isDesktopSpread, readMode, showIntro]);
+  useEffect(() => {
+    let cancelled = false;
+    const value = JSON.stringify(chapters.map(ch => [ch.slug, ch.label, ch.title, ch.subtitle || '', ch.reflectionQuote || '',
+      ch.paragraphs.map(b => b.kind === 'signature-space' ? [b.kind, b.dateLabel, b.authorName, b.closingLine, b.statusNote] :
+        [b.kind, b.text, Boolean('italic' in b && b.italic), Boolean('bold' in b && b.bold)])]));
+    window.crypto?.subtle?.digest('SHA-256', new TextEncoder().encode(value)).then(buf => {
+      if (cancelled) return;
+      const root = document.querySelector<HTMLElement>('[data-testid="book-reader-page"]');
+      if (root?.lang === language) root.dataset.bookAudioContentSha = Array.from(new Uint8Array(buf), b=>b.toString(16).padStart(2,'0')).join('');
+    }).catch(()=>{});
+    return () => { cancelled = true; };
+  }, [chapters, language]);
 
   const cancelSettleAnimation = useCallback(() => {
     if (settleRafRef.current !== null) {
@@ -2067,7 +2272,7 @@ export default function BookReaderPage({
         setShowIntro(false);
         setPageCursor(findPageIndexForChapter(found.slug, isDesktopSpread, location.offset));
         setScrollChapterSlug(found.slug);
-        if (readMode === 'scroll') window.requestAnimationFrame(() => document.getElementById(`chapter-${found.slug}`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
+        if (readMode === 'scroll') window.requestAnimationFrame(() => document.getElementById(`chapter-${found.slug}`)?.scrollIntoView({ block: 'start', behavior: 'instant' }));
       }
     };
     window.addEventListener('hashchange', syncHash);
@@ -2080,8 +2285,31 @@ export default function BookReaderPage({
       setShowIntro(false);
       setPageCursor(findPageIndexForChapter(initialChapter.slug, isDesktopSpread, initialLocation.offset));
       setScrollChapterSlug(initialChapter.slug);
-      if (readMode === 'scroll') window.requestAnimationFrame(() => document.getElementById(`chapter-${initialChapter.slug}`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
-      else window.scrollTo({ top: 0, behavior: 'auto' });
+      if (readMode === 'scroll') {
+        let cancelled = false;
+        let frame = 0;
+        const jump = () => {
+          if (cancelled) return;
+          document.getElementById(`chapter-${initialChapter.slug}`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+          setScrollChapterSlug(initialChapter.slug);
+        };
+        const cancel = () => { cancelled = true; };
+        const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+        for (const event of events) window.addEventListener(event, cancel, { passive: true });
+        frame = window.requestAnimationFrame(jump);
+        // Fonts can alter the location of a far-away chapter after first paint.
+        // Correct the initial deep link once settled, unless the reader moves.
+        const timer = window.setTimeout(jump, 800);
+        if (document.fonts) void document.fonts.ready.then(() => {
+          if (!cancelled) window.requestAnimationFrame(jump);
+        });
+        return () => {
+          cancelled = true;
+          window.cancelAnimationFrame(frame);
+          window.clearTimeout(timer);
+          for (const event of events) window.removeEventListener(event, cancel);
+        };
+      } else window.scrollTo({ top: 0, behavior: 'auto' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialChapter, initialLocation.offset]);
@@ -2119,8 +2347,13 @@ export default function BookReaderPage({
       setScrollProgress(docHeight > 0 ? Math.round(Math.min(100, Math.max(0, 100 * window.scrollY / docHeight))) : 100);
       const sections = document.querySelectorAll<HTMLElement>('[id^="chapter-"]');
       let current = sections[0];
+      // Align the active chapter with scrollIntoView's actual sticky-nav
+      // padding and chapter scroll margin, allowing minor font-layout shifts.
+      const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const chapterMargin = current ? parseFloat(getComputedStyle(current).scrollMarginTop) || 0 : 0;
+      const activeTop = Math.max(120, scrollPadding + chapterMargin + 8);
       for (const section of sections) {
-        if (section.getBoundingClientRect().top <= 120) current = section;
+        if (section.getBoundingClientRect().top <= activeTop) current = section;
         else break;
       }
       if (current) setScrollChapterSlug(current.id.slice('chapter-'.length));
@@ -2215,32 +2448,32 @@ export default function BookReaderPage({
           className={`br-paper ${gutterClass} relative flex h-full flex-col justify-between overflow-hidden px-6 py-7 sm:px-9 sm:py-8`}
         >
           <div aria-hidden="true" data-testid="book-hardcover-frame" className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border" />
-          <div className="br-muted-ink text-center font-ea-mono text-[9px] tracking-[0.28em] uppercase">
+          <div data-book-audio-entry="__title__:edition" className="br-muted-ink text-center font-ea-mono text-[9px] tracking-[0.28em] uppercase">
             {CERITAKU_BOOK_META.storyPeriod} · {bookMeta.edition}
           </div>
 
           <div className="my-auto text-center">
             <div className="mx-auto mb-6 h-px w-10 bg-[var(--accent)]/80" />
-            <h2 className="br-display-serif text-[32px] leading-[1.06] font-semibold tracking-[-0.015em] sm:text-[38px]">
+            <h2 data-book-audio-entry="__title__:title" className="br-display-serif text-[32px] leading-[1.06] font-semibold tracking-[-0.015em] sm:text-[38px]">
               {CERITAKU_BOOK_META.title}
             </h2>
-            <p className="br-prose br-muted-ink mt-2 text-[15px] italic">
+            <p data-book-audio-entry="__title__:englishTitle" className="br-prose br-muted-ink mt-2 text-[15px] italic">
               {CERITAKU_BOOK_META.englishTitle}
             </p>
-            <p className="br-prose br-muted-ink mx-auto mt-4 max-w-[30ch] text-[14px] leading-[1.62]">
+            <p data-book-audio-entry="__title__:subtitle" className="br-prose br-muted-ink mx-auto mt-4 max-w-[30ch] text-[14px] leading-[1.62]">
               {bookMeta.subtitle}
             </p>
-            <p className="br-prose br-muted-ink mx-auto mt-1.5 max-w-[32ch] text-[11.5px] leading-snug italic">{bookTagline}</p>
+            <p data-book-audio-entry="__title__:tagline" className="br-prose br-muted-ink mx-auto mt-1.5 max-w-[32ch] text-[11.5px] leading-snug italic">{bookTagline}</p>
             <div className="br-subtle-rule mx-auto my-6 h-px w-14 border-t" />
-            <p className="font-ea-mono text-[10.5px] font-semibold tracking-[0.18em] uppercase">
+            <p data-book-audio-entry="__title__:author" className="font-ea-mono text-[10.5px] font-semibold tracking-[0.18em] uppercase">
               {CERITAKU_BOOK_META.author}
             </p>
-            <p className="br-muted-ink mt-1.5 font-ea-mono text-[9px] tracking-[0.18em] uppercase">
+            <p data-book-audio-entry="__title__:location" className="br-muted-ink mt-1.5 font-ea-mono text-[9px] tracking-[0.18em] uppercase">
               {CERITAKU_BOOK_META.location} · {CERITAKU_BOOK_META.publicationYear}
             </p>
           </div>
 
-          <div className="br-prose br-muted-ink mx-auto max-w-[36ch] text-center text-[13px] leading-[1.6] italic">
+          <div data-book-audio-entry="__title__:featuredQuote" data-book-audio-offset={-1} className="br-prose br-muted-ink mx-auto max-w-[36ch] text-center text-[13px] leading-[1.6] italic">
             “{bookMeta.featuredQuote}”
           </div>
         </div>
@@ -2263,7 +2496,7 @@ export default function BookReaderPage({
           className={`br-paper ${gutterClass} relative grid h-full place-items-center overflow-hidden px-8 py-10 sm:px-12`}
         >
           <div aria-hidden="true" data-testid="book-hardcover-frame" className="br-folio-frame pointer-events-none absolute inset-3.5 rounded-[2px] border" />
-          <div className="flex flex-col items-center gap-3.5" data-testid="book-back-cover-design">
+          <div className="flex flex-col items-center gap-3.5" data-testid="book-back-cover-design" data-book-audio-entry="sampul-belakang:p0">
             <span aria-hidden="true" className="flex items-center gap-2 text-current opacity-25">
               <span className="h-px w-6 bg-current" />
               <span className="h-1 w-1 rotate-45 bg-current" />
@@ -2306,10 +2539,10 @@ export default function BookReaderPage({
         >
           {page.isChapterStart && (
             <header data-testid="book-chapter-opener" className="br-chapter-grid-opener text-center" style={{ height: (page.headerGridLines ?? 5) * BOOK_BASELINE_PX }}>
-              <p className="br-chapter-kicker text-[9px]" aria-hidden={page.chapterSlug === 'daftar-isi'}>{page.chapterSlug === 'daftar-isi' ? '\u00a0' : sentenceHeading(localizedChapter.label)}</p>
+              <p data-book-audio-entry={page.chapterSlug + ":label"} className="br-chapter-kicker text-[9px]" aria-hidden={page.chapterSlug === 'daftar-isi'}>{page.chapterSlug === 'daftar-isi' ? '\u00a0' : sentenceHeading(localizedChapter.label)}</p>
               <div className="br-chapter-title-area">
-                <h2 className="br-chapter-title mx-auto max-w-[30ch] text-[24px]">{sentenceHeading(page.chapterTitle)}</h2>
-                {page.chapterSubtitle && <p className="br-prose br-interior-prose br-muted-ink mt-1 text-[13.5px] italic">{page.chapterSubtitle}</p>}
+                <h2 data-book-audio-entry={page.chapterSlug + ":title"} className="br-chapter-title mx-auto max-w-[30ch] text-[24px]">{sentenceHeading(page.chapterTitle)}</h2>
+                {page.chapterSubtitle && <p data-book-audio-entry={page.chapterSlug + ":subtitle"} className="br-prose br-interior-prose br-muted-ink mt-1 text-[13.5px] italic">{page.chapterSubtitle}</p>}
               </div>
               <ChapterOrnament className="mt-2" />
             </header>
@@ -2323,7 +2556,7 @@ export default function BookReaderPage({
               if (block.kind === 'question') {
                 return (
                   <p
-                    key={`${page.chapterSlug}-q-${idx}`}
+                    key={`${page.chapterSlug}-q-${idx}`} data-book-audio-entry={page.chapterSlug + ":p" + block.audioBlockIndex} data-book-audio-offset={block.audioOffset ?? 0}
                     className="br-reflective-question text-left text-[1em] font-medium italic"
                   >
                     {contentsText(block.text, page.chapterSlug)}
@@ -2340,7 +2573,7 @@ export default function BookReaderPage({
                     closingLine={block.closingLine}
                     statusNote={block.statusNote}
                     altPrefix={bookStrings.signatureAltPrefix}
-                    showSeal={page.chapterSlug === 'catatan-penulis'}
+                    showSeal={page.chapterSlug === 'catatan-penulis'} audioEntry={page.chapterSlug + ":p" + block.audioBlockIndex}
                     compact
                   />
                 );
@@ -2348,12 +2581,12 @@ export default function BookReaderPage({
 
               return (
                 <p
-                  key={`${page.chapterSlug}-p-${idx}`}
+                  key={`${page.chapterSlug}-p-${idx}`} data-book-audio-entry={page.chapterSlug + ":p" + block.audioBlockIndex} data-book-audio-offset={block.audioOffset ?? 0}
                   dir={isArabicVerse(block.text) ? 'rtl' : undefined}
                   lang={isArabicVerse(block.text) ? 'ar' : undefined}
                   className={`${block.continued ? '' : 'br-paragraph-start'} ${block.continues ? 'br-paragraph-continues' : ''} ${block.italic ? 'italic' : ''} ${
                     block.bold ? 'font-semibold' : ''
-                  } ${page.chapterSlug === 'refleksi-tahunan' && /^\d{4}$/.test(block.text) ? 'br-year-heading' : ''} ${isArabicVerse(block.text) ? 'br-arabic-verse' : /^(Latin:|Transliteration:)/.test(block.text) ? 'br-verse-transliteration' : ''}`}
+                  } ${page.chapterSlug === 'refleksi-tahunan' && /^\d{4}$/.test(block.text) ? 'br-year-heading' : ''} ${isArabicVerse(block.text) ? 'br-arabic-verse' : /^(Latin:|Transliteration:)/.test(block.text) ? 'br-verse-transliteration' : /^(Makna:|Meaning:)/.test(block.text) ? 'br-verse-meaning' : ''}`}
                 >
                   {contentsText(block.text, page.chapterSlug)}
                 </p>
@@ -2362,8 +2595,8 @@ export default function BookReaderPage({
 
             {page.reflectionQuote && (
               <blockquote
-                data-testid={`chapter-quote-${page.chapterSlug}`}
-                className="br-subtle-rule br-display-serif mt-4 border-t border-b py-3 text-left text-[15px] leading-[1.52] font-medium italic"
+                data-testid={`chapter-quote-${page.chapterSlug}`} data-book-audio-entry={page.chapterSlug + ":reflection"} data-book-audio-offset={-1}
+                className="br-subtle-rule br-display-serif mt-0 border-t border-b py-3 text-left text-[15px] leading-[1.52] font-medium italic"
               >
                 “{page.reflectionQuote}”
               </blockquote>
@@ -2393,9 +2626,10 @@ export default function BookReaderPage({
     : pageCursor + 1;
 
   const activeFlipSequence = flipState?.seq;
-  const curlPageWidth = useMemo(() => {
-    const width = stageRef.current?.querySelector<HTMLElement>('.br-book-shell')?.clientWidth;
-    return width ? width / (isDesktopSpread ? 2 : 1) : 400;
+  const curlPageSize = useMemo(() => {
+    const shell = stageRef.current?.querySelector<HTMLElement>('.br-book-shell');
+    const width = shell?.clientWidth;
+    return { width: width ? width / (isDesktopSpread ? 2 : 1) : 400, height: shell?.clientHeight || 600 };
   }, [activeFlipSequence, isDesktopSpread]);
 
   const renderScrollChapter = (chapter: BookChapter) => {
@@ -2438,6 +2672,17 @@ export default function BookReaderPage({
                 <span>{isBookmarked ? bookStrings.saved : bookStrings.bookmark}</span>
               </button>
 
+              <button type="button"
+                data-book-audio-section={chapter.slug}
+                data-book-audio-title={chapter.title}
+                data-testid={`book-scroll-audio-${chapter.slug}`}
+                aria-pressed="false"
+                aria-label={`${language === 'id' ? 'Putar audio' : 'Play audio'}: ${chapter.title}`}
+                onClick={() => window.dispatchEvent(new CustomEvent('book-audio:chapter-play', {detail:{slug:chapter.slug}}))}
+                className="book-audio-section-button liquid-glass-pill-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[10.5px] font-semibold tracking-[0.06em] uppercase transition-colors text-[var(--text-muted)] hover:text-[var(--text-ink)]">
+                <span data-book-audio-section-icon aria-hidden="true" />
+                <span data-book-audio-section-label>{language === 'id' ? 'Putar audio' : 'Play audio'}</span>
+              </button>
               <button
                 type="button"
                 data-testid={`copy-link-${chapter.slug}`}
@@ -2458,10 +2703,10 @@ export default function BookReaderPage({
           </div>
 
           <div className="br-chapter-grid-opener text-center" style={{ height: 6 * BOOK_BASELINE_PX }}>
-            <p className="br-chapter-kicker text-[9px]" aria-hidden={chapter.slug === 'daftar-isi'}>{chapter.slug === 'daftar-isi' ? '\u00a0' : sentenceHeading(localized.label)}</p>
+            <p data-book-audio-entry={chapter.slug + ":label"} className="br-chapter-kicker text-[9px]" aria-hidden={chapter.slug === 'daftar-isi'}>{chapter.slug === 'daftar-isi' ? '\u00a0' : sentenceHeading(localized.label)}</p>
             <div className="br-chapter-title-area">
-              <h2 className="br-chapter-title mx-auto max-w-[30ch] text-center text-[24px] text-[var(--text-ink)]">{sentenceHeading(chapter.title)}</h2>
-              {chapter.subtitle && <p className="br-prose br-interior-prose mt-1 text-center text-[13.5px] italic text-[var(--text-muted)]">{chapter.subtitle}</p>}
+              <h2 data-book-audio-entry={chapter.slug + ":title"} className="br-chapter-title mx-auto max-w-[30ch] text-center text-[24px] text-[var(--text-ink)]">{sentenceHeading(chapter.title)}</h2>
+              {chapter.subtitle && <p data-book-audio-entry={chapter.slug + ":subtitle"} className="br-prose br-interior-prose mt-1 text-center text-[13.5px] italic text-[var(--text-muted)]">{chapter.subtitle}</p>}
             </div>
             <ChapterOrnament className="mt-2" />
           </div>
@@ -2475,7 +2720,7 @@ export default function BookReaderPage({
             if (block.kind === 'question') {
               return (
                 <p
-                  key={`${chapter.slug}-q-${idx}`}
+                  key={`${chapter.slug}-q-${idx}`} data-book-audio-entry={chapter.slug + ":p" + idx} data-book-audio-offset={0}
                   className="br-reflective-question text-left text-[1em] font-medium italic"
                 >
                   {contentsText(block.text, chapter.slug)}
@@ -2491,19 +2736,19 @@ export default function BookReaderPage({
                   closingLine={block.closingLine}
                   statusNote={block.statusNote}
                   altPrefix={bookStrings.signatureAltPrefix}
-                  showSeal={chapter.slug === 'catatan-penulis'}
+                  showSeal={chapter.slug === 'catatan-penulis'} audioEntry={chapter.slug + ":p" + idx}
                 />
               );
             }
 
             return (
               <p
-                key={`${chapter.slug}-p-${idx}`}
+                key={`${chapter.slug}-p-${idx}`} data-book-audio-entry={chapter.slug + ":p" + idx} data-book-audio-offset={0}
                 dir={isArabicVerse(block.text) ? 'rtl' : undefined}
                 lang={isArabicVerse(block.text) ? 'ar' : undefined}
                 className={`br-paragraph-start ${block.italic ? 'italic' : ''} ${
                   block.bold ? 'font-semibold' : ''
-                } ${chapter.slug === 'refleksi-tahunan' && /^\d{4}$/.test(block.text) ? 'br-year-heading' : ''} ${isArabicVerse(block.text) ? 'br-arabic-verse' : /^(Latin:|Transliteration:)/.test(block.text) ? 'br-verse-transliteration' : ''}`}
+                } ${chapter.slug === 'refleksi-tahunan' && /^\d{4}$/.test(block.text) ? 'br-year-heading' : ''} ${isArabicVerse(block.text) ? 'br-arabic-verse' : /^(Latin:|Transliteration:)/.test(block.text) ? 'br-verse-transliteration' : /^(Makna:|Meaning:)/.test(block.text) ? 'br-verse-meaning' : ''}`}
               >
                 {contentsText(block.text, chapter.slug)}
               </p>
@@ -2513,8 +2758,8 @@ export default function BookReaderPage({
 
         {chapter.reflectionQuote && (
           <blockquote
-            data-testid={`chapter-quote-${chapter.slug}`}
-            className="br-reading-text mt-10 border-t border-b border-[var(--border-line)] py-6 text-left text-[20px] leading-[1.58] font-medium italic text-[var(--text-ink)] sm:text-[22px]"
+            data-testid={`chapter-quote-${chapter.slug}`} data-book-audio-entry={chapter.slug + ":reflection"} data-book-audio-offset={-1}
+            className="br-reading-text mt-5 border-t border-b border-[var(--border-line)] py-6 text-left text-[20px] leading-[1.58] font-medium italic text-[var(--text-ink)] sm:text-[22px]"
           >
             “{chapter.reflectionQuote}”
           </blockquote>
@@ -2648,7 +2893,7 @@ export default function BookReaderPage({
   );
 
   const renderDesktopTocSidebar = () => (
-    <aside className="br-no-print hidden min-h-0 min-w-0 self-stretch lg:col-span-3 lg:block">
+    <aside data-testid="book-reader-sidebar" className="br-no-print hidden min-h-0 min-w-0 self-stretch lg:col-span-3 lg:block">
       <div className={`mx-auto flex w-full min-h-0 flex-col gap-4 px-1 ${readMode === 'book' ? 'h-full max-h-[calc(100dvh-100px)] py-5' : 'sticky top-20 max-h-[calc(100dvh-110px)]'}`}>
         <div className="flex items-center gap-2.5">
           <div className="w-9 shrink-0 overflow-hidden rounded-[3px] shadow-sm">
@@ -2659,7 +2904,8 @@ export default function BookReaderPage({
               {CERITAKU_BOOK_META.title}
             </p>
             <p className="mt-1 text-[11px] tabular-nums text-[var(--text-muted)]">
-              {bookStrings.toc}
+              <span data-book-sidebar-contents-label>{bookStrings.toc}</span>
+              <span data-book-sidebar-audio-label>Audiobook</span>
             </p>
           </div>
           <button
@@ -2698,6 +2944,7 @@ export default function BookReaderPage({
             })}
           </div>
         </nav>
+        <div data-testid="book-audio-desktop-mount" className="book-audio-desktop-mount" />
         {readMode === 'book' && isDesktopSpread && (
           <div className="flex items-center justify-between gap-2">
             <button type="button" data-testid="book-prev-chapter" aria-label={bookStrings.previous} title={bookStrings.previous}
@@ -2722,6 +2969,10 @@ export default function BookReaderPage({
   return (
     <div
       data-testid="book-reader-page"
+      data-book-audio-chapter={activeSlug}
+      data-book-audio-mode={readMode}
+      data-book-audio-flipping={flipState ? "true" : "false"}
+      data-book-audio-intro={showIntro ? "true" : "false"}
       lang={language}
       className={`bg-[var(--bg-page)] text-[var(--text-ink)] ${
         showIntro || readMode === 'book'
@@ -2744,16 +2995,15 @@ export default function BookReaderPage({
         </div>
 
         <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-2 px-3 sm:h-15 sm:px-6">
-          <button
-            type="button"
+          <a
             data-testid="book-back-to-archive"
-            onClick={onBackToArchive}
+            href="/#journal"
             className="liquid-glass-pill-btn inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[10.5px] font-semibold tracking-[0.06em] text-[var(--text-ink)] uppercase transition-colors hover:text-[var(--accent-text)] sm:px-3.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{bookStrings.backToArchive}</span>
             <span className="sm:hidden">{bookStrings.archiveShort}</span>
-          </button>
+          </a>
 
           <button
             type="button"
@@ -2823,16 +3073,28 @@ export default function BookReaderPage({
               )}
             </div>
 
+            <button type="button" data-testid="book-audio-toggle" aria-expanded="false"
+              aria-label={language === 'id' ? 'Pengaturan audiobook' : 'Audiobook settings'}
+              title={language === 'id' ? 'Dengarkan buku' : 'Listen to book'}
+              onClick={() => window.dispatchEvent(new CustomEvent('book-audio:toggle'))}
+              className="liquid-glass-pill-btn grid h-9 w-9 place-items-center rounded-full text-[var(--text-ink)] hover:text-[var(--accent-text)]">
+              <svg viewBox="0 0 24 24" width={17} height={17} fill="none" stroke="currentColor" strokeWidth={1.8}
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm18 0a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2z"/>
+              </svg>
+            </button>
+
             {!showIntro && (
               <>
-                {readMode === 'book' && <button
+                {<button
                   type="button"
                   data-testid="book-fullscreen-toggle"
                   onClick={() => void toggleFocusReading()}
                   aria-pressed={focusReading}
                   aria-label={language === 'id' ? (focusReading ? 'Keluar layar penuh' : 'Layar penuh') : (focusReading ? 'Exit fullscreen' : 'Fullscreen')}
                   title={language === 'id' ? (focusReading ? 'Keluar layar penuh' : 'Layar penuh') : (focusReading ? 'Exit fullscreen' : 'Fullscreen')}
-                  className="liquid-glass-pill-btn hidden h-9 w-9 place-items-center rounded-full text-[var(--text-ink)] hover:text-[var(--accent-text)] lg:grid"
+                  className="liquid-glass-pill-btn grid h-9 w-9 place-items-center rounded-full text-[var(--text-ink)] hover:text-[var(--accent-text)] disabled:opacity-40"
+                  disabled={!document.fullscreenEnabled}
                 >
                   {focusReading ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
                 </button>}
@@ -2904,6 +3166,7 @@ export default function BookReaderPage({
             </button>
           </div>
         </div>
+        <div data-testid="book-audio-inline-mount" className="book-audio-inline-mount" />
       </header>
 
       {/* Mobile Paginated Table of Contents Drawer (ZERO inner scrollbar) */}
@@ -3252,7 +3515,8 @@ export default function BookReaderPage({
                         key={flipState.seq}
                         direction={flipState.direction}
                         progress={flipState.progress}
-                        width={curlPageWidth}
+                        width={curlPageSize.width}
+                        height={curlPageSize.height}
                         front={flipState.direction === 'next'
                           ? renderPageContent(pages[flipState.fromCursor + 1], 'right')
                           : renderPageContent(pages[flipState.fromCursor], 'left')}
@@ -3281,7 +3545,8 @@ export default function BookReaderPage({
                         key={flipState.seq}
                         direction={flipState.direction}
                         progress={flipState.progress}
-                        width={curlPageWidth}
+                        width={curlPageSize.width}
+                        height={curlPageSize.height}
                         front={renderPageContent(
                           pages[flipState.direction === 'next' ? flipState.fromCursor : flipState.toCursor],
                           'single'
@@ -3306,14 +3571,14 @@ export default function BookReaderPage({
             <div className="space-y-16" data-testid="book-full-sequential-view">
               {chapters.map((ch) => renderScrollChapter(ch))}
               <div className="br-no-print flex justify-center pt-4">
-                <button
-                  type="button"
-                  onClick={onBackToArchive}
+                <a
+                  data-testid="book-back-to-archive-footer"
+                  href="/#journal"
                   className="liquid-glass-pill-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 text-[12px] font-semibold tracking-[0.08em] text-[var(--text-ink)] uppercase hover:text-[var(--accent-text)]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{bookStrings.backToArchive}</span>
-                </button>
+                </a>
               </div>
             </div>
           </main>

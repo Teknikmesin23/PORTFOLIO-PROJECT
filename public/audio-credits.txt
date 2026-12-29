@@ -1,0 +1,9 @@
+Audio credits / Kredit audio
+
+AXON and audiobook narration: generated offline using Libra-TTS, stock Sam voice (Apache 2.0), https://huggingface.co/Ekam/Libra-TTS . Narration is illustrative; automated pronunciation verification is not a guarantee of accuracy. For technical numeric facts, refer to the written source. Japanese and Russian academic numerical readings were individually checked against their written values.
+
+Qur’an recitation: Islam Sobhi, Hafs an Asim (murattal), MP3Quran.net. Source: https://apiquran.mp3quran.net/eng/islam ; copy/reuse terms: https://apiquran.mp3quran.net/eng/privacy/ . Re-encoded/excerpted as needed.
+
+Hadith supplication recitation: Muhammad Jumah for OpenDua, CC BY 4.0 https://opendua.hdfund.org/licence/audio/ ; source https://opendua.hdfund.org/credits/ . Re-encoded/excerpted as needed.
+
+Audiobook pronunciation review: 42 of 1775 segments await review, not confirmed errors. The written manuscript is authoritative.

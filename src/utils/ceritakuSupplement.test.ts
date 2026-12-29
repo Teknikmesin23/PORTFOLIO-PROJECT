@@ -138,25 +138,37 @@ test('four approved reflections are integrated in order with bilingual scripture
   assert.equal(chapters.find(c=>c.slug===slugs[3])?.order,chapters.find(c=>c.slug==='impian-belum-terwujud')!.order+1);
   const groups=chapters.flatMap(c=>c.paragraphs.flatMap((block,i)=>
    block.kind==='text'&&/^[\u0600-\u06ff\s]+$/u.test(block.text)?[{arabic:block,latin:c.paragraphs[i+1],meaning:c.paragraphs[i+2]}]:[]));
-  assert.equal(groups.length,5);
+  assert.equal(groups.length,12);
+  let explicitMeaningCount=0;
   for(const group of groups){
-   assert.ok(group.latin?.kind==='text'&&group.latin.italic&&group.latin.text.startsWith(lang==='id'?'Latin:':'Transliteration:'));
-   assert.ok(group.meaning?.kind==='text'&&group.meaning.text.startsWith(lang==='id'?'Makna:':'Meaning:'));
+   assert.ok(group.latin?.kind==='text'&&group.latin.text.startsWith(lang==='id'?'Latin:':'Transliteration:'));
+   if(group.meaning?.kind==='text'&&group.meaning.text.startsWith(lang==='id'?'Makna:':'Meaning:')){
+    assert.equal(group.latin.italic,true);
+    explicitMeaningCount++;
+   }
   }
+  assert.equal(explicitMeaningCount,5);
  }
 });
 test('Quran quotations stay with their transliteration and meaning at normal reading sizes', () => {
  for (const lang of ['id','en'] as const) for (const [width,height] of [[365,580],[440,610]] as const) {
-  const pages=paginateBook(getBookChapters(lang),true,false,false,900,1440,lang,{width,height,fontSize:15.4});
-  let count=0;
+  const chapters=getBookChapters(lang);
+  const explicitMeaning=new Set(chapters.flatMap(c=>c.paragraphs.flatMap((b,i)=>b.kind==='text'&&/^[\u0600-\u06ff\s]+$/u.test(b.text)&&c.paragraphs[i+2]?.kind==='text'&&/^(Makna:|Meaning:)/.test(c.paragraphs[i+2].text)?[b.text]:[])));
+  assert.equal(explicitMeaning.size,5);
+  const pages=paginateBook(chapters,true,false,false,900,1440,lang,{width,height,fontSize:15.4});
+  let count=0, meaningCount=0;
   for(const page of pages) page.blocks.forEach((block,i)=>{
    if(block.kind!=='text'||!(/^[\u0600-\u06ff\s]+$/u.test(block.text)))return;
    const latin=page.blocks[i+1],meaning=page.blocks[i+2];
    assert.ok(latin?.kind==='text'&&/^(Latin:|Transliteration:)/.test(latin.text),page.chapterSlug);
-   assert.ok(meaning?.kind==='text'&&/^(Makna:|Meaning:)/.test(meaning.text),page.chapterSlug);
+   if(explicitMeaning.has(block.text)){
+    assert.ok(meaning?.kind==='text'&&/^(Makna:|Meaning:)/.test(meaning.text),page.chapterSlug);
+    meaningCount++;
+   }
    count++;
   });
-  assert.equal(count,5);
+  assert.equal(count,12);
+  assert.equal(meaningCount,5);
  }
 });
 

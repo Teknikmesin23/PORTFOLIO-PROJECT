@@ -1,3 +1,4 @@
+import {useAxonDevice} from '@/src/utils/axonEvents';
 import { lazy, Suspense, useCallback, useMemo, useState, useEffect } from 'react';
 import AboutSection from '@/src/components/AboutSection';
 import BooksSection from '@/src/components/BooksSection';
@@ -33,6 +34,7 @@ import { CERITAKU_BOOK_ROUTE, isCeritakuBookPath } from '@/src/data/ceritakuBook
 import type { WorkItem } from '@/src/utils/portfolio';
 import { usePortfolioYear } from '@/src/utils/portfolioYear';
 
+const AxonGuide = lazy(() => import('@/src/components/ui/AxonGuide'));
 const PushpinTearFooter = lazy(() => import('@/src/components/ui/pushpin-tear-footer'));
 const OwnerCommentWorkspace = lazy(() => import('@/src/components/ui/OwnerCommentWorkspace'));
 const ModeratorPage = lazy(async () => { await import('@/src/components/ui/studio-profile-rings.css'); return import('@/src/components/ui/ModeratorPage'); });
@@ -89,6 +91,7 @@ const isNotFoundRoute = () => {
 
 export default function App() {
   const currentYear = usePortfolioYear();
+  const axonDevice = useAxonDevice();
   const { language, t } = useLocale();
   const managed=usePortfolioManagement();
   const profile={...AUTHOR_PROFILE,...Object.fromEntries(Object.entries(AUTHOR_PROFILE).filter(([,v])=>typeof v==='string').map(([k,v])=>[k,managed.field('biography','profile',k,v)]))} as typeof AUTHOR_PROFILE;
@@ -448,7 +451,7 @@ export default function App() {
 
   return (
     <SignalLostErrorBoundary phosphor={phosphorColor}>
-    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)]">
+    <div className={`min-h-screen bg-[var(--bg-page)] text-[var(--text-ink)] ${axonDevice ? "axon-orb-lane" : ""}`}>
       {offlineOverlay}
 
       {/* Sterling Gate GSAP Kinetic Fullscreen Navigation Drawer */}
@@ -667,6 +670,8 @@ export default function App() {
       />
       </Suspense>
       </DeferredSection>
+
+      {axonDevice && !capture && !isStudioFrame() && !menuOpen && !adminLoginOpen && <Suspense fallback={null}><AxonGuide language={language} fullName={profile.fullName}/></Suspense>}
 
       {statsOpen && (
         <Suspense fallback={null}>

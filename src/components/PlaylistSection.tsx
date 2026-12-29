@@ -2297,6 +2297,16 @@ export default function PlaylistSection({
 
                 {/* Clean Status Footer */}
                 <div className="flex items-center justify-between gap-3 border-t border-black/[0.07] px-5 py-3.5 text-[12px] text-[var(--text-muted)] dark:border-white/[0.09]">
+                  {(audioError || !isSdkActive) && (selectedTrack ?? activeTrack) &&
+                    /^spotify:track:[A-Za-z0-9]{22}$/.test((selectedTrack ?? activeTrack)!.uri) ? (
+                    <a data-testid="spotify-status-text"
+                      href={`https://open.spotify.com/track/${(selectedTrack ?? activeTrack)!.uri.slice(14)}`}
+                      target="_blank" rel="noopener noreferrer"
+                      title={audioError ? copy.audioErrorStatus : statusNoticeMessage ?? undefined}
+                      className="min-w-0 break-words font-semibold underline underline-offset-2 hover:text-[#15803d] dark:hover:text-[#1ed760]">
+                      {({en:'Open in Spotify',id:'Buka di Spotify','zh-CN':'在 Spotify 中打开',ja:'Spotify で開く',ko:'Spotify에서 열기',ru:'Открыть в Spotify'} as Record<string,string>)[language] ?? 'Open in Spotify'}
+                    </a>
+                  ) : (
                   <span data-testid="spotify-status-text" className="truncate">
                     {audioError
                       ? copy.audioErrorStatus
@@ -2310,6 +2320,7 @@ export default function PlaylistSection({
                               ? `${copy.pausedStatus} · ${activeTrack.title}`
                               : copy.readyStatus}
                   </span>
+                  )}
                   <span
                     data-testid="spotify-mode-badge"
                     className="font-ea-mono shrink-0 text-[10.5px] font-semibold tracking-[0.14em] uppercase"

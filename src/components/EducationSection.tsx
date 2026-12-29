@@ -1,3 +1,4 @@
+import {educationName} from '@/src/data/educationNames';
 import { useRef, useState } from "react";
 import { ArrowUpRight, Info, MapPin } from "lucide-react";
 import { motion, useScroll, useTransform } from "motion/react";
@@ -115,7 +116,7 @@ function EducationContent({ onSelectMilestone, milestones, chronologicalMileston
   const [activeId, setActiveId] = useState(() => milestones.find(m => m.id === "edu-umy")?.id ?? milestones[0].id);
   const field = (m: EducationMilestone, key: keyof EducationMilestone | "locationLabel", fallback: string) =>
     managed.field("education", m.id, key, fallback);
-  const schoolName = (m: EducationMilestone) => field(m, "institution", m.institution);
+  const schoolName = (m: EducationMilestone) => educationName(m.id,language,field(m, "institution", m.institution));
   const selectMilestone = (m: EducationMilestone) => onSelectMilestone({
     ...m,
     institution: schoolName(m),

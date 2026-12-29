@@ -439,7 +439,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       roles: ['Mechanical Eng. Undergraduate', 'Manufacturing & Energy', 'CAD & Research'],
       headline: ['Precision systems,', 'mechanical craft,', 'thoughtful design.'],
       description:
-        'Ananda Nur Daffa Zain, a Mechanical Engineering undergraduate at Universitas Muhammadiyah Yogyakarta focused on manufacturing, piping, energy, and engineering web tools.',
+        'Ananda Nur Daffa Zain, a Mechanical Engineering undergraduate at Muhammadiyah University of Yogyakarta focused on manufacturing, piping, energy, and engineering web tools.',
       letterEyebrow: 'Engineering & studio note',
       letterGreeting: 'Dear tomorrow,',
       letterStamp: 'Seal & send',
@@ -466,7 +466,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
     about: {
       eyebrow: '01 · Biography & Core Skills',
       heading: 'Mechanical rigor meets practical engineering.',
-      bio: 'I’m Ananda Nur Daffa Zain, a Mechanical Engineering undergraduate at Universitas Muhammadiyah Yogyakarta with interests in manufacturing, piping, and energy. During my studies, I undertook an industrial internship at PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, and completed a semester-long exchange at Chang Gung University in Taiwan. As a laboratory teaching assistant, I guided students through measurements and helped them connect their experimental results with engineering theory. I contributed to published manufacturing research on CNC machining and have developed websites to support learning.',
+      bio: 'I’m Ananda Nur Daffa Zain, a Mechanical Engineering undergraduate at Muhammadiyah University of Yogyakarta with interests in manufacturing, piping, and energy. During my studies, I undertook an industrial internship at PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, and completed a semester-long exchange at Chang Gung University in Taiwan. As a laboratory teaching assistant, I guided students through measurements and helped them connect their experimental results with engineering theory. I contributed to published manufacturing research on CNC machining and have developed websites to support learning.',
       publicationRefLabel: 'Jurnal Polimesin: CNC turning research article',
       ctaWorks: 'Publications & Projects',
       ctaViewCv: 'View CV',
@@ -538,7 +538,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'research',
           title: 'Laboratory & Research',
           subtitle: 'Turning empirical measurements into validated engineering models.',
-          body: 'Serving as a laboratory teaching assistant at Universitas Muhammadiyah Yogyakarta while publishing data-driven research on CNC machining and automotive emissions.',
+          body: 'Serving as a laboratory teaching assistant at Muhammadiyah University of Yogyakarta while publishing data-driven research on CNC machining and automotive emissions.',
           highlights: [
             'Guided undergraduate students in engineering measurements and test interpretation',
             'Predictive ANN modelling in Jurnal Polimesin (2026) & PCA/K-Means in Jurnal Rekayasa Mesin (2025)',
@@ -578,7 +578,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       primaryEntries: [
         {
           id: 'edu-umy',
-          institution: 'Universitas Muhammadiyah Yogyakarta',
+          institution: 'Muhammadiyah University of Yogyakarta',
           degree: 'Bachelor of Mechanical Engineering',
           period: '2023 - Present',
           description:
@@ -783,7 +783,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
             'Guided first-year Mechanical Engineering students through experiments, measurements, and report preparation in Engineering Mechanics Physics and Structure and Properties of Materials practicums.',
           coverLines: ['Mechanics', '&', 'Materials', 'Lab'],
           topics: ['Mechanics Lab', 'Material Testing', 'Student Mentoring'],
-          publisher: 'Laboratorium Teknik Mesin, Universitas Muhammadiyah Yogyakarta',
+          publisher: 'Laboratorium Teknik Mesin, Muhammadiyah University of Yogyakarta',
           chapter: 'Academic Experience',
           chapterTitle: 'Laboratory Mentoring and Reporting',
           excerpt:
@@ -1261,7 +1261,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
     about: {
       eyebrow: '01 · Biografi & Keahlian Inti',
       heading: 'Ketelitian teknik mesin berpadu praktik industri.',
-      bio: 'Saya Ananda Nur Daffa Zain, mahasiswa Teknik Mesin di Universitas Muhammadiyah Yogyakarta dengan minat pada manufaktur, perpipaan, dan energi. Selama kuliah, saya menjalani kerja praktik di PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, dan mengikuti program pertukaran mahasiswa selama satu semester di Chang Gung University, Taiwan. Sebagai asisten dosen praktikum, saya membimbing mahasiswa dalam melakukan pengukuran dan membantu mereka memahami kaitan antara hasil percobaan dan teori. Saya turut berkontribusi pada riset manufaktur tentang pemesinan CNC yang dipublikasikan dalam jurnal ilmiah, serta mengembangkan situs web untuk mendukung pembelajaran.',
+      bio: 'Saya Ananda Nur Daffa Zain, mahasiswa Teknik Mesin di Universitas Muhammadiyah Yogyakarta dengan minat pada manufaktur, perpipaan, dan energi. Selama kuliah, saya menjalani kerja praktik di PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, dan mengikuti program pertukaran mahasiswa selama satu semester di Universitas Chang Gung, Taiwan. Sebagai asisten dosen praktikum, saya membimbing mahasiswa dalam melakukan pengukuran dan membantu mereka memahami kaitan antara hasil percobaan dan teori. Saya turut berkontribusi pada riset manufaktur tentang pemesinan CNC yang dipublikasikan dalam jurnal ilmiah, serta mengembangkan situs web untuk mendukung pembelajaran.',
       publicationRefLabel: 'Jurnal Polimesin: Artikel riset pembubutan CNC',
       ctaWorks: 'Publikasi & Proyek',
       ctaViewCv: 'Lihat CV',
@@ -1344,7 +1344,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'recognition',
           title: 'Pertukaran Global & Web',
           subtitle: 'Studi teknik lintas negara dan pengembangan web pembelajaran.',
-          body: 'Menyelesaikan program pertukaran mahasiswa satu semester di Chang Gung University, Taiwan, serta membangun situs web untuk mendukung proses pembelajaran teknik.',
+          body: 'Menyelesaikan program pertukaran mahasiswa satu semester di Universitas Chang Gung, Taiwan, serta membangun situs web untuk mendukung proses pembelajaran teknik.',
           highlights: [
             'Perkuliahan CAE, analisis material & permukaan, pemrograman, dan komunikasi teknik',
             'Pengembangan situs web pembelajaran dan kolaborasi kode melalui GitHub',
@@ -1383,7 +1383,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         {
           id: 'edu-cgu',
-          institution: 'Chang Gung University, Taiwan',
+          institution: 'Universitas Chang Gung, Taiwan',
           degree: 'Program Pertukaran Mahasiswa',
           period: 'September 2025 - Februari 2026',
           description:
@@ -1693,17 +1693,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'gal-formosa-museum',
           title: 'Menelusuri Sejarah Formosa',
           metaType: 'location',
-          meta: 'Formosa Plastics Group Museum, Chang Gung University, Taiwan',
+          meta: 'Formosa Plastics Group Museum, Universitas Chang Gung, Taiwan',
           description:
-            'Di museum kampus Chang Gung University, saya melihat pameran tentang sejarah dan perkembangan Formosa Plastics Group. Foto ini memperlihatkan salah satu tampilan pameran: panorama fasilitas industri saat senja yang disusun dalam deretan panel dinding.'
+            'Di museum kampus Universitas Chang Gung, saya melihat pameran tentang sejarah dan perkembangan Formosa Plastics Group. Foto ini memperlihatkan salah satu tampilan pameran: panorama fasilitas industri saat senja yang disusun dalam deretan panel dinding.'
         },
         {
           id: 'gal-polymer-lab-cgu',
           title: 'Laboratorium Polimer CGU',
           metaType: 'location',
-          meta: 'Laboratorium Polimer, Chang Gung University, Taiwan',
+          meta: 'Laboratorium Polimer, Universitas Chang Gung, Taiwan',
           description:
-            'Foto suasana Laboratorium Polimer di Chang Gung University. Meja kerja, deretan botol, dan instrumen memperlihatkan lingkungan laboratorium yang saya kenal selama program pertukaran mahasiswa.'
+            'Foto suasana Laboratorium Polimer di Universitas Chang Gung. Meja kerja, deretan botol, dan instrumen memperlihatkan lingkungan laboratorium yang saya kenal selama program pertukaran mahasiswa.'
         },
         ...FAMILY_GALLERY_LOCALIZATIONS["id"]
       ]
@@ -2029,7 +2029,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       roles: ['机械工程本科生', '制造·管道与能源', 'CAD 与工程研究'],
       headline: ['精密机械系统，', '严谨工程工艺，', '深思技术设计。'],
       description:
-        'Ananda Nur Daffa Zain，Universitas Muhammadiyah Yogyakarta 机械工程本科在读，专注于制造工程、工业管道、能源系统与教学网站开发。',
+        'Ananda Nur Daffa Zain，日惹穆罕默迪亚大学 机械工程本科在读，专注于制造工程、工业管道、能源系统与教学网站开发。',
       letterEyebrow: '工程手记',
       letterGreeting: '致明日的自己：',
       letterStamp: '封缄寄出',
@@ -2056,7 +2056,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
     about: {
       eyebrow: '01 · 个人简介与核心技能',
       heading: '机械工程严谨性与工业实践的交汇。',
-      bio: '我是 Ananda Nur Daffa Zain，目前在 Universitas Muhammadiyah Yogyakarta 攻读机械工程本科，研究与兴趣方向集中在制造工程、工业管道与能源领域。在学期间，我曾在 PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan 完成工业实习，并在台湾 Chang Gung University 完成了为期一学期的交换学习。作为实验室助教，我指导学生进行工程测量，并帮助他们将实验结果与工程理论联系起来。我参与了关于 CNC 加工的制造业研究并已在学术期刊发表论文，同时开发了支持学习过程的教学网站。',
+      bio: '我是 Ananda Nur Daffa Zain，目前在 日惹穆罕默迪亚大学 攻读机械工程本科，研究与兴趣方向集中在制造工程、工业管道与能源领域。在学期间，我曾在 PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan 完成工业实习，并在台湾 长庚大学 完成了为期一学期的交换学习。作为实验室助教，我指导学生进行工程测量，并帮助他们将实验结果与工程理论联系起来。我参与了关于 CNC 加工的制造业研究并已在学术期刊发表论文，同时开发了支持学习过程的教学网站。',
       publicationRefLabel: 'Jurnal Polimesin：CNC 车削研究论文',
       ctaWorks: '出版物与项目',
       ctaViewCv: '查看简历',
@@ -2128,7 +2128,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'research',
           title: '实验教学与研究',
           subtitle: '将实测数据转化为可验证的预测模型。',
-          body: '在 Universitas Muhammadiyah Yogyakarta 担任实验室助教，同时在学术期刊发表 CNC 加工与汽车能效聚类分析研究论文。',
+          body: '在 日惹穆罕默迪亚大学 担任实验室助教，同时在学术期刊发表 CNC 加工与汽车能效聚类分析研究论文。',
           highlights: [
             '指导本科生完成工程测量与实验测试结果判读',
             '发表于 Jurnal Polimesin (2026) 的 ANN 预测研究及 Jurnal Rekayasa Mesin (2025) 论文',
@@ -2139,7 +2139,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'recognition',
           title: '国际交换与网站开发',
           subtitle: '跨文化工程学习与数字化教学支持。',
-          body: '在台湾 Chang Gung University 完成一学期交换生课程，并将工程沟通能力与网站开发相结合以辅助教学与学习。',
+          body: '在台湾 长庚大学 完成一学期交换生课程，并将工程沟通能力与网站开发相结合以辅助教学与学习。',
           highlights: [
             '修读计算机辅助工程 (CAE)、材料与表面分析、编程及工程沟通课程',
             '开发教学支持网站并通过 GitHub 进行版本协作',
@@ -2168,7 +2168,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       primaryEntries: [
         {
           id: 'edu-umy',
-          institution: 'Universitas Muhammadiyah Yogyakarta',
+          institution: '日惹穆罕默迪亚大学',
           degree: '机械工程学士学位（在读）',
           period: '2023年至今',
           description:
@@ -2178,7 +2178,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         {
           id: 'edu-cgu',
-          institution: 'Chang Gung University, Taiwan',
+          institution: '长庚大学, 台湾',
           degree: '学生交换项目',
           period: '2025年9月至2026年2月',
           description:
@@ -2366,7 +2366,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           subtitle: '指导机械工程新生开展工程力学物理及材料结构与性能实验课程的试验操作、仪器测量与实验报告撰写。',
           coverLines: ['工程力学', '与材料', '实验', '助教'],
           topics: ['力学实验', '材料测试', '学生指导'],
-          publisher: 'Laboratorium Teknik Mesin, Universitas Muhammadiyah Yogyakarta',
+          publisher: 'Laboratorium Teknik Mesin, 日惹穆罕默迪亚大学',
           chapter: '学术实践经历',
           chapterTitle: '实验指导与报告编制',
           excerpt: '指导机械工程新生开展工程力学物理及材料结构与性能实验课程的试验操作、仪器测量与实验报告撰写。',
@@ -2480,17 +2480,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'gal-formosa-museum',
           title: '探寻 Formosa 历史展览',
           metaType: 'location',
-          meta: 'Formosa Plastics Group Museum, Chang Gung University, Taiwan',
+          meta: 'Formosa Plastics Group Museum, 长庚大学, 台湾',
           description:
-            '在 Chang Gung University 校园博物馆中，我参观了展示 Formosa Plastics Group 历史与发展的展览。这张照片记录了展区一景：黄昏时分的工业设施全景画面按列排布在墙面展板上。'
+            '在 长庚大学 校园博物馆中，我参观了展示 Formosa Plastics Group 历史与发展的展览。这张照片记录了展区一景：黄昏时分的工业设施全景画面按列排布在墙面展板上。'
         },
         {
           id: 'gal-polymer-lab-cgu',
           title: 'CGU 高分子实验室',
           metaType: 'location',
-          meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
+          meta: 'Polymer Laboratory, 长庚大学, 台湾',
           description:
-            'Chang Gung University 高分子实验室内部实景。实验工作台、一排排试剂瓶与分析仪器展现了我交换学习期间熟悉的科研环境。'
+            '长庚大学 高分子实验室内部实景。实验工作台、一排排试剂瓶与分析仪器展现了我交换学习期间熟悉的科研环境。'
         },
         ...FAMILY_GALLERY_LOCALIZATIONS["zh-CN"]
       ]
@@ -2803,7 +2803,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       roles: ['機械工学専攻（学部生）', '製造・配管・エネルギー', 'CAD・工学研究'],
       headline: ['精密なシステム、', '確かな機械技術、', '思慮深い設計。'],
       description:
-        'Ananda Nur Daffa Zain。Universitas Muhammadiyah Yogyakarta 機械工学科在籍。製造工学、配管、エネルギー分野および学習支援Webシステムに取り組んでいます。',
+        'Ananda Nur Daffa Zain。ムハマディヤ・ジョグジャカルタ大学 機械工学科在籍。製造工学、配管、エネルギー分野および学習支援Webシステムに取り組んでいます。',
       letterEyebrow: 'エンジニアリング覚書',
       letterGreeting: '明日の自分へ、',
       letterStamp: '封緘・送信',
@@ -2830,7 +2830,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
     about: {
       eyebrow: '01 · プロフィール・専門スキル',
       heading: '機械工学の厳密さと実践的な現場力。',
-      bio: '私は Ananda Nur Daffa Zain で、Universitas Muhammadiyah Yogyakarta の機械工学科に在籍しており、製造、配管、エネルギー分野に関心を持っています。在学中には PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan で実務インターンシップを経験し、台湾の Chang Gung University で1学期間の交換留学を修了しました。研究室のティーチングアシスタントとして、学生の計測作業を指導し、実験結果と工学理論を結びつける支援を行いました。また、CNC加工に関する製造研究の学術論文発表に貢献するとともに、学習支援のためのウェブサイト開発も行っています。',
+      bio: '私は Ananda Nur Daffa Zain で、ムハマディヤ・ジョグジャカルタ大学 の機械工学科に在籍しており、製造、配管、エネルギー分野に関心を持っています。在学中には PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan で実務インターンシップを経験し、台湾の 長庚大学 で1学期間の交換留学を修了しました。研究室のティーチングアシスタントとして、学生の計測作業を指導し、実験結果と工学理論を結びつける支援を行いました。また、CNC加工に関する製造研究の学術論文発表に貢献するとともに、学習支援のためのウェブサイト開発も行っています。',
       publicationRefLabel: 'Jurnal Polimesin：CNC旋削加工に関する研究論文',
       ctaWorks: '論文・プロジェクトを見る',
       ctaViewCv: '履歴書を見る',
@@ -2902,7 +2902,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'research',
           title: '実験指導・学術研究',
           subtitle: '実験計測データを検証可能な予測モデルへ。',
-          body: 'Universitas Muhammadiyah Yogyakarta の実験アシスタントとして計測指導を担う傍ら、CNC加工および自動車燃費・排出ガス解析の学術論文に貢献しています。',
+          body: 'ムハマディヤ・ジョグジャカルタ大学 の実験アシスタントとして計測指導を担う傍ら、CNC加工および自動車燃費・排出ガス解析の学術論文に貢献しています。',
           highlights: [
             '学生の実験計測指導および試験結果・工学理論の関連付け支援',
             'Jurnal Polimesin（2026年）および Jurnal Rekayasa Mesin（2025年）への掲載実績',
@@ -2913,7 +2913,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'recognition',
           title: '海外交換留学・Web開発',
           subtitle: '国際的な工学教育と学習支援ウェブツールの融合。',
-          body: '台湾の Chang Gung University にて1学期間の交換留学を修了し、国際的な工学コミュニケーションとともに学習支援ウェブサイトを開発しています。',
+          body: '台湾の 長庚大学 にて1学期間の交換留学を修了し、国際的な工学コミュニケーションとともに学習支援ウェブサイトを開発しています。',
           highlights: [
             'CAE・材料および表面分析・プログラミング・技術コミュニケーションを履修',
             '学習支援用ウェブサイト構築と GitHub を用いた開発管理',
@@ -2942,7 +2942,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       primaryEntries: [
         {
           id: 'edu-umy',
-          institution: 'Universitas Muhammadiyah Yogyakarta',
+          institution: 'ムハマディヤ・ジョグジャカルタ大学',
           degree: '機械工学学士課程（在籍中）',
           period: '2023年〜現在',
           description:
@@ -2952,7 +2952,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         {
           id: 'edu-cgu',
-          institution: 'Chang Gung University, Taiwan',
+          institution: '長庚大学, 台湾',
           degree: '交換留学プログラム',
           period: '2025年9月〜2026年2月',
           description:
@@ -3143,7 +3143,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           subtitle: '工業力学物理および材料の構造と性質の実習において、機械工学科新入生の実験操作・計測・レポート作成を指導。',
           coverLines: ['力学・', '材料工学', '実験', 'TA'],
           topics: ['力学実験', '材料試験', '学生指導'],
-          publisher: 'Laboratorium Teknik Mesin, Universitas Muhammadiyah Yogyakarta',
+          publisher: 'Laboratorium Teknik Mesin, ムハマディヤ・ジョグジャカルタ大学',
           chapter: '学術・実験指導',
           chapterTitle: '実験指導とレポート作成支援',
           excerpt: '工業力学物理および材料の構造と性質の実習において、機械工学科新入生の実験操作・計測・レポート作成を指導。',
@@ -3257,17 +3257,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'gal-formosa-museum',
           title: 'Formosa の歴史を辿る',
           metaType: 'location',
-          meta: 'Formosa Plastics Group Museum, Chang Gung University, Taiwan',
+          meta: 'Formosa Plastics Group Museum, 長庚大学, 台湾',
           description:
-            'Chang Gung University 学内博物館で Formosa Plastics Group の歴史と発展に関する展示を見学しました。壁面パネルに並んだ夕暮れの産業施設パノラマ展示の一場面を収めています。'
+            '長庚大学 学内博物館で Formosa Plastics Group の歴史と発展に関する展示を見学しました。壁面パネルに並んだ夕暮れの産業施設パノラマ展示の一場面を収めています。'
         },
         {
           id: 'gal-polymer-lab-cgu',
           title: 'CGU 高分子実験室',
           metaType: 'location',
-          meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
+          meta: 'Polymer Laboratory, 長庚大学, 台湾',
           description:
-            'Chang Gung University 高分子実験室の様子。作業台や並ぶ試薬瓶、計測機器が、交換留学プログラム中に親しんだ研究環境を伝えています。'
+            '長庚大学 高分子実験室の様子。作業台や並ぶ試薬瓶、計測機器が、交換留学プログラム中に親しんだ研究環境を伝えています。'
         },
         ...FAMILY_GALLERY_LOCALIZATIONS["ja"]
       ]
@@ -3582,7 +3582,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       roles: ['기계공학 학부생', '제조 · 배관 · 에너지', 'CAD 및 연구'],
       headline: ['정밀한 시스템,', '기계공학적 역량,', '사려 깊은 설계.'],
       description:
-        'Ananda Nur Daffa Zain은 Universitas Muhammadiyah Yogyakarta 기계공학 학부생으로, 제조·배관·에너지 분야와 학습 지원 웹 개발에 주력하고 있습니다.',
+        'Ananda Nur Daffa Zain은 족자카르타 무함마디야 대학교 기계공학 학부생으로, 제조·배관·에너지 분야와 학습 지원 웹 개발에 주력하고 있습니다.',
       letterEyebrow: '엔지니어링 노트',
       letterGreeting: '내일에게,',
       letterStamp: '봉인 및 발송',
@@ -3609,7 +3609,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
     about: {
       eyebrow: '01 · 소개 및 핵심 역량',
       heading: '기계공학적 엄밀함과 현장 실무의 조화.',
-      bio: '저는 Universitas Muhammadiyah Yogyakarta에서 기계공학을 전공하고 있는 학부생 Ananda Nur Daffa Zain으로, 제조, 배관, 에너지 분야에 깊은 관심을 가지고 있습니다. 재학 중 PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan에서 산업 현장 인턴십을 수행했으며, 대만의 Chang Gung University에서 한 학기 동안 교환학생 과정을 수료했습니다. 실험실 조교로 활동하며 학생들의 계측 실습을 지도하고 실험 결과와 공학 이론을 연결해 이해할 수 있도록 도왔습니다. 또한 CNC 가공 관련 제조 연구에 참여해 학술 저널에 논문을 게재했으며, 학습을 지원하는 웹사이트도 개발하고 있습니다.',
+      bio: '저는 족자카르타 무함마디야 대학교에서 기계공학을 전공하고 있는 학부생 Ananda Nur Daffa Zain으로, 제조, 배관, 에너지 분야에 깊은 관심을 가지고 있습니다. 재학 중 PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan에서 산업 현장 인턴십을 수행했으며, 대만의 창궁대학교에서 한 학기 동안 교환학생 과정을 수료했습니다. 실험실 조교로 활동하며 학생들의 계측 실습을 지도하고 실험 결과와 공학 이론을 연결해 이해할 수 있도록 도왔습니다. 또한 CNC 가공 관련 제조 연구에 참여해 학술 저널에 논문을 게재했으며, 학습을 지원하는 웹사이트도 개발하고 있습니다.',
       publicationRefLabel: 'Jurnal Polimesin: CNC 선삭 연구 논문',
       ctaWorks: '논문 및 프로젝트 보기',
       ctaViewCv: '이력서 보기',
@@ -3681,7 +3681,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'research',
           title: '실험실 지도 및 연구',
           subtitle: '실험 계측 데이터를 신뢰할 수 있는 예측 모델로 전환.',
-          body: 'Universitas Muhammadiyah Yogyakarta 실험실 조교로서 측정을 지도하는 한편, CNC 가공과 차량 연비·배출가스 분석 학술 논문 연구에 참여했습니다.',
+          body: '족자카르타 무함마디야 대학교 실험실 조교로서 측정을 지도하는 한편, CNC 가공과 차량 연비·배출가스 분석 학술 논문 연구에 참여했습니다.',
           highlights: [
             '학부생 공학 계측 지도 및 실험 결과·이론 연계 해석 지원',
             'Jurnal Polimesin (2026) ANN 예측 연구 및 Jurnal Rekayasa Mesin (2025) 논문 참여',
@@ -3692,7 +3692,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'recognition',
           title: '국제 교환 및 웹 개발',
           subtitle: '글로벌 공학 학습과 교육용 웹 도구 구현.',
-          body: '대만 Chang Gung University에서 한 학기 교환학생 과정을 마쳤으며, 공학 학습을 지원하는 웹사이트 개발로 교육적 가치를 확장하고 있습니다.',
+          body: '대만 창궁대학교에서 한 학기 교환학생 과정을 마쳤으며, 공학 학습을 지원하는 웹사이트 개발로 교육적 가치를 확장하고 있습니다.',
           highlights: [
             'CAE, 재료·표면 분석, 프로그래밍 및 공학 커뮤니케이션 교과 이수',
             '학습 지원 웹사이트 개발 및 GitHub 기반 협업 경험',
@@ -3721,7 +3721,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       primaryEntries: [
         {
           id: 'edu-umy',
-          institution: 'Universitas Muhammadiyah Yogyakarta',
+          institution: '족자카르타 무함마디야 대학교',
           degree: '기계공학 학사 과정',
           period: '2023년 - 현재',
           description:
@@ -3731,7 +3731,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         {
           id: 'edu-cgu',
-          institution: 'Chang Gung University, Taiwan',
+          institution: '창궁대학교, 대만',
           degree: '교환학생 프로그램',
           period: '2025년 9월 - 2026년 2월',
           description:
@@ -3922,7 +3922,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           subtitle: '공학역학 물리 및 재료의 구조와 물성 실습에서 기계공학 신입생의 실험 수행, 계측 및 보고서 작성을 지도했습니다.',
           coverLines: ['역학 및', '재료공학', '실험', '조교'],
           topics: ['역학 실험', '재료 시험', '학생 지도'],
-          publisher: 'Laboratorium Teknik Mesin, Universitas Muhammadiyah Yogyakarta',
+          publisher: 'Laboratorium Teknik Mesin, 족자카르타 무함마디야 대학교',
           chapter: '학술 및 교육 경력',
           chapterTitle: '실험 지도 및 보고서 작성 지원',
           excerpt: '공학역학 물리 및 재료의 구조와 물성 실습에서 기계공학 신입생의 실험 수행, 계측 및 보고서 작성을 지도했습니다.',
@@ -4036,17 +4036,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'gal-formosa-museum',
           title: 'Formosa의 역사를 따라',
           metaType: 'location',
-          meta: 'Formosa Plastics Group Museum, Chang Gung University, Taiwan',
+          meta: 'Formosa Plastics Group Museum, 창궁대학교, 대만',
           description:
-            'Chang Gung University 교내 박물관에서 Formosa Plastics Group의 역사와 발전사를 다룬 전시를 관람했습니다. 벽면 패널에 나란히 배치된 해 질 녘 산업 단지 파노라마 전시 장면을 담고 있습니다.'
+            '창궁대학교 교내 박물관에서 Formosa Plastics Group의 역사와 발전사를 다룬 전시를 관람했습니다. 벽면 패널에 나란히 배치된 해 질 녘 산업 단지 파노라마 전시 장면을 담고 있습니다.'
         },
         {
           id: 'gal-polymer-lab-cgu',
           title: 'CGU 고분자 연구실',
           metaType: 'location',
-          meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
+          meta: 'Polymer Laboratory, 창궁대학교, 대만',
           description:
-            'Chang Gung University 고분자 연구실 전경. 실험대, 시약병, 분석 장비들이 교환학생 기간 동안 연구했던 실험 환경을 보여줍니다.'
+            '창궁대학교 고분자 연구실 전경. 실험대, 시약병, 분석 장비들이 교환학생 기간 동안 연구했던 실험 환경을 보여줍니다.'
         },
         ...FAMILY_GALLERY_LOCALIZATIONS["ko"]
       ]
@@ -4361,7 +4361,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       roles: ['Бакалавр машиностроения', 'Производство и энергетика', 'CAD и исследования'],
       headline: ['Точные системы,', 'инженерное ремесло,', 'продуманный дизайн.'],
       description:
-        'Ananda Nur Daffa Zain, студент бакалавриата по машиностроению в Universitas Muhammadiyah Yogyakarta со специализацией в производстве, трубопроводных системах, энергетике и разработке учебных веб-инструментов.',
+        'Ananda Nur Daffa Zain, студент бакалавриата по машиностроению в Университет Мухаммадия Джокьякарта со специализацией в производстве, трубопроводных системах, энергетике и разработке учебных веб-инструментов.',
       letterEyebrow: 'Инженерная заметка',
       letterGreeting: 'В завтрашний день,',
       letterStamp: 'Запечатать и отправить',
@@ -4388,7 +4388,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
     about: {
       eyebrow: '01 · Биография и ключевые навыки',
       heading: 'Инженерная точность в сочетании с производственной практикой.',
-      bio: 'Я Ananda Nur Daffa Zain, студент машиностроительного факультета Universitas Muhammadiyah Yogyakarta, интересующийся производством, трубопроводами и энергетикой. Во время учёбы я прошёл производственную стажировку на нефтеперерабатывающем комплексе PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, и завершил семестровую программу обмена в Chang Gung University на Тайване. В качестве лаборанта-ассистента я сопровождал студентов при проведении измерений и помогал им связывать экспериментальные данные с инженерной теорией. Я участвовал в научных исследованиях по ЧПУ-обработке, опубликованных в рецензируемом журнале, а также создаю веб-сайты для поддержки обучения.',
+      bio: 'Я Ananda Nur Daffa Zain, студент машиностроительного факультета Университет Мухаммадия Джокьякарта, интересующийся производством, трубопроводами и энергетикой. Во время учёбы я прошёл производственную стажировку на нефтеперерабатывающем комплексе PT Kilang Pertamina Internasional, Refinery Unit V Balikpapan, и завершил семестровую программу обмена в Университет Чан Гунг на Тайване. В качестве лаборанта-ассистента я сопровождал студентов при проведении измерений и помогал им связывать экспериментальные данные с инженерной теорией. Я участвовал в научных исследованиях по ЧПУ-обработке, опубликованных в рецензируемом журнале, а также создаю веб-сайты для поддержки обучения.',
       publicationRefLabel: 'Jurnal Polimesin: научная статья по токарной ЧПУ-обработке',
       ctaWorks: 'Публикации и проекты',
       ctaViewCv: 'Смотреть CV',
@@ -4471,7 +4471,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'recognition',
           title: 'Международный обмен и веб',
           subtitle: 'Межкультурное инженерное обучение и цифровые учебные инструменты.',
-          body: 'Успешно завершил семестр академического обмена в Chang Gung University (Тайвань), объединяя техническую коммуникацию с разработкой образовательных веб-сервисов.',
+          body: 'Успешно завершил семестр академического обмена в Университет Чан Гунг (Тайвань), объединяя техническую коммуникацию с разработкой образовательных веб-сервисов.',
           highlights: [
             'Курсы по CAE, анализу материалов и поверхностей, программированию и инженерной коммуникации',
             'Создание учебных веб-сайтов и командная работа через GitHub',
@@ -4500,7 +4500,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
       primaryEntries: [
         {
           id: 'edu-umy',
-          institution: 'Universitas Muhammadiyah Yogyakarta',
+          institution: 'Университет Мухаммадия Джокьякарта',
           degree: 'Бакалавр машиностроения',
           period: '2023 - настоящее время',
           description:
@@ -4510,7 +4510,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
         },
         {
           id: 'edu-cgu',
-          institution: 'Chang Gung University, Тайвань',
+          institution: 'Университет Чан Гунг, Тайвань',
           degree: 'Программа студенческого обмена',
           period: 'Сентябрь 2025 - Февраль 2026',
           description:
@@ -4589,7 +4589,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           period: 'Сентябрь 2025 - Февраль 2026',
           focus: 'CAE, анализ материалов и поверхностей, программирование и коммуникация',
           honors: 'Сентябрь 2025 - Февраль 2026',
-          summary: 'Семестровый обмен в Chang Gung University с курсами по CAE, материалам, программированию и инженерной коммуникации.',
+          summary: 'Семестровый обмен в Университет Чан Гунг с курсами по CAE, материалам, программированию и инженерной коммуникации.',
           locationLabel: 'Расположение вуза'
         }
       }
@@ -4705,7 +4705,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
             'Сопровождение студентов первого курса при проведении лабораторных опытов, измерений и подготовке отчётов по механике и структуре материалов.',
           coverLines: ['Механика', 'и', 'материалы', 'Лаб'],
           topics: ['Механика', 'Испытания стали', 'Наставничество'],
-          publisher: 'Laboratorium Teknik Mesin, Universitas Muhammadiyah Yogyakarta',
+          publisher: 'Laboratorium Teknik Mesin, Университет Мухаммадия Джокьякарта',
           chapter: 'Академический опыт',
           chapterTitle: 'Лабораторное руководство и отчётность',
           excerpt:
@@ -4820,17 +4820,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, PortfolioTranslations> = {
           id: 'gal-formosa-museum',
           title: 'Изучая историю Formosa',
           metaType: 'location',
-          meta: 'Formosa Plastics Group Museum, Chang Gung University, Taiwan',
+          meta: 'Formosa Plastics Group Museum, Университет Чан Гунг, Тайвань',
           description:
-            'В университетском музее Chang Gung University представлена экспозиция об истории и развитии Formosa Plastics Group. На снимке виден один из стендов: панорама промышленных объектов на закате, составленная из ряда настенных панелей.'
+            'В университетском музее Университет Чан Гунг представлена экспозиция об истории и развитии Formosa Plastics Group. На снимке виден один из стендов: панорама промышленных объектов на закате, составленная из ряда настенных панелей.'
         },
         {
           id: 'gal-polymer-lab-cgu',
           title: 'Лаборатория полимеров CGU',
           metaType: 'location',
-          meta: 'Polymer Laboratory, Chang Gung University, Taiwan',
+          meta: 'Polymer Laboratory, Университет Чан Гунг, Тайвань',
           description:
-            'Интерьер лаборатории полимеров в Chang Gung University. Рабочие столы, ряды склянок и приборы передают рабочую атмосферу во время семестрового обмена.'
+            'Интерьер лаборатории полимеров в Университет Чан Гунг. Рабочие столы, ряды склянок и приборы передают рабочую атмосферу во время семестрового обмена.'
         },
         ...FAMILY_GALLERY_LOCALIZATIONS["ru"]
       ]

@@ -1,3 +1,5 @@
+import {educationName} from '@/src/data/educationNames';
+import {useAxonDetail} from '@/src/utils/axonEvents';
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -125,6 +127,18 @@ export default function ReaderModal({
     };
   }, [modal]);
 
+  const axonDetail = (() => {
+    if (!modal) return null;
+    if (modal.type === 'berkshire') return {id:modal.letter.id}
+    if (modal.type === 'work') return {id:modal.work.id,title:modal.work.title,text:modal.work.excerpt}
+    if (modal.type === 'project') return {id:modal.project.id,title:modal.project.title,text:modal.project.description}
+    if (modal.type === 'credential') return {id:modal.certificate.id}
+    if (modal.type === 'education') return {id:modal.milestone.id}
+    if (modal.type === 'essay') return {id:modal.essay.id}
+    if (modal.type === 'gallery') { const g=modal.artworks[modal.index];return g?{id:g.id,title:g.title,text:g.description}:null }
+    return null
+  })();
+
   const currentBerkshireYear = modal?.type === 'berkshire' ? modal.letter.fiscalYear : null;
   const currentBerkshireIsPdf =
     modal?.type === 'berkshire' && modal.letter.documentFormat === 'pdf';
@@ -234,6 +248,7 @@ export default function ReaderModal({
     if (modal && inaccessible) onClose();
   }, [modal, inaccessible, onClose]);
 
+  useAxonDetail(inaccessible?null:axonDetail?.id??null,true,undefined,axonDetail?.title,axonDetail?.text);
   if (!modal || inaccessible) return null;
 
   const isGalleryModal = modal.type === 'gallery';
@@ -1117,8 +1132,9 @@ export default function ReaderModal({
                     id="reader-modal-title"
                     className="font-ea-display mt-2 text-2xl leading-[1.06] font-black tracking-[-0.025em] text-[var(--text-ink)] uppercase sm:text-[28px]"
                   >
-                    {management.field('education', milestone.id, 'institution', milestone.institution)}
+                    {educationName(milestone.id,language,management.field('education', milestone.id, 'institution', milestone.institution))}
                   </h2>
+
                   <p className="mt-1 text-[14.5px] font-semibold text-[var(--text-ink)]/82">
                     {degreeOrLevel}
                   </p>

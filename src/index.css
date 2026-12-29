@@ -1209,3 +1209,13 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, body *::-webkit-scrollbar {
 /* Footer is reserved at its exact final responsive size while the heavy interactive code loads. */
 .ea-footer-reserved{height:clamp(660px,88svh,820px);width:100%}
 @media(max-width:639px){.ea-footer-reserved{height:960px;min-height:0}}
+
+/* AXON experiment only: matching, symmetric side lanes, never applied to phones. */
+/* Footer-only experimental guide: no page-side gutters. */
+.axon-footer-home{position:absolute;z-index:5;left:29%;right:29%;bottom:8%;height:clamp(70px,11cqh,105px);pointer-events:none}
+.tpf:not(.s2) .axon-footer-home{visibility:hidden}
+
+
+/* AXON floats over the original centered page rail, without reserved gutters. */
+.axon-orb-lane{--axon-orb-size:clamp(72px,6.5vw,100px)}
+@media(max-width:1000px){.axon-orb-lane{--axon-orb-size:clamp(60px,7.9vw,76px)}}

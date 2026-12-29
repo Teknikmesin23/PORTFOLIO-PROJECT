@@ -1,3 +1,5 @@
+import './contact-paper-motion.css';
+import {announceAxonDetail} from '@/src/utils/axonEvents';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FileText, Mail, MessageCircle, Search, X, Globe, Copy, Check } from 'lucide-react';
 import { usePortfolioManagement } from '@/src/context/PortfolioManagementContext';
@@ -427,6 +429,7 @@ export default function ContactSection({
   const phoneCopyValue = stripPhoneSpaces(phone);
 
   const handleTrackPick = (trackId: string) => {
+    announceAxonDetail({id:"collab-"+trackId});
     setActiveTrackId(trackId);
     const topicByTrack: Record<string, number> = { cad: 1, sim: 1, web: 3, research: 2 };
     setTopicIndex(topicByTrack[trackId] ?? 0);
@@ -780,7 +783,7 @@ export default function ContactSection({
               </ol>
 
               {previewOpen ? (
-                <div className="flex h-full flex-col justify-between space-y-6" data-testid="contact-draft-preview">
+                <div className="contact-letter-review flex h-full flex-col justify-between space-y-6" data-testid="contact-draft-preview">
                   <div>
                     <p className="font-ea-mono pr-20 text-[11px] font-medium tracking-[0.22em] text-[var(--accent-text)] uppercase">
                       {t.contact.previewEyebrow}
@@ -820,7 +823,7 @@ export default function ContactSection({
                             <label htmlFor="draft-email-body" className="font-ea-mono text-[10.5px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">{t.contact.previewEmailBodyLabel}</label>
                             <button type="button" onClick={() => setEditingDraft(value => !value)} className="text-xs font-semibold text-[var(--accent-text)] hover:underline">{editingDraft ? draftLabels[1] : draftLabels[0]}</button>
                           </div>
-                          {editingDraft ? <textarea id="draft-email-body" rows={Math.min(19, Math.max(12, draftEmailBody.split("\n").length + 1))} value={draftEmailBody} onChange={e => {setDraftEmailBody(e.target.value);setDraftCopied(false);setCopyDraftStatus('');}} className="liquid-glass-well mt-1.5 w-full resize-y rounded-[12px] px-3.5 py-3 text-[14px] leading-[1.65] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"/> : <div id="draft-email-body" className="liquid-glass-well mt-1.5 rounded-[12px] px-4 py-4 text-[14px] leading-[1.65] text-[var(--text-ink)] break-words [&>p+p]:mt-4" dangerouslySetInnerHTML={{__html: formatContactEmailHtml(draftEmailBody)}}/>}
+                          {editingDraft ? <textarea id="draft-email-body" rows={Math.min(19, Math.max(12, draftEmailBody.split("\n").length + 1))} value={draftEmailBody} onChange={e => {setDraftEmailBody(e.target.value);setDraftCopied(false);setCopyDraftStatus('');}} className="contact-letter-paper mt-1.5 w-full resize-y rounded-[12px] px-3.5 py-3 text-[14px] leading-[1.65] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"/> : <div id="draft-email-body" className="contact-letter-paper mt-1.5 rounded-[12px] px-4 py-4 text-[14px] leading-[1.65] text-[var(--text-ink)] break-words [&>p+p]:mt-4" dangerouslySetInnerHTML={{__html: formatContactEmailHtml(draftEmailBody)}}/>}
                           {typeof ClipboardItem !== 'undefined' && <button type="button" onClick={copyFormattedDraft} className="liquid-glass-pill-btn mt-3 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-semibold text-[var(--text-ink)] transition-colors hover:text-[var(--accent-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">{draftCopied ? <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]"/> : <Copy aria-hidden="true" className="h-3.5 w-3.5"/>}{draftCopied ? copiedLabel : draftLabels[2]}</button>}
                           {copyDraftStatus && <p role="status" className="mt-2 text-xs text-[var(--text-muted)]">{copyDraftStatus}</p>}
                         </div>
@@ -829,7 +832,7 @@ export default function ContactSection({
                           <label htmlFor="draft-whatsapp-body" className="font-ea-mono text-[10.5px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase">{t.contact.previewWhatsappBodyLabel}</label>
                           <button type="button" onClick={() => setEditingDraft(value => !value)} className="text-xs font-semibold text-[var(--accent-text)] hover:underline">{editingDraft ? draftLabels[1] : draftLabels[0]}</button>
                         </div>
-                        {editingDraft ? <textarea id="draft-whatsapp-body" rows={Math.min(16, Math.max(10, draftWhatsappBody.split("\n").length + 1))} value={draftWhatsappBody} onChange={e => setDraftWhatsappBody(e.target.value)} className="liquid-glass-well mt-1.5 w-full resize-y rounded-[12px] px-3.5 py-3 text-[14px] leading-[1.65] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"/> : <div id="draft-whatsapp-body" className="liquid-glass-well mt-1.5 rounded-[12px] px-4 py-4 text-[14px] leading-[1.65] text-[var(--text-ink)] whitespace-pre-wrap break-words">{draftWhatsappBody.split(/(\*[^*\n]+\*|_[^_\n]+_)/g).map((part, index) => part.startsWith('*') && part.endsWith('*') ? <strong key={index}>{part.slice(1,-1)}</strong> : part.startsWith('_') && part.endsWith('_') ? <em key={index}>{part.slice(1,-1)}</em> : part)}</div>}
+                        {editingDraft ? <textarea id="draft-whatsapp-body" rows={Math.min(16, Math.max(10, draftWhatsappBody.split("\n").length + 1))} value={draftWhatsappBody} onChange={e => setDraftWhatsappBody(e.target.value)} className="contact-letter-paper mt-1.5 w-full resize-y rounded-[12px] px-3.5 py-3 text-[14px] leading-[1.65] text-[var(--text-ink)] focus:border-[var(--accent)] focus:outline-none"/> : <div id="draft-whatsapp-body" className="contact-letter-paper mt-1.5 rounded-[12px] px-4 py-4 text-[14px] leading-[1.65] text-[var(--text-ink)] whitespace-pre-wrap break-words">{draftWhatsappBody.split(/(\*[^*\n]+\*|_[^_\n]+_)/g).map((part, index) => part.startsWith('*') && part.endsWith('*') ? <strong key={index}>{part.slice(1,-1)}</strong> : part.startsWith('_') && part.endsWith('_') ? <em key={index}>{part.slice(1,-1)}</em> : part)}</div>}
                       </div>}
                       <p className="text-xs leading-relaxed text-[var(--text-muted)]">{steps[4]}</p>
                     </div>
@@ -845,7 +848,7 @@ export default function ContactSection({
                       {t.contact.editForm}
                     </button>
 
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="relative flex flex-wrap items-center gap-2.5">
                       {previewChannel === "email" && <a
                         href={recipientsValid ? buildContactEmailUrl(email, draftSubject, draftEmailBody, true, cc, bcc) : undefined}
                         aria-disabled={!recipientsValid}

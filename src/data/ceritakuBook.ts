@@ -351,6 +351,10 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Ada kehangatan tersendiri ketika mendengar seseorang bercerita tentang dunianya. Aku ingin mengenalnya bukan hanya dari apa yang kusukai tentang dirinya, melainkan dari cara ia berpikir, hal-hal yang membuatnya bahagia, dan apa yang ingin ia perjuangkan. Percakapan yang sederhana pun menjadi kesempatan untuk memahami kehidupan dari sudut pandang yang tidak selalu sama dengan milikku."
+      },
+      {
+        "kind": "text",
         "text": "Meskipun kini kami lebih dekat, aku masih membawa sebagian dari sikap yang kumiliki sejak dulu. Aku tetap ingin menjaganya dan menghormati batas-batas yang kupercaya, tanpa merasa perlu membuktikan sebuah perasaan melalui kedekatan fisik yang berlebihan. Ada kalanya aku terlihat terlalu berhati-hati, tetapi bagiku, menyayangi seseorang berarti juga mampu menahan diri dan menghargainya. Aku hanya belum menyadari bahwa menjaga sebuah hubungan kelak juga menuntut keberanian untuk berbicara, mendengarkan, serta memahami perasaan orang lain dengan lebih baik."
       },
       {
@@ -398,6 +402,10 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       {
         "kind": "text",
         "text": "Seandainya waktu dapat memberiku kesempatan untuk bertemu dengannya sekali lagi, mungkin bukan sebuah pencapaian besar yang pertama-tama ingin kuceritakan. Aku hanya ingin duduk di dekatnya dan berbicara tentang hari-hariku, sebagaimana seorang anak yang masih memiliki tempat untuk pulang. Kini, ketika ada sesuatu yang ingin kusampaikan, aku belajar menitipkannya kepada Allah melalui doa. Semoga setiap langkah baik yang kuusahakan menjadi bagian dari caraku menghormati cinta yang telah Ibu berikan."
+      },
+      {
+        "kind": "text",
+        "text": "Kini aku ingin lebih menghargai waktu bersama orang-orang yang masih ada. Aku ingin menyimpan ponsel ketika seseorang sedang bercerita, mengucapkan terima kasih tanpa menunggu hari istimewa, dan tidak terburu-buru mengakhiri kebersamaan yang terasa sederhana. Tidak setiap perpisahan memberi tanda sebelumnya bahwa itulah pertemuan yang terakhir."
       },
       {
         "kind": "text",
@@ -669,7 +677,7 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Rabu, 2 September 2026. Malam sudah mendekati pergantian hari ketika, sekitar pukul setengah dua belas, sebuah pesan darinya membawa kabar yang tidak pernah ingin kuterima. Kedekatan yang selama bertahun-tahun kami jalani akhirnya harus berakhir. Gadis yang kukenal sejak bangku sekolah dasar itu tidak lagi ingin melanjutkan perjalanan kami seperti sebelumnya. Malam itu, aku harus mulai menerima sebuah kenyataan yang selama ini tidak pernah benar-benar kubayangkan."
+        "text": "Tiga hari sebelum malam itu, aku sempat melihatnya sedang daring, tetapi pesan yang kukirim belum mendapat balasan. Saat itu aku merasa gelisah dan bertanya-tanya tentang apa yang sedang terjadi. Aku tidak tahu alasannya; aku hanya tahu bahwa menunggu tanpa jawaban terasa berat bagiku. Rabu, 2 September 2026. Malam sudah mendekati pergantian hari ketika, sekitar pukul setengah dua belas, sebuah pesan darinya membawa kabar yang tidak pernah ingin kuterima. Kedekatan yang selama bertahun-tahun kami jalani akhirnya harus berakhir. Gadis yang kukenal sejak bangku sekolah dasar itu tidak lagi ingin melanjutkan perjalanan kami seperti sebelumnya. Malam itu, aku harus mulai menerima sebuah kenyataan yang selama ini tidak pernah benar-benar kubayangkan."
       },
       {
         "kind": "text",
@@ -705,11 +713,11 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Hingga saat ini, ada bagian dari diriku yang masih merindukannya. Terkadang aku membayangkan bagaimana kabarnya, bagaimana ia menjalani perkuliahan, dan apakah semua hal yang sedang diperjuangkannya berjalan dengan baik. Aku masih berharap ia dapat menyelesaikan pendidikan dan meraih apa yang selama ini diinginkannya. Hanya saja, sekarang aku harus belajar menyampaikan harapan itu melalui doa, tanpa merasa berhak untuk selalu menjadi bagian dari kehidupannya."
+        "text": "Hingga saat ini, ada bagian dari diriku yang masih merindukannya. Terkadang aku membayangkan bagaimana kabarnya, bagaimana ia menjalani perkuliahan, dan apakah semua hal yang sedang diperjuangkannya berjalan dengan baik. Aku masih berharap ia dapat menyelesaikan pendidikan dan meraih apa yang selama ini diinginkannya. Hanya saja, sekarang aku harus belajar menyampaikan harapan itu melalui doa, tanpa merasa berhak untuk selalu menjadi bagian dari kehidupannya. Jika suatu hari kami kebetulan bertemu lagi, aku ingin bisa menyapanya dengan tenang dan berterima kasih atas kebersamaan yang pernah ada. Semoga ia selalu sehat dan bahagia, tanpa perlu menjadikan pertemuan itu sebagai jalan untuk kembali."
       },
       {
         "kind": "text",
-        "text": "Aku belum sepenuhnya tahu bagaimana akhir dari semua perasaan ini. Ada hari ketika kenangan itu terasa ringan, dan ada pula ketika aku masih bertanya-tanya tentang apa yang belum sempat terjadi di antara kami. Namun, aku tidak ingin menjadikan perpisahan sebagai alasan untuk membenci atau membuktikan sesuatu kepadanya. Aku ingin belajar menjadi lebih dewasa, menyelesaikan tanggung jawabku, dan memperbaiki kehidupanku karena memang itulah yang perlu kulakukan, terlepas dari siapa yang kelak masih berjalan bersamaku."
+        "text": "Aku belum sepenuhnya tahu bagaimana akhir dari semua perasaan ini. Ada hari ketika kenangan itu terasa ringan, dan ada pula ketika aku masih bertanya-tanya tentang apa yang belum sempat terjadi di antara kami. Namun, aku tidak ingin menjadikan perpisahan sebagai alasan untuk membenci atau membuktikan sesuatu kepadanya. Aku ingin belajar menjadi lebih dewasa, menyelesaikan tanggung jawabku, dan memperbaiki kehidupanku karena memang itulah yang perlu kulakukan, terlepas dari siapa yang kelak masih berjalan bersamaku. Bertahan lebih lama juga bukan bukti bahwa perasaanku lebih tulus daripada perasaan orang lain. Kedekatan yang sehat membutuhkan kesediaan dari kedua pihak; aku tidak ingin mengorbankan diriku atau memaksa orang lain untuk mempertahankannya."
       },
       {
         "kind": "text",
@@ -755,6 +763,10 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Pikiranku tidak hanya dipenuhi persoalan cinta. Ada malam ketika aku lebih sibuk memikirkan biaya hidup, pendidikan yang ingin segera kuselesaikan, dan masa depan keluarga daripada memikirkan hubungan yang telah berakhir. Seandainya Ibu masih ada, mungkin aku hanya ingin mengadu sebentar dan mengatakan bahwa aku sedang lelah. Perlahan, aku mulai terbiasa menghadapi hal-hal yang dahulu tidak kusukai, meskipun terbiasa bukan berarti semuanya telah terasa ringan."
+      },
+      {
+        "kind": "text",
         "text": "Pada masa-masa seperti itu, aku sering teringat kepada Ibu. Aku tidak membayangkan bahwa ia akan mampu menyelesaikan setiap persoalanku atau memberikan jawaban atas semua hal yang sedang kuhadapi. Aku hanya merindukan kehadirannya, seseorang yang dahulu menjadi bagian begitu penting dari kehidupanku. Ada hari ketika aku ingin menceritakan betapa jauh perjalanan yang telah kutempuh, termasuk hal-hal yang tidak berjalan baik. Kini, aku hanya dapat menyampaikan kerinduan itu melalui doa."
       },
       {
@@ -797,7 +809,15 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "What do I want? Apa yang sesungguhnya ingin kubangun melalui semua usaha ini? Aku tetap ingin memiliki kehidupan yang lebih baik, tetapi kini aku mulai memahami bahwa kehidupan yang baik tidak hanya diukur dari kecepatan mencapainya. Aku ingin memiliki penghasilan yang dapat kujaga, pendidikan yang menjadi bekal untuk masa depan, dan ketenangan ketika menjalani hari-hari. Aku ingin mampu bertanggung jawab atas pilihanku, tanpa harus terus-menerus membuktikan sesuatu kepada orang lain."
+        "text": "What do I want? Apa yang sesungguhnya ingin kubangun melalui semua usaha ini? Aku tetap ingin memiliki kehidupan yang lebih baik, tetapi kini aku mulai memahami bahwa kehidupan yang baik tidak hanya diukur dari kecepatan mencapainya. Aku ingin memiliki penghasilan yang dapat kujaga, pendidikan yang menjadi bekal untuk masa depan, dan ketenangan ketika menjalani hari-hari. Aku ingin mampu bertanggung jawab atas pilihanku, tanpa harus terus-menerus membuktikan sesuatu kepada orang lain. Dalam teori determinasi diri, Richard M. Ryan dan Edward L. Deci (2000) membedakan dorongan yang dijalani dengan kesadaran dan pilihan sendiri dari dorongan yang terasa mengendalikan. Bagiku, pemikiran itu menjadi pengingat bahwa perubahan yang ingin kujaga perlu berakar pada nilai yang kupahami, bukan hanya rasa takut mengecewakan orang lain."
+      },
+      {
+        "kind": "text",
+        "text": "Ada pula hal berharga yang tidak dapat kutemukan dalam angka di rekening. Salah satunya adalah kesempatan duduk bersama orang-orang yang memiliki ilmu lebih luas, tetapi tetap bersedia menjelaskan tanpa membuatku merasa kecil. Kelak, jika aku memiliki pengetahuan yang dapat kubagikan, aku ingin orang lain merasa nyaman untuk bertanya dan belajar kepadaku."
+      },
+      {
+        "kind": "text",
+        "text": "Aku juga tertarik pada kisah angka 3, 6, dan 9 yang sering dikaitkan dengan Nikola Tesla. Dalam autobiografinya, My Inventions (1919), Tesla menceritakan kebiasaannya melakukan aktivitas dalam kelipatan tiga. Namun, aku tidak menemukan dasar ilmiah untuk menganggap ketiga angka itu sebagai kunci rahasia alam semesta. Sebagai mahasiswa teknik mesin, aku justru ingin belajar membedakan pola yang menarik dari kesimpulan yang benar-benar dapat diuji. Angka dapat menjadi alat untuk menyusun target dan mengukur kemajuan, tetapi tidak untuk memastikan masa depan."
       },
       {
         "kind": "text",
@@ -813,7 +833,43 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Aku ingin memulai pagi dengan salat Subuh, menutup malam dengan salat Isya, dan menjaga tiga waktu lainnya meskipun hari sedang sibuk. Ketika menyadari banyaknya kekurangan dan kesalahan dalam diriku, aku tidak ingin menunggu sampai menjadi sempurna untuk kembali kepada Allah. Justru dalam keadaan seperti itulah aku membutuhkan ampunan, kasih sayang, dan petunjuk-Nya."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika harapan terasa jauh, aku ingin mengingat bahwa Allah dekat dengan hamba-Nya dan mendengar doa yang dipanjatkan kepada-Nya. Penggalan QS. Al-Baqarah [2]: 186 menguatkanku untuk tetap berdoa, sembari menerima bahwa waktu dan bentuk jawaban tidak selalu sesuai dengan keinginanku."
+      },
+      {
+        "kind": "text",
+        "text": "فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ"
+      },
+      {
+        "kind": "text",
+        "text": "Latin: Fa innī qarīb, ujību da‘watad-dā‘i iżā da‘ān."
+      },
+      {
+        "kind": "text",
+        "text": "Ketabahan juga tidak berarti aku harus pura-pura tidak bersedih. QS. Ali ‘Imran [3]: 139 mengingatkanku agar tidak kehilangan kekuatan dan tidak membiarkan kesedihan menguasai seluruh hidup. Aku masih boleh beristirahat, mencari pertolongan, dan kemudian melanjutkan langkahku dengan iman."
+      },
+      {
+        "kind": "text",
+        "text": "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنْتُمُ الْأَعْلَوْنَ إِنْ كُنْتُمْ مُؤْمِنِينَ"
+      },
+      {
+        "kind": "text",
+        "text": "Latin: Wa lā tahinū wa lā taḥzanū wa antumul-a‘launa in kuntum mu’minīn."
+      },
+      {
+        "kind": "text",
         "text": "Menerima diri bukan berarti membenarkan kesalahan. Penerimaan adalah keberanian melihat kekurangan tanpa terus membenci diri sendiri. Aku ingin membedakan penyesalan yang membuatku berhenti dari kesadaran yang mendorongku memperbaiki apa yang masih dapat kuperbaiki."
+      },
+      {
+        "kind": "text",
+        "text": "Ada penyesalan yang tidak cukup diselesaikan dengan kata maaf. Aku ingin belajar bertanggung jawab atas sikapku, terutama ketika suatu keputusan yang kuambil ternyata menyakiti perasaan orang lain. Perubahan yang kuusahakan tidak boleh menjadi alasan untuk menuntut mereka memaafkan atau kembali kepadaku. Aku dapat memperbaiki apa yang masih sanggup kuperbaiki, lalu menerima bahwa orang lain membutuhkan waktu dan berhak menentukan pilihannya sendiri."
+      },
+      {
+        "kind": "text",
+        "text": "Manusia dapat berubah, dan aku pun tidak luput dari perubahan itu. Aku ingin tetap memiliki hati yang baik, sambil belajar menjaga batas yang membuatku lebih tenang. Tidak semua hal yang kusayangi perlu kuceritakan kepada banyak orang, dan tidak semua penilaian orang lain harus kujawab. Apabila hatiku terluka, aku ingin meminta kepada Allah agar hatiku dipulihkan, bukan menggunakan doa atau nama-Nya untuk mengharapkan keburukan bagi siapa pun."
       },
       {
         "kind": "text",
@@ -821,7 +877,15 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Pada akhirnya, aku tidak ingin mengakhiri tahun ini dengan berpura-pura bahwa seluruh persoalan telah selesai. Aku masih berada dalam perjalanan yang sama, hanya saja mulai melihatnya dengan cara yang berbeda. Ada masa lalu yang tidak dapat kuulang, dan ada masa depan yang belum dapat kupastikan. Di antara keduanya, aku masih memiliki hari ini untuk memperbaiki sesuatu, sekecil apa pun. Aku ingin membawa pemahaman itu menuju tahun yang baru, bersama impian-impian yang kini ingin kuperjuangkan dengan lebih sabar dan terarah."
+        "text": "Aku tidak ingin lagi menjadikan pencapaian orang lain sebagai satu-satunya tolok ukur. Yang lebih berarti adalah apakah sikapku hari ini lebih baik daripada sikapku kemarin, apakah kewajibanku mulai terselesaikan, dan apakah aku sedang belajar dari kesalahan yang sama. Masa lalu adalah bagian dari catatanku, sedangkan hari ini masih menjadi kesempatan untuk menulis halaman berikutnya dengan lebih bijaksana."
+      },
+      {
+        "kind": "text",
+        "text": "Kalau ambisi merupakan mata kuliah, mungkin nilaiku sudah sangat tinggi. Sayangnya, disiplin, kesabaran, dan pengendalian diri juga punya ujian praktik, dan di sanalah aku beberapa kali harus belajar ulang. Lucu rasanya, aku belajar mengukur toleransi dalam teknik mesin, tetapi kadang masih terlalu longgar memberikan toleransi kepada keputusan-keputusanku sendiri. Sepanjang 2026, aku merasakan sakitnya kegagalan, lelahnya memulai kembali, dan beratnya menerima perpisahan pada saat kehidupanku belum tertata. Namun, aku tidak ingin menjadikan semua itu alasan untuk berhenti atau menyalahkan orang lain. Tahun itu mengajariku hal-hal yang tidak pernah ada dalam rencanaku."
+      },
+      {
+        "kind": "text",
+        "text": "Pada akhirnya, aku tidak ingin mengakhiri tahun ini dengan berpura-pura bahwa seluruh persoalan telah selesai. Aku masih berada dalam perjalanan yang sama, hanya saja mulai melihatnya dengan cara yang berbeda. Ada masa lalu yang tidak dapat kuulang, dan ada masa depan yang belum dapat kupastikan. Di antara keduanya, aku masih memiliki hari ini untuk memperbaiki sesuatu, sekecil apa pun. Aku ingin membawa pemahaman itu menuju tahun yang baru, bersama impian-impian yang kini ingin kuperjuangkan dengan lebih sabar dan terarah. Aku ingin perlahan melepaskan kemarahan dan harapan yang tidak lagi dapat kupaksakan, tanpa meninggalkan cita-cita yang masih ingin kuperjuangkan. Pergantian tahun bukan batas waktu untuk menyembuhkan perasaan. Bahkan ketika semangat meredup di tengah rutinitas biasa, aku dapat memberi diriku waktu untuk beristirahat dan mencari dukungan, lalu melanjutkan langkah saat siap."
       }
     ]
   },
@@ -843,7 +907,11 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
-        "text": "Kenangan tentang rumah juga menjadi bagian penting dalam hidupku; rumah itu dahulu terasa begitu utuh karena di dalamnya ada Ibu. Kehadirannya merupakan bagian dari keseharian yang dahulu tidak pernah terlalu kupikirkan, hingga suatu pagi aku harus menerima kenyataan bahwa ia tidak akan kembali. Sejak saat itu, aku mulai memahami bahwa rumah bukan hanya sebuah tempat dengan dinding dan atap. Rumah juga merupakan perasaan ketika seseorang dapat pulang, bercerita, dan merasa diterima bahkan ketika sedang tidak baik-baik saja. Perasaan itulah yang kelak ingin kubangun kembali dalam kehidupanku sendiri."
+        "text": "Mungkin pada tahun 2027, 2028, atau tahun-tahun sesudahnya, sebagian kenangan itu masih akan terbawa bersamaku. Aku tidak perlu berpura-pura bisa menghapus perasaan dalam semalam. Jika kelak ia menemukan kebahagiaan di jalan yang berbeda, aku ingin menghormati kehidupan yang dipilihnya. Bagaimanapun, aku juga masih berhak menemukan kebahagiaanku sendiri, tanpa harus melupakan setiap hal baik yang telah berlalu."
+      },
+      {
+        "kind": "text",
+        "text": "Kenangan tentang rumah juga menjadi bagian penting dalam hidupku; rumah itu dahulu terasa begitu utuh karena di dalamnya ada Ibu. Kehadirannya merupakan bagian dari keseharian yang dahulu tidak pernah terlalu kupikirkan, hingga suatu pagi aku harus menerima kenyataan bahwa ia tidak akan kembali. Sejak saat itu, aku mulai memahami bahwa rumah bukan hanya sebuah tempat dengan dinding dan atap. Rumah juga merupakan perasaan ketika seseorang dapat pulang, bercerita, dan merasa diterima bahkan ketika sedang tidak baik-baik saja. Perasaan itulah yang kelak ingin kubangun kembali dalam kehidupanku sendiri. Kalender tahun 2027 ternyata mempunyai susunan hari dan tanggal yang sama dengan tahun 2021: keduanya bukan tahun kabisat dan dimulai pada hari Jumat. Tahun 2021 adalah tahun terakhir sebelum Ibu berpulang pada 3 Januari 2022. Kesamaan itu hanyalah kebetulan dalam kalender, tetapi mengingatkanku bahwa hari yang tampak sama dapat membawa kehidupan yang sama sekali berbeda. Aku tidak dapat mengulang waktu, namun aku masih dapat menghargai setiap hari yang diberikan kepadaku."
       },
       {
         "kind": "text",
@@ -863,7 +931,15 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Kelak, aku berharap perasaan itu tumbuh dari kedua belah pihak. Aku ingin berada di sisi seseorang yang juga memilihku dengan kesungguhan hatinya, bukan karena merasa tidak enak untuk pergi. Jika ternyata perasaan kami tidak sejalan, aku ingin tetap mampu mendoakan kebaikannya tanpa menganggap kebersamaan sebagai satu-satunya jawaban yang kuharapkan dari Allah."
+      },
+      {
+        "kind": "text",
         "text": "Kesiapan itu bukan berarti aku membayangkan sebuah rumah tangga yang penuh kebahagiaan tanpa persoalan. Setiap orang memiliki kekurangan, dan aku pun masih memiliki banyak hal yang perlu kupelajari. Yang kuinginkan adalah sebuah rumah tempat kami dapat membicarakan kesulitan tanpa saling menjatuhkan, tempat perbedaan tidak selalu dianggap sebagai ancaman, dan tempat kami berdua memiliki ruang untuk terus bertumbuh. Aku ingin menjadi seseorang yang dapat diandalkan, bukan karena tidak pernah merasa lelah, melainkan karena bersedia menjalankan tanggung jawabnya."
+      },
+      {
+        "kind": "text",
+        "text": "Aku juga berharap kelak dapat membangun kemandirian finansial yang cukup agar pasanganku tidak harus bekerja semata-mata karena kebutuhan ekonomi. Jika ia memilih berfokus pada keluarga, aku ingin menghargai pilihan dan pekerjaannya di rumah. Jika ia ingin meniti karier atau merintis usaha, aku ingin mendukung impiannya, termasuk membantu permodalannya ketika mampu. Tanggung jawab nafkah bagiku adalah kesempatan untuk memberi rasa aman, bukan alasan untuk membatasi haknya menentukan masa depan."
       },
       {
         "kind": "text",
@@ -927,7 +1003,31 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Dalam mengakui kesalahanku, aku ingin mengingat doa Nabi Yunus AS dalam QS. Al-Anbiya [21]: 87. Dengan doa ini, aku mengakui keesaan dan kesucian-Mu serta kelemahan diriku sebagai seorang hamba."
+      },
+      {
+        "kind": "text",
+        "text": "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ"
+      },
+      {
+        "kind": "text",
+        "text": "Latin: Lā ilāha illā anta subḥānaka innī kuntu minaẓ-ẓālimīn."
+      },
+      {
+        "kind": "text",
         "text": "Ya Allah, ketika aku menghadapi kegagalan, berikanlah aku kemampuan untuk mengambil pelajaran dan bukan sekadar tenggelam dalam kesedihan. Ajari aku menerima masa lalu tanpa terus hidup dalam penyesalan, mengakui kesalahanku tanpa kehilangan keyakinan untuk memperbaikinya, dan bangkit meskipun jalan yang harus kutempuh terasa berat. Tenangkanlah hatiku ketika pikiranku dipenuhi kekhawatiran, lapangkanlah dadaku ketika keadaan tidak sesuai dengan harapanku, dan berikanlah kepadaku jalan keluar yang terbaik menurut kehendak-Mu."
+      },
+      {
+        "kind": "text",
+        "text": "Ketika tubuh dan hati terasa lelah, aku ingin meneladani kesabaran Nabi Ayyub AS. Doa beliau dalam QS. Al-Anbiya [21]: 83 mengajarkanku untuk mengadukan penderitaan kepada-Mu, dengan tetap mengingat bahwa kasih sayang-Mu melampaui segala kekhawatiranku."
+      },
+      {
+        "kind": "text",
+        "text": "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ"
+      },
+      {
+        "kind": "text",
+        "text": "Latin: Annī massaniyaḍ-ḍurru wa anta arḥamur-rāḥimīn."
       },
       {
         "kind": "text",
@@ -939,11 +1039,47 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       },
       {
         "kind": "text",
+        "text": "Anugerahkanlah aku kemampuan untuk mensyukuri nikmat yang Engkau berikan kepadaku dan kedua orang tuaku, sebagaimana doa syukur Nabi Sulaiman AS dalam QS. An-Naml [27]: 19. Semoga rasa syukur itu menuntunku untuk berbuat baik dan memperoleh rahmat-Mu."
+      },
+      {
+        "kind": "text",
+        "text": "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَدْخِلْنِي بِرَحْمَتِكَ فِي عِبَادِكَ الصَّالِحِينَ"
+      },
+      {
+        "kind": "text",
+        "text": "Latin: Rabbi auzi‘nī an asykura ni‘matakallatī an‘amta ‘alayya wa ‘alā wālidayya wa an a‘mala ṣāliḥan tarḍāhu wa adkhilnī biraḥmatika fī ‘ibādikaṣ-ṣāliḥīn."
+      },
+      {
+        "kind": "text",
         "text": "Ya Allah, limpahkanlah kebaikan kepada seseorang yang pernah kucintai. Mudahkanlah urusannya, berkahilah ilmu dan pendidikannya, serta kabulkanlah hajat-hajat baik yang ia perjuangkan. Tuntunlah ia menuju kehidupan yang Engkau ridai. Apabila memang bukan takdir kami untuk berjalan bersama, lapangkanlah hatiku untuk menerima ketetapan itu dengan ikhlas. Jauhkanlah kami dari kebencian dan segala keburukan, serta berikanlah masing-masing dari kami jalan hidup yang terbaik menurut-Mu."
       },
       {
         "kind": "text",
         "text": "Ya Allah, mudahkanlah aku menyelesaikan pendidikanku dengan baik dan tepat waktu. Berkahilah ilmu, pekerjaan, usaha, dan setiap langkah yang kuambil dalam memperjuangkan masa depan. Bukakanlah pintu rezeki yang halal, baik, luas, dan penuh keberkahan, agar aku mampu memenuhi kewajibanku, membantu keluargaku, melunasi tanggung jawabku, bersedekah, menunaikan zakat, dan kelak memenuhi panggilan-Mu ke Tanah Suci. Jangan jadikan rezeki sebagai sesuatu yang menjauhkanku dari-Mu, tetapi jadikanlah ia sarana agar aku semakin taat dan mampu memberikan manfaat bagi sesama."
+      },
+      {
+        "kind": "text",
+        "text": "Dalam menyelesaikan pendidikan dan menghadapi tugas yang harus kusampaikan kepada orang lain, aku ingin memanjatkan doa Nabi Musa AS dalam QS. Taha [20]: 25–28. Lapangkanlah dadaku, mudahkanlah urusanku, dan bantulah aku menyampaikan pikiranku agar dapat dipahami dengan baik."
+      },
+      {
+        "kind": "text",
+        "text": "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوا قَوْلِي"
+      },
+      {
+        "kind": "text",
+        "text": "Latin: Rabbisyraḥ lī ṣadrī, wa yassir lī amrī, waḥlul ‘uqdatam mil lisānī, yafqahū qaulī."
+      },
+      {
+        "kind": "text",
+        "text": "Aku ingin ilmu yang kupelajari dan rezeki yang kuperoleh benar-benar membawa manfaat, bukan sekadar kebanggaan bagi diriku. Sebagaimana doa Rasulullah SAW seusai salat Subuh, yang diriwayatkan dalam HR. Ibnu Majah No. 925, aku memohon ilmu yang bermanfaat, rezeki yang baik, dan amal yang diterima."
+      },
+      {
+        "kind": "text",
+        "text": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا"
+      },
+      {
+        "kind": "text",
+        "text": "Latin: Allāhumma innī as’aluka ‘ilman nāfi‘an, wa rizqan ṭayyiban, wa ‘amalan mutaqabbalan."
       },
       {
         "kind": "text",
@@ -956,6 +1092,10 @@ const ORIGINAL_CHAPTERS: BookChapter[] = [
       {
         "kind": "text",
         "text": "Ya Allah, pada akhirnya aku menyerahkan segala hajat, impian, dan perjalanan masa depanku kepada-Mu. Jika apa yang kuinginkan baik bagi agama, kehidupan, dan akhiratku, maka dekatkanlah, mudahkanlah, serta berkahilah jalannya. Namun, jika bukan itu yang terbaik bagiku, jauhkanlah dengan cara yang baik dan gantikanlah dengan sesuatu yang lebih baik. Jangan biarkan aku kehilangan harapan kepada-Mu ketika menghadapi kesulitan, dan jangan biarkan kebahagiaan membuatku lupa bersyukur. Karuniakanlah kepadaku kebaikan di dunia dan di akhirat, serta akhir kehidupan yang Engkau ridai."
+      },
+      {
+        "kind": "text",
+        "text": "Tahun 2027 tinggal beberapa hari lagi. Setelah berbagai ujian yang kurasakan sepanjang 2026, izinkanlah aku merasakan kebahagiaan yang lebih tenang. Aku tidak meminta tahun baru yang sempurna tanpa kesulitan. Aku memohon agar Engkau menjagaku dari pengulangan kesalahan yang telah kupahami, serta memberiku kekuatan untuk menjalani hari-hari yang akan datang dengan lebih sabar, tertib, dan penuh rasa syukur."
       },
       {
         "kind": "text",

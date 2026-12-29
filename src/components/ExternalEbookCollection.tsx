@@ -1,3 +1,4 @@
+import {useAxonDetail} from '@/src/utils/axonEvents';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, FileText, X, ArrowUpRight } from 'lucide-react';
 import type { SupportedLanguage } from '@/src/utils/portfolio';
@@ -118,6 +119,7 @@ function EbookDetails({book, language, onClose, onRead}: {book: Book; language: 
   const ref = useRef<HTMLDialogElement>(null);
   const copy = labels[language] || labels.en;
   const detail = detailLabels[language] || detailLabels.en;
+  useAxonDetail("book-"+book.key,true,ref,book.title,book.summary[language]||book.summary.en);
   const [edition, setEdition] = useState(() => book.editions.find(item => item.language === (language === 'id' ? 'id' : 'en')) || book.editions[0]);
   useEffect(() => {
     const dialog = ref.current;

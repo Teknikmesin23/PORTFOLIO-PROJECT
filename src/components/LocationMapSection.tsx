@@ -1,3 +1,4 @@
+import {announceAxonDetail} from '@/src/utils/axonEvents';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type * as MapLibreGL from 'maplibre-gl';
 import {
@@ -762,6 +763,7 @@ export default function LocationMapSection() {
   // Right-hand Address 1 / Address 2: close any open card, highlight region, smoothly zoom — NEVER open popup
   const handleSelectAddress = useCallback(
     (regionId: LocationRegionId) => {
+      announceAxonDetail({id:"map-"+regionId});
       hasUserInteractedRef.current = true;
       closePopup();
       setSelectedRegion(regionId);
@@ -772,6 +774,7 @@ export default function LocationMapSection() {
 
   // Label / Pin click inside map: toggle landmark popup ONLY — preserve current camera position & zoom
   const handleTogglePinPopup = useCallback((regionId: LocationRegionId) => {
+    announceAxonDetail({id:"map-"+regionId});
     setSelectedRegion(regionId);
     setActivePopup((prev) => (prev === regionId ? null : regionId));
   }, []);
